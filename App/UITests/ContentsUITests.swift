@@ -177,7 +177,7 @@ final class HintSkipUITests: XCTestCase {
     }
 
     /// ②: after the nudge the 「?」 shows the route from where she stands (here: the book shut after 1-2's first walk,
-    /// so the second walk), and a fold step moves on by itself once she has made it.
+    /// so the second walk). One step per 「?」: a step done takes the guide away, and the next comes only when asked for.
     func testVisualGuideFollowsHer() {
         func toast(_ app: XCUIApplication) -> XCUIElement { app.descendants(matching: .any)["toast.bubble"] }
         var app = launch(["-screen", "level", "-startLevel", "2", "-fold.doneIDs", "(bridge)", "-hintAfter", "1", "-probe", "YES", "-replayTo", "8"])
@@ -198,6 +198,9 @@ final class HintSkipUITests: XCTestCase {
         keep(app, "guide-fold")
         app.buttons["fold.close"].tap()
         let next = NSPredicate(format: "label CONTAINS 'Walk the dotted line'")
+        sleep(4)
+        XCTAssertFalse(toast(app).exists && toast(app).label.contains("Walk the dotted line"), "the next step waits for 「?」")
+        XCTAssertTrue(waitEnabled(h2, 6)); h2.tap()
         XCTAssertEqual(XCTWaiter().wait(for: [expectation(for: next, evaluatedWith: toast(app))], timeout: 6), .completed, toast(app).label)
     }
 

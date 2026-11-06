@@ -277,6 +277,9 @@ final class GameModel {
     @ObservationIgnored private var guideSteps: [Guide.Step] = []
     /// The step shown (nil: no guide on this entry yet, or it is done).
     private(set) var guideAt: Int?
+    @ObservationIgnored private var guideResumeFrom = 0
+    @ObservationIgnored private var guidePausedAt: Guide.State?
+    @ObservationIgnored private var guideCaption: String?
     private(set) var guideOff = false
     /// A fold step's angle as shown (the ghost page and the caption): the solver's, or in ch. 1–2 the detent that does
     /// the same (their pages only rest at 0 / 90 / 130 / 180).
@@ -530,8 +533,10 @@ final class GameModel {
         #if DEBUG
         // -autoHint YES (screen recordings): press 「?」 as soon as it wakes, until the visual guide is up
         if d.bool(forKey: "autoHint") || d.bool(forKey: "guideDemo") {
+            // -guideDemo keeps pressing: each step done takes the guide away until 「?」 asks for the next
+            let keepPressing = d.bool(forKey: "guideDemo")
             Task { @MainActor [weak m] in
-                while let m, m.guideAt == nil, !m.won {
+                while let m, !m.won, keepPressing || m.guideAt == nil {
                     try? await Task.sleep(for: .seconds(1.5))
                     if m.hintAvailable && m.guideAt == nil { m.hint() }
                 }
@@ -894,14 +899,29 @@ final class GameModel {
         guard let sol = level.solution, !won else { return false }
         guideSteps = Guide.steps(sol, trifold: level.isTrifold)
         guard !guideSteps.isEmpty else { return false }
-        let j = Guide.match(sol, from: 0, now: guideNow, config: config)
+        // still where the last step ended: look ahead, a route may pass the same square twice. Moved since (undo,
+        // restart, her own way): match from the start, or a step that must be redone would be skipped.
+        let now = guideNow, resume = guidePausedAt.map {
+            $0.cell == now.cell && $0.face == now.face && Guide.sameRegime($0.angle, now.angle, config: config)
+        } ?? false
+        let j = Guide.match(sol, from: resume ? guideResumeFrom : 0, now: now, config: config)
         setGuide(j.map { Guide.stepIndex(guideSteps, at: $0) } ?? 0, off: j == nil)
         return true
     }
 
     private func clearGuide() {
         guideTask?.cancel(); guideTask = nil
-        guideSteps = []; guideAt = nil; guideOff = false; guideFold = nil
+        guideSteps = []; guideAt = nil; guideOff = false; guideFold = nil; guideResumeFrom = 0; guidePausedAt = nil
+    }
+
+    /// A step done: the guide goes away (owner 11/6: one step per 「?」, the rest stays unspoiled until asked for).
+    private func pauseGuide(after k: Int) {
+        guideTask?.cancel(); guideTask = nil
+        guideResumeFrom = guideSteps[k].to; guidePausedAt = guideNow
+        if toast == guideCaption { toastTask?.cancel(); toastTask = nil; withAnimation(.easeOut(duration: 0.3)) { toast = nil } }
+        withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .easeInOut(duration: 0.35)) {
+            guideAt = nil; guideOff = false; guideFold = nil
+        }
     }
 
     /// `auto`: moved on by her own move — the caption is spoken a little later, after that move's own announcement.
@@ -937,7 +957,7 @@ final class GameModel {
     /// The step's caption (spoken under VoiceOver, with the square), and the fingertip for a fold.
     private func showGuideStep(delay: Double = 0.05) {
         guard let k = guideAt, k < guideSteps.count else { return }
-        func say(_ text: String, spoken: String? = nil) { show(text, speak: false); announce(spoken ?? text, delay: delay) }
+        func say(_ text: String, spoken: String? = nil) { guideCaption = text; show(text, speak: false); announce(spoken ?? text, delay: delay) }
         if guideOff { say(L10n.t("guide.off")); return }
         let st = guideSteps[k]
         switch st.kind {
@@ -967,7 +987,7 @@ final class GameModel {
         return ds.first
     }
 
-    /// Follow her (called after every change at rest): a step done moves the guide on; off the route it fades, and
+    /// Follow her (called after every change at rest): a step done takes the guide away until 「?」; off the route it fades, and
     /// finding her place again (undo, restart) brings it back at the right step.
     func refreshGuide() {
         guard let k = guideAt, k < guideSteps.count, let sol = level.solution, !won, !aha, !dragging, motionTarget == nil else { return }
@@ -1000,7 +1020,7 @@ final class GameModel {
         case .turn:
             if game.face == end.face { done = true } else { on = char == start.cell }
         }
-        if done { setGuide(k + 1, off: false, auto: true); return }
+        if done { pauseGuide(after: k); return }
         if on { if guideOff { setGuide(k, off: false, auto: true) }; return }
         resyncGuide(auto: true)
     }
