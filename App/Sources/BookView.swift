@@ -164,7 +164,7 @@ struct BookView: View {
                 // UI tests: the shadow lock, the camera's pose and the finale's seal (design-review-ch4 §4.3–4.5)
                 Color.clear.frame(width: 2, height: 2)
                     .accessibilityElement().accessibilityIdentifier("probe.state")
-                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.herCell.map { ";her=\($0.c),\($0.r)" } ?? "");stuck=\(model.stuck ? 1 : 0);glued=\(model.gluePulls.count);face=\(model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");toast=\(model.toast ?? "");flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count)")
+                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.her.map { ";her=\($0.c),\($0.r)" } ?? "");stuck=\(model.stuck ? 1 : 0);glued=\(model.gluePulls.count);face=\(model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");toast=\(model.toast ?? "");flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count)")
             }
         }
         .environment(\.goalIsFigure, model.goalIsFigure)
@@ -189,7 +189,7 @@ struct BookView: View {
                 AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace)
             }
             // vol. 5: she is where she stands now, not where she began
-            if let h = model.herCell.map({ model.posture == .closed ? Cell(model.rules.proj($0.c), $0.r) : $0 }) {
+            if let h = model.her.map({ model.posture == .closed ? Cell(model.rules.proj($0.c), $0.r) : $0 }) {
                 AccessibilityRotorEntry(Text(model.label(h.c, h.r)), id: h, in: rotorSpace)
             }
         }
@@ -896,7 +896,7 @@ struct PuppetLayer: View {
         }
         .frame(width: geo.tile * 0.62, height: geo.tile * 0.84)
         // crushed: flattened under the stone in 260 ms, feet on the paper (design-review-ch3 §2)
-        .scaleEffect(x: 1 + 0.5 * model.yourSquash, y: 1 - 0.86 * model.yourSquash, anchor: .bottom)
+        .scaleEffect(x: 1 + 0.5 * model.squash, y: 1 - 0.86 * model.squash, anchor: .bottom)
         // in her square (4-6) the two stand side by side: his cane and her bun both show (design-ch4 §4)
         .position(x: at.x - model.meetShift(model.figureCell, geo.tile), y: at.y - geo.tile * 0.12)
         // ch. 10: carried, she rides the crane's hop (design-review-ch10-art §3.4)
@@ -998,7 +998,7 @@ private struct FixedPage: View {
                     } else {
                         ThreadLayer(model: model, pieces: threadPieces(model, geo, page: .fixed),
                                     end: model.trail.last.flatMap { s.page(of: $0.c) == .fixed ? geo.center($0) : nil })
-                        if let h = model.herCell, s.page(of: h.c) == .fixed { HerLayer(model: model, geo: geo, at: geo.center(h)) }
+                        if let h = model.her, s.page(of: h.c) == .fixed { HerLayer(model: model, geo: geo, at: geo.center(h)) }
                         if !model.puppetOnRamp && s.page(of: me.c) == .fixed { PuppetLayer(model: model, geo: geo, at: geo.center(me)) }
                     }
                     if !hc { Veil(color: model.paper.color) }
@@ -1021,7 +1021,7 @@ private struct FixedPage: View {
             ThreadLayer(model: model, pieces: threadPieces(model, geo, page: .fixed),
                         end: model.trail.last.flatMap { s.page(of: $0.c) == .fixed ? geo.center($0) : nil })
                 .opacity(covered ? 0 : 1)
-            if !covered, let h = model.herCell, s.page(of: h.c) == .fixed { HerLayer(model: model, geo: geo, at: geo.center(h)) }
+            if !covered, let h = model.her, s.page(of: h.c) == .fixed { HerLayer(model: model, geo: geo, at: geo.center(h)) }
             if !covered && !model.puppetOnRamp && s.page(of: me.c) == .fixed { PuppetLayer(model: model, geo: geo, at: geo.center(me)) }
             }
             // the folding page's shadow: a soft band from the crease that grows as it closes over this page
@@ -1071,7 +1071,7 @@ private struct FrontFace: View {
             ThreadLayer(model: model, pieces: threadPieces(model, geo, page: .folding),
                         end: model.trail.last.flatMap { s.page(of: $0.c) == .folding ? geo.center($0) : nil })
             // ch. 9: she is drawn over the upright balls instead (CameraBook, design-review-vol3-art §3.4: balls, then her)
-            if !looseUpright, let h = model.herCell, s.page(of: h.c) == .folding { HerLayer(model: model, geo: geo, at: geo.center(h)) }
+            if !looseUpright, let h = model.her, s.page(of: h.c) == .folding { HerLayer(model: model, geo: geo, at: geo.center(h)) }
             if !model.puppetOnRamp && !looseUpright && s.page(of: model.figureCell.c) == .folding { PuppetLayer(model: model, geo: geo, at: geo.center(model.figureCell)) }
             if model.finaleSeal && model.finaleGlyph != "成", let g = model.goal, s.page(of: g.c) == .folding {
                 GoalSeal(model: model).position(geo.center(g)).offset(model.goalSealOffset(tile: geo.tile))
@@ -1180,7 +1180,7 @@ private struct BackFace: View {
                     GuideRoute(model: model, pieces: stackPieces(model, geo, cells: model.guideRoute), end: model.guideRoute.last.map(geo.stackCenter))
                 }
                 ThreadLayer(model: model, pieces: stackPieces(model, geo), end: model.trail.last.map(geo.stackCenter))
-                if let h = model.herCell { HerLayer(model: model, geo: geo, at: geo.stackCenter(h)) }
+                if let h = model.her { HerLayer(model: model, geo: geo, at: geo.stackCenter(h)) }
                 PuppetLayer(model: model, geo: geo, at: geo.stackCenter(model.figureCell))
                 if model.finaleSeal && model.finaleGlyph != "成", let g = model.goal {
                     GoalSeal(model: model).position(geo.stackCenter(g)).offset(model.goalSealOffset(tile: geo.tile))
@@ -1531,7 +1531,7 @@ extension GameModel {
     /// cane and her bun both show: she to the right, he to the left. Elsewhere 0.
     func meetShift(_ c: Cell, _ tile: Double) -> Double {
         let g: Cell, me = figureCell, shift: Double
-        if level.isReply, let her = herCell { (g, shift) = (her, 0.25) }      // vol. 5: a quarter each (docs/plan-1.2.md §5)
+        if level.isReply, let her = her { (g, shift) = (her, 0.25) }      // vol. 5: a quarter each (docs/plan-1.2.md §5)
         else if goalIsFigure, let goal { (g, shift) = (goal, 0.17) } else { return 0 }
         let together = posture == .closed ? Cell(rules.proj(me.c), me.r) == Cell(rules.proj(g.c), g.r) : me == g
         let here = posture == .closed ? Cell(rules.proj(c.c), c.r) == Cell(rules.proj(g.c), g.r) : c == g
@@ -1629,7 +1629,7 @@ private struct CameraBook: View {
                 LooseBallsLayer(model: model, tile: geo.tile, scale: cam.k) { c in cam.project(center3D(c, fold: fold, W: W, H: H)) }
                     .frame(width: geo.bookSize.width, height: geo.bookSize.height, alignment: .topLeading)
                 // §3.4: the figure over the balls (FrontFace leaves her out under looseUpright), on the page's projection
-                let you = !model.puppetOnRamp && geo.spread.page(of: model.figureCell.c) == .folding, her = model.herCell.flatMap { geo.spread.page(of: $0.c) == .folding ? $0 : nil }
+                let you = !model.puppetOnRamp && geo.spread.page(of: model.figureCell.c) == .folding, her = model.her.flatMap { geo.spread.page(of: $0.c) == .folding ? $0 : nil }
                 if you || her != nil {
                     ZStack(alignment: .topLeading) {
                         if let her { HerLayer(model: model, geo: geo, at: geo.center(her)) }
@@ -1668,7 +1668,7 @@ private struct CameraBook: View {
                 LiftedSquares(model: model, geo: geo)
                     .projectionEffect(cam.transform(o: edge0, eu: ex, ev: fold)).offset(y: model.press * 2)
             }
-            if showBack && th < 160 && !model.liftedPageLive, let h = model.herCell, geo.spread.page(of: h.c) == .folding {
+            if showBack && th < 160 && !model.liftedPageLive, let h = model.her, geo.spread.page(of: h.c) == .folding {
                 let p = cam.project(center3D(h, fold: fold, W: W, H: H))
                 HerFigure(model: model, tile: geo.tile * cam.k, rim: true)
                     .position(x: p.x + model.meetShift(h, geo.tile) * cam.k, y: p.y - geo.tile * 0.40 * cam.k)

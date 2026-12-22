@@ -132,15 +132,16 @@ final class DifficultyTests: XCTestCase {
     func testTheCurve() throws {
         let vol1 = try pack.levels.filter { try XCTUnwrap($0.chapter, $0.id) <= 4 }.map { try XCTUnwrap($0.len, $0.id) }
         XCTAssertGreaterThanOrEqual(Double(vol1.reduce(0, +)) / Double(vol1.count), 15)
-        // the chapters that open on an easy level: 4 (vol. 1's last), 11 (design-ch11.md), 16 (design-ch16.md §3.2: the hole
-        // needs lean, close, open), 18 (design-ch18.md §3.1), 20 (design-ch20.md); and 20 ends on an easy epilogue
-        let easyStart: Set = [4, 11, 16, 18, 20], epilogue: Set = [20]
+        // the chapters that open on an easy level, and those that end on an easy epilogue, each with its reason
+        struct Exceptions: Decodable { let opensEasy, endsEasy: [String: String] }
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "curve-exceptions", withExtension: "json", subdirectory: "Fixtures"))
+        let but = try JSONDecoder().decode(Exceptions.self, from: Data(contentsOf: url))
         for n in 1...(try XCTUnwrap(pack.levels.last?.chapter)) {
             let ch = pack.chapter(n)
             XCTAssertGreaterThanOrEqual(ch.count, 4, "chapter \(n)")
             XCTAssertLessThanOrEqual(try ch.map { try XCTUnwrap($0.expect?.changes, $0.id) }.reduce(0, +), 24, "chapter \(n): over the chapter budget")
-            XCTAssertEqual(ch.first?.tier, easyStart.contains(n) ? "easy" : "teach", "chapter \(n)'s first level")
-            if epilogue.contains(n) { XCTAssertEqual(ch.last?.tier, "easy", "chapter \(n)'s epilogue"); continue }
+            XCTAssertEqual(ch.first?.tier, but.opensEasy["\(n)"] != nil ? "easy" : "teach", "chapter \(n)'s first level")
+            if but.endsEasy["\(n)"] != nil { XCTAssertEqual(ch.last?.tier, "easy", "chapter \(n)'s epilogue"); continue }
             let rank = ["teach": 0, "easy": 1, "mid": 2, "hard": 3, "final": 4]
             XCTAssertEqual(rank[ch.last?.tier ?? ""], ch.map { rank[$0.tier ?? ""] ?? -1 }.max(), "chapter \(n) ends in its highest tier")
         }
