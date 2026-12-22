@@ -14,7 +14,7 @@ final class MusicDirector {
     private(set) var playing = false
 
     @ObservationIgnored private var engine: MusicEngine?
-    @ObservationIgnored private var chapter = 1
+    @ObservationIgnored private(set) var chapter = 1
     @ObservationIgnored private var active = UIApplication.shared.applicationState != .background
     @ObservationIgnored private var silenced = AVAudioSession.sharedInstance().secondaryAudioShouldBeSilencedHint
     @ObservationIgnored private var duckTask: Task<Void, Never>?
