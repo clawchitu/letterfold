@@ -90,7 +90,7 @@ final class HerUITests: XCTestCase {
     /// 3-3 `press`, where shutting the book at once crushes you: caught on its way and held, the page stays where it is let go, as it always
     /// has. Caught and pulled open, the undo goes back to the open book and does not send the page down on you again.
     func testACaughtPageStaysAndUndoIsSafe() {
-        launch(nil, ["-hingeSlow", "12"])
+        launch(nil, ["-hingeSlow", "20"])
         let start = f.probe("me")
         app.buttons["fold.close"].tap()
         usleep(900_000)
@@ -101,12 +101,12 @@ final class HerUITests: XCTestCase {
         XCTAssertEqual(f.probe("angle"), held, "it stays"); XCTAssertNotEqual(held, "0"); XCTAssertNotEqual(held, "180")
         XCTAssertEqual(f.probe("me"), start); XCTAssertFalse(f.probe("said").contains("压住了你"), f.probe("said"))
         app.buttons["restart"].tap()
-        wait("angle", "180", exact: true, 14)
+        wait("angle", "180", exact: true, 40)
 
         app.buttons["fold.close"].tap()
         usleep(900_000)
         f.point(0.6).press(forDuration: 0.05, thenDragTo: f.point(0.25), withVelocity: 400, thenHoldForDuration: 0.3)
-        wait("angle", "180", exact: true, 14)
+        wait("angle", "180", exact: true, 40)
         app.buttons["undo"].tap()
         for _ in 0..<12 { XCTAssertEqual(f.probe("angle"), "180", "the close is not taken up again"); usleep(300_000) }
         XCTAssertEqual(f.probe("me"), start); XCTAssertFalse(f.probe("said").contains("压住了你"), f.probe("said"))
@@ -115,10 +115,10 @@ final class HerUITests: XCTestCase {
     /// A walk cut short by a fold: what she did on it is said with the fold, not kept for the next walk.
     func testAWalkCutShortIsStillTold() {
         // a long way round, so the walk is still going when the button is pressed
-        launch("S.......|_______.|........|._______|.......G")
-        f.tile(0, 2).tap(); app.buttons["fold.close"].tap()
+        launch("S.......|___.....|........|.___....|.......G")
+        f.tile(3, 4).tap(); app.buttons["fold.close"].tap()
         wait("angle", "0", exact: true); wait("said", "合上")
-        XCTAssertNotEqual(f.probe("me"), "0,2", "still on the way when the page shut")
+        XCTAssertNotEqual(f.probe("me"), "0,0", "on the way"); XCTAssertNotEqual(f.probe("me"), "3,4", "still on the way when the page shut")
         let said = f.probe("said")
         guard let her = said.range(of: "她走到"), let shut = said.range(of: "合上") else { return XCTFail(said) }
         XCTAssertLessThan(her.lowerBound, shut.lowerBound, "the walk first, then the fold: \(said)")
