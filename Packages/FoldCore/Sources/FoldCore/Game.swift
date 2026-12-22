@@ -74,10 +74,17 @@ public final class FoldGame {
     /// live thread, earlier ones the faded old stitches (thread-aging spec). A fall or a restart starts it again.
     public private(set) var lastCloseStep = 0
     private var rideSrc: Int?
+    /// The Christmas card's three differences from the book (the web card's main.js `press`), off everywhere else: a stone
+    /// over the figure presses nothing, one close is one press until the card has opened to 90° again, and walking back
+    /// over the thread winds it in.
+    public var cardRules = false
+    /// `cardRules`: this close has pressed (or crushed) already.
+    private var pressed = false
 
     private struct Snapshot {
         var board: Board; var char: Cell; var angle: Double; var trail: [Cell]; var closedOnce: Bool; var stuck: Bool
         var lastCloseStep = 0
+        var pressed = false
         /// Only on a restart's snapshot: the 折数 and resting angle before it, which undoing the restart brings back
         /// (Codex review 18 #2).
         var tally: FoldTally? = nil
@@ -157,6 +164,7 @@ public final class FoldGame {
         // won: the aha / finale shuts the book on the winning square; nothing moves, falls or is crushed any more
         // (Codex review 12: 5-7 is won leaning at (0,0) under the stone at (7,0), and the finale's close sent her home)
         if won { shade = rules.shadows(board, a); posture = rules.posture(a); return }
+        if cardRules { applyCard(a, &events); return }
         // shadows move; a character standing on nothing but shadow goes with them
         var previous = shade
         // vol. 3 ch. 9: the lifted page passed upright — the loose stones roll first (the figure holds the one she stands
@@ -222,6 +230,27 @@ public final class FoldGame {
             }
             checkWin(&events)
         }
+    }
+
+    /// The card is only ever open or shut (no lamp, no loose stones): main.js setAngle and press.
+    private func applyCard(_ a: Double, _ events: inout [GameEvent]) {
+        if a <= 90 { pressed = false }
+        let next = rules.posture(a)
+        if a >= rules.config.foldMin && !pressed {
+            pressed = true
+            if rules.crushed(board, char, a) {
+                events.append(.fell(crushed: true))
+                char = board.start; trail = [board.start]; lastCloseStep = 0
+            } else {
+                rules.stamp(&board).forEach { events.append(.stamped($0)) }
+                closedOnce = true
+                lastCloseStep = trail.count - 1
+            }
+        }
+        guard next != posture else { return }
+        events.append(.postureChanged(from: posture, to: next))
+        posture = next
+        checkWin(&events)
     }
 
     /// Vol. 3 ch. 10: after a press, the figure goes where the crane it stood on flew (logic.js `carried`).
@@ -384,7 +413,8 @@ public final class FoldGame {
     public func step(to n: Cell) -> [GameEvent] {
         guard !won, neighbours.contains(n) else { return [.blocked] }
         char = n
-        trail.append(n)
+        if cardRules, trail.count > 1, trail[trail.count - 2] == n { trail.removeLast(); lastCloseStep = min(lastCloseStep, trail.count - 1) }
+        else { trail.append(n) }
         rideSrc = board[n].isFloor ? nil : shade[n]
         var events: [GameEvent] = [.stepped(to: n)]
         checkWin(&events)
@@ -406,7 +436,7 @@ public final class FoldGame {
 
     public func pushUndo() {
         undoStack.append(Snapshot(board: board, char: char, angle: angle, trail: trail, closedOnce: closedOnce, stuck: stuck,
-                                  lastCloseStep: lastCloseStep))
+                                  lastCloseStep: lastCloseStep, pressed: pressed))
         if undoStack.count > 200 { undoStack.removeFirst() }
     }
 
@@ -424,7 +454,7 @@ public final class FoldGame {
     public func undo() -> Bool {
         guard let s = undoStack.popLast() else { return false }
         board = s.board; char = s.char; angle = s.angle; trail = s.trail; closedOnce = s.closedOnce; stuck = s.stuck
-        lastCloseStep = s.lastCloseStep
+        lastCloseStep = s.lastCloseStep; pressed = s.pressed
         if let t = s.tally { tally = t }
         // ch. 12: a crease switch rebased the rest angle into the other hinge's degrees — undoing it must rest at the
         // restored hinge's angle again, or the next move of that hinge is not counted (Codex review 26)
@@ -442,13 +472,13 @@ public final class FoldGame {
         tally = FoldTally(restAngle: 0)
         board = try! Board(level: level, columnsPerPage: config.columnsPerPage)
         char = board.start; trail = [board.start]; lastCloseStep = 0; angle = 0; posture = rules.posture(0); shade = rules.shadows(board, 0)
-        rideSrc = nil; won = false; closedOnce = false; stuck = false
+        rideSrc = nil; won = false; closedOnce = false; stuck = false; pressed = false
     }
 
     public func reset() {
         board = try! Board(level: level, columnsPerPage: config.columnsPerPage)
         char = board.start; trail = [board.start]; lastCloseStep = 0; angle = 0; posture = .open; shade = [:]; rideSrc = nil; won = false; undoStack = []
         tally = FoldTally()
-        closedOnce = false; stuck = false
+        closedOnce = false; stuck = false; pressed = false
     }
 }

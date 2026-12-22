@@ -11,200 +11,109 @@
     {
       "id": "xmas.1",
       "map": [
-        "--------",
-        "S..--G--",
-        "--------"
+        "-----G--",
+        "-----...",
+        "S..-----"
       ],
       "tier": "teach",
-      "needs": [],
-      "expect": {
-        "solvable": true,
-        "changes": 1,
-        "needsFold": true,
-        "needsPop": false,
-        "needsLamp": false,
-        "stepped15": true,
-        "difficulty": {
-          "score": 1,
-          "tier": "teach",
-          "dead": 0,
-          "deadEnds": 0,
-          "forks": 1,
-          "walk": 2,
-          "window": 7,
-          "combo": 1,
-          "greedy": 4,
-          "misdirect": false,
-          "undo": 0,
-          "away": 0,
-          "before": false,
-          "made": false
-        }
-      },
+      "needs": [
+        "needsFold"
+      ],
       "lamp": "-",
-      "len": 3,
+      "len": 5,
       "solution": [
-        [0, 1, 0, 0, 0],
-        [1, 1, 0, 0, 0],
-        [2, 1, 0, 0, 0],
-        [2, 1, 180, 1, 0]
+        [0, 2, 0, 0, 0],
+        [1, 2, 0, 0, 0],
+        [2, 2, 0, 0, 0],
+        [2, 2, 180, 1, 0],
+        [5, 1, 180, 1, 0],
+        [5, 0, 180, 1, 0]
       ]
     },
     {
       "id": "xmas.2",
       "map": [
-        "-------G",
-        "-.I---..",
-        "-S------"
+        "----G---",
+        "S.I-----",
+        "--------"
       ],
       "tier": "teach",
-      "needs": [],
-      "expect": {
-        "solvable": true,
-        "changes": 1,
-        "needsFold": true,
-        "needsPop": false,
-        "needsLamp": false,
-        "needsWet": false,
-        "wetCloses": 2,
-        "stepped15": true,
-        "difficulty": {
-          "score": 1,
-          "tier": "teach",
-          "dead": 0,
-          "deadEnds": 0,
-          "forks": 1,
-          "walk": 3,
-          "window": 7,
-          "combo": 1,
-          "greedy": 5,
-          "misdirect": false,
-          "undo": 0,
-          "away": 0,
-          "before": false,
-          "made": false
-        }
-      },
+      "needs": [
+        "needsFold",
+        "needsWet"
+      ],
       "lamp": "-",
-      "len": 4,
+      "len": 5,
       "solution": [
-        [1, 2, 0, 0, 0],
+        [0, 1, 0, 0, 0],
         [1, 1, 0, 0, 0],
-        [1, 1, 180, 1, 0],
-        [7, 1, 180, 1, 0],
-        [7, 0, 180, 1, 0]
+        [2, 1, 0, 0, 0],
+        [2, 1, 180, 1, 0],
+        [3, 1, 180, 1, 0],
+        [4, 0, 180, 1, 0]
       ]
     },
     {
       "id": "xmas.3",
       "map": [
-        "---I---G",
-        "-----x--",
-        "--S-----"
+        "--------",
+        "S.--G--x",
+        "-I------"
       ],
-      "tier": "teach",
-      "needs": [],
-      "expect": {
-        "solvable": true,
-        "changes": 3,
-        "needsFold": true,
-        "needsPop": false,
-        "needsShade": false,
-        "needsRide": false,
-        "needsLamp": false,
-        "needsWet": true,
-        "wetCloses": 3,
-        "stepped15": true,
-        "difficulty": {
-          "score": 3,
-          "tier": "easy",
-          "dead": 0,
-          "deadEnds": 0,
-          "forks": 3,
-          "walk": 6,
-          "window": 7,
-          "combo": 2,
-          "greedy": 12,
-          "misdirect": false,
-          "undo": 2,
-          "away": 1,
-          "before": false,
-          "made": false
-        }
-      },
+      "tier": "easy",
+      "needs": [
+        "needsFold",
+        "needsWet"
+      ],
       "lamp": "-",
-      "len": 9,
+      "mark": true,
+      "len": 6,
       "solution": [
-        [2, 2, 0, 0, 0],
-        [2, 2, 180, 1, 0],
-        [2, 2, 100, 1, 0],
-        [2, 2, 180, 1, 0],
-        [3, 2, 180, 1, 0],
-        [3, 1, 180, 1, 0],
-        [3, 0, 180, 1, 0],
-        [2, 0, 180, 1, 0],
-        [1, 0, 180, 1, 0],
-        [7, 0, 180, 1, 0]
+        [0, 1, 0, 0, 0],
+        [1, 1, 0, 0, 0],
+        [1, 1, 180, 1, 0],
+        [1, 1, 0, 1, 0],
+        [1, 1, 180, 1, 0],
+        [2, 1, 180, 1, 0],
+        [4, 1, 180, 1, 0]
       ]
     },
     {
       "id": "xmas.4",
       "map": [
         "----G---",
-        "---.-.--",
-        "-..Ix-.-",
-        "---I-x--",
-        "--II----",
-        "-III-xx-",
+        "--------",
+        "---I-.--",
+        "--.Ix-.-",
+        "-.II-x--",
+        "-III--x-",
         "....S..."
       ],
-      "tier": "teach",
-      "needs": [],
-      "expect": {
-        "solvable": true,
-        "changes": 3,
-        "needsFold": true,
-        "needsPop": false,
-        "needsShade": false,
-        "needsRide": false,
-        "needsLamp": false,
-        "needsWet": false,
-        "wetCloses": 3,
-        "stepped15": true,
-        "difficulty": {
-          "score": 4,
-          "tier": "easy",
-          "dead": 0,
-          "deadEnds": 0,
-          "forks": 3,
-          "walk": 10,
-          "window": 7,
-          "combo": 1,
-          "greedy": 162,
-          "misdirect": false,
-          "undo": 1,
-          "away": 2,
-          "before": false,
-          "made": false
-        }
-      },
+      "tier": "easy",
+      "needs": [
+        "needsFold",
+        "needsWet"
+      ],
       "lamp": "-",
-      "len": 13,
+      "tree": [1, 2, 3, 3, 4, 4],
+      "len": 15,
       "solution": [
         [4, 6, 0, 0, 0],
-        [4, 6, 180, 1, 0],
-        [4, 5, 180, 1, 0],
-        [4, 4, 180, 1, 0],
-        [5, 4, 180, 1, 0],
-        [6, 4, 180, 1, 0],
-        [6, 4, 100, 1, 0],
-        [6, 4, 180, 1, 0],
+        [5, 6, 0, 0, 0],
+        [6, 6, 0, 0, 0],
+        [7, 6, 0, 0, 0],
+        [7, 6, 180, 1, 0],
+        [7, 5, 180, 1, 0],
+        [7, 5, 0, 1, 0],
+        [7, 5, 180, 1, 0],
+        [7, 4, 180, 1, 0],
+        [1, 4, 180, 1, 0],
         [6, 3, 180, 1, 0],
-        [6, 2, 180, 1, 0],
+        [2, 3, 180, 1, 0],
         [2, 2, 180, 1, 0],
-        [5, 1, 180, 1, 0],
+        [3, 2, 180, 1, 0],
         [3, 1, 180, 1, 0],
-        [4, 0, 180, 1, 0]
+        [3, 0, 180, 1, 0]
       ]
     }
   ]
