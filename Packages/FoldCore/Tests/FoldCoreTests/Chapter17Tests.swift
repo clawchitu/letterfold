@@ -31,7 +31,7 @@ final class Chapter17Tests: XCTestCase {
         let edge = try game(".S......", ".......G"); edge.setAngle(180)
         XCTAssertEqual(edge.step(to: Cell(0, 0)).last, .herWaited(facing: Cell(8, 1), why: .edge), "off the page she stands on")
         let stone = try game(".S......", "..x...G."); stone.setAngle(180)
-        XCTAssertEqual(stone.step(to: Cell(2, 0)).last, .herWaited(facing: Cell(5, 1), why: .stone))
+        XCTAssertEqual(stone.step(to: Cell(2, 0)).last, .herWaited(facing: Cell(5, 1), why: .card), "the back of the stone on the other page")
     }
 
     /// Only a step that happened is answered: you cannot drive her by walking into a wall.
