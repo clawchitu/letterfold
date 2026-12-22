@@ -16,12 +16,12 @@ final class UndoTests: XCTestCase {
     private let solver = Solver(.standard)
 
     /// From where `g` stands: every turn, undone and made again; and after another move, or a drag that wanders and is called off
-    /// (GameModel.dragCancelled is a pushUndo, the turns, an undo), the turn as if that had never been. Returns the turns compared.
+    /// (GameModel.dragCancelled is a pushUndo, the turns, a takeBack), the turn as if that had never been. Returns the turns compared.
     private func check(_ g: FoldGame, _ name: String) -> Int {
         let here = View(g)
         func turn(_ a: Double) -> ([GameEvent], View) { let ev = g.setAngle(a) + g.rest(); return (ev, View(g)) }
         func taken(back what: String, _ move: () -> Void) {
-            g.pushUndo(); move(); g.undo()
+            g.pushUndo(); move(); if what == "a drag called off" { g.takeBack() } else { g.undo() }
             XCTAssertEqual(View(g), here, "\(name): \(what), undone")
         }
         var others: [(String, () -> Void)] = [("a drag called off", { g.setAngle(180); g.setAngle(0); g.setAngle(120) })]
@@ -113,6 +113,108 @@ final class UndoTests: XCTestCase {
         b.pushUndo(); let stands = b.setAngle(120), at = b.char
         XCTAssertFalse(stands.contains(.fell(crushed: false)))
         b.undo(); XCTAssertEqual(b.setAngle(120), stands); XCTAssertEqual(b.char, at)
+    }
+
+    // MARK: an undo never lands where the rest it owes would drown her
+
+    private func fell(_ ev: [GameEvent]) -> Bool { ev.contains { if case .fell = $0 { return true }; return false } }
+
+    /// 13-1: rests at 105° and 130°, out onto the shadow over the water at (1,0); on to 140° and, before the pause is over, flat.
+    /// At 140° the rest that never came would drown her: one undo goes back to 130°, where she is safe.
+    func testUndoPassesAPositionThatWouldDrownHer() throws {
+        let g = try FoldGame(level: level("ice"))
+        for a in [105.0, 130] { g.pushUndo(); g.setAngle(a); g.rest(); g.tally.rest(at: a) }
+        g.pushUndo(); g.walk(to: Cell(1, 0)); XCTAssertEqual(g.char, Cell(1, 0)); XCTAssertEqual(g.board[1, 0], .water)
+        let safe = View(g)
+        g.pushUndo(); XCTAssertFalse(fell(g.setAngle(140))); XCTAssertEqual(g.restDue(), .afterPause)
+        g.pushUndo(); XCTAssertFalse(fell(g.setAngle(0))); g.rest(); g.tally.rest(at: 0)
+        XCTAssertEqual(g.tally.count, 3)
+        g.undo()
+        XCTAssertEqual(View(g), safe)
+        XCTAssertEqual(g.restDue(afterUndo: true), .none, "130° has had its rest")
+        XCTAssertEqual(g.tally.count, 3, "an undo gives no fold back, one move or two")
+        g.undo(); XCTAssertEqual(g.char, g.board.start); XCTAssertEqual(g.angle, 130)
+        g.undo(); XCTAssertEqual(g.angle, 105)
+        g.undo(); XCTAssertEqual(g.angle, 0); XCTAssertFalse(g.canUndo); XCTAssertFalse(g.undo())
+    }
+
+    /// Every such place of the shipped levels: she rides over water, turns on without a rest, and on again; once with two of them in a row.
+    func testNoUndoDrownsHer() throws {
+        let pack = try LevelPack.bundled()
+        var found: Set<String> = [], cases = 0, rows = 0
+        for lv in pack.levels where lv.hasIce {
+            let (B, all, _) = try explore(lv), g = try FoldGame(level: lv, config: pack.config)
+            for s in all where B.world(s)[Cell(s.c, s.r)] == .water {
+                let w = B.world(s), at = Cell(s.c, s.r), src = s.src ?? solver.rules.shadows(w, s.a)[at]
+                for a1 in Self.angles where a1 != s.a && solver.rules.lit(a1) { for row in [false, true] {
+                    g.place(w, at, angle: s.a, riding: src)
+                    let safe = View(g)
+                    g.pushUndo()
+                    if fell(g.setAngle(a1)) || g.won || !drowns(g) { continue }
+                    found.insert(lv.id); cases += 1
+                    // a second one on top, if there is one, then the move that is taken back
+                    if row, let a2 = Self.angles.first(where: { a2 in
+                        guard a2 != a1, solver.rules.lit(a2) else { return false }
+                        g.pushUndo()
+                        if !fell(g.setAngle(a2)), !g.won, drowns(g) { return true }
+                        g.takeBack(); return false
+                    }) { rows += 1; XCTAssertEqual(g.angle, a2) }
+                    g.pushUndo(); g.setAngle(0); g.rest()
+                    g.undo()
+                    XCTAssertEqual(View(g), safe, "\(lv.id) \(at) \(s.a)° → \(a1)°")
+                    XCTAssertEqual(g.restDue(afterUndo: true), .none)
+                    XCTAssertFalse(g.canUndo)
+                } }
+            }
+        }
+        print("undo past a drowning: \(cases) places in \(found.sorted()), \(rows) with two in a row")
+        XCTAssertTrue(found.isSuperset(of: ["ice", "thaw", "shade", "take", "bend", "take15", "spring", "look", "river"]), "\(found)")
+    }
+    /// The rest here would drown her (played, then taken back).
+    private func drowns(_ g: FoldGame) -> Bool { g.pushUndo(); defer { g.takeBack() }; return g.rest().contains(.drowned) }
+
+    /// A position that owes a rest she would survive is not passed: undo stops there and the ice melts (issue #4 stays fixed).
+    func testUndoStopsWhereTheOwedRestIsHarmless() throws {
+        let g = try FoldGame(level: Level(id: "t", map: ["S~.--..x", "---Gx---"]))
+        g.pushUndo(); g.setAngle(110); g.pushUndo(); g.setAngle(140)
+        g.undo()
+        XCTAssertEqual(g.angle, 110); XCTAssertEqual(g.restDue(afterUndo: true), .afterPause)
+        XCTAssertEqual(g.rest(), [.melted([Cell(1, 0)]), .lost])
+    }
+
+    /// A drag called off ends where it began, also where the rest that the finger put off will drown her: it is still owed.
+    func testACalledOffDragGoesNoFurtherBack() throws {
+        let g = try FoldGame(level: level("ice"))
+        for a in [105.0, 130] { g.pushUndo(); g.setAngle(a); g.rest() }
+        g.pushUndo(); g.walk(to: Cell(1, 0)); g.pushUndo(); g.setAngle(140)
+        let began = View(g)
+        g.pushUndo(); g.setAngle(100); g.setAngle(150); g.takeBack()
+        XCTAssertEqual(View(g), began)
+        XCTAssertEqual(g.restDue(afterUndo: true), .afterPause)
+        g.undo(); XCTAssertEqual(g.angle, 130, "the undo swipe that follows goes past it")
+    }
+
+    /// One undo, one move, when every move has had its rest: a deterministic player on every shipped level.
+    func testAnOrdinaryUndoGoesBackOneMove() throws {
+        let pack = try LevelPack.bundled()
+        for (k, lv) in pack.levels.enumerated() {
+            let g = try FoldGame(level: lv, config: pack.config)
+            var x = UInt64(k + 1), views = [View(g)]
+            func roll(_ n: Int) -> Int { x = x &* 6364136223846793005 &+ 1442695040888963407; return Int((x >> 33) % UInt64(n)) }
+            while views.count < 25 && !g.won {
+                g.pushUndo()
+                switch roll(10) {
+                case 0: g.restart(); g.dropUndo()   // it pushes by itself
+                case 1 where g.flipBlock == nil: g.flip()
+                case 1 where g.creaseBlock == nil: g.switchCrease()
+                case 2...6 where !g.neighbours.isEmpty: g.step(to: g.neighbours[roll(g.neighbours.count)])
+                default: g.setAngle(Self.angles[roll(Self.angles.count)]); g.rest()
+                }
+                views.append(View(g))
+            }
+            for v in views.reversed().dropFirst() { XCTAssertTrue(g.undo()); XCTAssertEqual(View(g), v, lv.id) }
+            XCTAssertFalse(g.canUndo, lv.id)
+        }
     }
 
     private func level(_ id: String) throws -> Level { try XCTUnwrap(LevelPack.bundled().levels.first { $0.id == id }, id) }

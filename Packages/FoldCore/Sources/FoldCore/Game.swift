@@ -480,8 +480,21 @@ public final class FoldGame {
     /// Forget the last pushUndo (a drag that ended where it started).
     public func dropUndo() { _ = undoStack.popLast() }
 
+    /// The player's undo: the last move taken back. Where the page would then owe a rest (`restDue`) that drowns her, it goes on to the
+    /// position before: the player asked to go back, not to die 300 ms later at an angle the page only passed through.
     @discardableResult
     public func undo() -> Bool {
+        guard takeBack() else { return false }
+        while owedRestDrowns && takeBack() {}
+        return true
+    }
+    private var owedRestDrowns: Bool {
+        hasIce && !rested && !won && !onFlap && rules.lit(angle) && (board[char] == .water || meltWouldTake.contains(char))
+    }
+
+    /// Exactly the last move taken back: a drag that is called off (it ends where it began, whatever is owed there).
+    @discardableResult
+    public func takeBack() -> Bool {
         guard let s = undoStack.popLast() else { return false }
         board = s.board; char = s.char; angle = s.angle; trail = s.trail; closedOnce = s.closedOnce; stuck = s.stuck
         lastCloseStep = s.lastCloseStep; pressed = s.pressed; rested = s.rested
@@ -510,7 +523,7 @@ public final class FoldGame {
     func place(_ board: Board, _ figure: Cell, angle: Double, riding src: Int? = nil) {
         self.board = board; char = figure; trail = [figure]; lastCloseStep = 0; self.angle = angle
         posture = rules.posture(angle); shade = rules.shadows(board, angle); rideSrc = src
-        won = false; closedOnce = false; stuck = true; undoStack = []
+        won = false; closedOnce = false; stuck = true; rested = true; undoStack = []
     }
 
     public func reset() {
