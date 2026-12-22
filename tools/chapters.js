@@ -11,8 +11,8 @@ function chapterOf(lv, i) {
 // chapter's other strings go here; one that is missing comes in with the next sync, too early but harmless.
 const FIRST_CHAPTER_OF_VOLUME = { 5: 17 };
 const STRING_CHAPTER = {
-  17: ['herWaits', 'herCrushed', 'herGlue', 'herMelted', 'herFell', 'herHere', 'slip.reply.'],
-  18: ['herRode', 'herFlew', 'herBrake', 'herSwapped', 'slip.ferry.'],
+  17: ['herWaits', 'herCrushed', 'herGlue', 'herMelted', 'herFell', 'herHere', 'herRode', 'herFlew', 'slip.reply.'],
+  18: ['herBrake', 'herSwapped', 'slip.ferry.'],
   19: ['kind.s', 'noun.s', 'kind.w', 'noun.w', 'sealed', 'no.together', 'slip.seal.'],
   20: ['no.flapHer', 'herOff', 'slip.send.'],
 };

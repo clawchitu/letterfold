@@ -15,6 +15,12 @@ struct LevelScreen: View {
     /// 1 while the book is shut (180°), 0 once the top page has lifted 8° (it rises through the caption's band).
     static func captionOpacity(_ angle: Double) -> Double { min(1, max(0, (angle - 172) / 6)) }
 
+    /// The caption over an open book (vol. 5): in the middle of the larger empty band above or below it, never over a square.
+    static func captionY(_ area: CGRect, board: CGRect) -> CGFloat {
+        let above = board.minY - area.minY, below = area.maxY - board.maxY
+        return board.height <= 0 || above >= below ? max(20, above / 2) : area.height - max(20, below / 2)
+    }
+
     var body: some View {
         let big = typeSize.isAccessibilitySize || settings.largeGrid
         VStack(spacing: 0) {
@@ -43,16 +49,17 @@ struct LevelScreen: View {
                 // opens again, so it never covers a square
                 if model.caption {
                     GeometryReader { g in
+                        let open = model.level.isReply && model.angle < 172   // vol. 5: met in an open book, which stays open
                         Text(L10n.tight(L10n.t(model.captionKey), size: 26))
                             .font(FontBook.shared.songti(.bold, 26, relativeTo: .title))
                             .tracking(L10n.lang.hasPrefix("en") ? 0.5 : 4)
                             .foregroundStyle(Tok.ink900)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 24)
-                            .position(x: g.size.width / 2, y: g.size.height * 0.27)
+                            .position(x: g.size.width / 2, y: open ? Self.captionY(g.frame(in: .global), board: model.boardRect) : g.size.height * 0.27)
                             // the reopened finale: the caption sits where the top page rises, so it fades out
                             // within the first few degrees of opening and back in as the book shuts (0.1 (10))
-                            .opacity(Self.captionOpacity(model.angle))
+                            .opacity(open ? 1 : Self.captionOpacity(model.angle))
                     }
                     .transition(.opacity)
                     .accessibilityHidden(true)

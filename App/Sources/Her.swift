@@ -1,0 +1,159 @@
+import SwiftUI
+import FoldCore
+
+// Vol. 5 《回信》, ch. 17 「应」 on: she answers every step you take (FoldCore `Level.isReply`; docs/plan-1.2.md §4.0). FoldGame decides
+// what she does; here it becomes haptics, sound, captions and words. The rule for the words: nothing she does goes unsaid.
+
+/// What the model remembers of her between two announcements.
+struct HerNews {
+    /// Her steps and waits since the last time they were said.
+    var steps = 0, waits = 0
+    /// What stopped her at the last wait.
+    var why = Rules.Block.edge
+    /// She walked from the other page onto yours (only the shut book does that).
+    var crossed = false
+    /// Where a ridden shadow picked her up: the ride is said once, where it ends, as yours is.
+    var rideFrom: Cell?
+    /// A crane brought her to this square.
+    var flewTo: Cell?
+}
+
+extension GameModel {
+    /// Where she is drawn: held where the page came down on either of you until the crush has played, else where FoldCore has her.
+    var herCell: Cell? { herHeldAt ?? her }
+    /// Your dent and hers: a crush holds both of you, and flattens the one it caught.
+    var yourSquash: Double { crushIsHers ? 0 : squash }
+    var herSquash: Double { crushIsHers ? squash : 0 }
+
+    /// How long her answer trails your step (§4.0: a real frame is too short to see).
+    static let herDelay = 0.08
+    /// Waits the screen spells out on each entry to a level; after that her pose says it. VoiceOver hears every one.
+    static let herWaitCaptions = 2
+
+    // MARK: events
+
+    func herStepped(to: Cell) {
+        herNews.steps += 1
+        let right = rules.isRight(to.c)
+        if right != herOnRight { herOnRight = right; herNews.crossed = right == rules.isRight(char.c) }
+        if settings.soundMode { sound.note(row: to.r, timbre: .bell, pan: pan(of: to), volume: 0.35, delay: Self.herDelay) }
+    }
+
+    func herWaited(_ why: Rules.Block) {
+        herNews.waits += 1; herNews.why = why
+        herWaitCount += 1
+        guard herWaitCount <= Self.herWaitCaptions else { return }
+        show(Self.herWaitText(why), speak: false)   // said by `herWords`, with where you got to
+    }
+
+    func herSlid(from: Cell, to: Cell) {
+        if herNews.rideFrom == nil { herNews.rideFrom = from }
+        haptics.tick()
+        sound.note(row: to.r, timbre: .bell, pan: pan(of: to), volume: 0.35)
+    }
+
+    func herFlew(to: Cell) {
+        herNews.flewTo = to
+        herOnRight = rules.isRight(to.c)
+        haptics.craneLift()
+    }
+
+    /// 「她等着：石头挡住了」: with the reason your own refused step gives.
+    static func herWaitText(_ why: Rules.Block) -> String { L10n.t("her.waits", ["why": L10n.t("no.\(why.rawValue)")]) }
+
+    /// Why she is lost, in words.
+    static func herFellKey(_ cause: Rules.HerCause) -> String {
+        switch cause {
+        case .stone: "herCrushed"
+        case .glue: "herGlue"
+        case .melt: "herMelted"
+        case .fell, .off: "herFell"
+        }
+    }
+
+    /// Either death: her lamp goes out, and is lit again at the start.
+    func dimHerLamp() {
+        guard her != nil else { return }
+        herLampTask?.cancel()
+        withAnimation(.easeOut(duration: 0.08)) { herLampLit = false }
+        herLampTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(450))
+            guard !Task.isCancelled, let self else { return }
+            withAnimation(.easeIn(duration: 0.2)) { self.herLampLit = true }
+        }
+    }
+
+    /// A new level, a restart, an undo: nothing of hers is left to say or to play.
+    func clearHer() {
+        herNews = HerNews(); deathTold = false
+        herLampTask?.cancel(); herLampTask = nil
+        herLampLit = true
+        herOnRight = her.map { rules.isRight($0.c) } ?? false
+    }
+
+    /// Either of you is lost: both are back at the start, and what she did before it no longer matters.
+    func herSentHome() {
+        herNews = HerNews()
+        herOnRight = her.map { rules.isRight($0.c) } ?? false
+        dimHerLamp()
+    }
+
+    // MARK: words
+
+    /// A square as VoiceOver names it. Where she answers, a shut book is told by its stacks, as the squares' own labels are: two people in
+    /// one stack must not be heard at two different columns.
+    func spot(_ c: Cell) -> String { pos(level.isReply && posture == .closed ? Cell(rules.proj(c.c), c.r) : c) }
+
+    /// 「她在第 2 行第 7 列，上页（右岸）」: the square and the page, never how far (§4.0). nil where there is no her.
+    var herAt: String? {
+        her.map { L10n.t("her.at", ["pos": spot($0), "page": L10n.t(rules.isRight($0.c) ? "page.folding" : "page.fixed")]) }
+    }
+
+    /// What she did on the steps since this was last asked, for the end of your walk: every wait, and where it left her.
+    func herWalkWords() -> [String] {
+        guard let her, herNews.steps + herNews.waits > 0 else { return [] }
+        var out: [String] = []
+        if herNews.waits == 1 { out.append(Self.herWaitText(herNews.why)) }
+        else if herNews.waits > 1 { out.append(L10n.t("her.waited", ["n": herNews.waits])) }
+        if herNews.steps > 0 { out.append(L10n.t("her.stepped", ["pos": spot(her)])) }
+        if herNews.crossed && rules.isRight(her.c) == rules.isRight(char.c) { out.append(L10n.t("herHere")) }
+        herNews.steps = 0; herNews.waits = 0; herNews.crossed = false
+        return out
+    }
+
+    /// What the hinge did to her, for the fold's announcement: a ridden shadow, a crane.
+    func herFoldWords() -> [String] {
+        defer { herNews.rideFrom = nil; herNews.flewTo = nil }
+        guard let her else { return [] }
+        var out: [String] = []
+        if let from = herNews.rideFrom, from.c != her.c { out.append(L10n.t("herRode", ["col": her.c + 1])) }
+        if herNews.flewTo != nil { out.append(L10n.t("herFlew")) }
+        return out
+    }
+
+    // MARK: the meeting (§4.0)
+
+    /// The book is not shut or opened for the meeting, and no 「通」 falls: they stand side by side where they met, her lamp flares for
+    /// 300 ms, and 「信，送到了。」 fades in. A page still turning first gets to where it was going, a finger on it lets go first.
+    func startReplyAha() {
+        let rm = settings.motionReduced
+        ahaTask = Task { [weak self] in
+            while let self, self.motionTarget != nil || self.dragging {
+                try? await Task.sleep(for: .milliseconds(16))
+                if Task.isCancelled { return }
+            }
+            guard let self, !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: rm ? 0.2 : 0.15)) { self.herLampFlare = true }
+            self.haptics.connect()
+            try? await Task.sleep(for: .milliseconds(300))
+            if Task.isCancelled { return }
+            withAnimation(.easeInOut(duration: rm ? 0.2 : 0.3)) { self.herLampFlare = false }
+            withAnimation(.easeInOut(duration: rm ? 0.2 : 0.8)) { self.caption = true }
+            try? await Task.sleep(for: .milliseconds(rm ? 200 : 800))
+            if Task.isCancelled { return }
+            self.haptics.success()
+            if self.settings.soundMode { self.sound.chord() }
+            self.finishAha()
+        }
+    }
+}
