@@ -447,6 +447,9 @@ final class GameModel {
     @ObservationIgnored private var nopes = 0
     @ObservationIgnored private let speech = AVSpeechSynthesizer()
     @ObservationIgnored private var dragFrom = 0.0
+    /// Issue #19: a finger trembling at 90° crosses it once; `uprightOffset` is how far the page is drawn from the angle the rules have.
+    @ObservationIgnored private var uprightSlack = UprightSlack(from: 0)
+    @ObservationIgnored private var uprightOffset = 0.0
     // 2-1's teaching moment (design-review-2 §2.4)
     @ObservationIgnored private var teachTask: Task<Void, Never>?
     @ObservationIgnored private var teachCount = 0
@@ -1576,7 +1579,7 @@ final class GameModel {
 
     /// Angles on screen and in VoiceOver are physical (plan.md §12.1): 180° flat, 90° standing, 0° shut.
     /// FoldCore and this model still count fold degrees internally (0 = flat); see README.
-    var shownAngle: Int { Int((180 - angle).rounded()) }
+    var shownAngle: Int { Int((180 - min(180, max(0, angle + rubber))).rounded()) }
     var hasTabBridge: Bool {
         let n = config.columnsPerPage
         return (0..<board.h).contains { board[n - 1, $0] == .tab && board[n, $0] == .tab }
@@ -1625,7 +1628,7 @@ final class GameModel {
         freezeCamera(); probeAngle = 0
         cancelIceRest()
         pushUndo()
-        dragging = true; dragFrom = angle
+        dragging = true; dragFrom = angle; uprightSlack = UprightSlack(from: angle); uprightOffset = 0
         hintFadeTask?.cancel()
         angleHint = true
     }
@@ -1635,13 +1638,17 @@ final class GameModel {
         guard dragging else { return }
         let clamped = min(180, max(0, raw))
         let excess = raw - clamped
-        rubber = excess == 0 ? 0 : (excess > 0 ? 1 : -1) * 10 * (1 - exp(-abs(excess) / 25))
-        let before = angle
-        if clamped != angle { setAngle(clamped) }
+        let before = angle + uprightOffset
+        // trembling at 90° rolls nothing: the rules are held at the upright, the page is drawn under the finger all the same
+        let held = uprightSlack.rules(clamped)
+        uprightOffset = clamped - held
+        rubber = excess == 0 ? uprightOffset : (excess > 0 ? 1 : -1) * 10 * (1 - exp(-abs(excess) / 25))
+        if held != angle { setAngle(held) } else if held != clamped { angleSamples.append((CACurrentMediaTime(), clamped)) }
+        let drawn = angle + uprightOffset
         // detents: a snap point under the finger clicks harder than the 15° ratchet; 180 is the slap itself
-        let crossed = detents.contains { p in p < 180 && ((before < p && angle >= p) || (before > p && angle <= p)) }
+        let crossed = detents.contains { p in p < 180 && ((before < p && drawn >= p) || (before > p && drawn <= p)) }
         if crossed { haptics.snap() }
-        else if Int(before / Self.step) != Int(angle / Self.step) { haptics.tick() }
+        else if Int(before / Self.step) != Int(drawn / Self.step) { haptics.tick() }
         if before < 179.5 && angle >= 179.5 { contact() }
     }
 
@@ -1659,6 +1666,11 @@ final class GameModel {
         hintFadeTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(1))
             withAnimation(.easeOut(duration: 0.6)) { self?.angleHint = false }
+        }
+        if uprightOffset != 0 {
+            // let go while held at the upright: a page that stays on this side of it must not cross on its way to rest either
+            uprightOffset = 0
+            if rules.standing(target) == rules.standing(angle) { withAnimation(settings.motionReduced ? nil : .easeOut(duration: 0.12)) { rubber = 0 } }
         }
         if target == angle && rubber == 0 { aimCamera(at: target); arrived(at: target); return }
         move(to: target, target >= 180 ? .closeSnap : .release)   // aims the camera from the moment of release
