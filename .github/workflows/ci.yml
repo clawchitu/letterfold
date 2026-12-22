@@ -1,0 +1,219 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run:
+        description: What to run (only this starts)
+        type: choice
+        options: [linux, core-macos, app, full-ui]
+
+permissions:
+  contents: read
+
+# A new push to a PR cancels that PR's older run; runs on main and by hand always finish.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
+
+# Required: lint and core, both on Linux. The other jobs need a Mac (app and full-ui an xcode-27 one, for the iOS 27
+# SDK). GitHub often has none free, and a booted simulator can overload the ones it has (actions/runner-images#15553),
+# so they inform and do not gate.
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: levels.json and string catalogs
+        run: python3 .github/scripts/lint_resources.py
+      - name: No TODO in any text
+        run: if [ -f tools/lint-strings.js ]; then node tools/lint-strings.js; else echo "tools/lint-strings.js is not on this branch"; fi
+
+  # On Linux, so that a merge does not wait for a Mac. The log names the tests left out (they need AVFoundation).
+  core:
+    runs-on: ubuntu-latest
+    container: swift:6.4.4-noble   # the Swift of Xcode 27.1 is 6.4
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: FoldCore unit tests
+        run: .github/scripts/core_tests.sh
+
+  # Does the pull request touch the music? Checked out is its merge commit, whose first parent is the base branch.
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      music: ${{ steps.diff.outputs.music }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - id: diff
+        run: |
+          files=$(git diff --name-only HEAD^1 HEAD)
+          music=false; if grep -E '^Packages/FoldCore/.*/Music' <<< "$files"; then music=true; fi
+          echo "music=$music" | tee -a "$GITHUB_OUTPUT"
+
+  # Only the music tests are extra here, so on a pull request it runs only when the music changes.
+  core-macos:
+    name: core on macOS (informational)
+    needs: changes
+    if: >-
+      !cancelled() && (github.event_name == 'push' || inputs.run == 'core-macos' || needs.changes.outputs.music == 'true')
+    runs-on: macos-26
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: FoldCore unit tests, audio included
+        run: .github/scripts/core_tests.sh
+
+  app:
+    name: app (informational)
+    if: github.event_name != 'workflow_dispatch' || inputs.run == 'app'
+    runs-on: xcode-27        # standard size, free for public repos; the -xlarge labels are billed
+    timeout-minutes: 45
+    continue-on-error: true  # "app result" below says what a red cross here means
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer   # the image's default moves with time
+    outputs:
+      project: ${{ steps.project.outcome }}
+      build: ${{ steps.build.outcome }}
+      smoke: ${{ steps.smoke.outputs.verdict }}   # none when no test ran or the step ran out of time
+    steps:
+      - uses: actions/checkout@v7
+      # Pinned: other XcodeGen versions write a different project file (2.49.1 already does).
+      - name: Install XcodeGen
+        env:
+          VERSION: 2.46.0
+          SHA256: 4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$VERSION/xcodegen.zip"
+          echo "$SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: The committed project matches project.yml
+        id: project
+        run: |
+          xcodegen generate
+          if [ -n "$(git status --porcelain -- Letterfold.xcodeproj App/Info.plist)" ]; then
+            git --no-pager diff -- Letterfold.xcodeproj App/Info.plist
+            echo "::error::Run 'xcodegen generate' (XcodeGen 2.46.0) and commit the result; do not edit the project by hand."
+            exit 1
+          fi
+      - name: Build (Debug, simulator)
+        id: build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Letterfold.xcodeproj -scheme Letterfold -configuration Debug \
+            -destination "$DESTINATION" -derivedDataPath build | xcbeautify --renderer github-actions
+      - name: UI smoke tests
+        id: smoke
+        timeout-minutes: 20      # a step limit, unlike the job's, still leaves the upload below to run
+        run: |
+          only=(); while read -r t; do only+=("-only-testing:LetterfoldUITests/$t"); done < .github/scripts/smoke_tests.txt
+          code=0
+          set -o pipefail
+          xcodebuild test-without-building -project Letterfold.xcodeproj -scheme Letterfold \
+            -destination "$DESTINATION" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/smoke.xcresult" \
+            -parallel-testing-enabled NO "${only[@]}" | xcbeautify --renderer github-actions || code=$?
+          summary=$(xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/smoke.xcresult")
+          passed=$(jq .passedTests <<< "$summary"); failed=$(jq .failedTests <<< "$summary")
+          echo "$passed of ${#only[@]} passed, $failed failed"
+          if [ "$((passed + failed))" = 0 ]; then echo "::error::No smoke test ran"; exit 1; fi      # no verdict
+          # xcodebuild passes over a name that matches no test, so a renamed test would drop out unnoticed
+          if [ "$failed" != 0 ] || { [ "$code" = 0 ] && [ "$passed" != "${#only[@]}" ]; }; then
+            echo "verdict=failure" >> "$GITHUB_OUTPUT"
+            echo "::error::A smoke test failed, or a name in smoke_tests.txt matches no test"
+            exit 1
+          fi
+          [ "$code" = 0 ] && echo "verdict=success" >> "$GITHUB_OUTPUT"
+          exit "$code"
+      - name: Upload the result bundle
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-xcresult
+          path: ${{ runner.temp }}/smoke.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Red only when the project check, the build or a smoke test failed. Anything short of a full run is no conclusion.
+  app-result:
+    name: app result
+    needs: app
+    if: always() && (github.event_name != 'workflow_dispatch' || inputs.run == 'app')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PROJECT: ${{ needs.app.outputs.project }}
+      BUILD: ${{ needs.app.outputs.build }}
+      SMOKE: ${{ needs.app.outputs.smoke }}
+    steps:
+      - run: |
+          echo "project: ${PROJECT:-not run}, build: ${BUILD:-not run}, smoke tests: ${SMOKE:-not run}" | tee -a "$GITHUB_STEP_SUMMARY"
+          case " $PROJECT $BUILD $SMOKE " in
+            *" failure "*) echo "::error::The app job ran and failed; see its log."; exit 1 ;;
+            " success success success ") echo "Everything passed." ;;
+            *) echo "::warning::No conclusion, check the log of the app job: no machine, no test ran, or the step ran out of time." ;;
+          esac
+
+  # Every UI test, started by hand. In parts, so that one lost runner does not cost the whole suite.
+  full-ui:
+    if: inputs.run == 'full-ui'
+    name: full-ui (${{ matrix.part }})
+    runs-on: xcode-27
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [playthrough, early, late, rest]   # rest = every class the other parts do not name
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+      playthrough: PlaythroughUITests PlanLevelUITests
+      early: >-
+        Chapter3UITests Chapter4UITests Chapter5UITests Chapter6UITests
+        Chapter7UITests Chapter8UITests Chapter9UITests Chapter10UITests
+      late: >-
+        Chapter11UITests Chapter12UITests Chapter13UITests Chapter14UITests Chapter15UITests Chapter16UITests
+        Chapter13GuideUITests Chapter14GuideUITests Chapter15GuideUITests Chapter16GuideUITests
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build (Debug, simulator)
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Letterfold.xcodeproj -scheme Letterfold -configuration Debug \
+            -destination "$DESTINATION" -derivedDataPath build | xcbeautify --renderer github-actions
+      - name: UI tests
+        timeout-minutes: 90
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -o pipefail
+          pick=()
+          if [ "$PART" = rest ]; then
+            for c in $playthrough $early $late; do pick+=("-skip-testing:LetterfoldUITests/$c"); done
+            pick+=(-only-testing:LetterfoldUITests)
+          else
+            for c in ${!PART}; do pick+=("-only-testing:LetterfoldUITests/$c"); done
+          fi
+          xcodebuild test-without-building -project Letterfold.xcodeproj -scheme Letterfold \
+            -destination "$DESTINATION" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/full-ui.xcresult" \
+            -parallel-testing-enabled NO "${pick[@]}" | xcbeautify --renderer github-actions
+      - name: Upload the result bundle
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: full-ui-xcresult-${{ matrix.part }}
+          path: ${{ runner.temp }}/full-ui.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
