@@ -26,6 +26,11 @@ final class HerUITests: XCTestCase {
         XCTFail("\(key): \(f.probe(key)), not \(want)", line: line)
     }
 
+    func shot(_ name: String) {
+        guard let dir = ProcessInfo.processInfo.environment["LF_SHOTS"] else { return }
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
+    }
+
     func testSheAnswersAndIsHeard() {
         launch("........|.S.....G|........")
         wait("said", "她在第2行第8列")
@@ -58,15 +63,66 @@ final class HerUITests: XCTestCase {
         f.drag(0.30, 0.86)
         wait("said", "石头压住了她"); wait("her", "0,3", exact: true); wait("me", "4,0", exact: true)
         XCTAssertEqual(f.probe("said").components(separatedBy: "石头压住了她").count, 2, f.probe("said"))
+        XCTAssertEqual(f.phys(), 180, "the level starts again, laid flat")
         app.buttons["undo"].tap()
         wait("said", "已撤销"); XCTAssertEqual(f.phys(), 180)
         // yours: under the stone facing (0, 0)
         launch(".S.....x|........|G.......")
         f.tile(0, 0).tap(); wait("her", "1,2", exact: true)
         f.drag(0.30, 0.86)
-        wait("said", "压住了你"); wait("her", "0,2", exact: true); wait("me", "1,0", exact: true)
+        wait("said", "压住了你"); wait("her", "0,2", exact: true); wait("me", "1,0", exact: true); XCTAssertEqual(f.phys(), 180)
         app.buttons["undo"].tap()
         wait("me", "0,0", exact: true); wait("her", "1,2", exact: true)
+    }
+
+    /// One tap is one caption, however often she waits on the way; the third time her pose has to do.
+    func testAWaitIsCaptionedOncePerTap() {
+        launch("........|...S...G|........")
+        for k in 0..<3 {
+            f.tile(0, 1).tap(); wait("me", "0,1", exact: true)
+            wait("said", "她等了3次")
+            if k < 2 { wait("toast", "她等着：到书边了", exact: true) } else { XCTAssertEqual(f.probe("toast"), "") }
+            app.buttons["undo"].tap(); wait("me", "3,1", exact: true); wait("toast", "", exact: true, 8)
+        }
+    }
+
+    /// Either death is on screen for a while with its reason, before the level lies flat again. What is tapped meanwhile is done then; undo
+    /// and restart do not wait. The same with Reduce Motion. (-hingeSlow makes the while longer.)
+    func testADeathIsSeenAndNoTapIsLost() {
+        for extra in [[], ["-reduceMotion", "YES"]] {
+            launch(".S.....x|........|G.......", ["-hingeSlow", "4"] + extra)
+            func die() {
+                f.tile(0, 0).tap(); wait("me", "0,0", exact: true); wait("her", "1,2", exact: true)
+                app.buttons["fold.close"].tap()
+                wait("loss", "1", exact: true, 8)
+                XCTAssertEqual(f.probe("angle"), "0"); XCTAssertEqual(f.probe("me"), "0,0", "where you were"); XCTAssertEqual(f.probe("her"), "1,2")
+                XCTAssertTrue(f.probe("toast").contains("压住了你"), f.probe("toast"))
+            }
+            die()
+            Thread.sleep(forTimeInterval: 0.6)   // the stone is down
+            shot("death-yours\(extra.isEmpty ? "" : "-rm")")
+            f.tile(0, 0).tap()   // the shut stack's square; on the open page it is one step from the start
+            wait("loss", "0", exact: true, 8); wait("angle", "180", exact: true)
+            wait("me", "0,0", exact: true); wait("her", "1,2", exact: true)
+            XCTAssertTrue(f.probe("toast").contains("压住了你"), f.probe("toast"))
+            app.buttons["restart"].tap(); wait("me", "1,0", exact: true)
+
+            die()
+            app.buttons["undo"].tap()
+            wait("loss", "0", exact: true, 2); wait("angle", "180", exact: true); wait("me", "0,0", exact: true); wait("said", "已撤销")
+            app.buttons["restart"].tap(); wait("me", "1,0", exact: true)
+
+            die()
+            app.buttons["restart"].tap()
+            wait("loss", "0", exact: true, 2); wait("angle", "180", exact: true); wait("me", "1,0", exact: true); wait("her", "0,2", exact: true)
+            wait("said", "已重新开始")
+
+            // a finger put down meanwhile, and still moving when the page lies flat, has the page then
+            die()
+            f.point(0.30).press(forDuration: 0.02, thenDragTo: f.point(0.80), withVelocity: 60, thenHoldForDuration: 0.2)
+            XCTAssertEqual(f.probe("loss"), "0"); XCTAssertNotEqual(f.probe("angle"), "180"); wait("me", "1,0", exact: true)
+            app.terminate()
+        }
     }
 
     /// The page is still closing when a finger brushes it: it goes on to shut. A real drag that cuts the turn short stays where it is

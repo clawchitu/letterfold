@@ -97,6 +97,9 @@ struct BookView: View {
         /// Screen points per degree past `high`: the finger's gain is capped there (0.1 (7))
         var rate = 1.0
         var edge0: Double?
+        /// Put down while a death was on screen: takes the page once it lies flat, from there (`shift`: how far the finger had moved).
+        var early: ((CGPoint) -> Void)?
+        var shift = CGPoint.zero
     }
 
     var body: some View {
@@ -164,7 +167,7 @@ struct BookView: View {
                 // UI tests: the shadow lock, the camera's pose and the finale's seal (design-review-ch4 §4.3–4.5)
                 Color.clear.frame(width: 2, height: 2)
                     .accessibilityElement().accessibilityIdentifier("probe.state")
-                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.herCell.map { ";her=\($0.c),\($0.r)" } ?? "");stuck=\(model.stuck ? 1 : 0);glued=\(model.gluePulls.count);face=\(model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");toast=\(model.toast ?? "");flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count)")
+                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.her.map { ";her=\($0.c),\($0.r)" } ?? "");stuck=\(model.stuck ? 1 : 0);loss=\(model.loss == nil ? 0 : 1);glued=\(model.gluePulls.count);face=\(model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");toast=\(model.toast ?? "");flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count)")
             }
         }
         .environment(\.goalIsFigure, model.goalIsFigure)
@@ -189,7 +192,7 @@ struct BookView: View {
                 AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace)
             }
             // vol. 5: she is where she stands now, not where she began
-            if let h = model.herCell.map({ model.posture == .closed ? Cell(model.rules.proj($0.c), $0.r) : $0 }) {
+            if let h = model.her.map({ model.posture == .closed ? Cell(model.rules.proj($0.c), $0.r) : $0 }) {
                 AccessibilityRotorEntry(Text(model.label(h.c, h.r)), id: h, in: rotorSpace)
             }
         }
@@ -218,6 +221,8 @@ struct BookView: View {
         pan = PanState()
         pan.scroll0 = scrollY
         guard model.canDrag else { return }
+        // vol. 5, a death still on screen: the finger takes hold where it is then, once the page lies flat
+        if model.loss != nil { pan.early = { t in panBegan(CGPoint(x: loc.x + t.x, y: loc.y + t.y), down, geo: geo, origin: origin); pan.shift = t }; return }
         let rel = model.angle
         // the grabbed point's distance from the crease (at least a third of the page, so a grab near the crease is not twitchy)
         let local = CGPoint(x: loc.x - origin.x, y: loc.y - origin.y)
@@ -330,7 +335,9 @@ struct BookView: View {
             if overflow > 0 && abs(t.y) > abs(t.x) { scrollY = min(0, max(-overflow, pan.scroll0 + t.y)) }
             return
         }
+        if let take = pan.early, model.loss == nil { take(t) }
         guard pan.active else { return }
+        let t = CGPoint(x: t.x - pan.shift.x, y: t.y - pan.shift.y)
         if geo.horizontal {
             model.dragChanged(cameraRaw(Double(t.y), geo: geo))
             if let e0 = pan.edge0 {
@@ -872,6 +879,18 @@ struct FigureProbe: ViewModifier {
     }
 }
 
+/// Vol. 5's deaths: flattened under the stone, or sinking out of sight.
+struct LostFigure: ViewModifier {
+    let loss: GameModel.Loss?
+    let shown: Double
+    func body(content: Content) -> some View {
+        let t = loss == nil ? 0 : shown, crushed = loss?.crushed == true
+        content
+            .scaleEffect(x: crushed ? 1 + 0.5 * t : 1 - 0.3 * t, y: crushed ? 1 - 0.86 * t : 1 - 0.3 * t, anchor: .bottom)
+            .opacity(crushed ? 1 : 1 - 0.85 * t)
+    }
+}
+
 struct PuppetLayer: View {
     let model: GameModel
     let geo: BookGeometry
@@ -896,7 +915,8 @@ struct PuppetLayer: View {
         }
         .frame(width: geo.tile * 0.62, height: geo.tile * 0.84)
         // crushed: flattened under the stone in 260 ms, feet on the paper (design-review-ch3 §2)
-        .scaleEffect(x: 1 + 0.5 * model.yourSquash, y: 1 - 0.86 * model.yourSquash, anchor: .bottom)
+        .scaleEffect(x: 1 + 0.5 * model.squash, y: 1 - 0.86 * model.squash, anchor: .bottom)
+        .modifier(LostFigure(loss: model.loss?.yours == true ? model.loss : nil, shown: model.lossShown))
         // in her square (4-6) the two stand side by side: his cane and her bun both show (design-ch4 §4)
         .position(x: at.x - model.meetShift(model.figureCell, geo.tile), y: at.y - geo.tile * 0.12)
         // ch. 10: carried, she rides the crane's hop (design-review-ch10-art §3.4)
@@ -998,7 +1018,7 @@ private struct FixedPage: View {
                     } else {
                         ThreadLayer(model: model, pieces: threadPieces(model, geo, page: .fixed),
                                     end: model.trail.last.flatMap { s.page(of: $0.c) == .fixed ? geo.center($0) : nil })
-                        if let h = model.herCell, s.page(of: h.c) == .fixed { HerLayer(model: model, geo: geo, at: geo.center(h)) }
+                        if let h = model.her, s.page(of: h.c) == .fixed { HerLayer(model: model, geo: geo, at: geo.center(h)) }
                         if !model.puppetOnRamp && s.page(of: me.c) == .fixed { PuppetLayer(model: model, geo: geo, at: geo.center(me)) }
                     }
                     if !hc { Veil(color: model.paper.color) }
@@ -1024,7 +1044,7 @@ private struct FixedPage: View {
             ThreadLayer(model: model, pieces: threadPieces(model, geo, page: .fixed),
                         end: model.trail.last.flatMap { s.page(of: $0.c) == .fixed ? geo.center($0) : nil })
                 .opacity(covered ? 0 : 1)
-            if !covered, let h = model.herCell, s.page(of: h.c) == .fixed { HerLayer(model: model, geo: geo, at: geo.center(h)) }
+            if !covered, let h = model.her, s.page(of: h.c) == .fixed { HerLayer(model: model, geo: geo, at: geo.center(h)) }
             if !covered && !model.puppetOnRamp && s.page(of: me.c) == .fixed { PuppetLayer(model: model, geo: geo, at: geo.center(me)) }
             }
             // the folding page's shadow: a soft band from the crease that grows as it closes over this page
@@ -1076,7 +1096,7 @@ private struct FrontFace: View {
             ThreadLayer(model: model, pieces: threadPieces(model, geo, page: .folding),
                         end: model.trail.last.flatMap { s.page(of: $0.c) == .folding ? geo.center($0) : nil })
             // ch. 9: she is drawn over the upright balls instead (CameraBook, design-review-vol3-art §3.4: balls, then her)
-            if !looseUpright, let h = model.herCell, s.page(of: h.c) == .folding { HerLayer(model: model, geo: geo, at: geo.center(h)) }
+            if !looseUpright, let h = model.her, s.page(of: h.c) == .folding { HerLayer(model: model, geo: geo, at: geo.center(h)) }
             if !model.puppetOnRamp && !looseUpright && s.page(of: model.figureCell.c) == .folding { PuppetLayer(model: model, geo: geo, at: geo.center(model.figureCell)) }
             if model.finaleSeal && model.finaleGlyph != "成", let g = model.goal, s.page(of: g.c) == .folding {
                 GoalSeal(model: model).position(geo.center(g)).offset(model.goalSealOffset(tile: geo.tile))
@@ -1185,7 +1205,7 @@ private struct BackFace: View {
                     GuideRoute(model: model, pieces: stackPieces(model, geo, cells: model.guideRoute), end: model.guideRoute.last.map(geo.stackCenter))
                 }
                 ThreadLayer(model: model, pieces: stackPieces(model, geo), end: model.trail.last.map(geo.stackCenter))
-                if let h = model.herCell { HerLayer(model: model, geo: geo, at: geo.stackCenter(h)) }
+                if let h = model.her { HerLayer(model: model, geo: geo, at: geo.stackCenter(h)) }
                 PuppetLayer(model: model, geo: geo, at: geo.stackCenter(model.figureCell))
                 if model.finaleSeal && model.finaleGlyph != "成", let g = model.goal {
                     GoalSeal(model: model).position(geo.stackCenter(g)).offset(model.goalSealOffset(tile: geo.tile))
@@ -1536,7 +1556,7 @@ extension GameModel {
     /// cane and her bun both show: she to the right, he to the left. Elsewhere 0.
     func meetShift(_ c: Cell, _ tile: Double) -> Double {
         let g: Cell, me = figureCell, shift: Double
-        if level.isReply, let her = herCell { (g, shift) = (her, 0.25) }      // vol. 5: a quarter each (docs/plan-1.2.md §5)
+        if level.isReply, let her = her { (g, shift) = (her, 0.25) }      // vol. 5: a quarter each (docs/plan-1.2.md §5)
         else if goalIsFigure, let goal { (g, shift) = (goal, 0.17) } else { return 0 }
         let together = posture == .closed ? Cell(rules.proj(me.c), me.r) == Cell(rules.proj(g.c), g.r) : me == g
         let here = posture == .closed ? Cell(rules.proj(c.c), c.r) == Cell(rules.proj(g.c), g.r) : c == g
@@ -1634,7 +1654,7 @@ private struct CameraBook: View {
                 LooseBallsLayer(model: model, tile: geo.tile, scale: cam.k) { c in cam.project(center3D(c, fold: fold, W: W, H: H)) }
                     .frame(width: geo.bookSize.width, height: geo.bookSize.height, alignment: .topLeading)
                 // §3.4: the figure over the balls (FrontFace leaves her out under looseUpright), on the page's projection
-                let you = !model.puppetOnRamp && geo.spread.page(of: model.figureCell.c) == .folding, her = model.herCell.flatMap { geo.spread.page(of: $0.c) == .folding ? $0 : nil }
+                let you = !model.puppetOnRamp && geo.spread.page(of: model.figureCell.c) == .folding, her = model.her.flatMap { geo.spread.page(of: $0.c) == .folding ? $0 : nil }
                 if you || her != nil {
                     ZStack(alignment: .topLeading) {
                         if let her { HerLayer(model: model, geo: geo, at: geo.center(her)) }
@@ -1673,7 +1693,7 @@ private struct CameraBook: View {
                 LiftedSquares(model: model, geo: geo)
                     .projectionEffect(cam.transform(o: edge0, eu: ex, ev: fold)).offset(y: model.press * 2)
             }
-            if showBack && th < 160 && !model.liftedPageLive, let h = model.herCell, geo.spread.page(of: h.c) == .folding {
+            if showBack && th < 160 && !model.liftedPageLive, let h = model.her, geo.spread.page(of: h.c) == .folding {
                 let p = cam.project(center3D(h, fold: fold, W: W, H: H))
                 HerFigure(model: model, tile: geo.tile * cam.k, rim: true)
                     .position(x: p.x + model.meetShift(h, geo.tile) * cam.k, y: p.y - geo.tile * 0.40 * cam.k)
@@ -1685,6 +1705,7 @@ private struct CameraBook: View {
                 let p = cam.project(center3D(model.figureCell, fold: fold, W: W, H: H))
                 Puppet(frame: 0, facingLeft: false, rim: true)
                     .frame(width: geo.tile * 0.62 * cam.k, height: geo.tile * 0.84 * cam.k)
+                    .modifier(LostFigure(loss: model.loss?.yours == true ? model.loss : nil, shown: model.lossShown))
                     .position(x: p.x - (model.level.isReply ? model.meetShift(model.figureCell, geo.tile) * cam.k : 0), y: p.y - geo.tile * 0.40 * cam.k)
                     .allowsHitTesting(false)
                     .modifier(FigureProbe())
