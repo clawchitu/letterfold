@@ -2551,7 +2551,7 @@ final class GameModel {
         pending = Pending(hadShade: !shade.isEmpty)
         if a == saidAngle && hers.isEmpty && walked.isEmpty && !p.mode && !p.connected && !p.shade && !p.lit && !p.dead && p.stamps.isEmpty && p.fell.isEmpty && p.carryFrom == nil && p.gate == nil && p.ice == nil { return }
         saidAngle = a
-        var parts: [String] = []
+        var parts = walked
         switch posture {
         case .closed: parts.append(L10n.t("book.closed"))
         case .standing where leansNotStands:
