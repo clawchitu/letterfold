@@ -99,6 +99,7 @@ final class HerUITests: XCTestCase {
                 XCTAssertTrue(f.probe("toast").contains("压住了你"), f.probe("toast"))
             }
             die()
+            Thread.sleep(forTimeInterval: 0.6)   // the stone is down
             shot("death-yours\(extra.isEmpty ? "" : "-rm")")
             f.tile(0, 0).tap()   // the shut stack's square; on the open page it is one step from the start
             wait("loss", "0", exact: true, 8); wait("angle", "180", exact: true)
