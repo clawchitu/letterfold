@@ -47,7 +47,7 @@ final class Chapter19Tests: XCTestCase {
     func testACrushDoesNotSeal() throws {
         let g = try FoldGame(level: Level(id: "t", map: ["--G.-x.-", ".s-.x.x-", "--x-..Sx", ".----..-"], reply: true))
         let ev = g.setAngle(180)
-        XCTAssertTrue(ev.contains(.herFell(.stone))); XCTAssertEqual(ev.filter { $0 == .laidFlat }.count, 1)
+        XCTAssertTrue(ev.herDeath == .stone); XCTAssertEqual(ev.filter { $0 == .laidFlat }.count, 1)
         XCTAssertFalse(ev.contains { if case .stamped = $0 { return true }; return false })
         XCTAssertEqual(g.board[1, 1], .wax); XCTAssertEqual(g.angle, 0)
         for n in [Cell(6, 3), Cell(6, 2)] { g.step(to: n) }
@@ -67,7 +67,7 @@ final class Chapter19Tests: XCTestCase {
         let you = try sealed(map, you: Cell(2, 0), her: Cell(7, 1))
         XCTAssertFalse(you.setAngle(180).contains(.fell(crushed: true))); XCTAssertEqual(you.char, Cell(2, 0))
         let hers = try sealed(map, you: Cell(0, 1), her: Cell(2, 0))
-        XCTAssertFalse(hers.setAngle(180).contains(.herFell(.stone))); XCTAssertEqual(hers.her, Cell(2, 0))
+        XCTAssertFalse(hers.setAngle(180).herDeath == .stone); XCTAssertEqual(hers.her, Cell(2, 0))
     }
 
     func testSealedStoneCastsNoShadow() throws {

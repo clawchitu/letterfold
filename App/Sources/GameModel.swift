@@ -1971,17 +1971,18 @@ final class GameModel {
 
     /// No walking in the third page's view while it lies folded, nor off the left page lying aside (main.js onTap).
     var flapWalkBlock: String? {
-        guard onFlap else { return nil }
-        if posture == .closed { return "tri.walkFolded" }
-        if char.c < 0 { return "tri.aside" }
-        return nil
+        switch game.walkBlock {
+        case .folded: "tri.walkFolded"
+        case .aside: "tri.aside"
+        case nil: nil
+        }
     }
 
     /// What the third page says when it will not fold down (vol. 5 ch. 20: onto her either).
     private static func flapKey(_ why: Rules.FlapBlock?) -> String {
         switch why {
         case .cover: "tri.covered"
-        case .her: "no.flapHer"
+        case .herStone, .herCover: "no.flapHer"
         case .stone, nil: "tri.blocked"
         }
     }

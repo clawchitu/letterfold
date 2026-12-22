@@ -19,7 +19,7 @@ final class Chapter20Tests: XCTestCase {
         g.switchCrease()
         XCTAssertEqual(g.her, Cell(6, 1), "read again in the third page's view")
         let ev = g.setAngle(180)
-        XCTAssertEqual(ev.filter { $0 == .flapRefused(.her) }.count, 1)
+        XCTAssertEqual(ev.filter { $0 == .flapRefused(.herStone) }.count, 1)
         XCTAssertEqual(g.angle, 150); XCTAssertEqual(g.her, Cell(6, 1)); XCTAssertFalse(g.closedOnce)
         XCTAssertEqual(g.creaseBlock, .flapFirst)
         g.setAngle(0); g.switchCrease()
@@ -36,10 +36,10 @@ final class Chapter20Tests: XCTestCase {
         let paper = try FoldGame(level: level("S.....G.....", "............"))
         paper.switchCrease()
         XCTAssertEqual(paper.her, Cell(2, 0))
-        XCTAssertTrue(paper.setAngle(180).contains(.flapRefused(.her)))
+        XCTAssertTrue(paper.setAngle(180).contains(.flapRefused(.herCover)))
         let hole = try FoldGame(level: level("S.....G..-..", "............"))
         hole.switchCrease()
-        XCTAssertFalse(hole.setAngle(180).contains(.flapRefused(.her)))
+        XCTAssertFalse(hole.setAngle(180).contains(.flapRefused(.herCover)))
         hole.switchCrease()
         XCTAssertEqual(hole.board.face, 3); XCTAssertEqual(hole.her, Cell(6, 0))
     }
@@ -51,9 +51,21 @@ final class Chapter20Tests: XCTestCase {
         XCTAssertEqual(rules.flapRefusal(b, Cell(6, 1)), .stone); XCTAssertEqual(rules.flapBlock(b, Cell(7, 1)), nil)
         b.her = Cell(6, 0)
         XCTAssertEqual(rules.flapRefusal(b, Cell(6, 1)), .stone)
-        XCTAssertEqual(rules.flapRefusal(b, Cell(7, 1)), .her)
+        XCTAssertEqual(rules.flapRefusal(b, Cell(7, 1)), .herStone)
         b.her = Cell(-1, 0)
         XCTAssertNil(rules.flapRefusal(b, Cell(7, 1)), "on the left page she is out of its way")
+    }
+
+    /// Nobody walks on the third page while it lies folded in its own view (review of #24): from there she could be met without the book shut.
+    func testNobodyWalksInTheFoldedView() throws {
+        let g = try FoldGame(level: level("s...xx.-.G..", "---S..---...", "------------"))
+        g.switchCrease()
+        XCTAssertEqual(g.walkBlock, .aside); XCTAssertEqual(g.neighbours, [])
+        g.setAngle(180)
+        XCTAssertEqual(g.walkBlock, .folded); XCTAssertEqual(g.neighbours, []); XCTAssertNil(g.path(to: Cell(0, 1)))
+        for c in [Cell(0, 1), Cell(1, 1), Cell(5, 1), Cell(5, 0), Cell(4, 0)] { XCTAssertEqual(g.step(to: c), [.blocked]) }
+        XCTAssertFalse(g.won)
+        g.switchCrease(); XCTAssertNil(g.walkBlock); XCTAssertFalse(g.neighbours.isEmpty)
     }
 
     /// Pressed down, the leaf carries her: she is read on it at once, and the other crease finds her on the same paper. An undo puts her back.
@@ -91,7 +103,7 @@ final class Chapter20Tests: XCTestCase {
         let lv = level("s...xx.-.G..", "---S..---...", "------------")
         let g = try FoldGame(level: lv)
         let ev = g.setAngle(180)
-        XCTAssertTrue(ev.contains(.herFell(.off))); XCTAssertEqual(ev.last, .laidFlat)
+        XCTAssertTrue(ev.herDeath == .off); XCTAssertEqual(ev.last, .laidFlat)
         XCTAssertFalse(ev.contains(.won))
         XCTAssertEqual(g.angle, 0); XCTAssertEqual(g.char, Cell(3, 1)); XCTAssertEqual(g.her, Cell(9, 0)); XCTAssertEqual(g.board.face, 0)
         // the only shut this letter takes comes after the third page is in

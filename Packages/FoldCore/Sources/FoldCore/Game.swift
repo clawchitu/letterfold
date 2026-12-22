@@ -71,7 +71,8 @@ public enum GameEvent: Sendable, Equatable {
     case herCarried(to: Cell)
     /// She fell, was crushed or drowned: the level starts again, as after your own `.fell` on a level with her (`.laidFlat` follows). A death
     /// is one of the two events, never both: yours is judged first. It ends the move, so a gesture sends at most one.
-    case herFell(Rules.HerCause)
+    /// `at`: the square she stood on, in the view of that moment; the board is already the new one when you hear of it.
+    case herFell(Rules.HerCause, at: Cell)
 }
 
 /// A level being played: the stateful half of main.js (angle, riding shadows, stamping, undo).
@@ -141,7 +142,12 @@ public final class FoldGame {
     }
 
     public var config: FoldConfig { rules.config }
-    public var neighbours: [Cell] { rules.neighbours(board, char, posture, shade) }
+    public var neighbours: [Cell] { walkBlock == nil ? rules.neighbours(board, char, posture, shade) : [] }
+    /// Why nobody walks in the third page's own view (ch. 12; fold-proto engine.js walkBlock): `folded` it lies on the right page, `aside`
+    /// you are on the left page, which lies outside this view.
+    public enum WalkBlock: String, Sendable { case folded, aside }
+    /// Read it before `neighbours`, `path` and the steps: where it says something they offer nothing.
+    public var walkBlock: WalkBlock? { !onFlap ? nil : posture == .closed ? .folded : char.c < 0 ? .aside : nil }
     public var reachable: Set<Cell> { rules.reachable(board, from: char, posture, shade) }
     /// Where she is on a level where she answers your steps (vol. 5), else nil.
     public var her: Cell? { board.her }
@@ -153,10 +159,10 @@ public final class FoldGame {
     public var face: Int { board.face }
     /// Why 「翻」 is refused right now, or nil when the book can be turned over.
     public var flipBlock: Rules.FlipBlock? { rules.flipBlock(board, char, angle) }
-    public func path(to target: Cell, exact: Bool = false) -> [Cell]? { rules.findPath(board, from: char, to: target, posture, shade, exact: exact) }
+    public func path(to target: Cell, exact: Bool = false) -> [Cell]? { walkBlock == nil ? rules.findPath(board, from: char, to: target, posture, shade, exact: exact) : nil }
     /// The goal can be walked to from here, now (without moving the hinge). Never while the third page lies folded in its own view:
     /// nobody walks there, and lying over the letter is not being with her (`Rules.isWin`).
-    public var goalInReach: Bool { onFlap && posture == .closed ? false : goal.map { path(to: $0) != nil } ?? false }
+    public var goalInReach: Bool { goal.map { path(to: $0) != nil } ?? false }
 
     // MARK: hinge
 
@@ -220,7 +226,7 @@ public final class FoldGame {
                 if let to = rules.hinged(board, her, &herRideSrc, wasShut: wasShut, before: previous, now: shade, a) {
                     if to.c != her.c { board.her = to; events.append(.herSlid(to: to)); slid = true }
                 } else {
-                    events.append(.herFell(rules.crushCause(board, her, a).flatMap { Rules.HerCause(rawValue: $0.rawValue) } ?? .fell))
+                    events.append(.herFell(rules.crushCause(board, her, a).flatMap { Rules.HerCause(rawValue: $0.rawValue) } ?? .fell, at: her))
                     dead = true
                 }
             }
@@ -372,8 +378,8 @@ public final class FoldGame {
                 events.append(.drowned)
                 events.append(.fell(crushed: false))
                 sendHome(&events)
-            } else if onWater(board.her) {
-                events.append(.herFell(.melt))
+            } else if let her = board.her, onWater(her) {
+                events.append(.herFell(.melt, at: her))
                 sendHome(&events)
             }
             if startedOver { return events }
@@ -394,7 +400,7 @@ public final class FoldGame {
     // MARK: the second crease (vol. 3 ch. 12 「三折」, main.js switchCrease)
 
     /// Why the other crease cannot be taken now: `bookFirst` (the book is not flat), `flapFirst` (the third page is
-    /// neither flat nor folded all the way), or the third page's own refusal (`stone` / `cover` / `her`, it would not lie folded).
+    /// neither flat nor folded all the way), or the third page's own refusal (`stone` / `cover`, or hers, it would not lie folded).
     public enum CreaseBlock: Equatable, Sendable { case notTrifold, bookFirst, flapFirst, flap(Rules.FlapBlock?) }
     public var creaseBlock: CreaseBlock? {
         guard board.trifold else { return .notTrifold }
@@ -405,7 +411,7 @@ public final class FoldGame {
         // (Codex review 26; main.js asks flapBlock either way — port upstream)
         let why = folded ? rules.flapRefusal(board, char) : nil
         if rules.flapOut(board, char, folded: folded) == nil || why != nil { return .flap(why) }
-        if let her = board.her, rules.flapOut(board, her, folded: folded) == nil { return .flap(.her) }
+        if let her = board.her, rules.flapOut(board, her, folded: folded) == nil { return .flap(.herStone) }
         return nil
     }
     /// Which crease the hinge in view turns: true = the third page's own (face 2).
@@ -459,11 +465,11 @@ public final class FoldGame {
         guard !won, flipBlock == nil else { return [.blocked] }
         let before = reachable, goalBefore = goalInReach
         var turned = board; turned.face ^= 1
-        let hers = board.her.flatMap { rules.crushCause(turned, $0, config.foldMin) }   // judged with you, before the press
+        let hers = board.her.flatMap { her in rules.crushCause(turned, her, config.foldMin).map { GameEvent.herFell($0 == .glue ? .glue : .stone, at: her) } }   // judged with you, before the press
         let (stamps, crush) = rules.flip(&board, char)
         var events: [GameEvent] = [.flipped(face: board.face)]
         if crush != nil || hers != nil {
-            events.append(crush.map { .flipCrushed($0) } ?? .herFell(hers == .glue ? .glue : .stone))
+            events.append(crush.map { .flipCrushed($0) } ?? hers!)
             if level.isReply { sendHome(&events); return events }
             board = try! Board(level: level, columnsPerPage: config.columnsPerPage)
             char = board.start; trail = [board.start]; lastCloseStep = 0; closedOnce = false; stuck = false
@@ -491,7 +497,7 @@ public final class FoldGame {
     @discardableResult
     public func step(to n: Cell) -> [GameEvent] {
         guard !won, neighbours.contains(n) else {
-            if !won, let hers = rules.together(board, char, n, posture, shade) { return [.refusedTogether(yours: n, hers: hers)] }
+            if !won, walkBlock == nil, let hers = rules.together(board, char, n, posture, shade) { return [.refusedTogether(yours: n, hers: hers)] }
             return [.blocked]
         }
         let answer = rules.echo(board, from: char, to: n, posture, shade)

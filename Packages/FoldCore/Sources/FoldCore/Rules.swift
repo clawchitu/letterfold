@@ -657,11 +657,15 @@ public struct Rules: Sendable {
     /// `.stone` you stand on the lifted third page over a right-page stone (glue under your feet is not a block);
     /// `.cover` you stand on the flat right page and the third page's square coming down over you is paper — it would lie
     /// on you (a hole comes down around you; a stone crushes you, as every press does).
-    /// `.her` (vol. 5 ch. 20): either of the two, on her square. The third page never folds down onto her.
-    public enum FlapBlock: String, Sendable { case stone, cover, her }
+    /// `.herStone`, `.herCover` (vol. 5 ch. 20): the same two for her. The third page never folds down onto her.
+    public enum FlapBlock: String, Sendable {
+        case stone, cover, herStone, herCover
+        /// It is her that it would come down on.
+        public var isHers: Bool { self == .herStone || self == .herCover }
+    }
     /// The refusal for the two of you, yours first.
     public func flapRefusal(_ b: Board, _ char: Cell) -> FlapBlock? {
-        flapBlock(b, char) ?? b.her.flatMap { flapBlock(b, $0) == nil ? nil : .her }
+        flapBlock(b, char) ?? b.her.flatMap { flapBlock(b, $0) }.map { $0 == .cover ? .herCover : .herStone }
     }
     /// The same for one figure on its own (`.stone` or `.cover`).
     public func flapBlock(_ b: Board, _ fig: Cell) -> FlapBlock? {
