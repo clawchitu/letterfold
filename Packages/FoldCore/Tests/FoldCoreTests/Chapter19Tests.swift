@@ -151,6 +151,10 @@ final class Chapter19Tests: XCTestCase {
         let g = try sealed(["S..s....", "......G."], you: Cell(1, 0), her: Cell(6, 0))
         XCTAssertEqual(g.walk(to: Cell(3, 0)), [.stepped(to: Cell(2, 0)), .herStepped(to: Cell(5, 0)), .refusedTogether(yours: Cell(3, 0), hers: Cell(4, 0))])
         XCTAssertEqual(g.char, Cell(2, 0))
+        // the wax on the way, not at its end: the rest of the way is not tried
+        let on = try sealed(["S..s....", "---.--G."], you: Cell(1, 0), her: Cell(6, 0))
+        XCTAssertEqual(on.walk(to: Cell(3, 1))?.last, .refusedTogether(yours: Cell(3, 0), hers: Cell(4, 0)))
+        XCTAssertEqual(on.char, Cell(2, 0))
     }
 
     /// No way there at all this beat: the wax is the reason named, before the walls that are just as near.
@@ -158,6 +162,19 @@ final class Chapter19Tests: XCTestCase {
         let g = try sealed(["xx-x....", "S..s...."], you: Cell(2, 1), her: Cell(5, 1))
         XCTAssertNil(g.path(to: Cell(3, 1)))
         XCTAssertEqual(rules.pathBlock(g.board, from: g.char, to: Cell(3, 1), .open, [:]), Rules.Blocker(.together, 3, 1))
+        // a stone just as near the square asked for
+        let tie = try sealed(["..x.....", "S..s..G."], you: Cell(2, 1), her: Cell(5, 1))
+        XCTAssertEqual(rules.pathBlock(tie.board, from: tie.char, to: Cell(3, 0), .open, [:])?.why, .together)
+    }
+
+    /// The wax refuses your steps, not hers. The shadow on the gap (3, 2) is beside you, but the wax would take you both, so you do not
+    /// reach it from here; she does, over the wax of the top row, and for her the angle is held.
+    func testTheLockForHerIsNotRefused() throws {
+        let g = try sealed(["S..s....", "...x....", "...-sGx."], you: Cell(0, 0), her: Cell(5, 2)), b = g.board, a = 100.0
+        let sh = rules.shadows(b, a)
+        XCTAssertEqual(rules.gapShadows(b, a), [Cell(3, 2)])
+        XCTAssertFalse(rules.reachable(b, from: g.char, .standing, sh).contains(Cell(3, 2)))
+        XCTAssertEqual(rules.lockCells(b, from: g.char, a), [Cell(3, 2)])
     }
 
     // MARK: meeting
