@@ -519,6 +519,7 @@ struct SlipIcon: View {
                 ZStack { PathTile(size: size * 0.92); IceGlaze(size: size * 0.92, seed: 3); LooseBall(size: size * 0.92, hc: hc) }
             case .mirror: MirrorStone(size: size * 1.4)   // ch. 15: the silvered stone, its bright diagonal
             case .thaw: ZStack { WaterWash(size: size * 0.92, seed: 3); ThawShimmer(size: size * 0.92, seed: 3) }   // ch. 16: water that stays
+            case .reply: ReplyGlyph(size: size, hc: hc)   // ch. 17: you and her, either side of the crease
             }
         }
         .frame(width: size, height: size)
@@ -576,6 +577,7 @@ nonisolated struct SlipGlyph: Shape {
         case .crane: p.addPath(CraneOutline().path(in: r))
         case .fro: p.addPath(FroOutline().path(in: r))
         case .trifold: p.addPath(TrifoldOutline().path(in: r))
+        case .reply: p.addPath(ReplyOutline().path(in: r))   // ch. 17
         case .slide:   // ch. 14: a ball on a square, three speed lines behind it
             p.addRect(r.insetBy(dx: r.width * 0.1, dy: r.height * 0.1))
             p.addEllipse(in: CGRect(x: r.minX + r.width * 0.2, y: r.minY + r.height * 0.3, width: r.width * 0.4, height: r.height * 0.4))
