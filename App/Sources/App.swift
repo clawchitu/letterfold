@@ -141,7 +141,7 @@ struct RootView: View {
             case .letter: LetterView(router: router, chapter: model.chapter.id)
             case .settings: SettingsView(router: router)
             case .objects: ObjectsView(model: model, router: router)
-            case .card: CardView(router: router)
+            case .card: CardView(router: router, model: model.card)
             }
             if router.nightfall { Night.paper.ignoresSafeArea().transition(.opacity).zIndex(1).accessibilityHidden(true) }
         }

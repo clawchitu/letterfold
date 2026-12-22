@@ -600,7 +600,7 @@ private struct SideLeanTargets: View {
 }
 
 /// The adjustable fold element: "{posture} {angle}°, adjustable, swipe up or down 15° at a time".
-private struct FoldControl: View {
+struct FoldControl: View {
     let model: GameModel
     var body: some View {
         Color.clear

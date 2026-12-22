@@ -2306,6 +2306,15 @@ final class GameModel {
         stopAll(); clearTransient(); clearGuide()
         if let b = musicBefore { MusicDirector.shared.setChapter(b.chapter); sound.figureMotif = b.motif; musicBefore = nil }
     }
+    #if DEBUG
+    /// The card's screenshots: the shipped solution, up to its state `k`, at once.
+    func replay(to k: Int) {
+        guard k > 0, let sol = level.solution else { return }
+        for s in sol.prefix(k + 1).dropFirst() { if Double(s[2]) != game.angle { game.setAngle(Double(s[2])) } else { game.step(to: Cell(s[0], s[1])) } }
+        angle = game.angle; sync(); pending = Pending(); saidAngle = Int(angle); hasFolded = true; stopGhost()
+        if game.won { win() }
+    }
+    #endif
     /// The card is open: the figure's motif and the music are the card's until `putAway`.
     func takeOut() { if musicBefore == nil { musicBefore = (MusicDirector.shared.chapter, sound.figureMotif) } }
 

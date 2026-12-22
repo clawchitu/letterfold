@@ -47,6 +47,7 @@
 		99273F2D8C732350A8BCA85B /* Screens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73CBDC31A0224AF98A0B8641 /* Screens.swift */; };
 		9B11B3E45713A193AA36B5AF /* Slip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BC0F961EF86FAC46A7C6FE8 /* Slip.swift */; };
 		A14167539C197C23C60606DD /* Chapter5UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59688079C7688C54335A73BD /* Chapter5UITests.swift */; };
+		A212F2FF0A7FBA473BAA2462 /* CardDraw.swift in Sources */ = {isa = PBXBuildFile; fileRef = 905A8E9E92DBA2E063E1A6A2 /* CardDraw.swift */; };
 		A705642545DADEEE55649A53 /* Chapter7UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8FF8C2C6BDE8074179A5B56 /* Chapter7UITests.swift */; };
 		A96D787350289A485576F1F0 /* LayoutStabilityUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3015C80653E030579E65FC8D /* LayoutStabilityUITests.swift */; };
 		AAC6885CD98A69713F89E05E /* Chapter4UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC0494484CEC40B87ECCEA13 /* Chapter4UITests.swift */; };
@@ -59,6 +60,7 @@
 		BD96D7E6EE46130074E7DFD8 /* CardEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = B85CD0A26AA84F70EAA5BFAC /* CardEntry.swift */; };
 		C8A342F843413DC1FB323FDC /* PlaythroughPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2ACD110F34C4648B09D796 /* PlaythroughPlan.swift */; };
 		CDAFA5AA7DB1731BE06494F7 /* Petals.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF748F41958AB1E89B0C34D9 /* Petals.swift */; };
+		D6A281DFAA0D5C9E90269012 /* CardBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D22EE7C36FA4226743DC1AC6 /* CardBoard.swift */; };
 		D8A70EB3F8BBE29228DA425A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 379A2157A36D86786F6D27BF /* PrivacyInfo.xcprivacy */; };
 		DCD8669646E4544F20D36916 /* Chapter11Marks.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB9E90E2E937D22C60176674 /* Chapter11Marks.swift */; };
 		E06BF6C6CF71DF946E87BED5 /* LevelScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B298358295F0A825501A00E9 /* LevelScreen.swift */; };
@@ -124,6 +126,7 @@
 		7FCF925CDB8149AB521F8E2D /* MiniBook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniBook.swift; sourceTree = "<group>"; };
 		86874352C30014FFF456BE3E /* ContentsUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentsUITests.swift; sourceTree = "<group>"; };
 		868BFF6E983C24F4E3EEFFA0 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		905A8E9E92DBA2E063E1A6A2 /* CardDraw.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardDraw.swift; sourceTree = "<group>"; };
 		93CA716983C6FD7D2F2CB18E /* Levels.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Levels.xcstrings; sourceTree = "<group>"; };
 		9649A387FE6D80E352CD3FC9 /* BookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookView.swift; sourceTree = "<group>"; };
 		9CBFCF4DC6EB77948082A067 /* Chapter11UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter11UITests.swift; sourceTree = "<group>"; };
@@ -147,6 +150,7 @@
 		C573C5751377201C451D8A8E /* Chapter15Marks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter15Marks.swift; sourceTree = "<group>"; };
 		CC0494484CEC40B87ECCEA13 /* Chapter4UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter4UITests.swift; sourceTree = "<group>"; };
 		D182D97E9762DC8C6D7AA780 /* Chapter9Marks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter9Marks.swift; sourceTree = "<group>"; };
+		D22EE7C36FA4226743DC1AC6 /* CardBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardBoard.swift; sourceTree = "<group>"; };
 		D7F376A74B6D07769C3C7A89 /* LetterfoldUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = LetterfoldUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D8FF8C2C6BDE8074179A5B56 /* Chapter7UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter7UITests.swift; sourceTree = "<group>"; };
 		DFA230EEF3170E4CA7BC8708 /* DuoUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuoUITests.swift; sourceTree = "<group>"; };
@@ -208,7 +212,9 @@
 			children = (
 				79DDBB77B419ABE4C00953E0 /* App.swift */,
 				9649A387FE6D80E352CD3FC9 /* BookView.swift */,
+				D22EE7C36FA4226743DC1AC6 /* CardBoard.swift */,
 				9FECC6F9D4A8D1F3D8F97879 /* CardDebug.swift */,
+				905A8E9E92DBA2E063E1A6A2 /* CardDraw.swift */,
 				B85CD0A26AA84F70EAA5BFAC /* CardEntry.swift */,
 				0C7F42E2582F974C1EA0CB7A /* CardShare.swift */,
 				13BCB82C08AB2F09DF96C860 /* CardView.swift */,
@@ -400,7 +406,9 @@
 			files = (
 				11BE4B3530A847817165737B /* App.swift in Sources */,
 				23541C263217811CE7EE57A7 /* BookView.swift in Sources */,
+				D6A281DFAA0D5C9E90269012 /* CardBoard.swift in Sources */,
 				544388A28D6482FC92BCCBA5 /* CardDebug.swift in Sources */,
+				A212F2FF0A7FBA473BAA2462 /* CardDraw.swift in Sources */,
 				BD96D7E6EE46130074E7DFD8 /* CardEntry.swift in Sources */,
 				869D8C995D26852834DD8A9A /* CardShare.swift in Sources */,
 				08197CD27581B8FD924275F3 /* CardView.swift in Sources */,

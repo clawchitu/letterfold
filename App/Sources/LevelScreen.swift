@@ -408,7 +408,7 @@ nonisolated struct BookmarkShape: Shape {
     }
 }
 
-private struct WalkPanel: View {
+struct WalkPanel: View {
     let model: GameModel
     @Binding var open: Bool
     var body: some View {
@@ -471,7 +471,7 @@ private struct WalkPanel: View {
 }
 
 /// Sound mode, for a sighted helper (frame a11y-d, basic): the last announcement as a caption.
-private struct SoundCaption: View {
+struct SoundCaption: View {
     let text: String
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {

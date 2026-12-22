@@ -11,6 +11,7 @@ module.exports = {
     'guide.close': 'hintClose', 'guide.open': 'hintOpen', 'guide.walk': 'hintWalk',
     'closeAll': 'close', 'openAll': 'open', 'book.closed': 'saidShut', 'book.opened': 'saidOpen',
     'kind.I': 'snow', 'kind.i': 'snow', 'noun.I': 'snow', 'noun.i': 'snow', 'kind..': 'paper', 'kind.-': 'gap', 'kind.x': 'stone', 'kind.figure': 'her', 'hereYou': 'you',
+    'fallsHere': 'under', 'crushedHere': 'under', 'restartLabel': 'again', 'closeAllLabel': 'hintClose', 'openAllLabel': 'hintOpen',
     'page.fixed': 'left', 'page.folding': 'right',
   },
   ui: {
@@ -28,6 +29,9 @@ module.exports = {
     'guide.off': ['离开了这条路。撤销，或重来，再跟着走。', 'Off the way: undo, or start over, to follow it again', 'この道から外れた。元に戻すか、やり直す', '길에서 벗어났어요. 되돌리거나 다시 시작해요'],
     'restarted': ['重来了。你在{pos}，撤销可以回到刚才', 'Started over. You are at {pos}; undo to go back', 'やり直した。今は{pos}。元に戻すこともできる', '다시 시작했어요. 지금 {pos}, 되돌릴 수 있어요'],
     'undone': ['已撤销。你在{pos}', 'Undone. You are at {pos}', '元に戻した。{pos}にいる', '되돌렸어요. 지금 {pos}'],
-    'markLabel': ['合上时，石头会落在这一格', 'a stone lands here when the card closes', '閉じると、ここに石が下りる', '닫으면 이 칸에 돌이 내려와요'],
+    'fold.page': ['卡片的开合', 'The card’s fold', 'カードの開閉', '카드 여닫기'],
+    'fold.pageHint': ['上下轻扫：打开或合上', 'Swipe up to open, down to close', '上下にスワイプしてひらく・閉じる', '위아래로 쓸어 열고 닫아요'],
+    'restartHint': ['回到这一页的开头，撤销可以回来', 'Back to how this page began; undo brings you back', 'このページのはじめに戻る。元に戻すこともできる', '이 페이지의 처음으로. 되돌릴 수 있어요'],
+    'where': ['你在{pos}，{page}。能走：{ways}。{goal}', 'You are at {pos}, {page}. You can go: {ways}. {goal}.', '{pos}、{page}。行ける方向：{ways}。{goal}', '지금 {pos}, {page}. 갈 수 있는 곳: {ways}. {goal}'],
   },
 };
