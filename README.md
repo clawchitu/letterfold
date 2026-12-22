@@ -25,7 +25,7 @@ xcodebuild test -project Letterfold.xcodeproj -scheme Letterfold -destination "i
 .github/scripts/core_tests.sh
 ```
 
-**CI**（`.github/workflows/ci.yml`）：每个 PR 必须过的是 `lint`（资源检查）和 `core`（FoldCore 全部单元测试）。`app`（工程文件检查、模拟器构建、5 个 UI 冒烟用例）只供参考：它要用 GitHub 的 xcode-27 机器，经常排不到，结论看 `app result`，写着没有结果就是没跑成，不是测试失败。全部 UI 测试只能手动触发（Actions 页面的 Run workflow）。**所以合并前要在本地跑 UI 测试，把结果贴进 PR**，命令是上面的 `xcodebuild test`，加 `-only-testing:LetterfoldUITests` 只跑 UI。其他检查本地这样跑：资源用 `python3 .github/scripts/lint_resources.py`；单元测试用 `.github/scripts/core_tests.sh`；工程文件用 `xcodegen generate` 后看 `git diff` 是否为空（XcodeGen 固定在 2.46.0，别的版本生成的工程不一样，不要手改工程文件）。评审规则见 [REVIEW.md](REVIEW.md)。
+**CI**（`.github/workflows/ci.yml`）：每个 PR 必须过的是 `lint`（资源检查）和 `core`（FoldCore 单元测试，在 Linux 上跑；只有要用 AVFoundation 的音乐测试跑不了，日志末尾会点名）。`core on macOS`（同一套测试加音乐）和 `app`（工程文件检查、模拟器构建、5 个 UI 冒烟用例）只供参考：GitHub 的 Mac 机器经常排不到。`app` 的结论看 `app result`，写着没有结果就是没跑成，不是测试失败。全部 UI 测试只能手动触发（Actions 页面的 Run workflow）。**所以合并前要在本地跑 UI 测试，把结果贴进 PR**，命令是上面的 `xcodebuild test`，加 `-only-testing:LetterfoldUITests` 只跑 UI。其他检查本地这样跑：资源用 `python3 .github/scripts/lint_resources.py`（有 `tools/lint-strings.js` 时再跑 `node tools/lint-strings.js`）；单元测试用 `.github/scripts/core_tests.sh`；工程文件用 `xcodegen generate` 后看 `git diff` 是否为空（XcodeGen 固定在 2.46.0，别的版本生成的工程不一样，不要手改工程文件）。评审规则见 [REVIEW.md](REVIEW.md)。
 
 启动参数（截图和调试用）：`-screen cover|map|level|letter|settings`、`-startLevel 5`（从 1 开始）、`-startAngle 130`、`-walkTo 6,2`（先走到某格，必要时先合上）、`-aha YES`（直接播「啊哈」）、`-autoplay YES`、`-resetProgress YES`、`-buttonControl YES`、`-highContrast YES`、`-largeGrid YES`、`-reduceMotion YES`、`-soundMode YES`、`-levelMap "行|行|…"`（UI 测试：把 -startLevel 那关换成别的棋盘，规则回归测试用 0.1 (13) 的旧图，见 `App/UITests/Boards13.swift`）、`-AppleLanguages "(ja)"`。
 

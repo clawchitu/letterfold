@@ -17,8 +17,9 @@ concurrency:
 env:
   DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
 
-# Required: lint and core. The app jobs need an xcode-27 machine (iOS 27 SDK); GitHub often has none free, and a
-# booted simulator can overload the ones it has (actions/runner-images#15553), so they inform and do not gate.
+# Required: lint and core, both on Linux. The other jobs need a Mac (app and full-ui an xcode-27 one, for the iOS 27
+# SDK). GitHub often has none free, and a booted simulator can overload the ones it has (actions/runner-images#15553),
+# so they inform and do not gate.
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -27,13 +28,27 @@ jobs:
       - uses: actions/checkout@v7
       - name: levels.json and string catalogs
         run: python3 .github/scripts/lint_resources.py
+      - name: No TODO in any text
+        run: if [ -f tools/lint-strings.js ]; then node tools/lint-strings.js; else echo "tools/lint-strings.js is not on this branch"; fi
 
+  # On Linux, so that a merge does not wait for a Mac. The log names the tests left out (they need AVFoundation).
   core:
-    runs-on: macos-26        # its default Xcode is enough: FoldCore needs no iOS 27 SDK
+    runs-on: ubuntu-latest
+    container: swift:6.4.4-noble   # the Swift of Xcode 27.1 is 6.4
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - name: FoldCore unit tests
+        run: .github/scripts/core_tests.sh
+
+  core-macos:
+    name: core on macOS (informational)
+    runs-on: macos-26
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: FoldCore unit tests, audio included
         run: .github/scripts/core_tests.sh
 
   app:
