@@ -166,4 +166,39 @@ final class Chapter17UITests: PlaythroughUITests {
         f.grip = (0.52, 0.79)
         play("shut17-ax", Self.levels[2].acts, shots: [6]); shot("shut17-ax-won")
     }
+
+    /// 「?」 all the way, on every level: each step solved from where the two of you stand, and followed (-guideDemo).
+    func testTheGuideWinsEveryLevel() {
+        for (id, n, _) in Self.levels {
+            launch(n, ["-hintAfter", "1", "-guideDemo", "YES"])
+            XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 180), "\(id): following the guide wins; \(f.probe("me")) \(f.probe("her")) \(f.probe("toast"))")
+            app.terminate()
+        }
+    }
+
+    /// 17-2: off on your own the 「?」 goes from where you are; walked into a corner nothing leads out of, it says so, and one tap takes back as many
+    /// moves as it needs.
+    func testTheGuideStartsFromHereOrLeadsBack() {
+        launch(98, ["-hintAfter", "1"])
+        Thread.sleep(forTimeInterval: 1)
+        let back = app.buttons["guide.back"]
+        f.walk(5, 0); f.walk(6, 0)
+        app.buttons["hint"].tap()
+        until("toast", "沿虚线走到圈里"); XCTAssertFalse(back.exists)
+        shot("ride17-guide")
+        f.walk(6, 1)                                 // not where it said: she is left where nothing brings her to you
+        XCTAssertFalse(back.exists, "nothing is said of it unasked"); XCTAssertEqual(f.probe("stuck"), "0")
+        f.walk(6, 2); f.walk(6, 1)
+        app.buttons["hint"].tap()
+        XCTAssertTrue(back.waitForExistence(timeout: 5)); until("said", "从这里走不通了")
+        shot("ride17-lost")
+        f.walk(6, 2)
+        XCTAssertTrue(back.waitForNonExistence(timeout: 3), "offered for where you stood, not for here")
+        app.buttons["hint"].tap()
+        XCTAssertTrue(back.waitForExistence(timeout: 5)); back.tap()
+        expect("me", 6, 0, "the last square with a way on")
+        XCTAssertTrue(back.waitForNonExistence(timeout: 3))
+        app.buttons["hint"].tap()
+        until("toast", "沿虚线走到圈里"); XCTAssertFalse(back.exists)
+    }
 }

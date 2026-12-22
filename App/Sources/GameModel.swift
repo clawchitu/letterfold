@@ -449,7 +449,13 @@ final class GameModel {
     @ObservationIgnored private var cardRoute: [[Int]]?
     @ObservationIgnored private var bestLeft = Int.max
     @ObservationIgnored private var musicBefore: (chapter: Int, motif: Bool)?
-    private var solution: [[Int]]? { isCard ? cardRoute : level.solution }
+    private var solution: [[Int]]? { isCard ? cardRoute : level.isReply ? liveRoute : level.solution }
+    // Where she answers (docs/plan-1.2.md C1), the 「?」 is solved from the position as it is, off the main thread, and shown a step at a time
+    @ObservationIgnored private var liveRoute: [[Int]]?
+    @ObservationIgnored private var liveTask: Task<Void, Never>?
+    /// The 「?」 found no way left from here: one tap takes this many moves back, to the last position that can still be won (0: the
+    /// beginning, when what undo remembers does not reach that far). Gone as soon as anything moves.
+    private(set) var wayBack: Int?
 
     @ObservationIgnored private var motionTask: Task<Void, Never>?
     @ObservationIgnored private var walkTask: Task<Void, Never>?
@@ -1031,10 +1037,49 @@ final class GameModel {
             if guideReplayed && k + 1 < guideSteps.count { setGuide(k + 1, off: false) } else { guideReplayed = true; showGuideStep() }
             return
         }
+        if level.isReply { liveHint(); return }
         if startGuide() { return }
         let key = "hint.portrait.\(level.id)", portrait = L10n.t(key)
         show(orientation == .horizontalCrease && portrait != key ? portrait : levelText.hint)
         noteSolutionSeen()
+    }
+
+    /// She answers: the next single thing to do from where the two of you are now, or, with no way left, the way back. Nothing in the
+    /// position is still moving when it is solved, and an answer that comes after it has changed is dropped. `follow`: a step begun but
+    /// not finished as it was drawn (a shadow has carried someone part of the way): shown again from here, without being asked.
+    private func liveHint(follow: Bool = false) {
+        liveTask?.cancel()
+        guard !won else { return }
+        liveTask = Task { [weak self] in
+            while let self, self.dragging || self.walking || self.motionTarget != nil || self.crushAt != nil || self.loss != nil || self.iceRestStart != nil {
+                try? await Task.sleep(for: .milliseconds(30))
+                if Task.isCancelled { return }
+            }
+            guard let asked = self?.game.live, self?.won == false else { return }
+            let route = await Task.detached(priority: .userInitiated) { asked.route() }.value
+            guard let self, !Task.isCancelled, !self.won, self.game.live == asked else { return }
+            guard let route else {
+                if follow { return }
+                let way = self.game.wayBack
+                let moves = await Task.detached(priority: .userInitiated) { way.moves() }.value
+                guard !Task.isCancelled, !self.won, self.game.live == asked else { return }
+                self.clearGuide()
+                withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .easeInOut(duration: 0.35)) { self.wayBack = moves ?? 0 }
+                self.announce(L10n.t("guide.back"), delay: 0.05)
+                return
+            }
+            self.clearGuide()
+            self.liveRoute = route
+            self.guideSteps = Guide.steps(route, trifold: self.level.isTrifold, oneByOne: true)
+            guard !self.guideSteps.isEmpty else { return }
+            self.setGuide(0, off: false, auto: follow)
+        }
+    }
+    /// 「退回还走得通的那一步」.
+    func takeWayBack() {
+        guard let n = wayBack else { return }
+        wayBack = nil
+        if n > 0 { undo(moves: n) } else { restart() }
     }
 
     /// The card: the next single thing to do, from where the figure is now.
@@ -1074,6 +1119,7 @@ final class GameModel {
     }
 
     private func clearGuide() {
+        liveTask?.cancel(); liveTask = nil; liveRoute = nil; if wayBack != nil { wayBack = nil }
         guideTask?.cancel(); guideTask = nil
         guideSteps = []; guideAt = nil; guideOff = false; guideFold = nil; guideResumeFrom = 0; guidePausedAt = nil
     }
@@ -1187,13 +1233,18 @@ final class GameModel {
         }
         if done { pauseGuide(after: k); return }
         if on { if guideOff { setGuide(k, off: false, auto: true) }; return }
-        if isCard { pauseGuide(after: k); return }   // her own way: the next hint starts from there
+        if isCard || level.isReply {   // her own way: the next hint starts from there
+            let midFold = if case let .fold(t) = st.kind { (min(guideStartAngle, t) + 1..<max(guideStartAngle, t)).contains(angle) } else { false }
+            pauseGuide(after: k)
+            if level.isReply, midFold { liveHint(follow: true) }
+            return
+        }
         resyncGuide(auto: true)
     }
 
     /// Find her place on the route again from the whole state (undo, restart, a detour), or fade it off.
     func resyncGuide(auto: Bool) {
-        if isCard { if let k = guideAt { pauseGuide(after: k) }; return }
+        if isCard || level.isReply { if let k = guideAt { pauseGuide(after: k) }; return }
         guard let k = guideAt, let sol = level.solution, !won else { return }
         if let j = Guide.match(sol, from: 0, now: guideNow, config: config) {
             let i = Guide.stepIndex(guideSteps, at: j)
@@ -1983,7 +2034,7 @@ final class GameModel {
     private func stopAll() {
         autoCreaseTask?.cancel(); autoCreaseTask = nil
         cancelFlip()   // undo / restart / a new level: the turn being undone is not landed or announced
-        stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel(); cardHintTask?.cancel()
+        stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel(); cardHintTask?.cancel(); liveTask?.cancel()
         clearCrush(); stopRideFeel()
         lossTask?.cancel(); heldTask?.cancel(); held = []; loss = nil; lossShown = 0   // every caller draws the game's own state next
         cancelIceRest()
@@ -2236,14 +2287,16 @@ final class GameModel {
         return true
     }
 
-    func undo() {
+    func undo() { undo(moves: 1) }
+    /// `moves`: more than one only for the 「?」's way back.
+    private func undo(moves: Int) {
         tuckSlip()
         clearCraneFX()
         if aha { finishAhaNow(); return }
         if won { return }
         stopAll()
         if isCard { rearmCard() }
-        guard game.undo() else { angle = game.angle; sync(); announce(L10n.t("nothingToUndo")); haptics.nope(); return }
+        guard moves == 1 ? game.undo() : game.undo(moves) else { angle = game.angle; sync(); announce(L10n.t("nothingToUndo")); haptics.nope(); return }
         clearGlue()
         rollFlight = nil; slides = [:]; sinks = [:]   // the board the roll fell on is gone (Codex review 21 #1)
         haptics.undo()
@@ -2274,6 +2327,7 @@ final class GameModel {
         if stuck != game.stuck { stuck = game.stuck }
         refreshIceMist()
         refreshLock()
+        if wayBack != nil { withAnimation(.easeOut(duration: 0.2)) { wayBack = nil } }   // offered for a position that is gone
         if guideAt != nil { refreshGuide() }
     }
 
