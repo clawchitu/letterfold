@@ -1697,6 +1697,7 @@ final class GameModel {
         if won || reopening { return }
         stopWalk()
         finishMotionNow()
+        guard restBeforeStep() else { return }
         playTile(cell)
         if let key = flapWalkBlock { haptics.nope(); show(L10n.t(key)); return }
         // the guide's walk ends on one page of this shut stack: go there, on that page (the shortest route may end on
@@ -1778,6 +1779,7 @@ final class GameModel {
         if won || reopening { return }
         stopWalk()
         finishMotionNow()
+        guard restBeforeStep() else { return }
         if let key = flapWalkBlock { haptics.nope(); show(L10n.t(key)); return }
         let page = posture == .closed ? Spread.Page.fixed : spread.page(of: char.c)
         let (dc, dr) = spread.delta(d, on: page)
@@ -2075,7 +2077,9 @@ final class GameModel {
 
     // MARK: events -> haptics, sound, VoiceOver
 
-    private func sync() {
+    /// Not private: from another file `sync()` would then be the C library's, and the model would keep the old board (the ice that a rest had
+    /// melted stayed ice, and she stood on it, until the next move).
+    func sync() {
         board = game.board; char = game.char; trail = game.trail; lastCloseStep = game.lastCloseStep; posture = game.posture; shade = game.shade; canUndo = game.canUndo
         // mid-turn the tiles stay on the face still showing; they swap at 90° (flipBook sets shownFace at the midpoint)
         if flipping { board.face = shownFace } else { shownFace = game.face }

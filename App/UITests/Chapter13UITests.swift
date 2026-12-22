@@ -35,6 +35,68 @@ final class Chapter13UITests: PlaythroughUITests {
             app.terminate()
         }
     }
+
+    private func launchThaw(rest: Int) {
+        app = XCUIApplication()
+        app.launchArguments = ["-resetProgress", "YES", "-noOpener", "YES", "-noSlips", "YES", "-probe", "YES", "-startLevel", "79", "-buttonControl", "YES",
+                               "-restDelay", "\(rest)", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        f = FoldDriver(app: app)
+        XCTAssertTrue(fold.waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(ice, ["3,0", "2,2", "3,2"])
+    }
+    private var ice: [String] {
+        [(3, 0), (2, 2), (3, 2)].filter { tile($0.0, $0.1).label.contains("冰") }.map { "\($0.0),\($0.1)" }
+    }
+
+    /// 13-2: a step asked for in the pause before the melt comes after the melt. It used to come first, over ice that was about to go. If the
+    /// melt is her death there is no step.
+    func testTheMeltComesBeforeAStep() {
+        launchThaw(rest: 30)
+        app.buttons["fold.lean"].tap(); Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(ice.count, 3, "still in the pause")
+        shot("13-2-pause")
+        tile(0, 2).tapVisible(0); Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(ice, ["3,2"], "the rest first"); XCTAssertEqual(f.probe("me"), "0,2", "then the step")
+        shot("13-2-melted-then-walked")
+        app.buttons["undo"].tap(); Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(ice, ["3,2"], "the step is taken back, not the rest"); XCTAssertEqual(f.probe("me"), "0,1")
+
+        app.buttons["restart"].tap(); Thread.sleep(forTimeInterval: 1)
+        tile(2, 2).tap(); Thread.sleep(forTimeInterval: 1.6)
+        app.buttons["fold.lean"].tap(); Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(f.probe("me"), "2,2")
+        tile(1, 2).tapVisible(1); Thread.sleep(forTimeInterval: 1.5)
+        XCTAssertEqual(f.probe("me"), "0,1", "the ice under her went: back at the start, and no step from there")
+    }
+
+    /// The melt is on screen when it happens, not at the next move.
+    func testTheMeltShowsByItself() {
+        launchThaw(rest: 1)
+        app.buttons["fold.lean"].tap(); Thread.sleep(forTimeInterval: 3)
+        XCTAssertEqual(ice, ["3,2"])
+        shot("13-2-melted")
+    }
+
+    /// Issue #4, on 13-2: a new fold quicker than the pause, then an undo: the page is back where it never rested, so it rests now, and the
+    /// ice melts after all. A rest that has had its effect is not taken twice.
+    func testUndoRestsWhereThePageNeverDid() {
+        launchThaw(rest: 5)
+        app.buttons["fold.lean"].tap(); usleep(500_000)
+        app.buttons["fold.open"].tap(); usleep(700_000)
+        XCTAssertEqual(f.phys(), 180); XCTAssertEqual(ice.count, 3, "the page moved on: no rest")
+        app.buttons["undo"].tap(); usleep(300_000)
+        XCTAssertNotEqual(f.phys(), 180); XCTAssertEqual(ice.count, 3, "nor yet")
+        shot("13-2-undone")
+        Thread.sleep(forTimeInterval: 6)
+        XCTAssertEqual(ice, ["3,2"], "the rest it owed"); XCTAssertEqual(f.probe("me"), "0,1", "and nobody drowned")
+        shot("13-2-rested")
+        tile(0, 2).tapVisible(0); Thread.sleep(forTimeInterval: 1)
+        app.buttons["undo"].tap()
+        Thread.sleep(forTimeInterval: 6)
+        XCTAssertEqual(ice, ["3,2"]); XCTAssertEqual(f.probe("me"), "0,1")
+    }
 }
 
 /// The 「?」 visual guide on ch. 13 (hint-skip ②): -guideDemo presses 「?」 when it wakes and does each step 3.5 s after it
