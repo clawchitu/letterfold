@@ -4351,6 +4351,126 @@
         }
       }
     },
+    "kept17.hint": {
+      "comment": "Level \"kept17\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下（她脚下的 (5,4) 是石头，她等着）。合上：胶 (7,2) 粘走石头 (2,2)，胶 (4,4) 粘走她前面的石头 (5,4)。开到 50°：右、右（折痕替她挡着）、下（她到 (5,4)）、右（等）、左、上、左（她到 (7,3)）、上（(7,2) 的石头挡住她）。斜到 55°：影子把你送到 (3,1)；下、下（她等两次）、右（她到 (6,3)）。合上：第 4 叠对第 3 叠；往左一步——她前面那叠里有石头 (2,3)，她等着。第 3 叠相遇。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Down (the stone (5,4) under her: she waits). Close: the glue (7,2) takes the stone (2,2), the glue (4,4) takes the stone (5,4) in her way. Open to 50°: right, right (the hinge answers for her), down (she to (5,4)), right (a wait), left, up, left (she to (7,3)), up (the stone on (7,2) stops her). Lean to 55°: the shadow carries you to (3,1); down, down (she waits twice), right (she to (6,3)). Close: stack 4 facing stack 3; one step left — the stone (2,3) is in her stack ahead, she waits. Meet in stack 3."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下（彼女の足もと(5,4)は石、彼女は待つ）。閉じる：糊(7,2)が石(2,2)を、糊(4,4)が彼女の前の石(5,4)を持ち去る。50°に開く：右、右（折り目が彼女を止める）、下（彼女は(5,4)へ）、右（待つ）、左、上、左（彼女は(7,3)へ）、上（(7,2)の石が彼女を止める）。55°に傾ける：影がきみを(3,1)へ運ぶ。下、下（彼女は二度待つ）、右（彼女は(6,3)へ）。閉じる：重なり4と3。左へ一歩——彼女の前の重なりには石(2,3)、彼女は待つ。重なり3で出会う。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아래(그녀 발밑 (5,4)는 돌, 그녀는 기다려요). 닫아요: 풀 (7,2)가 돌 (2,2)를, 풀 (4,4)가 그녀 앞의 돌 (5,4)를 가져가요. 50°로 열어요: 오른쪽, 오른쪽(접힌 선이 그녀를 막아요), 아래(그녀는 (5,4)로), 오른쪽(기다려요), 왼쪽, 위, 왼쪽(그녀는 (7,3)으로), 위((7,2)의 돌이 그녀를 막아요). 55°로 기울여요: 그림자가 너를 (3,1)로 실어 가요. 아래, 아래(그녀는 두 번 기다려요), 오른쪽(그녀는 (6,3)으로). 닫아요: 4겹과 3겹. 왼쪽 한 걸음—그녀 앞 겹에는 돌 (2,3), 그녀는 기다려요. 3겹에서 만나요."
+          }
+        }
+      }
+    },
+    "kept17.hint1": {
+      "comment": "Level \"kept17\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合上之前她前面是石头；合上之后，同一次压把石头放到了她那页——又是她的墙。一堵墙，用一次等。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before the press a stone stands in her way; after it, the same press has put a stone on HER page — another wall of hers. One wait per wall."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じる前は彼女の前に石。閉じたあと、同じ押しが彼女のページに石を置く——また彼女の壁。壁ひとつに、待ちひとつ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫기 전엔 그녀 앞에 돌. 닫은 뒤엔 같은 누름이 그녀의 페이지에 돌을 놓아요—또 하나의 그녀의 벽. 벽 하나에, 기다림 하나."
+          }
+        }
+      }
+    },
+    "kept17.line": {
+      "comment": "Level \"kept17\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘走的石头，到了她那页。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The stone the glue took is on her page now."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "糊が持ち去った石は、彼女のページにある。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "풀이 가져간 돌은, 그녀의 페이지에 있어요."
+          }
+        }
+      }
+    },
+    "kept17.name": {
+      "comment": "Level \"kept17\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "换"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taken"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "持ち去る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가져가"
+          }
+        }
+      }
+    },
     "key.hint": {
       "comment": "Level \"key\": hint. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -6091,6 +6211,126 @@
         }
       }
     },
+    "over17.hint": {
+      "comment": "Level \"over17\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右、上（她两边都是缺口，答不上）。合上：钥匙 (2,3) 开了门 (7,3)。走叠合：左（她到 (8,1)）、左（她在页边等）、右（她回到 (2,1)）。开到 55°：下、右；60°：影子把你送到 (4,4)；上、上、上到 (4,1)。合上：第 4 叠对第 2 叠。左、左、左：她先到 (8,1)，再等两次——第 1 叠相遇。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right, up (gaps on both sides of her: she cannot answer). Close: the key (2,3) opens the door (7,3). Walk the stacks: left (she goes to (8,1)), left (she waits at the edge), right (she is back at (2,1)). Open to 55°: down, right; at 60° the shadow carries you to (4,4); up, up, up to (4,1). Close: stack 4 facing stack 2. Left, left, left: she steps to (8,1), then waits twice — meet in stack 1."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右、上（彼女の両どなりはすき間、答えられない）。閉じる：鍵(2,3)が扉(7,3)を開ける。重なりを歩く：左（彼女は(8,1)へ）、左（彼女はページの端で待つ）、右（彼女は(2,1)に戻る）。55°に開く：下、右。60°で影がきみを(4,4)へ運ぶ。上、上、上で(4,1)。閉じる：重なり4と2。左、左、左：彼女は(8,1)へ行き、二度待つ——重なり1で出会う。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오른쪽, 위(그녀 양옆은 틈, 답하지 못해요). 닫아요: 열쇠 (2,3)이 문 (7,3)을 열어요. 겹을 걸어요: 왼쪽(그녀는 (8,1)로), 왼쪽(그녀는 페이지 끝에서 기다려요), 오른쪽(그녀는 (2,1)로 돌아와요). 55°로 열어요: 아래, 오른쪽. 60°에서 그림자가 너를 (4,4)로 실어 가요. 위, 위, 위로 (4,1). 닫아요: 4겹과 2겹. 왼쪽, 왼쪽, 왼쪽: 그녀는 (8,1)로 간 뒤 두 번 기다려요—1겹에서 만나요."
+          }
+        }
+      }
+    },
+    "over17.hint1": {
+      "comment": "Level \"over17\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她那一行两边都是缺口：开着时她一步也答不上，只有叠合能挪她。数清合着走的每一步对她做了什么。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her row has gaps on both sides: open, she cannot answer a single step; only the stacks move her. Count what every closed step does to her."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女の行は両どなりがすき間：開いているあいだ、彼女は一歩も答えられない。彼女を動かすのは重なりだけ。閉じて歩く一歩ごとに、彼女がどうなるかを数える。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀의 줄은 양옆이 틈이에요: 열린 동안 그녀는 한 걸음도 답하지 못해요. 그녀를 옮기는 건 겹뿐이에요. 닫고 걷는 한 걸음마다 그녀에게 무슨 일이 생기는지 세어 봐요."
+          }
+        }
+      }
+    },
+    "over17.line": {
+      "comment": "Level \"over17\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开着的书里，只有你在走。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the open book, only you are walking."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開いた本の中で歩くのは、きみだけ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열린 책 안에서 걷는 건 너뿐이에요."
+          }
+        }
+      }
+    },
+    "over17.name": {
+      "comment": "Level \"over17\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隔"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apart"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隔てて"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사이"
+          }
+        }
+      }
+    },
     "overleaf.hint": {
       "comment": "Level \"overleaf\": hint. From fold-proto i18n.js. ja/ko: TODO-native-check.",
       "extractionState": "manual",
@@ -7287,6 +7527,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "그림자 타기"
+          }
+        }
+      }
+    },
+    "ride17.hint": {
+      "comment": "Level \"ride17\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右、右、左：她等两次，再走到 (2,4)。斜到 55°，往左一步：她走进 (3,4) 的缺口——影子罩着。摊平，影子把她送到 (4,4)。走 (6,1)(7,1)(7,2)(7,3)，她一步也答不上；合上，走叠合：3、下、4。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right, right, left: she waits twice, then steps to (2,4). Lean to 55° and step left: she walks onto the gap (3,4) — a shadow covers it. Lay the book flat: the shadow carries her to (4,4). Walk (6,1) (7,1) (7,2) (7,3); she cannot answer one step of it. Close and walk the stacks: 3, down, 4."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右、右、左：彼女は二度待ってから(2,4)へ。55°に傾けて左へ一歩：彼女はすき間(3,4)へ——影がかかっている。寝かせると、影が彼女を(4,4)へ運ぶ。(6,1)(7,1)(7,2)(7,3)と歩く。彼女は一歩も答えられない。閉じて重なりを歩く：3、下、4。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오른쪽, 오른쪽, 왼쪽: 그녀는 두 번 기다리고 (2,4)로 가요. 55°로 기울이고 왼쪽 한 걸음: 그녀는 틈 (3,4)로 들어가요—그림자가 덮고 있어요. 눕히면 그림자가 그녀를 (4,4)로 실어 가요. (6,1)(7,1)(7,2)(7,3)로 걸어요. 그녀는 한 걸음도 답하지 못해요. 닫고 겹을 걸어요: 3, 아래, 4."
+          }
+        }
+      }
+    },
+    "ride17.hint1": {
+      "comment": "Level \"ride17\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她只在等的时候落后；影子只在她站在上面时带她走。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "She falls behind only when she waits; a shadow moves her only while she stands on it."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女が遅れるのは待つときだけ。影は彼女が乗っているあいだだけ運ぶ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 뒤처지는 건 기다릴 때뿐이에요. 그림자는 그녀가 올라선 동안만 실어 가요."
+          }
+        }
+      }
+    },
+    "ride17.line": {
+      "comment": "Level \"ride17\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影子也载她。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shadow carries her too."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影は彼女も運ぶ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그림자는 그녀도 실어요."
+          }
+        }
+      }
+    },
+    "ride17.name": {
+      "comment": "Level \"ride17\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "载"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carried"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運ぶ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실려"
           }
         }
       }
@@ -8547,6 +8907,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "그림자 먼저"
+          }
+        }
+      }
+    },
+    "shut17.hint": {
+      "comment": "Level \"shut17\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下、下、右、下、上：她等三次，回到 (1,3)。斜到 30°：左、上——她走进影子罩着的 (2,3)(2,2)；斜到 50°，影子把她送到 (3,2)；上到 (5,1)，她到 (3,1)。合上：第 4 叠对第 3 叠。往左走三叠：她也走三叠——最后一叠在页边外，她等着。第 1 叠相遇。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Down, down, right, down, up: she waits three times and is back at (1,3). Lean to 30°: left, up — she walks onto the shaded gaps (2,3) (2,2); lean to 50° and the shadow carries her to (3,2); up to (5,1), she to (3,1). Close: stack 4 facing stack 3. Walk left three stacks: she walks three too — the last is off the page, so she waits. Meet in stack 1."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下、下、右、下、上：彼女は三度待って(1,3)に戻る。30°に傾けて左、上——彼女は影のかかったすき間(2,3)(2,2)へ。50°にすると影が彼女を(3,2)へ運ぶ。上へ(5,1)、彼女は(3,1)。閉じる：重なり4と3。左へ三つ歩く：彼女も三つ——最後の一つはページの外、彼女は待つ。重なり1で出会う。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아래, 아래, 오른쪽, 아래, 위: 그녀는 세 번 기다리고 (1,3)으로 돌아와요. 30°로 기울이고 왼쪽, 위—그녀는 그림자 덮인 틈 (2,3)(2,2)로 들어가요. 50°로 하면 그림자가 그녀를 (3,2)로 실어 가요. 위로 (5,1), 그녀는 (3,1). 닫아요: 4겹과 3겹. 왼쪽으로 세 겹 걸어요: 그녀도 세 겹—마지막 하나는 페이지 밖, 그녀는 기다려요. 1겹에서 만나요."
+          }
+        }
+      }
+    },
+    "shut17.hint1": {
+      "comment": "Level \"shut17\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合着追她，差一叠永远差一叠——让页边替你拦住她。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chase her in the shut book and one stack apart stays one stack apart — let the page edge stop her for you."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じた本で追っても、一つ差は一つ差のまま。ページの端に止めてもらう。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫힌 책에서 쫓아가도 한 겹 차이는 한 겹 그대로예요. 페이지 끝이 그녀를 대신 막게 해요."
+          }
+        }
+      }
+    },
+    "shut17.line": {
+      "comment": "Level \"shut17\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合着的书里，你走她也走。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the shut book you walk, she walks."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じた本の中で、きみが歩けば彼女も歩く。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫힌 책 안에서, 네가 걸으면 그녀도 걸어요."
+          }
+        }
+      }
+    },
+    "shut17.name": {
+      "comment": "Level \"shut17\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shut"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じて"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫고"
           }
         }
       }
@@ -10527,6 +11007,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "넘김"
+          }
+        }
+      }
+    },
+    "turn17.hint": {
+      "comment": "Level \"turn17\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "往左走一步到 (1,2)：她那一步在页边外，她等着——现在你们是同一叠，合上。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step LEFT to (1,2): her mirror step is off the page, so she waits — now you share a stack; close."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左へ一歩、(1,2)へ：彼女のその一歩はページの外、彼女は待つ——いま同じ重なり、閉じる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왼쪽으로 한 걸음, (1,2)로: 그녀의 그 걸음은 페이지 밖, 그녀는 기다려요—이제 같은 겹, 닫아요."
+          }
+        }
+      }
+    },
+    "turn17.hint1": {
+      "comment": "Level \"turn17\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朝她走，她也朝你走，隔着的叠数不变。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk towards her and she walks towards you: the stacks between you never change."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女へ向かえば彼女もきみへ向かう。あいだの重なりの数は変わらない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀에게 다가가면 그녀도 다가와요. 사이의 겹 수는 변하지 않아요."
+          }
+        }
+      }
+    },
+    "turn17.line": {
+      "comment": "Level \"turn17\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你走一步，她也走一步。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One step of yours, one step of hers."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "きみが一歩、彼女も一歩。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "네가 한 걸음, 그녀도 한 걸음."
+          }
+        }
+      }
+    },
+    "turn17.name": {
+      "comment": "Level \"turn17\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "등"
           }
         }
       }

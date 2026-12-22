@@ -107,7 +107,10 @@ public struct Difficulty: Sendable {
         return abs(s.c - g.c) + abs(s.r - g.r) + (rules.isRight(s.c) != rules.isRight(g.c) ? 2 : 0) + turned
     }
 
+    /// Nil too where she answers your steps (vol. 5): the metric is the prototype's design gate and is not ported for those levels
+    /// (docs/plan-1.2.md §5). `expect.difficulty` has the prototype's numbers.
     public func analyse(_ level: Level) -> Report? {
+        guard !level.isReply else { return nil }
         // one grid chain for the solution and the exploration: the path's g indices must read the same grids (vol. 4 ch. 13:
         // the melts make many grids, and a second chain numbers them in another order)
         guard let B = solver.chain(level), let best = solver.solve(level, angles: Solver.angles, from: nil, chain: B) else { return nil }

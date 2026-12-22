@@ -5990,6 +5990,331 @@
         [4, 0, 150, 1, 0],
         [4, 0, 180, 1, 0]
       ]
+    },
+    {
+      "id": "turn17",
+      "map": [
+        "........",
+        ".S.....G",
+        "........"
+      ],
+      "tier": "teach",
+      "needs": [
+        "needsFold",
+        "needsWait"
+      ],
+      "expect": {
+        "solvable": true,
+        "changes": 1,
+        "needsFold": true,
+        "needsPop": false,
+        "needsReply": false,
+        "waits": 1,
+        "needsWait": true,
+        "needsSwap": false,
+        "stepped15": true,
+        "difficulty": {
+          "score": 1,
+          "tier": "teach",
+          "dead": 0,
+          "deadEnds": 0,
+          "forks": 1,
+          "walk": 2,
+          "window": 7,
+          "combo": 2,
+          "greedy": 3,
+          "misdirect": false,
+          "undo": 0,
+          "away": 1,
+          "before": false,
+          "made": false
+        }
+      },
+      "chapter": 17,
+      "reply": true,
+      "waits": 1,
+      "len": 2,
+      "solution": [
+        [1, 1, 0, 0, 0, 7, 1],
+        [0, 1, 0, 0, 0, 7, 1],
+        [0, 1, 180, 1, 0, 7, 1]
+      ]
+    },
+    {
+      "id": "ride17",
+      "map": [
+        ".--.S..-",
+        "---.--.-",
+        ".x.---.-",
+        "G.-.-.xx"
+      ],
+      "tier": "mid",
+      "needs": [
+        "needsFold",
+        "needsShade",
+        "needsReply",
+        "needsWait"
+      ],
+      "expect": {
+        "solvable": true,
+        "changes": 3,
+        "needsFold": true,
+        "needsPop": false,
+        "needsShade": true,
+        "needsRide": false,
+        "needsReply": true,
+        "waits": 9,
+        "needsWait": true,
+        "needsSwap": false,
+        "stepped15": true,
+        "difficulty": {
+          "score": 11,
+          "tier": "mid",
+          "dead": 61,
+          "deadEnds": 2,
+          "forks": 1,
+          "walk": 11,
+          "window": 4,
+          "combo": 4,
+          "greedy": 43,
+          "misdirect": true,
+          "undo": 0,
+          "away": 4,
+          "before": false,
+          "made": false
+        }
+      },
+      "chapter": 17,
+      "reply": true,
+      "waits": 9,
+      "len": 14,
+      "solution": [
+        [4, 0, 0, 0, 0, 0, 3],
+        [5, 0, 0, 0, 0, 0, 3],
+        [6, 0, 0, 0, 0, 0, 3],
+        [5, 0, 0, 0, 0, 1, 3],
+        [5, 0, 125, 0, 0, 1, 3],
+        [4, 0, 125, 0, 0, 2, 3],
+        [4, 0, 0, 0, 0, 3, 3],
+        [5, 0, 0, 0, 0, 3, 3],
+        [6, 0, 0, 0, 0, 3, 3],
+        [6, 1, 0, 0, 0, 3, 3],
+        [6, 2, 0, 0, 0, 3, 3],
+        [6, 2, 180, 1, 0, 3, 3],
+        [2, 2, 180, 1, 0, 3, 3],
+        [5, 3, 180, 1, 0, 3, 3],
+        [3, 3, 180, 1, 0, 3, 3]
+      ]
+    },
+    {
+      "id": "shut17",
+      "map": [
+        ".-.xS-.-",
+        "----.-x-",
+        "G--x...x",
+        ".-x.-.--"
+      ],
+      "tier": "mid",
+      "needs": [
+        "needsFold",
+        "needsShade",
+        "needsReply",
+        "needsWait"
+      ],
+      "expect": {
+        "solvable": true,
+        "changes": 3,
+        "needsFold": true,
+        "needsPop": false,
+        "needsShade": true,
+        "needsRide": true,
+        "needsReply": true,
+        "waits": 4,
+        "needsWait": true,
+        "needsSwap": true,
+        "stepped15": true,
+        "difficulty": {
+          "score": 10,
+          "tier": "mid",
+          "dead": 16,
+          "deadEnds": 4,
+          "forks": 1,
+          "walk": 11,
+          "window": 0,
+          "combo": 6,
+          "greedy": 42,
+          "misdirect": true,
+          "undo": 0,
+          "away": 1,
+          "before": false,
+          "made": false
+        }
+      },
+      "chapter": 17,
+      "reply": true,
+      "waits": 4,
+      "len": 14,
+      "solution": [
+        [4, 0, 0, 0, 0, 0, 2],
+        [4, 1, 0, 0, 0, 0, 3],
+        [4, 2, 0, 0, 0, 0, 3],
+        [5, 2, 0, 0, 0, 0, 3],
+        [5, 3, 0, 0, 0, 0, 3],
+        [5, 2, 0, 0, 0, 0, 2],
+        [5, 2, 150, 0, 0, 0, 2],
+        [4, 2, 150, 0, 0, 1, 2],
+        [4, 1, 150, 0, 0, 1, 1],
+        [4, 1, 130, 0, 0, 2, 1],
+        [4, 0, 130, 0, 0, 2, 0],
+        [4, 0, 180, 1, 0, 2, 0],
+        [2, 0, 180, 1, 0, 6, 0],
+        [6, 0, 180, 1, 0, 0, 0],
+        [0, 0, 180, 1, 0, 0, 0]
+      ]
+    },
+    {
+      "id": "over17",
+      "map": [
+        "-G-.D.-.",
+        "--...x--",
+        ".kx...D-",
+        "-.--S.x."
+      ],
+      "tier": "mid",
+      "needs": [
+        "needsFold",
+        "needsShade",
+        "needsRide",
+        "needsKey",
+        "needsReply",
+        "needsWait"
+      ],
+      "expect": {
+        "solvable": true,
+        "changes": 4,
+        "needsFold": true,
+        "needsPop": true,
+        "needsShade": true,
+        "needsRide": true,
+        "needsKey": true,
+        "needsReply": true,
+        "waits": 12,
+        "needsWait": true,
+        "needsSwap": true,
+        "stepped15": true,
+        "difficulty": {
+          "score": 6,
+          "tier": "easy",
+          "dead": 0,
+          "deadEnds": 0,
+          "forks": 1,
+          "walk": 13,
+          "window": 0,
+          "combo": 8,
+          "greedy": 56,
+          "misdirect": false,
+          "undo": 0,
+          "away": 2,
+          "before": false,
+          "made": false
+        }
+      },
+      "chapter": 17,
+      "reply": true,
+      "waits": 10,
+      "len": 17,
+      "solution": [
+        [4, 3, 0, 0, 0, 1, 0],
+        [5, 3, 0, 0, 0, 1, 0],
+        [5, 2, 0, 0, 0, 1, 0],
+        [5, 2, 180, 1, 0, 1, 0],
+        [6, 2, 180, 1, 0, 7, 0],
+        [0, 2, 180, 1, 0, 7, 0],
+        [1, 2, 180, 1, 0, 1, 0],
+        [1, 2, 125, 1, 0, 1, 0],
+        [1, 3, 125, 1, 0, 1, 0],
+        [2, 3, 125, 1, 0, 1, 0],
+        [3, 3, 120, 1, 0, 1, 0],
+        [3, 2, 120, 1, 0, 1, 0],
+        [3, 1, 120, 1, 0, 1, 0],
+        [3, 0, 120, 1, 0, 1, 0],
+        [3, 0, 180, 1, 0, 1, 0],
+        [5, 0, 180, 1, 0, 7, 0],
+        [1, 0, 180, 1, 0, 7, 0],
+        [7, 0, 180, 1, 0, 7, 0]
+      ]
+    },
+    {
+      "id": "kept17",
+      "map": [
+        "S--...-x",
+        ".x----g-",
+        "-x..G..x",
+        "-.xgx.-."
+      ],
+      "tier": "mid",
+      "needs": [
+        "needsFold",
+        "needsShade",
+        "needsGlue",
+        "needsReply",
+        "needsWait"
+      ],
+      "expect": {
+        "solvable": true,
+        "changes": 4,
+        "needsFold": true,
+        "needsPop": false,
+        "needsShade": true,
+        "needsRide": false,
+        "needsGlue": true,
+        "glueFires": true,
+        "needsReply": true,
+        "waits": 11,
+        "needsWait": true,
+        "needsSwap": false,
+        "stepped15": true,
+        "difficulty": {
+          "score": 13,
+          "tier": "mid",
+          "dead": 92,
+          "deadEnds": 2,
+          "forks": 1,
+          "walk": 16,
+          "window": 0,
+          "combo": 5,
+          "greedy": 151,
+          "misdirect": false,
+          "undo": 1,
+          "away": 5,
+          "before": false,
+          "made": true
+        }
+      },
+      "chapter": 17,
+      "reply": true,
+      "waits": 8,
+      "len": 17,
+      "solution": [
+        [0, 0, 0, 0, 0, 4, 2],
+        [0, 1, 0, 0, 0, 4, 2],
+        [0, 1, 180, 1, 0, 4, 2],
+        [0, 1, 130, 1, 0, 4, 2],
+        [1, 1, 130, 1, 0, 4, 2],
+        [2, 1, 130, 1, 0, 4, 2],
+        [2, 2, 130, 1, 0, 4, 3],
+        [3, 2, 130, 1, 0, 4, 3],
+        [2, 2, 130, 1, 0, 5, 3],
+        [2, 1, 130, 1, 0, 5, 2],
+        [1, 1, 130, 1, 0, 6, 2],
+        [1, 0, 130, 1, 0, 6, 2],
+        [2, 0, 125, 1, 0, 6, 2],
+        [2, 1, 125, 1, 0, 6, 2],
+        [2, 2, 125, 1, 0, 6, 2],
+        [3, 2, 125, 1, 0, 5, 2],
+        [3, 2, 180, 1, 0, 5, 2],
+        [2, 2, 180, 1, 0, 5, 2]
+      ]
     }
   ]
 }
