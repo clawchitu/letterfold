@@ -178,6 +178,28 @@ final class Chapter19Tests: XCTestCase {
         XCTAssertEqual(rules.meeting(soft, Cell(3, 0), .closed), .stack)
     }
 
+    // MARK: the readers of the earlier chapters
+
+    /// For whom wax is paper: he never finds the way across.
+    func testNeedsSeal() throws {
+        let solver = Solver()
+        func seal(_ map: [String]) -> Bool? { solver.report(Level(id: "t", map: map, reply: true), withDifficulty: false).needsSeal }
+        XCTAssertEqual(seal([".-.S.x..", ".x.s..G."]), true)
+        XCTAssertEqual(seal(["S..s....", "......G."]), false, "away from the wax you meet as before")
+        XCTAssertNil(seal(["S......G"]), "no wax, no question")
+    }
+
+    /// For whom you both step in at once: his way costs no more folds, it only saves steps, so counting folds alone would not miss him.
+    /// The first board 19-2 had.
+    func testNeedsPassCountsSteps() throws {
+        let solver = Solver(), both = Solver.Options(bothAtOnce: true)
+        let lv = Level(id: "t", map: [".x-s.-.-", "..--G-.x", ".-.--S.."], reply: true)
+        let real = try XCTUnwrap(solver.shortest(lv)), his = try XCTUnwrap(solver.shortest(lv, options: both))
+        XCTAssertEqual(his.par, real.par); XCTAssertLessThan(his.steps, real.steps)
+        XCTAssertFalse(solver.survives(lv, his.path)); XCTAssertTrue(solver.survives(lv, real.path))
+        XCTAssertEqual(solver.report(lv, withDifficulty: false).needsPass, true)
+    }
+
     // MARK: words
 
     func testFacts() throws {

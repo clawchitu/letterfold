@@ -1231,6 +1231,36 @@
         }
       }
     },
+    "ch.19.line": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "别两个人一起进来。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do not come in together."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふたりいっしょに入らないで。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "둘이 같이 들어오지 마."
+          }
+        }
+      }
+    },
     "ch.2": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -2277,6 +2307,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "18장 · 건너"
+          }
+        }
+      }
+    },
+    "chHead.19": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十九 · 封"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "19 · Seal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十九 · 封"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "19장 · 봉인"
           }
         }
       }
@@ -7501,6 +7561,36 @@
         }
       }
     },
+    "kind.s": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封蜡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sealing wax"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封蝋"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인 밀랍"
+          }
+        }
+      }
+    },
     "kind.u": {
       "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -7527,6 +7617,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "물"
+          }
+        }
+      }
+    },
+    "kind.w": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封住的蜡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sealed wax"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封じた蝋"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인된 밀랍"
           }
         }
       }
@@ -9147,6 +9267,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "오른쪽 강가에서 온 편지"
+          }
+        }
+      }
+    },
+    "letter.19.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我在信口滴了一滴蜡。\n合上那一下，你那格和我这格粘成一格——\n以后书开着，也能从这里过来。\n别两个人一起进来。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I put a drop of wax at the mouth of the letter.\nThe moment it closes, your square and mine are stuck into one —\nafter that, even with the book open, you can come across here.\nDo not come in together."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手紙の口に、蝋をひとしずく落とした。\n閉じたその一瞬、きみのマスとわたしのマスはひとつに貼りつく——\nそのあとは本が開いていても、ここから渡って来られる。\nふたりいっしょに入らないで。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "편지 입구에 밀랍 한 방울을 떨어뜨렸어.\n닫히는 그 순간, 네 칸과 내 칸이 한 칸으로 붙어—\n그 뒤로는 책이 펼쳐져 있어도, 여기로 건너올 수 있어.\n둘이 같이 들어오지 마."
+          }
+        }
+      }
+    },
+    "letter.19.end": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一章，折两次。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next chapter: fold it twice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の章は、二度折る。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 장은, 두 번 접기."
+          }
+        }
+      }
+    },
+    "letter.19.sign": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——左岸"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— the Left Bank"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——左岸より"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— 왼쪽 강가에서"
+          }
+        }
+      }
+    },
+    "letter.19.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左岸来信"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Letter from the Left Bank"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左岸からの手紙"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왼쪽 강가에서 온 편지"
           }
         }
       }
@@ -12061,6 +12301,36 @@
         }
       }
     },
+    "no.together": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "别两个人一起进来：蜡一次只收一个"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not both at once: the wax takes one of you at a time"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふたりいっしょには入れない：蝋はひとりずつ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "둘이 같이는 못 들어가요: 밀랍은 한 번에 한 사람"
+          }
+        }
+      }
+    },
     "nothingToUndo": {
       "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -12481,6 +12751,36 @@
         }
       }
     },
+    "noun.s": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封蜡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sealing wax"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封蝋"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인 밀랍"
+          }
+        }
+      }
+    },
     "noun.u": {
       "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -12507,6 +12807,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "물"
+          }
+        }
+      }
+    },
+    "noun.w": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封住的蜡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sealed wax"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封じた蝋"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인된 밀랍"
           }
         }
       }
@@ -13437,6 +13767,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "나루 편지지. 등불이 네 강가로 옮겨 왔다. 그녀의 페이지 글씨 한 줄에 그림자가 덮였다."
+          }
+        }
+      }
+    },
+    "paper.ch19": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封笺。信口一滴朱红的蜡，还没按下去。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seal paper. A drop of vermilion wax at the mouth of the letter, not yet pressed."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封の便箋。手紙の口に朱の蝋がひとしずく、まだ押されていない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인 편지지. 편지 입구에 주홍 밀랍 한 방울, 아직 누르지 않았다."
           }
         }
       }
@@ -15057,6 +15417,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "길이 열렸다"
+          }
+        }
+      }
+    },
+    "sealed": {
+      "comment": "UI. From fold-proto i18n.js. Placeholders: {a} {b}",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蜡封住了：{a}和{b}粘成一格"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The wax sealed: {a} and {b} are one square now"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝋が封じた：{a}と{b}がひとつのマスになった"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밀랍이 봉했어요: {a}과 {b}이 한 칸이 됐어요"
           }
         }
       }
@@ -17697,6 +18087,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "구르는 돌"
+          }
+        }
+      }
+    },
+    "slip.seal.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蜡是纸。第一次合上，蜡和正对的那格永久粘成一格：之后书开着，也能从蜡这里跨过折痕。你站在蜡上、她站在蜡粘住的那格，就算相遇——两个人同一拍往里走，谁也进不去：蜡一次只收一个，得有一个先到。封住的一叠从此不压、不印、不粘、鹤不飞；蜡遮光，封住的石头没有影子。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wax is paper. The first time the book closes, the wax sticks to the square facing it for good: from then on, even with the book open, you step across the crease at the wax. You on the wax and she on the square it is stuck to is a meeting — but the two of you stepping in on the same beat is refused: the wax takes one at a time, one of you must be there first. A sealed stack is never pressed again: no crush, no print, no glue, no crane; the wax shuts out the light, and a sealed stone casts no shadow."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝋は紙。はじめて閉じたとき、蝋は向かいのマスに永久に貼りつく：それからは本が開いていても、蝋のところで折り目を越えられる。きみが蝋の上、彼女が蝋の貼りついたマス——それが出会い。ふたりが同じ一拍で入ろうとすれば、どちらも入れない：蝋はひとりずつ、先にひとりが着いていなければ。封じた重なりはもう押されない：つぶれない、写らない、貼りつかない、鶴も飛ばない。蝋は光をさえぎり、封じた石に影はない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밀랍은 종이예요. 처음 닫는 순간 밀랍은 맞은편 칸에 영영 붙어요: 그 뒤로는 책이 펼쳐져 있어도 밀랍에서 접는 선을 건너요. 네가 밀랍 위, 그녀가 밀랍이 붙은 칸—그게 만남이에요. 둘이 같은 박자에 들어서려 하면 아무도 못 들어가요: 밀랍은 한 번에 한 사람, 누군가 먼저 가 있어야 해요. 봉인된 겹은 다시 눌리지 않아요: 눌리지 않고, 찍히지 않고, 붙지 않고, 학도 날지 않아요. 밀랍은 빛을 막아, 봉인된 돌엔 그림자가 없어요."
+          }
+        }
+      }
+    },
+    "slip.seal.pic": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图：书开着，一道朱红的窄桥横过折痕，你从蜡上一步跨到对面。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture: the book open, a narrow vermilion bridge across the crease; you step from the wax straight onto the far square."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "図：本は開いたまま、朱の細い橋が折り目をまたぐ。きみは蝋から向かいのマスへ一歩で渡る。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그림: 책이 펼쳐진 채, 주홍 좁은 다리가 접는 선을 가로질러요. 너는 밀랍에서 맞은편 칸으로 한 걸음에 건너요."
+          }
+        }
+      }
+    },
+    "slip.seal.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인"
           }
         }
       }

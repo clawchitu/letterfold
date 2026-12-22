@@ -1141,6 +1141,126 @@
         }
       }
     },
+    "carry19.hint": {
+      "comment": "Level \"carry19\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右（她顶着书边，等）。斜到 60°（左页 (3,2) 的石头把影子罩在她旁边的缺口 (5,2)）。下（她踏进 (5,2)）、下、右到蜡 (3,3)（她等两次）。合上：合的过程里影子把她从 (5,2) 载到蜡 (6,2) 上；蜡 (6,2) 封到 (3,2)，蜡 (3,3) 封到缺口 (6,3)。再斜到 60°（左页 (1,3) 的石头把影子罩在 (6,3)）：左、上（她等两次）、下（她进 (6,3)）、右回到蜡 (3,3)——你在蜡上，她在对面。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right (she waits against the page edge). Lean to 60° (the left-page stone (3,2) throws its shadow over the gap (5,2) beside her). Down (she steps into (5,2)), down, right onto the wax (3,3) (she waits twice). Close: during the close the shadow carries her from (5,2) onto the wax (6,2); the wax (6,2) seals onto (3,2), the wax (3,3) onto the gap (6,3). Lean to 60° again (the left-page stone (1,3) shades (6,3)): left, up (she waits twice), down (she steps into (6,3)), right back onto the wax (3,3) — you on the wax, she opposite."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右（彼女はページの端に当たって待つ）。60° に傾ける（左ページ (3,2) の石が、彼女の隣の欠け (5,2) に影を落とす）。下（彼女は (5,2) へ）、下、右で蝋 (3,3) へ（彼女は二回待つ）。閉じる：閉じる途中で影が彼女を (5,2) から蝋 (6,2) へ運ぶ。蝋 (6,2) は (3,2) に、蝋 (3,3) は欠け (6,3) に封じる。もう一度 60° に傾ける（左ページ (1,3) の石が (6,3) に影を落とす）：左、上（彼女は二回待つ）、下（彼女は (6,3) へ）、右で蝋 (3,3) に戻る——きみは蝋の上、彼女は向かい側。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오른쪽(그녀는 책의 가장자리에 막혀 기다려요). 60°로 기울여요(왼쪽 장의 돌 (3,2)가 그녀 옆 틈 (5,2)에 그림자를 드리워요). 아래(그녀는 (5,2)로), 아래, 오른쪽으로 밀랍 (3,3)에(그녀는 두 번 기다려요). 닫아요: 닫히는 동안 그림자가 그녀를 (5,2)에서 밀랍 (6,2) 위로 실어 가요. 밀랍 (6,2)는 (3,2)에, 밀랍 (3,3)은 틈 (6,3)에 봉인돼요. 다시 60°로 기울여요(왼쪽 장의 돌 (1,3)이 (6,3)에 그림자를 드리워요): 왼쪽, 위(그녀는 두 번 기다려요), 아래(그녀는 (6,3)으로), 오른쪽으로 밀랍 (3,3)에 돌아와요—너는 밀랍 위, 그녀는 맞은편."
+          }
+        }
+      }
+    },
+    "carry19.hint1": {
+      "comment": "Level \"carry19\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她要出口袋，只有一条影子的路。想想合书的动作本身是什么。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "She has one way out of the pocket, and it is a shadow. Think about what the closing itself does."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女がポケットから出る道は影だけ。閉じる動作そのものが何をするか、考えてみて。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 주머니에서 나갈 길은 그림자 하나뿐이에요. 닫는 동작 자체가 무엇을 하는지 생각해 봐요."
+          }
+        }
+      }
+    },
+    "carry19.line": {
+      "comment": "Level \"carry19\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封之前，先把她送出去。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before you seal, get her out."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封じる前に、彼女を先に送り出す。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인하기 전에, 그녀부터 내보내요."
+          }
+        }
+      }
+    },
+    "carry19.name": {
+      "comment": "Level \"carry19\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "载"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carry"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "運ぶ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실어 나르기"
+          }
+        }
+      }
+    },
     "crack.hint": {
       "comment": "Level \"crack\": hint. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -1617,6 +1737,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "건너기"
+          }
+        }
+      }
+    },
+    "dark19.hint": {
+      "comment": "Level \"dark19\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下、右、右、右到 (4,4)（她等四次）。斜到 50°：石头 (6,3) (6,2) 的影子落在 (4,3) (4,2)——上、上、上到 (4,1)（页边：她等）。合上：蜡 (3,3) 粘住石头 (6,3)。合着往下一步：第 4 叠第 2 行上面 (5,2) 是纸、下面 (4,2) 是缺口，你落到右页；她那叠 (7,2) 是缺口、(2,2) 是纸，她落到左页。再上一步：(5,1) 缺口、(4,1) 纸，你回左页；她到 (2,1)。开到 40°：石头 (6,1) 的影子罩住 (3,1)。左——(3,1)，她也到了。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Down, right, right, right to (4,4) (she waits four times). Lean to 50°: the stones (6,3) (6,2) shade (4,3) (4,2) — up, up, up to (4,1) (the edge: she waits). Close: the wax (3,3) seals onto the stone (6,3). One closed step down: stack 4 row 2 is paper above (5,2) and a gap below (4,2), you land on the right page; her stack is a gap above (7,2) and paper below (2,2), she lands on the left page. Up again: (5,1) is a gap, (4,1) paper, you are back on the left; she to (2,1). Open to 40°: the (6,1) stone shades (3,1). Left — (3,1), and she is there too."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下、右、右、右で(4,4)へ（彼女は四度待つ）。50°に傾ける：石(6,3)(6,2)の影が(4,3)(4,2)に落ちる——上、上、上で(4,1)へ（端：待つ）。閉じる：蝋(3,3)が石(6,3)に貼りつく。閉じたまま下へ一歩：重なり4の2行目は上(5,2)が紙、下(4,2)がすき間、きみは右ページへ；彼女の重なりは(7,2)がすき間、(2,2)が紙、彼女は左ページへ。もう一歩上：(5,1)はすき間、(4,1)は紙、きみは左へ戻る；彼女は(2,1)へ。40°に開く：石(6,1)の影が(3,1)を覆う。左——(3,1)、彼女もそこに。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아래, 오른쪽, 오른쪽, 오른쪽으로 (4,4)까지(그녀는 네 번 기다려요). 50°로 기울여요: 돌 (6,3) (6,2)의 그림자가 (4,3) (4,2)에 떨어져요—위, 위, 위로 (4,1)까지(가장자리: 기다려요). 닫아요: 밀랍 (3,3)이 돌 (6,3)에 붙어요. 닫은 채 아래로 한 걸음: 4겹 2행은 위 (5,2)가 종이, 아래 (4,2)가 틈, 너는 오른쪽 페이지로; 그녀의 겹은 (7,2)가 틈, (2,2)가 종이, 그녀는 왼쪽 페이지로. 다시 위: (5,1)은 틈, (4,1)은 종이, 너는 왼쪽으로 돌아와요; 그녀는 (2,1)로. 40°로 열어요: 돌 (6,1)의 그림자가 (3,1)을 덮어요. 왼쪽—(3,1), 그녀도 거기에."
+          }
+        }
+      }
+    },
+    "dark19.hint1": {
+      "comment": "Level \"dark19\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你爬第 4 列靠的影子，是蜡要封住的那块石头投的。先合一次（卷二的习惯），蜡把它封住，它从此不投影，(4,3) 永远是缺口。影子只在第一合之前有。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shadow you climb column 4 on is cast by the stone the wax is about to seal. Close once first (the vol. 2 habit) and the wax seals it: it casts nothing from then on, and (4,3) is a gap for good. The shadow exists only before the first press."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4列目を登る影は、蝋が封じようとしている石の影。先に一度閉じれば（第二巻の癖）、蝋がその石を封じ、もう影を落とさない。(4,3)はずっとすき間。影があるのは、はじめの押しの前だけ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4열을 오르는 그림자는 밀랍이 봉하려는 그 돌의 그림자예요. 먼저 한 번 닫으면(2권의 버릇) 밀랍이 그 돌을 봉하고, 그 뒤론 그림자를 던지지 않아요. (4,3)은 영영 틈. 그림자는 첫 누름 전에만 있어요."
+          }
+        }
+      }
+    },
+    "dark19.line": {
+      "comment": "Level \"dark19\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封住的石头没有影子。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sealed stone casts no shadow."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封じた石に影はない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인된 돌엔 그림자가 없어요."
+          }
+        }
+      }
+    },
+    "dark19.name": {
+      "comment": "Level \"dark19\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遮光"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Shadow"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遮光"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빛 가림"
           }
         }
       }
@@ -2337,6 +2577,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "맞은편"
+          }
+        }
+      }
+    },
+    "far19.hint": {
+      "comment": "Level \"far19\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左、上、上、上到 (7,1)（她每步都等：(5,1) 右边是缺口，上面是书边）。合上：蜡 (4,1) 封到 (5,1)——她正站在那格上。合着：往外一叠（她等）、下（她到 (5,2)）——你落在左页 (1,2)。斜到 40°：下（她到 (5,3)）、下（(5,4) 是缺口：她等）、上（她回 (5,2)）、上（她踏上封住的那格 (5,1)——先进去的是她）、右（她从那格跨过折痕踏上蜡 (4,1)）、右（她前面 (3,1) 是缺口：她等）。再斜到 70°：(6,2) 石头的影子把你从 (3,2) 带到 (4,2)。上——蜡上，她的格。少了那一下下、上，最后一步两个人同时进封住的一对：被拒。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left, up, up, up to (7,1) (she waits every step: a gap right of (5,1), the page edge above). Close: the wax (4,1) seals onto (5,1) — she is standing on it. Closed: one stack outward (she waits), down (she to (5,2)) — you land on the left page at (1,2). Lean to 40°: down (she to (5,3)), down ((5,4) is a gap: she waits), up (she back to (5,2)), up (she onto the sealed square (5,1) — she is in first), right (she steps across the crease onto the wax (4,1)), right (the gap (3,1) ahead of her: she waits). Lean on to 70°: the (6,2) stone's shadow carries you from (3,2) to (4,2). Up — onto the wax, her square. Skip the down-and-up and the last step puts the two of you into the sealed pair on the same beat: refused."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左、上、上、上で (7,1) へ（彼女は毎回待つ：(5,1) の右は欠け、上はページの端）。閉じる：蝋 (4,1) が (5,1) に封じる——彼女はそのマスに立っている。閉じたまま：外へひと重なり（彼女は待つ）、下（彼女は (5,2) へ）——きみは左ページ (1,2) に降りる。40° に傾ける：下（彼女は (5,3)）、下（(5,4) は欠け：待つ）、上（彼女は (5,2) に戻る）、上（彼女は封じたマス (5,1) へ——先に入るのは彼女）、右（彼女はそのマスから折り目をまたいで蝋 (4,1) へ）、右（彼女の前 (3,1) は欠け：待つ）。さらに 70° へ：(6,2) の石の影がきみを (3,2) から (4,2) へ運ぶ。上——蝋の上、彼女のマス。下と上を省くと、最後の一歩でふたり同時に封じた対へ入ることになり、拒まれる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왼쪽, 위, 위, 위로 (7,1)까지(그녀는 매번 기다려요: (5,1) 오른쪽은 틈, 위는 책의 가장자리). 닫아요: 밀랍 (4,1)이 (5,1)에 봉인돼요—그녀가 바로 그 칸에 서 있어요. 닫힌 채: 바깥으로 한 겹(그녀는 기다려요), 아래(그녀는 (5,2)로)—너는 왼쪽 장 (1,2)에 내려요. 40°로 기울여요: 아래(그녀는 (5,3)), 아래((5,4)는 틈: 기다려요), 위(그녀는 (5,2)로 돌아와요), 위(그녀는 봉인된 칸 (5,1)로—먼저 들어가는 건 그녀), 오른쪽(그녀는 그 칸에서 접는 선을 건너 밀랍 (4,1)로), 오른쪽(그녀 앞 (3,1)은 틈: 기다려요). 70°까지 더: (6,2) 돌의 그림자가 너를 (3,2)에서 (4,2)로 실어 가요. 위—밀랍 위, 그녀의 칸. 아래-위를 빼면 마지막 걸음에 둘이 같은 박자에 봉인된 쌍으로 들어가게 되어 거부돼요."
+          }
+        }
+      }
+    },
+    "far19.line": {
+      "comment": "Level \"far19\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先进封住的叠的，得是她——而她在哪，纸印不出来。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "She must be the one who enters the sealed pair first — and where she is, the sheet cannot print."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封じた重なりに先に入るのは彼女——そして彼女がどこにいるかは、紙に印刷できない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인된 겹에 먼저 들어가는 건 그녀여야 해요—그리고 그녀가 어디 있는지는 종이에 찍히지 않아요."
+          }
+        }
+      }
+    },
+    "far19.name": {
+      "comment": "Level \"far19\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "远"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Far"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "遠く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "멀리"
           }
         }
       }
@@ -6361,6 +6691,126 @@
         }
       }
     },
+    "once19.hint": {
+      "comment": "Level \"once19\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上（页边：她等）、右到胶 (2,3)（折痕：她等）、上到蜡 (2,2)（她等）、下（她到胶 (5,2)）。斜到 40°：右到 (3,3)——石头 (7,3) 的影子（她前面是石头 (4,2)：等）、左（她到 (6,2)）、上到蜡 (2,2)（(6,1) 是缺口：她等）。合上——全关唯一一合：胶 (5,2) 把石头 (4,2) 粘到她那页，胶 (2,3) 把石头 (7,3) 粘到你这页，蜡 (2,2) 和 (7,2) 粘成一格。开到 70°：从蜡跨到 (7,2)（她朝折痕那一步 (5,2) 现在是石头：等），再跨回蜡（她到 (7,2)）——你在蜡上，她在蜡粘住的那格。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up (the edge: she waits), right onto the glue (2,3) (the crease: she waits), up onto the wax (2,2) (she waits), down (she to the glue (5,2)). Lean to 40°: right to (3,3) — the (7,3) stone's shadow (the stone (4,2) ahead of her: she waits), left (she to (6,2)), up onto the wax (2,2) ((6,1) is a gap: she waits). Close — the only close of the level: the glue (5,2) pulls the stone (4,2) onto her page, the glue (2,3) pulls (7,3) onto yours, and the wax (2,2) seals onto (7,2). Open to 70°: step from the wax across onto (7,2) (her step towards the crease, (5,2), is a stone now: she waits), step back across onto the wax (she to (7,2)) — you on the wax, she on the square it is stuck to."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上（端：待つ）、右で糊(2,3)へ（折り目：待つ）、上で蝋(2,2)へ（待つ）、下（彼女は糊(5,2)へ）。40°に傾ける：右で(3,3)へ——石(7,3)の影（彼女の前は石(4,2)：待つ）、左（彼女は(6,2)へ）、上で蝋(2,2)へ（(6,1)はすき間：待つ）。閉じる——このステージでただ一度：糊(5,2)が石(4,2)を彼女のページへ、糊(2,3)が石(7,3)をきみのページへ、蝋(2,2)は(7,2)に貼りつく。70°に開く：蝋から(7,2)へ渡る（彼女の折り目側(5,2)は今は石：待つ）、また蝋へ渡り返す（彼女は(7,2)へ）——きみは蝋の上、彼女は蝋の貼りついたマス。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위(가장자리: 기다려요), 오른쪽으로 풀 (2,3)까지(접는 선: 기다려요), 위로 밀랍 (2,2)까지(기다려요), 아래(그녀는 풀 (5,2)로). 40°로 기울여요: 오른쪽으로 (3,3)—돌 (7,3)의 그림자(그녀 앞은 돌 (4,2): 기다려요), 왼쪽(그녀는 (6,2)로), 위로 밀랍 (2,2)까지((6,1)은 틈: 기다려요). 닫아요—이 단계의 단 한 번: 풀 (5,2)가 돌 (4,2)를 그녀의 페이지로, 풀 (2,3)이 돌 (7,3)을 네 페이지로, 밀랍 (2,2)는 (7,2)에 붙어요. 70°로 열어요: 밀랍에서 (7,2)로 건너요(그녀의 접는 선 쪽 (5,2)는 이제 돌: 기다려요), 다시 밀랍으로 건너와요(그녀는 (7,2)로)—너는 밀랍 위, 그녀는 밀랍이 붙은 칸."
+          }
+        }
+      }
+    },
+    "once19.hint1": {
+      "comment": "Level \"once19\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一合躲不掉，而且只有一次：两块胶和封口在同一拍。她站在哪、你在不在蜡上，全要在合之前排好——一开局就合，粘过来的石头堵住的是你。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That close cannot be skipped and happens once: two glues and the seal on one beat. Where she stands and whether you are on the wax must all be set before it — close at the start and the stone the glue brings over blocks you."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この押しは避けられず、一度きり：二つの糊と封が同じ一拍。彼女がどこに立つか、きみが蝋の上にいるか、全部その前に。開始早々に閉じれば、糊が連れてくる石がふさぐのはきみの道。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 누름은 피할 수 없고 단 한 번이에요: 풀 둘과 봉인이 같은 박자. 그녀가 어디 서는지, 네가 밀랍 위인지, 전부 그 전에 맞춰야 해요—시작하자마자 닫으면 풀이 끌어온 돌이 막는 건 네 길이에요."
+          }
+        }
+      }
+    },
+    "once19.line": {
+      "comment": "Level \"once19\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只合一次。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close only once."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じるのは一度だけ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 번만 닫아요."
+          }
+        }
+      }
+    },
+    "once19.name": {
+      "comment": "Level \"once19\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一合"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One Close"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一度"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 번"
+          }
+        }
+      }
+    },
     "oneClose.hint": {
       "comment": "Level \"oneClose\": hint. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -7047,6 +7497,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "멈춤"
+          }
+        }
+      }
+    },
+    "pass19.hint": {
+      "comment": "Level \"pass19\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右（折痕：她等）、上（她到 (5,1)）、上（页边：她等）。合上：蜡 (4,1) 和 (5,1) 粘成一格——她正站在那格上。合着往外一叠：第 1 叠上面 (8,1) 是缺口、下面 (1,1) 是纸，你落到左页。开到 55°：下（她到 (5,2)）、下（(5,3) 是缺口：她等）、上（她回 (5,1)）、右（她从 (5,1) 跨到蜡 (4,1)——她先进去了）、右（(3,2) 是石头 (8,2) 的影子；她前面 (3,1) 是缺口：等）。斜到 80°：影子把你送到 (4,2)。上——(4,1)，她站的那格。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Right (the crease: she waits), up (she to (5,1)), up (the edge: she waits). Close: the wax (4,1) seals onto (5,1) — she is standing on it. One closed step away from the crease: stack 1 is a gap above (8,1) and paper below (1,1), you land on the left page. Open to 55°: down (she to (5,2)), down ((5,3) is a gap: she waits), up (she back to (5,1)), right (she steps from (5,1) across onto the wax (4,1) — she is in first), right ((3,2) is the (8,2) stone's shadow; the gap (3,1) ahead of her: she waits). Lean to 80°: the shadow carries you to (4,2). Up — (4,1), her square."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右（折り目：待つ）、上（彼女は(5,1)へ）、上（ページの端：待つ）。閉じる：蝋(4,1)が(5,1)に貼りつく——彼女はそのマスの上。閉じたまま外へ一つ：重なり1は上(8,1)がすき間、下(1,1)が紙、きみは左ページへ降りる。55°に開く：下（彼女は(5,2)へ）、下（(5,3)はすき間：待つ）、上（彼女は(5,1)に戻る）、右（彼女は(5,1)から蝋(4,1)へ渡る——先に入った）、右（(3,2)は石(8,2)の影；彼女の前(3,1)はすき間：待つ）。80°へ傾ける：影がきみを(4,2)へ運ぶ。上——(4,1)、彼女のマス。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오른쪽(접는 선: 기다려요), 위(그녀는 (5,1)로), 위(페이지 가장자리: 기다려요). 닫아요: 밀랍 (4,1)이 (5,1)에 붙어요—그녀가 그 칸 위에 서 있어요. 닫은 채 바깥쪽으로 한 겹: 1겹은 위 (8,1)이 틈, 아래 (1,1)이 종이, 너는 왼쪽 페이지에 내려요. 55°로 열어요: 아래(그녀는 (5,2)로), 아래((5,3)은 틈: 기다려요), 위(그녀는 (5,1)로 돌아와요), 오른쪽(그녀가 (5,1)에서 밀랍 (4,1)로 건너요—그녀가 먼저 들어갔어요), 오른쪽((3,2)는 돌 (8,2)의 그림자; 그녀 앞 (3,1)은 틈: 기다려요). 80°로 기울여요: 그림자가 너를 (4,2)로 실어 가요. 위—(4,1), 그녀의 칸."
+          }
+        }
+      }
+    },
+    "pass19.hint1": {
+      "comment": "Level \"pass19\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不走那趟下、上，最后一步你进蜡、她同拍进对面那格：蜡一次只收一个，谁也不动。得有一个先到——先后，只差她的一次等。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip the down-and-up and the last step is refused: you into the wax, she into its mate, on the same beat — the wax takes one at a time and neither of you moves. One of you has to be there first: the difference is one wait of hers."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下・上の往復を省けば、最後の一歩はきみが蝋へ、彼女が向かいのマスへ、同じ一拍：蝋はひとりずつ、どちらも動かない。先にひとりが着いていること——その差は、彼女の待ちひとつ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아래·위 한 번을 빼면 마지막 걸음은 너는 밀랍으로, 그녀는 맞은편 칸으로, 같은 박자: 밀랍은 한 번에 한 사람, 아무도 안 움직여요. 누군가 먼저 가 있어야 해요—그 차이는 그녀의 기다림 한 번."
+          }
+        }
+      }
+    },
+    "pass19.line": {
+      "comment": "Level \"pass19\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蜡一次只收一个。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The wax takes one of you at a time."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝋はひとりずつ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밀랍은 한 번에 한 사람이에요."
+          }
+        }
+      }
+    },
+    "pass19.name": {
+      "comment": "Level \"pass19\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先后"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One at a Time"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先と後"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저와 나중"
           }
         }
       }
@@ -8817,6 +9387,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "구르기"
+          }
+        }
+      }
+    },
+    "roof19.hint": {
+      "comment": "Level \"roof19\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左（她到 (4,1)）、左（折痕：她等）、右（她回 (3,1)）。斜到 40°：下（她踏上 (3,2)——石头 (7,2) 的影子）、右（她到蜡 (2,2)）、上（(2,1) 是缺口：她等）、下（她到 (2,3)——石头 (8,3) 的影子）、左（石头 (3,3)：她等）、上（她回蜡上）、右（她到 (1,2)）。合上：蜡 (2,2) 粘住石头 (7,2)——头顶下面没人。立到 90°：左（她回到蜡上）。再合上：石头 (7,2) 压在她头顶——封住的叠不压，她没事。合着：下（她那叠第 3 行只有上面 (7,3) 是纸：她换到右页）、往外一叠（石头 (8,3)：她等）、上（石头 (7,2)：她等）——第 2 叠相遇。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left (she to (4,1)), left (the crease: she waits), right (she back to (3,1)). Lean to 40°: down (she onto (3,2) — the (7,2) stone's shadow), right (she onto the wax (2,2)), up ((2,1) is a gap: she waits), down (she onto (2,3) — the (8,3) stone's shadow), left (the stone (3,3): she waits), up (she back onto the wax), right (she to (1,2)). Close: the wax (2,2) seals onto the stone (7,2) — nobody under it. Stand the book at 90°: left (she steps back onto the wax). Close again: the stone (7,2) comes down on her — a sealed stack does not press, she is fine. Closed: down (row 3 of her stack is paper above only, (7,3): she switches to the right page), one stack away from the crease (the stone (8,3): she waits), up (the stone (7,2): she waits) — meet in stack 2."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左（彼女は(4,1)へ）、左（折り目：待つ）、右（彼女は(3,1)に戻る）。40°に傾ける：下（彼女は(3,2)へ——石(7,2)の影）、右（彼女は蝋(2,2)へ）、上（(2,1)はすき間：待つ）、下（彼女は(2,3)へ——石(8,3)の影）、左（石(3,3)：待つ）、上（彼女は蝋に戻る）、右（彼女は(1,2)へ）。閉じる：蝋(2,2)が石(7,2)に貼りつく——その下に誰もいない。90°に立てる：左（彼女は蝋の上に戻る）。もう一度閉じる：石(7,2)が彼女の頭上に——封じた重なりは押さない、彼女は無事。閉じたまま：下（彼女の重なりの3行目は上(7,3)だけが紙：彼女は右ページへ）、外へ一つ（石(8,3)：待つ）、上（石(7,2)：待つ）——重なり2で出会う。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왼쪽(그녀는 (4,1)로), 왼쪽(접는 선: 기다려요), 오른쪽(그녀는 (3,1)로 돌아와요). 40°로 기울여요: 아래(그녀는 (3,2)로—돌 (7,2)의 그림자), 오른쪽(그녀는 밀랍 (2,2)로), 위((2,1)은 틈: 기다려요), 아래(그녀는 (2,3)으로—돌 (8,3)의 그림자), 왼쪽(돌 (3,3): 기다려요), 위(그녀는 밀랍으로 돌아와요), 오른쪽(그녀는 (1,2)로). 닫아요: 밀랍 (2,2)가 돌 (7,2)에 붙어요—그 아래엔 아무도 없어요. 90°로 세워요: 왼쪽(그녀는 밀랍 위로 돌아와요). 다시 닫아요: 돌 (7,2)가 그녀 머리 위로—봉인된 겹은 눌리지 않아, 그녀는 무사해요. 닫은 채: 아래(그녀 겹의 3행은 위 (7,3)만 종이: 그녀는 오른쪽 페이지로), 바깥쪽으로 한 겹(돌 (8,3): 기다려요), 위(돌 (7,2): 기다려요)—2겹에서 만나요."
+          }
+        }
+      }
+    },
+    "roof19.hint1": {
+      "comment": "Level \"roof19\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她那一行，第二合只有蜡上不压——可第一合那一叠照旧压。封口那一合躲不掉：先把她挪开，封住，再让她站回蜡上。合早一次，压的就是她。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In her row the second close spares only the wax — but the first close presses that stack like any other. The sealing close cannot be skipped: move her off, seal, then let her step back onto the wax. One close too early and it is her under the stone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女の行で二度目の押しが見逃すのは蝋の上だけ——でも一度目の押しはその重なりも押す。封じる押しは避けられない：彼女をどかし、封じ、また蝋の上へ戻す。一度早ければ、押されるのは彼女。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀의 행에서 두 번째 누름이 비켜 가는 건 밀랍 위뿐—그런데 첫 누름은 그 겹도 눌러요. 봉하는 누름은 피할 수 없어요: 그녀를 비키게 하고, 봉하고, 다시 밀랍 위로 세워요. 한 번만 일러도 눌리는 건 그녀예요."
+          }
+        }
+      }
+    },
+    "roof19.line": {
+      "comment": "Level \"roof19\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封住的叠不压。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A sealed stack never presses."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封じた重なりは押さない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인된 겹은 눌리지 않아요."
+          }
+        }
+      }
+    },
+    "roof19.name": {
+      "comment": "Level \"roof19\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屋檐"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Roof"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ひさし"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "처마"
           }
         }
       }
@@ -12777,6 +13467,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "두 등불"
+          }
+        }
+      }
+    },
+    "wax19.hint": {
+      "comment": "Level \"wax19\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下（她下面没有路：她等），左（她到 (8,2)）。合上：蜡 (4,2) 和对面的 (5,2) 粘成一格——合着走到不了她那叠（第 2、3 叠的第 2 行都是石头）。合着往折痕走一叠到第 4 叠（页边：她等）。开到 60°：右——从蜡上一步跨过折痕到 (5,2)（她到 (7,2)），再右一步 (6,2)（她也到 (6,2)）：同一格。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Down (nothing below her: she waits), left (she to (8,2)). Close: the wax (4,2) seals onto (5,2) opposite — the closed walk cannot reach her stack (row 2 of stacks 2 and 3 holds stones). One closed step towards the crease to stack 4 (the page edge: she waits). Open to 60°: right — from the wax one step straight across the crease onto (5,2) (she to (7,2)), right again to (6,2) (she to (6,2) too): the same square."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下（彼女の下に道はない：待つ）、左（彼女は(8,2)へ）。閉じる：蝋(4,2)が向かいの(5,2)に貼りつく——閉じたままでは彼女の重なりに届かない（重なり2と3の2行目は石）。折り目へ一つ、重なり4へ（ページの端：待つ）。60°に開く：右——蝋から折り目をまたいで一歩、(5,2)へ（彼女は(7,2)へ）、もう一歩右で(6,2)（彼女も(6,2)へ）：同じマス。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아래(그녀 아래엔 길이 없어요: 기다려요), 왼쪽(그녀는 (8,2)로). 닫아요: 밀랍 (4,2)가 맞은편 (5,2)에 붙어요—닫은 채로는 그녀의 겹에 닿지 못해요(2겹과 3겹의 2행은 돌). 접는 선 쪽으로 한 겹, 4겹으로(페이지 가장자리: 기다려요). 60°로 열어요: 오른쪽—밀랍에서 접는 선을 넘어 한 걸음, (5,2)로(그녀는 (7,2)로), 한 걸음 더 오른쪽 (6,2)(그녀도 (6,2)로): 같은 칸."
+          }
+        }
+      }
+    },
+    "wax19.hint1": {
+      "comment": "Level \"wax19\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蜡是纸，第一次合上才粘住。粘住之后书开着也是一格：折痕从这里过得去。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wax is paper; the first close is what makes it stick. Stuck, the two squares are one even with the book open: the crease is crossed here."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝋は紙。はじめて閉じたときにだけ貼りつく。貼りついたら、本が開いていてもひとつのマス：折り目はここで越えられる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밀랍은 종이예요. 처음 닫을 때만 붙어요. 붙고 나면 책이 펼쳐져 있어도 한 칸: 접는 선은 여기서 건너요."
+          }
+        }
+      }
+    },
+    "wax19.line": {
+      "comment": "Level \"wax19\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合上一次，以后开着也能过。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close once; after that you cross with the book open."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一度閉じれば、あとは開いたまま渡れる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 번 닫으면, 그 뒤론 펼친 채로 건너요."
+          }
+        }
+      }
+    },
+    "wax19.name": {
+      "comment": "Level \"wax19\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蜡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wax"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝋"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밀랍"
           }
         }
       }
