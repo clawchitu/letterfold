@@ -54,14 +54,16 @@ public enum GameEvent: Sendable, Equatable {
     // Vol. 5 ch. 17 「应」: what she does. Each comes right after your own event of the same kind, if there is one.
     /// She answered your step: the mirror of it, or shut the same step along the stacks. Follows `.stepped`.
     case herStepped(to: Cell)
-    /// Her way is blocked, she stays where she is. Follows `.stepped`.
-    case herWaited
+    /// Her way is blocked, she stays where she is: the square she faced (it may lie off the board) and what it is (Rules.echoBlock).
+    /// Follows `.stepped`.
+    case herWaited(facing: Cell, why: Rules.Block)
     /// The shadow she stands on carried her (`.slid`).
     case herSlid(to: Cell)
     /// The crane she stood on flew with her (`.carried`).
     case herCarried(to: Cell)
     /// She fell, was crushed or drowned: both of you are back at the start, as after `.fell`. A death is one of the two events, never
-    /// both: yours is judged first. The page goes on to where it was going.
+    /// both: yours is judged first. The page goes on to where it was going, so one gesture can send several of them, as it can of `.fell`:
+    /// each pass over a start square that is no safe place is another death. Say it once per gesture.
     case herFell(Rules.HerCause)
 }
 
@@ -468,6 +470,7 @@ public final class FoldGame {
     public func step(to n: Cell) -> [GameEvent] {
         guard !won, neighbours.contains(n) else { return [.blocked] }
         let answer = rules.echo(board, from: char, to: n, posture, shade)
+        let block = answer == nil ? rules.echoBlock(board, from: char, to: n, posture, shade) : nil
         char = n
         if cardRules, trail.count > 1, trail[trail.count - 2] == n { trail.removeLast(); lastCloseStep = min(lastCloseStep, trail.count - 1) }
         else { trail.append(n) }
@@ -476,7 +479,7 @@ public final class FoldGame {
         if let to = answer {
             board.her = to; herRideSrc = board[to].isFloor ? nil : shade[to]
             events.append(.herStepped(to: to))
-        } else if board.her != nil { events.append(.herWaited) }
+        } else if let block { events.append(.herWaited(facing: block.facing, why: block.why)) }
         checkWin(&events)
         return events
     }
