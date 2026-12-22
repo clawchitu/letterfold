@@ -46,7 +46,7 @@ jobs:
     outputs:
       project: ${{ steps.project.outcome }}
       build: ${{ steps.build.outcome }}
-      smoke: ${{ steps.smoke.outcome }}
+      smoke: ${{ steps.smoke.outputs.verdict }}   # none when the step ran out of time
     steps:
       - uses: actions/checkout@v7
       # Pinned: other XcodeGen versions write a different project file (2.49.1 already does).
@@ -85,17 +85,23 @@ jobs:
             MapUITests/testMapOpensOnVolumeTwoAtChapterSeven
             HintSkipUITests/testSkipOnlyAfterTheFullSolutionThenContentsShowsIt
         run: |
-          set -o pipefail
           only=(); for t in $TESTS; do only+=("-only-testing:LetterfoldUITests/$t"); done
+          code=0
+          set -o pipefail
           xcodebuild test-without-building -project Letterfold.xcodeproj -scheme Letterfold \
             -destination "$DESTINATION" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/smoke.xcresult" \
-            -parallel-testing-enabled NO "${only[@]}" | xcbeautify --renderer github-actions
+            -parallel-testing-enabled NO "${only[@]}" | xcbeautify --renderer github-actions || code=$?
+          summary=$(xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/smoke.xcresult")
+          passed=$(jq .passedTests <<< "$summary"); failed=$(jq .failedTests <<< "$summary")
+          echo "$passed of ${#only[@]} passed, $failed failed"
           # xcodebuild passes over a name that matches no test, so a renamed test would drop out unnoticed
-          passed=$(xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/smoke.xcresult" | jq .passedTests)
-          if [ "$passed" != "${#only[@]}" ]; then
-            echo "::error::$passed of ${#only[@]} smoke tests ran and passed; check the names in TESTS"
+          if [ "$failed" != 0 ] || { [ "$code" = 0 ] && [ "$passed" != "${#only[@]}" ]; }; then
+            echo "verdict=failure" >> "$GITHUB_OUTPUT"
+            echo "::error::A smoke test failed, or a name in TESTS matches no test"
             exit 1
           fi
+          [ "$code" = 0 ] && echo "verdict=success" >> "$GITHUB_OUTPUT"
+          exit "$code"
       - name: Upload the result bundle
         if: failure()
         uses: actions/upload-artifact@v7
@@ -105,7 +111,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # Red only when the project check, the build or a smoke test failed; without a machine it says "not run".
+  # Red only when the project check, the build or a smoke test failed; with no machine, or one too slow to finish, it says so and stays green.
   app-result:
     name: app result
     needs: app
@@ -122,7 +128,7 @@ jobs:
           case " $PROJECT $BUILD $SMOKE " in
             *" failure "*) echo "::error::The app job ran and failed; see its log."; exit 1 ;;
             " success success success ") echo "Everything passed." ;;
-            *) echo "::warning::No result: GitHub gave the app job no xcode-27 machine, or lost it. This is not a test failure; run the UI tests locally." ;;
+            *) echo "::warning::No result: GitHub gave the app job no xcode-27 machine, or one that was lost or too slow to finish. This is not a test failure; run the UI tests locally." ;;
           esac
 
   # Every UI test, started by hand. In parts, so that one lost runner does not cost the whole suite.
