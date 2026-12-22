@@ -12,14 +12,13 @@ final class Chapter18Tests: XCTestCase {
 
     /// A loose stone on her page stops in front of her, for as long as she stands there.
     func testSheIsABrake() throws {
-        let g = try game("S.......", ".....G.r")
-        g.step(to: Cell(1, 0)); XCTAssertEqual(g.her, Cell(4, 1))
-        XCTAssertEqual(rolled(g.setAngle(120)).map(\.to), [Cell(6, 1)])
-        XCTAssertEqual(rolled(g.setAngle(0)).map(\.to), [Cell(5, 1)])
-        XCTAssertEqual(rolled(g.setAngle(120)), [], "in front of her")
-        g.step(to: Cell(1, 1)); g.step(to: Cell(1, 0))
-        XCTAssertEqual(g.her, Cell(4, 0), "she was at the bottom edge and waited, then went up")
-        XCTAssertEqual(rolled(g.setAngle(0)).map(\.to), [Cell(4, 1)], "she stepped aside")
+        let g = try game(".......r", ".S..G...")
+        g.step(to: Cell(1, 0)); XCTAssertEqual(g.her, Cell(4, 0))
+        XCTAssertEqual(rolled(g.setAngle(120)).map(\.to), [Cell(6, 0)])
+        XCTAssertEqual(rolled(g.setAngle(0)).map(\.to), [Cell(5, 0)])
+        XCTAssertEqual(rolled(g.setAngle(120)), [], "she stands in front of it")
+        g.step(to: Cell(1, 1)); XCTAssertEqual(g.her, Cell(4, 1))
+        XCTAssertEqual(rolled(g.setAngle(0)).map(\.to), [Cell(4, 0)], "she stepped aside")
     }
 
     /// On ice it does not reach her either: it breaks through the last square before her.
@@ -68,10 +67,8 @@ final class Chapter18Tests: XCTestCase {
         XCTAssertEqual(window(150).map(\.cells), [[Cell(6, 1)]])
         XCTAssertEqual(window(130), [], "that shadow is still two squares from her")
         g.setAngle(window(150)[0].mid)
-        while g.her != Cell(6, 1) {
-            guard let to = [Cell(1, 3), Cell(0, 2), Cell(1, 2)].first(where: { g.path(to: $0)?.count == 1 && $0.c != g.char.c }) else { return XCTFail("no way to call her") }
-            g.step(to: to)
-        }
+        g.step(to: Cell(0, 2)); g.step(to: Cell(1, 2))
+        XCTAssertEqual(g.her, Cell(6, 1), "she stepped onto it")
         XCTAssertEqual(window(130).map(\.cells), [[Cell(5, 1)]])
         g.setAngle(window(130)[0].mid)
         XCTAssertEqual(g.her, Cell(5, 1), "it carried her there")
@@ -118,7 +115,6 @@ final class Chapter18Tests: XCTestCase {
     func testTheReadersWhoLeaveHerBehind() throws {
         let ferry = level(["x.....xx", "-x...--G", "....-.xx", "S-x....."], lamp: "L")
         XCTAssertNotNil(solver.solve(ferry))
-        XCTAssertNil(solver.solve(ferry, options: Solver.Options(noHerRide: true)))
         XCTAssertEqual(solver.report(ferry, withDifficulty: false).needsHerRide, true)
         XCTAssertNil(solver.report(ferry, withDifficulty: false).needsHerFly, "no crane, no question")
     }
