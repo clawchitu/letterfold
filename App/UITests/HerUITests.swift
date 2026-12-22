@@ -8,9 +8,11 @@ final class HerUITests: XCTestCase {
     var f: FoldDriver!
     override func setUp() { continueAfterFailure = false }
 
-    func launch(_ rows: String, _ extra: [String] = []) {
+    /// `rows`: a board of the test's own where she answers; nil: 3-3 as it is.
+    func launch(_ rows: String?, _ extra: [String] = []) {
         app = XCUIApplication()
-        app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "15", "-levelMap", rows, "-levelReply", "YES",
+        app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "15"]
+                            + (rows.map { ["-levelMap", $0, "-levelReply", "YES"] } ?? []) + [
                                "-buttonControl", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + extra
         app.launch()
         f = FoldDriver(app: app)
@@ -83,5 +85,37 @@ final class HerUITests: XCTestCase {
         wait("angle", "180", exact: true, 14)
         app.buttons["undo"].tap()
         wait("angle", "0", exact: true, 14)
+    }
+
+    /// 3-3 `press`, where shutting the book at once crushes you: caught on its way and held, the page stays where it is let go, as it always
+    /// has. Caught and pulled open, the undo goes back to the open book and does not send the page down on you again.
+    func testACaughtPageStaysAndUndoIsSafe() {
+        launch(nil, ["-hingeSlow", "12"])
+        let start = f.probe("me")
+        app.buttons["fold.close"].tap()
+        usleep(900_000)
+        f.point(0.5).press(forDuration: 0.6, thenDragTo: f.point(0.52), withVelocity: 200, thenHoldForDuration: 1)
+        Thread.sleep(forTimeInterval: 1)
+        let held = f.probe("angle")
+        Thread.sleep(forTimeInterval: 3)
+        XCTAssertEqual(f.probe("angle"), held, "it stays"); XCTAssertNotEqual(held, "0"); XCTAssertNotEqual(held, "180")
+        XCTAssertEqual(f.probe("me"), start); XCTAssertFalse(f.probe("said").contains("压住了你"), f.probe("said"))
+        app.buttons["restart"].tap()
+        wait("angle", "180", exact: true, 14)
+
+        app.buttons["fold.close"].tap()
+        usleep(900_000)
+        f.point(0.6).press(forDuration: 0.05, thenDragTo: f.point(0.25), withVelocity: 400, thenHoldForDuration: 0.3)
+        wait("angle", "180", exact: true, 14)
+        app.buttons["undo"].tap()
+        for _ in 0..<12 { XCTAssertEqual(f.probe("angle"), "180", "the close is not taken up again"); usleep(300_000) }
+        XCTAssertEqual(f.probe("me"), start); XCTAssertFalse(f.probe("said").contains("压住了你"), f.probe("said"))
+    }
+
+    /// A walk cut short by a fold: what she did on it is said with the fold, not kept for the next walk.
+    func testAWalkCutShortIsStillTold() {
+        launch("........|.S.....G|........")
+        f.tile(3, 1).tap(); app.buttons["fold.close"].tap()
+        wait("said", "合上"); wait("said", "她走到")
     }
 }

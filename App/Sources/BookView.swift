@@ -140,7 +140,7 @@ struct BookView: View {
         .onGeometryChange(for: Double.self) { Double($0.frame(in: .global).minX) } action: { globalLeft = $0 }
         .clipped()
         .contentShape(Rectangle())
-        .gesture(BookPan(began: { loc in panBegan(loc, geo: geo, origin: CGPoint(x: x0, y: y0 + scrollY)) },
+        .gesture(BookPan(began: { loc, at in panBegan(loc, at, geo: geo, origin: CGPoint(x: x0, y: y0 + scrollY)) },
                          changed: { t, touches in panChanged(t, touches: touches, geo: geo, overflow: overflow) },
                          ended: { t, v in panEnded(t, v, geo: geo) },
                          cancelled: { panCancelled() }))
@@ -214,7 +214,7 @@ struct BookView: View {
 
     // MARK: dragging the page
 
-    private func panBegan(_ loc: CGPoint, geo: BookGeometry, origin: CGPoint) {
+    private func panBegan(_ loc: CGPoint, _ down: Double, geo: BookGeometry, origin: CGPoint) {
         pan = PanState()
         pan.scroll0 = scrollY
         guard model.canDrag else { return }
@@ -230,7 +230,7 @@ struct BookView: View {
         pan.d = min(geo.depth, max(geo.depth * 0.35, dist))
         pan.proj0 = pan.d * cos(a)
         pan.active = true
-        model.dragBegan()
+        model.dragBegan(down: down)
         if geo.horizontal {
             // design-review-3 §4: the camera is frozen for the whole drag; above the pitch the grabbed point's screen y
             // follows the finger 1:1, below it the table projection (acos) as before
@@ -371,15 +371,23 @@ struct BookView: View {
 
 /// UIKit pan (one or two fingers) so a second finger can turn a page drag into a scroll or the undo swipe.
 struct BookPan: UIGestureRecognizerRepresentable {
-    var began: (CGPoint) -> Void
+    /// Where the finger came down, and when (`CACurrentMediaTime`): the pan itself only begins 10 pt later.
+    var began: (CGPoint, Double) -> Void
     var changed: (CGPoint, Int) -> Void
     var ended: (CGPoint, CGPoint) -> Void
     var cancelled: () -> Void
 
     func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
-        let g = UIPanGestureRecognizer()
+        let g = Timed()
         g.maximumNumberOfTouches = 2
         return g
+    }
+    final class Timed: UIPanGestureRecognizer {
+        private(set) var downAt = 0.0
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            if numberOfTouches == 0 { downAt = CACurrentMediaTime() }
+            super.touchesBegan(touches, with: event)
+        }
     }
 
     func handleUIGestureRecognizerAction(_ g: UIPanGestureRecognizer, context: Context) {
@@ -387,7 +395,7 @@ struct BookPan: UIGestureRecognizerRepresentable {
         switch g.state {
         case .began:
             let t = c.localTranslation ?? .zero
-            began(CGPoint(x: c.localLocation.x - t.x, y: c.localLocation.y - t.y))
+            began(CGPoint(x: c.localLocation.x - t.x, y: c.localLocation.y - t.y), (g as? Timed)?.downAt ?? 0)
             changed(t, g.numberOfTouches)
         case .changed: changed(c.localTranslation ?? .zero, g.numberOfTouches)
         case .ended: ended(c.localTranslation ?? .zero, c.localVelocity ?? .zero)

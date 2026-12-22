@@ -65,4 +65,18 @@ final class ReplyGuideTests: XCTestCase {
         g.setAngle(40); g.restart(goingTo: 90)
         XCTAssertTrue(g.undo()); XCTAssertEqual(g.goingTo, 90)
     }
+
+    /// A close caught half way and pulled open again: where it would have come down on you (3-3 `press` shut at once) or on her, the undo
+    /// does not take it up again, it goes back to before the close. Where nobody dies it does.
+    func testUndoNeverTakesUpADeadlyClose() throws {
+        let press = try XCTUnwrap(try LevelPack.bundled().levels.first { $0.id == "press" })
+        for (lv, deadly) in [(press, true), (Level(id: "hers", map: [".S......", "G......x"], reply: true), true), (Level(id: "safe", map: [".S......", "G......."], reply: true), false)] {
+            let g = try FoldGame(level: lv)
+            g.pushUndo(); g.setAngle(80)
+            g.pushUndo(goingTo: 180); g.setAngle(20)
+            XCTAssertTrue(g.undo(), lv.id)
+            XCTAssertEqual(g.angle, deadly ? 0 : 80, lv.id); XCTAssertEqual(g.goingTo, deadly ? nil : 180, lv.id)
+            XCTAssertEqual(g.canUndo, !deadly, lv.id); XCTAssertEqual(g.char, g.board.start, lv.id)
+        }
+    }
 }

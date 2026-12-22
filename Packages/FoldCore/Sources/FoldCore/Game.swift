@@ -529,12 +529,19 @@ public final class FoldGame {
     public func dropUndo() { _ = undoStack.popLast() }
 
     /// The player's undo: the last move taken back. Where the page would then owe a rest (`restDue`) that drowns you (or her, vol. 5), it goes on to the
-    /// position before: the player asked to go back, not to die 300 ms later at an angle the page only passed through.
+    /// position before: the player asked to go back, not to die 300 ms later at an angle the page only passed through. So it does where
+    /// the page was on its way to come down on either of you.
     @discardableResult
     public func undo() -> Bool {
         guard takeBack() else { return false }
-        while owedRestDrowns && takeBack() {}
+        while (owedRestDrowns || turningKills) && takeBack() {}
         return true
+    }
+    /// The turn the page was in the middle of (`goingTo`), let go on from here, would be the death of you or of her.
+    public var turningKills: Bool {
+        guard let to = goingTo, !won, let g = try? FoldGame(level: level, config: config) else { return false }
+        g.place(board, char, angle: angle, riding: rideSrc, herRiding: herRideSrc)
+        return (g.setAngle(to) + g.rest()).contains { if case .fell = $0 { true } else if case .herFell = $0 { true } else { false } }
     }
     private var owedRestDrowns: Bool {
         guard hasIce, !rested, !won, !onFlap, rules.lit(angle) else { return false }

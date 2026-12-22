@@ -10,6 +10,8 @@ struct HerNews {
     var steps = 0, waits = 0
     /// What stopped her at the last wait.
     var why = Rules.Block.edge
+    /// What she did on a walk that was cut short, worded there and then: a fold may take her on before it is said.
+    var cut: [String] = []
     /// She walked from the other page onto yours (only the shut book does that).
     var crossed = false
     /// Where a ridden shadow picked her up: the ride is said once, where it ends, as yours is.
@@ -111,8 +113,9 @@ extension GameModel {
 
     /// What she did on the steps since this was last asked, for the end of your walk: every wait, and where it left her.
     func herWalkWords() -> [String] {
-        guard let her, herNews.steps + herNews.waits > 0 else { return [] }
-        var out: [String] = []
+        var out = herNews.cut
+        herNews.cut = []
+        guard let her, herNews.steps + herNews.waits > 0 else { return out }
         if herNews.waits == 1 { out.append(Self.herWaitText(herNews.why)) }
         else if herNews.waits > 1 { out.append(L10n.t("her.waited", ["n": herNews.waits])) }
         if herNews.steps > 0 { out.append(L10n.t("her.stepped", ["pos": spot(her)])) }
@@ -120,6 +123,8 @@ extension GameModel {
         herNews.steps = 0; herNews.waits = 0; herNews.crossed = false
         return out
     }
+
+    func herWalkCut() { herNews.cut = herWalkWords() }
 
     /// What the hinge did to her, for the fold's announcement: a ridden shadow, a crane.
     func herFoldWords() -> [String] {
