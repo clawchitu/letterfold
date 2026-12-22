@@ -525,6 +525,10 @@ final class GameModel {
         let d = UserDefaults.standard
         if d.bool(forKey: "resetProgress") { SavedProgress.resetAll(d); for k in [ruleBlockedKey, ruleUnderKey, layerRuleKey, shadowPaperKey] { d.removeObject(forKey: k) }; for k in 2...Chapter.all.count { d.removeObject(forKey: "opener.\(k)"); d.removeObject(forKey: "letter.\(k).read") }; d.removeObject(forKey: "letter.1.read") }
         var pack = try! LevelPack.bundled()
+        // levels.json may be a chapter ahead of the app (ch. 17 until step D1 of docs/plan-1.2.md): what no chapter lists is not in the
+        // pack at all, so nothing can turn to it, count it or start on it
+        let listed = Set(Chapter.all.flatMap { $0.levelIDs + $0.darkIDs })
+        pack.levels.removeAll { !listed.contains($0.id) }
         let start = d.integer(forKey: "startLevel")
         // -levelMap "row|row|…" (UI tests only; gaps written "_", as a value starting with "-" would read as a flag): play the -startLevel level on another board, so a rule's regression test
         // keeps the board it was written on when the level is redrawn (0.1 (14): the 0.1 (13) boards, App/UITests/Boards13.swift)
@@ -2195,7 +2199,7 @@ final class GameModel {
             case .froze(let cells):
                 noteFroze(cells)
             case .herStepped, .herWaited, .herSlid, .herCarried, .herFell:
-                break   // vol. 5: no level the app plays has her yet (docs/plan-1.2.md D1)
+                break   // vol. 5: no level in the app's pack has her yet (GameModel.launch; docs/plan-1.2.md D1)
             case .laidFlat:
                 // ch. 12: a trifold starts again laid out flat (main.js fall): the hinge motion that killed her is over,
                 // and a finger still on the page no longer holds it

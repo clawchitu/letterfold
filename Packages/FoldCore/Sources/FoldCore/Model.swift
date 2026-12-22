@@ -121,6 +121,20 @@ public struct Expectation: Sendable, Codable, Equatable {
     public var needsMirror: Bool?
     /// Vol. 4 ch. 16: unsolvable, dearer, or failing on the real board when water freezes back (the ch. 13 reader, check.js needsThaw).
     public var needsThaw: Bool?
+    /// Vol. 5 ch. 17 「应」 (levels where she answers): the reader of vols. 1–4, for whom she stands on `G`, finds no route, a dearer
+    /// one, or one that fails on the real board.
+    public var needsReply: Bool?
+    /// Vol. 5 ch. 17: how many steps of the solver's solution she waits out, and whether there is one.
+    public var waits: Int?
+    public var needsWait: Bool?
+    /// Vol. 5 ch. 18: … when a shut step never moves her to the other page.
+    public var needsSwap: Bool?
+    /// Vol. 5 ch. 18–19: … when no shadow carries her, no crane carries her, the wax never sticks, the wax lets you both in at once. The
+    /// Swift solver does not judge these yet (docs/plan-1.2.md B3, B5): no level it is given has them.
+    public var needsHerRide: Bool?
+    public var needsHerFly: Bool?
+    public var needsSeal: Bool?
+    public var needsPass: Bool?
     public var stepped15: Bool
     /// tools/check.js `analyse()` (design-difficulty.md §2); the Swift `Difficulty` port must agree.
     public var difficulty: Difficulty.Summary?
@@ -150,6 +164,13 @@ public struct Expectation: Sendable, Codable, Equatable {
         case "needsSlide": return needsSlide
         case "needsMirror": return needsMirror
         case "needsThaw": return needsThaw
+        case "needsReply": return needsReply
+        case "needsWait": return needsWait
+        case "needsSwap": return needsSwap
+        case "needsHerRide": return needsHerRide
+        case "needsHerFly": return needsHerFly
+        case "needsSeal": return needsSeal
+        case "needsPass": return needsPass
         default: return nil
         }
     }
@@ -169,7 +190,8 @@ public struct Level: Sendable, Codable, Identifiable, Equatable {
     public var optional: Bool?
     /// The declared minimal solution length (posture changes + steps, gen.js `len`), checked against `Solver.shortest`.
     public var len: Int?
-    /// The proto solver's shortest solution (gen.js bestPath) as [c, r, fold angle, stamped] states (tools/level-extras.js).
+    /// The proto solver's shortest solution (gen.js bestPath) as [c, r, fold angle, stamped, face] states (tools/level-extras.js);
+    /// where she answers, her square goes on: [… face, hc, hr].
     public var solution: [[Int]]?
     /// Vol. 2 ch. 8 「灯位」 (levels.js `lamp`): which bank the lamp hangs on — "R" (default), "L" or "LR".
     public var lamp: String?
@@ -181,6 +203,8 @@ public struct Level: Sendable, Codable, Identifiable, Equatable {
     /// Vol. 5 ch. 17 「应」 (levels.js `reply`, fold-proto design-ch17.md §1): she answers your steps. `G` is only where she starts,
     /// paper like any other; where she is now is `Board.her`.
     public var reply: Bool?
+    /// Vol. 5 (levels.js `waits`): at least this many steps of the solution she must wait out.
+    public var waits: Int?
     /// The Christmas card (xmas.json): a faint outline where a stone will come down, and how wide the ending's tree is on
     /// each row, in squares from the crease.
     public var mark: Bool?

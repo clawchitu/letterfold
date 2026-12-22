@@ -3,7 +3,7 @@ import XCTest
 
 /// The solver and the game agree on what a move does (fold-proto tools/parity.js, the native half): the edges the Swift solver
 /// explores (a turn of the book or of the third page, a turn-over, a step), replayed in FoldGame from the same state, must end
-/// in the same state: the square, the angle, the face, every tile, whose shadow is ridden, won or not, dead, or refused.
+/// in the same state: your square and hers, the angle, the face, every tile, whose shadow each rides, won or not, dead, or refused.
 final class SolverEngineParityTests: XCTestCase {
     /// At most this many edges a level, taken evenly over everything the solver can reach. LF_ALL_EDGES=1: every one.
     static let edgesPerLevel = ProcessInfo.processInfo.environment["LF_ALL_EDGES"] == "1" ? Int.max / 2 : 5000
@@ -49,10 +49,8 @@ final class SolverEngineParityTests: XCTestCase {
             case let .to(n): out.append((.flip, .at(n)))
             }
             let w = chain.world(s)
-            for n in rules.neighbours(w, Cell(s.c, s.r), rules.posture(s.a), rules.shadows(w, s.a)) {
-                var t = s; t.c = n.c; t.r = n.r; t.src = nil
-                out.append((.step(n), .at(t)))
-            }
+            let sh = rules.shadows(w, s.a)
+            for n in rules.neighbours(w, Cell(s.c, s.r), rules.posture(s.a), sh) { out.append((.step(n), .at(solver.stepped(w, s, to: n, sh)))) }
             return out
         }
         private func won(_ s: FoldState) -> Bool { rules.isWin(chain.world(s), Cell(s.c, s.r), rules.posture(s.a)) }
@@ -81,16 +79,17 @@ final class SolverEngineParityTests: XCTestCase {
             switch e {
             case .refused: return "refused"
             case .dead: return "dead"
-            case let .at(s): return text(chain.world(s), Cell(s.c, s.r), s.a, s.src, won(s))
+            case let .at(s): return text(chain.world(s), Cell(s.c, s.r), s.a, s.src, s.herSrc, won(s))
             }
         }
-        private func text(_ b: Board, _ c: Cell, _ a: Double, _ src: Int?, _ won: Bool) -> String {
-            "\(c) \(a)° face \(b.face) " + b.grid.map { String($0.map(\.rawValue)) }.joined(separator: "/") + (won ? " won" : solver.rides(b, c, src, a).map { " on the shadow of \($0)" } ?? "")
+        private func text(_ b: Board, _ c: Cell, _ a: Double, _ src: Int?, _ herSrc: Int?, _ won: Bool) -> String {
+            func on(_ fig: Cell, _ src: Int?) -> String { won ? "" : solver.rides(b, fig, src, a).map { " on the shadow of \($0)" } ?? "" }
+            return "\(c)\(on(c, src)) " + (b.her.map { "she \($0)\(on($0, herSrc)) " } ?? "") + "\(a)° face \(b.face) " + b.grid.map { String($0.map(\.rawValue)) }.joined(separator: "/") + (won ? " won" : "")
         }
 
         /// The same move in the game. The solver has no resting state in the third page's own view once that page lies flat or folded.
         private func play(_ s: FoldState, _ move: Move) -> String {
-            game.place(chain.world(s), Cell(s.c, s.r), angle: s.a, riding: s.src)
+            game.place(chain.world(s), Cell(s.c, s.r), angle: s.a, riding: s.src, herRiding: s.herSrc)
             var events: [GameEvent] = []
             switch move {
             case let .turn(a, flap):
@@ -103,9 +102,9 @@ final class SolverEngineParityTests: XCTestCase {
             }
             if died(events) { return "dead" }
             if stopped(events) { return "refused" }
-            return text(game.board, game.char, game.angle, game.rideSrc, game.won)
+            return text(game.board, game.char, game.angle, game.rideSrc, game.herRideSrc, game.won)
         }
-        private func died(_ ev: [GameEvent]) -> Bool { ev.contains { if case .fell = $0 { return true }; if case .flipCrushed = $0 { return true }; return false } }
+        private func died(_ ev: [GameEvent]) -> Bool { ev.contains { if case .fell = $0 { return true }; if case .herFell = $0 { return true }; if case .flipCrushed = $0 { return true }; return false } }
         private func stopped(_ ev: [GameEvent]) -> Bool { died(ev) || ev.contains { if case .flapRefused = $0 { return true }; return $0 == .blocked } }
     }
 }

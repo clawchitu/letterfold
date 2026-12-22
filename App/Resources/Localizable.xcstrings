@@ -1171,6 +1171,36 @@
         }
       }
     },
+    "ch.17.line": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背过身走一步。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn your back and take one step."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背を向けて、一歩。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "등을 돌리고 한 걸음."
+          }
+        }
+      }
+    },
     "ch.2": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -2157,6 +2187,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "16장 · 해빙"
+          }
+        }
+      }
+    },
+    "chHead.17": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十七 · 应"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "17 · Answer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十七 · 応"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "17장 · 응답"
           }
         }
       }
@@ -5097,6 +5157,186 @@
           "stringUnit": {
             "state": "translated",
             "value": "방향키: 칸 사이를 옮기며 칸마다 들어요. Enter: 그 칸까지 걷기. Shift+방향키: 한 걸음. F: 조금 접기. Shift+F: 조금 펴기. C: 닫기, O: 펴기, T: 넘기기(닫혀 있을 때). 닫은 채 걸을 때 두 페이지가 모두 종이면 지금 페이지에 머물고, 한쪽만 종이일 때만 그 페이지로 옮겨 가요. 종이 위의 그림자는 그냥 종이예요. L: 이 줄 듣기. Shift+L: 책 전체 듣기. W: 내 자리. H: 힌트. U: 되돌리기. R: 다시 하기. M: 소리 모드."
+          }
+        }
+      }
+    },
+    "herCrushed": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石头压住了她。重来"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A stone came down on her. Again"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石が彼女の上に落ちた。やり直し"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "돌이 그녀 위로 떨어졌어요. 다시"
+          }
+        }
+      }
+    },
+    "herFell": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她脚下的影子滑走了。重来"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shadow under her slid away. Again"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女の足もとの影が滑り去った。やり直し"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀 발밑의 그림자가 미끄러져 갔어요. 다시"
+          }
+        }
+      }
+    },
+    "herGlue": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她站在胶上：合上时对面的石头粘到了她那格。重来"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "She stood on glue: closing pulled the stone opposite onto her square. Again"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女は糊の上に立っていた。閉じると向かいの石が彼女のマスへ。やり直し"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 풀 위에 서 있었어요. 닫는 순간 맞은편 돌이 그녀 칸으로. 다시"
+          }
+        }
+      }
+    },
+    "herHere": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她在你这页了"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "She is on your page now"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女はきみのページにいる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 네 페이지에 있어요"
+          }
+        }
+      }
+    },
+    "herMelted": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她脚下的冰化了。重来"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ice under her melted. Again"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女の足もとの氷が溶けた。やり直し"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀 발밑의 얼음이 녹았어요. 다시"
+          }
+        }
+      }
+    },
+    "herWaits": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她等着：前面不是路"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "She waits: nothing ahead of her to walk on"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女は待っている：この先は道ではない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 기다려요: 앞은 길이 아니에요"
           }
         }
       }
@@ -8487,6 +8727,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "오른쪽 강가에서 온 편지"
+          }
+        }
+      }
+    },
+    "letter.17.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "信回来了。\n你走一步，我也走一步——走的是你那步的影子。\n朝我走，我们还是隔着这么远。\n背过身走一步。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The letter came back.\nOne step of yours, one step of mine — the shadow of yours.\nWalk towards me and we are still this far apart.\nTurn your back and take one step."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手紙が戻ってきた。\nきみが一歩、わたしも一歩——きみのその一歩の影を。\nわたしへ向かって歩いても、ふたりはまだこれだけ離れている。\n背を向けて、一歩。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "편지가 돌아왔어.\n네가 한 걸음, 나도 한 걸음—네 그 걸음의 그림자를.\n나를 향해 걸어도, 우리는 여전히 이만큼 떨어져 있어.\n등을 돌리고 한 걸음."
+          }
+        }
+      }
+    },
+    "letter.17.end": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卷五《回信》第一章完。\n下一章，别走，折。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End of chapter one of Book Five, Reply.\nNext chapter: do not walk. Fold."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第五巻『返信』第一章、完。\n次の章は、歩かない。折る。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제5권 《답장》 1장 끝.\n다음 장은, 걷지 말고 접어."
+          }
+        }
+      }
+    },
+    "letter.17.sign": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——左岸"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— the Left Bank"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——左岸より"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— 왼쪽 강가에서"
+          }
+        }
+      }
+    },
+    "letter.17.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左岸来信"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Letter from the Left Bank"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左岸からの手紙"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왼쪽 강가에서 온 편지"
           }
         }
       }
@@ -12721,6 +13081,36 @@
         }
       }
     },
+    "paper.ch17": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回信笺。她那页写过字——极淡的竖行，读不出来。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reply paper. Her page has been written on — faint vertical lines, not to be read."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返信の便箋。彼女のページには字が書いてある——薄い縦の行、読めはしない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "답장 편지지. 그녀의 페이지에는 글씨가 쓰여 있다—옅은 세로줄, 읽히지는 않는다."
+          }
+        }
+      }
+    },
     "paper.ch2": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -16591,6 +16981,96 @@
         }
       }
     },
+    "slip.reply.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她会走了。你走成一步，她在她那页走你那步的镜像：你朝折痕，她也朝折痕；合着的书里，她走和你同一叠步。她前面不是地——页边、折痕、石头、缺口、门——她就等着不动；你撞墙，她也不动。只有她等的那一步，你们之间的距离才变。相遇：合着同一叠，或开着同一格。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "She walks now. Each step you complete, she takes its mirror on her own page: you towards the hinge, she towards the hinge; in the shut book, the same stack step as yours. Where her square ahead is not ground — the page edge, the hinge, a stone, a gap, a door — she waits and does not move; when you bump a wall, she does not move either. Only a step she waits out changes the distance between you. Meeting: closed, the same stack; open, the same square."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女が歩く。きみが一歩歩ききるたび、彼女は自分のページでその鏡の一歩を踏む：きみが折り目へ向かえば、彼女も折り目へ。閉じた本の中では、きみと同じ重なりの一歩。彼女の前が地面でなければ——ページの端、折り目、石、すき間、扉——彼女は待って動かない。きみが壁にぶつかっても、彼女は動かない。彼女が待ったその一歩だけが、ふたりの距離を変える。出会い：閉じて同じ重なり、開いて同じマス。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 걸어요. 네가 한 걸음을 다 걸을 때마다, 그녀는 자기 페이지에서 그 거울 걸음을 디뎌요: 네가 접힌 선 쪽으로 가면 그녀도 접힌 선 쪽으로. 닫힌 책 안에서는 너와 같은 겹 걸음을. 그녀 앞이 땅이 아니면—페이지 끝, 접힌 선, 돌, 틈, 문—그녀는 기다리고 움직이지 않아요. 네가 벽에 부딪혀도 그녀는 움직이지 않아요. 그녀가 기다린 그 한 걸음만이 둘 사이의 거리를 바꿔요. 만남: 닫혀서 같은 겹, 열려서 같은 칸."
+          }
+        }
+      }
+    },
+    "slip.reply.pic": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图：你往左一步，她往右一步是页边外——她等着；现在合上，同一叠。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture: you step left, her step right is off the page — she waits; close now: the same stack."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "図：きみが左へ一歩、彼女の右への一歩はページの外——彼女は待つ。ここで閉じれば、同じ重なり。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그림: 네가 왼쪽으로 한 걸음, 그녀의 오른쪽 한 걸음은 페이지 밖—그녀는 기다려요. 지금 닫으면, 같은 겹."
+          }
+        }
+      }
+    },
+    "slip.reply.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "応"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "응답"
+          }
+        }
+      }
+    },
     "slip.ride.body": {
       "comment": "UI. Native app only. 物件笺 (fold-proto design-onboarding §2.4–2.5). ja/ko: TODO-native-check.",
       "extractionState": "manual",
@@ -18957,6 +19437,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "얼음"
+          }
+        }
+      }
+    },
+    "vol.5": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卷五"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Book Five"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第五巻"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제5권"
           }
         }
       }
