@@ -74,7 +74,7 @@ final class Chapter14Tests: XCTestCase {
 
     func testChapter14LevelsAgreeWithTheProto() throws {
         let pack = try LevelPack.bundled(), solver = Solver(pack.config)
-        XCTAssertEqual(Array(pack.levels[82..<86].map(\.id)), Self.ch14)
+        XCTAssertEqual(pack.chapter(14).map(\.id), Self.ch14)
         for id in Self.ch14 {
             let lv = try XCTUnwrap(pack.levels.first { $0.id == id }, id)
             var mine = solver.report(lv), theirs = try XCTUnwrap(lv.expect, id)

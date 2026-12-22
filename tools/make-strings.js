@@ -1,10 +1,16 @@
 // Build the String Catalogs from fold-proto's i18n.js tables (exported by fold-proto/tools/export.js).
-// node tools/make-strings.js <strings.json>
+// node tools/make-strings.js <strings.json> <fold-proto> <max chapter>   (later chapters' levels and strings are left out)
 // Writes App/Resources/{Localizable,Levels,InfoPlist}.xcstrings. Templates keep the web's {name} placeholders
 // (and Korean {word:이} particles); App/Sources/L10n.swift fills them in, so every language keeps its own word order.
 const fs = require('fs');
 const path = require('path');
+const { chapterOf, stringChapter } = require('./chapters.js');
 const src = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const maxChapter = +process.argv[4];
+if (!(maxChapter >= 1)) throw new Error('usage: make-strings.js <strings.json> <fold-proto> <max chapter>');
+const later = require(path.resolve(process.argv[3], 'levels.js')).filter((lv, i) => chapterOf(lv, i) > maxChapter).map((lv) => lv.id);
+for (const table of Object.values(src.levelTexts)) for (const id of later) delete table[id];
+for (const table of Object.values(src.strings)) for (const key of Object.keys(table)) if (stringChapter(key) > maxChapter) delete table[key];
 const LANG = { zh: 'zh-Hans', en: 'en', ja: 'ja', ko: 'ko' };
 const outDir = path.join(__dirname, '..', 'App', 'Resources');
 

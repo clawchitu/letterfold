@@ -137,29 +137,7 @@ final class ProgressTests: XCTestCase {
     func testStableIDs() throws {
         let ids = try LevelPack.bundled().levels.map(\.id)
         XCTAssertEqual(Array(ids.prefix(28)), Array(Self.build13.prefix(28)), "vol. 1 and 5-1 … 5-3 keep their IDs and order")
-        XCTAssertEqual(Array(ids[28..<35]), ["oldHome", "ferry", "twiceClosed", "twoLamps", "darkBack", "darkDoor", "darkInk"])
-        // vol. 2 chapter 6 「翻」 (fold-proto design-ch6.md): the proto's stable IDs
-        XCTAssertEqual(Array(ids[35..<42]), ["turn", "overleaf", "twoFaces", "inlay", "bleed", "pressedFlower", "lastPage"])
-        // vol. 2 chapter 7 「墨晕」 (fold-proto design-ch7.md)
-        XCTAssertEqual(Array(ids[42..<48]), ["wet", "print", "ring", "spoiled", "pocket", "through"])
-        // vol. 2 chapter 8 「灯位」 (fold-proto design-ch8.md)
-        XCTAssertEqual(Array(ids[48..<54]), ["leftLamp", "lift", "banks", "gate", "taken", "twolamps"])
-        // vol. 3 chapter 9 「滚」 (fold-proto design-ch9.md)
-        XCTAssertEqual(Array(ids[54..<61]), ["roll", "twice", "jump", "hold", "late", "order", "settle"])
-        // vol. 3 chapter 10 「鹤」 (fold-proto design-ch10.md)
-        XCTAssertEqual(Array(ids[61..<67]), ["crane", "land", "cross", "ground", "soak", "over"])
-        // vol. 3 chapter 11 「来回」 (fold-proto design-ch11.md)
-        XCTAssertEqual(Array(ids[67..<72]), ["fro", "still", "hover", "past", "park"])
-        // vol. 3 chapter 12 「三折」 (fold-proto design-ch12.md)
-        XCTAssertEqual(Array(ids[72..<77]), ["home", "hole", "return", "drop", "twofold"])
-        // vol. 4 chapter 13 「冰」 (fold-proto design-ch13.md)
-        XCTAssertEqual(Array(ids[77..<82]), ["ice", "thaw", "shade", "crack", "take"])
-        // vol. 4 chapter 14 「滑」 (fold-proto design-ch14.md)
-        XCTAssertEqual(Array(ids[82..<86]), ["slide", "aim", "brake", "pave"])
-        // vol. 4 chapters 15 「镜」 and 16 「融」 (fold-proto design-ch15.md, design-ch16.md)
-        XCTAssertEqual(Array(ids[86..<91]), ["mirror", "bend", "glued", "slide15", "take15"])
-        XCTAssertEqual(Array(ids.suffix(5)), ["spring", "hole16", "look", "take16", "river"])
-        XCTAssertEqual(Set(ids).count, ids.count)
+        XCTAssertEqual(Array(ids.prefix(Shipped.all.count)), Shipped.all.map(\.id), "1.1's levels keep their IDs and order; later chapters come after them")
     }
 
     /// 0.1 (17): 4-6 twoFigures and 6-7 lastPage were redrawn (difficulty-v3 §6) under the same IDs. A 0.1 (16) save
@@ -183,20 +161,11 @@ final class ProgressTests: XCTestCase {
         let pack = try LevelPack.bundled()
         SavedProgress.save(Set(Self.build13), d)
         let done = SavedProgress.load(d)
-        // chapters 6 to 13 did not exist in 0.1 (13): they stay to play
-        let ch6: Set = ["turn", "overleaf", "twoFaces", "inlay", "bleed", "pressedFlower", "lastPage",
-                        "wet", "print", "ring", "spoiled", "pocket", "through",
-                        "leftLamp", "lift", "banks", "gate", "taken", "twolamps",
-                        "roll", "twice", "jump", "hold", "late", "order", "settle",
-                        "crane", "land", "cross", "ground", "soak", "over",
-                        "fro", "still", "hover", "past", "park",
-                        "home", "hole", "return", "drop", "twofold",
-                        "ice", "thaw", "shade", "crack", "take",
-                        "slide", "aim", "brake", "pave",
-                        "mirror", "bend", "glued", "slide15", "take15",
-                        "spring", "hole16", "look", "take16", "river"]
-        for lv in pack.levels where !lv.isOptional && !ch6.contains(lv.id) { XCTAssertTrue(done.contains(lv.id), "\(lv.id) stays solved") }
-        for id in ch6 { XCTAssertFalse(done.contains(id), id) }
+        // chapters 6 on did not exist in 0.1 (13): they stay to play
+        let later = Shipped.all.filter { $0.chapter >= 6 }.map(\.id)
+        XCTAssertEqual(later.first, "turn"); XCTAssertEqual(later.last, "river")
+        for lv in pack.levels where !lv.isOptional && lv.chapter! < 6 { XCTAssertTrue(done.contains(lv.id), "\(lv.id) stays solved") }
+        for id in later { XCTAssertFalse(done.contains(id), id) }
         XCTAssertTrue(SavedProgress.chapterOpen(previous: ["glue", "lend", "bridgeGlue", "oldHome", "ferry", "twiceClosed", "twoLamps"], done: done), "chapter 6 opens after all of chapter 5")
         for lv in pack.levels where lv.isOptional { XCTAssertFalse(done.contains(lv.id), lv.id) }
         XCTAssertEqual(Set(d.stringArray(forKey: SavedProgress.idsKey) ?? []), done, "migrated once, written back")

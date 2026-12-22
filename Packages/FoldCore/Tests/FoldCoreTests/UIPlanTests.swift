@@ -31,8 +31,8 @@ final class UIPlanTests: XCTestCase {
     var pack: LevelPack!
     override func setUpWithError() throws { pack = try LevelPack.bundled() }
 
-    /// Chapters 1–2 (pack indices 0–12) detent; later chapters lean freely.
-    func detents(_ i: Int) -> Bool { i < 13 }
+    /// Chapters 1–2 detent; later chapters lean freely.
+    func detents(_ lv: Level) -> Bool { lv.chapter! <= 2 }
 
     /// Where the app's page comes to rest when let go at fold angle x (GameModel.restTarget, a still finger).
     func rest(_ x: Double, _ g: FoldGame, detents d: Bool) -> Double {
@@ -97,7 +97,7 @@ final class UIPlanTests: XCTestCase {
     }
 
     func plan(_ i: Int) throws -> [Act] {
-        let lv = pack.levels[i], d = detents(i)
+        let lv = pack.levels[i], d = detents(lv)
         let sol = try XCTUnwrap(lv.solution, lv.id).map { (cell: Cell($0[0], $0[1]), a: Double($0[2]), face: $0.count > 4 ? $0[4] : 0) }
         var acts: [Act] = []
         var k = 1
@@ -218,8 +218,8 @@ final class UIPlanTests: XCTestCase {
 
     func testPlanWinsAndIsCurrent() throws {
         let (text, plans) = try source()
-        for (i, (lv, acts)) in plans.enumerated() {
-            let d = detents(i)
+        for (lv, acts) in plans {
+            let d = detents(lv)
             let g = try XCTUnwrap(run(lv, acts, detents: d), lv.id)
             XCTAssertTrue(g.won, "\(lv.id): the plan does not win (\(acts))")
             // a lean that lands at either end of its tolerance still wins

@@ -77,7 +77,7 @@ final class Chapter15Tests: XCTestCase {
     }
 
     func testChapter15LevelsAgreeWithTheProto() throws {
-        try ChapterParity.agree(Self.ids, from: 86)
+        try ChapterParity.agree(Self.ids, chapter: 15)
     }
     func testSolutionsReplayWithRests() throws { try ChapterParity.replay(Self.ids) }
 
@@ -93,9 +93,9 @@ final class Chapter15Tests: XCTestCase {
 /// Shared parity / replay checks for the vol. 4 chapter tests.
 enum ChapterParity {
     static func level(_ id: String) throws -> Level { try XCTUnwrap(LevelPack.bundled().levels.first { $0.id == id }, id) }
-    static func agree(_ ids: [String], from: Int) throws {
+    static func agree(_ ids: [String], chapter: Int) throws {
         let pack = try LevelPack.bundled(), solver = Solver(pack.config)
-        XCTAssertEqual(Array(pack.levels[from..<(from + ids.count)].map(\.id)), ids)
+        XCTAssertEqual(pack.chapter(chapter).map(\.id), ids)
         for id in ids {
             let lv = try level(id)
             var mine = solver.report(lv), theirs = try XCTUnwrap(lv.expect, id)

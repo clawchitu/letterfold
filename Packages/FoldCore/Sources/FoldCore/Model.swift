@@ -159,6 +159,8 @@ public struct Level: Sendable, Codable, Identifiable, Equatable {
     public var id: String
     public var map: [String]
     public var expect: Expectation?
+    /// The chapter it belongs to, through the book (tools/level-extras.js; levels.js `chapter`). Nil for a board that is in no book.
+    public var chapter: Int?
     /// The difficulty band the designer declared (levels.js `tier`: teach / easy / mid / hard / final).
     public var tier: String?
     /// Solver flags that must stay true (levels.js `needs`), so an edit cannot quietly remove the level's mechanic.
@@ -182,8 +184,8 @@ public struct Level: Sendable, Codable, Identifiable, Equatable {
     public var tree: [Int]?
     public var isOptional: Bool { optional == true }
     public var isTrifold: Bool { trifold == true }
-    public init(id: String, map: [String], expect: Expectation? = nil, tier: String? = nil, needs: [String]? = nil, lamp: String? = nil, trifold: Bool? = nil, thaw: Bool? = nil) {
-        self.id = id; self.map = map; self.expect = expect; self.tier = tier; self.needs = needs; self.lamp = lamp; self.trifold = trifold; self.thaw = thaw
+    public init(id: String, map: [String], expect: Expectation? = nil, tier: String? = nil, needs: [String]? = nil, lamp: String? = nil, trifold: Bool? = nil, thaw: Bool? = nil, chapter: Int? = nil) {
+        self.id = id; self.map = map; self.expect = expect; self.tier = tier; self.needs = needs; self.lamp = lamp; self.trifold = trifold; self.thaw = thaw; self.chapter = chapter
     }
     /// Vol. 4 ch. 13: the level has a river (ice squares), so rests melt and flat freezes (check.js grids().ice).
     public var hasIce: Bool { map.contains { $0.contains("~") } }
