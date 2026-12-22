@@ -224,6 +224,20 @@ const NATIVE = {
   restartLabel: ['重新开始本关', 'Restart the level', 'この関を最初からやり直す', '이 단계를 처음부터 다시 시작'],
   restartHint: ['回到这一关的开头，撤销可以回来', 'Back to how the level began; undo brings you back', '関の最初に戻る。戻すで元に戻せる', '단계 처음으로 돌아가요. 되돌리기로 돌아올 수 있어요'],
   restarted: ['已重新开始。你在{pos}，撤销可以回到刚才', 'Restarted. You are at {pos}; undo to go back', 'やり直しました。あなたは{pos}。戻すでさっきに戻れます', '다시 시작했어요. 지금 {pos}, 되돌리기로 방금 전으로 돌아갈 수 있어요'],
+  // 1.1.1: 圣诞小篇 《半棵树》 (docs/xmas-1.1.1.md): the cover's blue card, the map's, and sending it. ja / ko: TODO-native-check.
+  'xmas.app.title': ['半棵树', 'Half a Tree', '半分の木', '반쪽 나무'],
+  'xmas.app.kind': ['圣诞小篇', 'A Christmas card', 'クリスマスカード', '크리스마스 카드'],
+  'xmas.app.label': ['圣诞贺卡《半棵树》', 'Christmas card: Half a Tree', 'クリスマスカード「半分の木」', '크리스마스 카드 ‘반쪽 나무’'],
+  'xmas.app.line': ['另一半，在你那边。', 'The other half is on your side.', 'もう半分は、あなたのほうに。', '나머지 반쪽은, 당신 쪽에.'],
+  'xmas.app.send': ['把这张卡寄给一个人', 'Send this card to someone', 'このカードをだれかに送る', '이 카드를 누군가에게 보내기'],
+  'xmas.app.name': ['你的名字（可以不填）', 'Your name (optional)', 'あなたの名前（なくても可）', '당신의 이름(안 써도 돼요)'],
+  'xmas.app.nameNote': ['名字只写在链接里，不会上传。', 'Your name is only in the link. It is never uploaded.', '名前はリンクの中だけ。どこにもアップロードされません。', '이름은 링크 안에만 들어가요. 어디에도 올라가지 않아요.'],
+  'xmas.app.go': ['寄出', 'Send', '送る', '보내기'],
+  'xmas.app.cancel': ['先不寄', 'Not now', 'あとで', '나중에'],
+  'xmas.app.imageLabel': ['夜蓝色的纸上，一整棵白色的树跨在折痕上，红线绕成彩带', 'A whole white tree across the fold of night-blue paper, the red thread wound round it as a ribbon', '夜の青い紙の折り目にまたがる、一本の白い木。赤い糸がリボンになって巻きついている', '밤빛 파란 종이의 접힌 선 위에 선 하얀 나무 한 그루, 빨간 실이 리본처럼 감겨 있어요'],
+  // 1.1: written into the catalog by hand; here so the sync keeps them
+  'ch.15': ['镜', 'Mirror', '鏡', '거울'],
+  'ch.16': ['融', 'Thaw', '融ける', '해빙'],
 };
 const A11Y = /^(kind|noun|pos|col|here|fallsHere|doorKey|crushedHere|inkPrints|tabBridge|stoneShadow|keyOpens|inkTo|covers|book\.|connected|lost|doorOpened|inkPrinted|shadow|intro|elsewhere|stack|already|arrived|cantReach|no\.|slid|undone|win$|dir\.|goal|where|leftPage|rightPage|nowhere|nothingToUndo|lv|walkHere|sep|list|semi|angle$|step|foldLessLabel|foldMoreLabel)/;
 
@@ -470,5 +484,7 @@ const brand = { zh: '折信', en: 'Letterfold', ja: '折り文', ko: '접은 편
 fs.writeFileSync(path.join(outDir, 'InfoPlist.xcstrings'), catalog({
   CFBundleDisplayName: { comment: 'App name on the Home Screen', values: brand },
   CFBundleName: { comment: 'App name', values: brand },
+  NSPhotoLibraryAddUsageDescription: { comment: 'Asked when "Save Image" is picked in the Christmas card\'s share sheet', values: {
+    zh: '把贺卡的图片存进你的照片。', en: 'Saves the picture of the card to your photos.', ja: 'カードの絵を写真に保存します。', ko: '카드 그림을 사진에 저장해요.' } },
 }));
 console.log(`Localizable: ${Object.keys(ui).length} keys, Levels: ${Object.keys(lv).length} keys`);
