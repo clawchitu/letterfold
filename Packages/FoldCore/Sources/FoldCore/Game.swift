@@ -199,10 +199,11 @@ public final class FoldGame {
         }
         shade = rules.shadows(board, a)
         var dead = false, slid = false
-        if let to = hinged(char, &rideSrc, previous, a) {
+        let wasShut = posture == .closed
+        if let to = rules.hinged(board, char, &rideSrc, wasShut: wasShut, before: previous, now: shade, a) {
             if to.c != char.c { char = to; trail.append(to); events.append(.slid(to: to)); slid = true }
             if let her = board.her {   // vol. 5: then she, by the same rules
-                if let to = hinged(her, &herRideSrc, previous, a) {
+                if let to = rules.hinged(board, her, &herRideSrc, wasShut: wasShut, before: previous, now: shade, a) {
                     if to.c != her.c { board.her = to; events.append(.herSlid(to: to)); slid = true }
                 } else {
                     events.append(.herFell(rules.crushCause(board, her, a).flatMap { Rules.HerCause(rawValue: $0.rawValue) } ?? .fell))
@@ -252,23 +253,6 @@ public final class FoldGame {
             }
             checkWin(&events)
         }
-    }
-
-    /// One figure in this sub-step: where the hinge leaves it (carried by the shadow it stands on, or where it was), or nil: it falls or
-    /// is crushed. `src`: whose shadow carries it, remembered from the sub-step (or the step) it began. `previous`: the shadows before.
-    private func hinged(_ fig: Cell, _ src: inout Int?, _ previous: [Cell: Int], _ a: Double) -> Cell? {
-        // (closing) under a stone: on the bottom page, or on top-page glue facing one
-        // ch. 12: or closing with the third page flat under her (offBook: it swings out past the left page)
-        let struck = rules.crushed(board, fig, a) || rules.offBook(board, fig, a)
-        // vol. 4 ch. 15–16: the press may crush the ice under her (15-2 bend, 16-5 river close from a square the facing
-        // stone crushes). The book stays shut while the hinge stays past foldMin: she stands on the stack, as the solver's
-        // sweep (check.js: the press comes after the sweep) never re-reads her square; an opening below foldMin re-reads
-        // it. A finger's wobble on the shut book (160° → 159° → 180°) is not an opening (UI 15-2: the drag's jitter after
-        // the press dropped her where the solver keeps her)
-        let heldShut = posture == .closed && a >= config.foldMin
-        if !struck && (heldShut || board[fig].isFloor) { src = nil; return fig }
-        if src == nil { src = previous[fig] ?? shade[fig] }
-        return rules.ride(board, fig, src, a)
     }
 
     /// A death: both of you start again (logic.js restart, without the board).

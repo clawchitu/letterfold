@@ -230,6 +230,22 @@ public struct Rules: Sendable {
         return Cell(q, from.r)
     }
 
+    /// One figure in one sub-step of the hinge, ending at `a` (fold-proto engine.js `judge`): where it is then, or nil: it falls or is
+    /// crushed. The game and the solver both ask here, for you and for her. `src`: whose shadow carries it, remembered from the
+    /// sub-step (or the step) it began; forgotten on floor. `before` and `now`: the shadows on this board where the sub-step starts and
+    /// at `a`. `wasShut`: the sub-step starts with the book shut.
+    func hinged(_ b: Board, _ fig: Cell, _ src: inout Int?, wasShut: Bool, before: @autoclosure () -> [Cell: Int], now: @autoclosure () -> [Cell: Int], _ a: Double) -> Cell? {
+        // (closing) under a stone: on the bottom page, or on top-page glue facing one
+        // ch. 12: or closing with the third page flat under it (offBook: it swings out past the left page)
+        let struck = crushed(b, fig, a) || offBook(b, fig, a)
+        // vol. 4 ch. 15–16: the press may crush the ice underfoot (15-2 bend, 16-5 river close from a square the facing stone
+        // crushes). The shut book holds whoever stands on it until it opens below foldMin, however a finger wobbles (160° → 159° →
+        // 180°; UI 15-2: the drag's jitter after the press dropped her)
+        if !struck && ((wasShut && a >= config.foldMin) || b[fig].isFloor) { src = nil; return fig }
+        if src == nil { src = before()[fig] ?? now()[fig] }   // it lay there already, or it comes as the book opens
+        return ride(b, fig, src, a)
+    }
+
     /// One step from `from` in posture p (sh = shadows(b, angle)).
     public func neighbours(_ b: Board, _ from: Cell, _ p: Posture, _ sh: [Cell: Int]) -> [Cell] {
         if p != .closed { return openNeighbours(b, from.c, from.r, p, sh) }

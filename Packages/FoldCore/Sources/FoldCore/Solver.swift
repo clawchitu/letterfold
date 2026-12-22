@@ -212,16 +212,11 @@ public struct Solver: Sendable {
                 if ng != g { g = ng; b = B.world(FoldState(c: cur.c, r: cur.r, a: a, face: s.face, g: g)) }
                 src = nil
             }
-            let held = wasShut && a >= fm && !rules.crushed(b, cur, a) && !rules.offBook(b, cur, a)
-            if held || b[cur].isFloor { src = nil }
-            else if src == nil { src = rules.shadows(b, a0)[cur] ?? rules.shadows(b, a)[cur] }   // it lay there already, or it comes as the book opens
-            if !held {
-                guard let to = rules.ride(b, cur, src, a) else { return .dead }
-                if to != cur && rules.isWin(b, to, rules.posture(a)) {   // brought there on the way: won, and nothing moves you any more
-                    return .to(FoldState(c: to.c, r: to.r, a: a1, face: s.face, g: g))
-                }
-                cur = to
+            guard let to = rules.hinged(b, cur, &src, wasShut: wasShut, before: rules.shadows(b, a0), now: rules.shadows(b, a), a) else { return .dead }
+            if to != cur && rules.isWin(b, to, rules.posture(a)) {   // brought there on the way: won, and nothing moves you any more
+                return .to(FoldState(c: to.c, r: to.r, a: a1, face: s.face, g: g))
             }
+            cur = to
             a0 = a
         }
         let ridden = rides(b, cur, src, a1)
