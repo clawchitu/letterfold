@@ -176,6 +176,10 @@ public struct Level: Sendable, Codable, Identifiable, Equatable {
     public var trifold: Bool?
     /// Vol. 4 ch. 16 「融」 (levels.js `thaw`, design-vol4.md §1): spring — melted water never freezes back.
     public var thaw: Bool?
+    /// The Christmas card (xmas.json): a faint outline where a stone will come down, and how wide the ending's tree is on
+    /// each row, in squares from the crease.
+    public var mark: Bool?
+    public var tree: [Int]?
     public var isOptional: Bool { optional == true }
     public var isTrifold: Bool { trifold == true }
     public init(id: String, map: [String], expect: Expectation? = nil, tier: String? = nil, needs: [String]? = nil, lamp: String? = nil, trifold: Bool? = nil, thaw: Bool? = nil) {

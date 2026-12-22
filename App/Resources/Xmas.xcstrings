@@ -2,67 +2,67 @@
   "sourceLanguage": "en",
   "strings": {
     "xmas.1.hint": {
-      "comment": "Christmas card level 1 (fold): hint. ja/ko: TODO-native-check.",
+      "comment": "Christmas card level 1 (close): hint. ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "合上，两页贴在一起，走过去。"
+            "value": "合上，两页贴在一起，路就通了。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close the card: the two pages touch. Walk over."
+            "value": "Closed, the two pages touch and the path joins."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "閉じると二つの頁が重なる。歩いて渡ろう。"
+            "value": "閉じると二つのページが重なり、道がつながる。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "덮으면 두 면이 맞닿아요. 걸어서 건너요."
+            "value": "닫으면 두 페이지가 맞닿아 길이 이어져요."
           }
         }
       }
     },
     "xmas.1.line": {
-      "comment": "Christmas card level 1 (fold): line. ja/ko: TODO-native-check.",
+      "comment": "Christmas card level 1 (close): line. ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "她在对面。把卡合上。"
+            "value": "对面有灯，中间隔着折痕。把卡合上，走过去。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "She is across the fold. Close the card."
+            "value": "Her lamp is across the crease. Close the card and walk over."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "彼女は向こう側に。カードを閉じて。"
+            "value": "向かいに灯り。あいだに折り目。カードを閉じて、歩いていく。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "그녀는 건너편에 있어요. 카드를 덮어요."
+            "value": "맞은편에 등불, 사이에는 접는 선. 카드를 닫고 걸어간다."
           }
         }
       }
     },
     "xmas.1.name": {
-      "comment": "Christmas card level 1 (fold): name. ja/ko: TODO-native-check.",
+      "comment": "Christmas card level 1 (close): name. ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
@@ -80,13 +80,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "閉じる"
+            "value": "閉"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "덮기"
+            "value": "닫기"
           }
         }
       }
@@ -98,25 +98,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "合一次，雪印到对面，雪上能走。"
+            "value": "合一次，再走过去。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each close prints the snow across. You can walk on snow."
+            "value": "Close once, then walk."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "一度閉じると雪が写る。雪の上は歩ける。"
+            "value": "一度閉じて、歩く。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "한 번 덮으면 눈이 건너편에 찍혀요. 눈 위는 걸을 수 있어요."
+            "value": "한 번 닫고 걸어가요."
           }
         }
       }
@@ -128,25 +128,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "合上，雪也落在那一页。"
+            "value": "一小片雪，对面是空的。合上，雪印过去，成了路。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close it, and it snows over there too."
+            "value": "A little snow here, nothing there. Close it: the snow prints across and becomes a path."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "閉じれば、雪は向こうの頁にも。"
+            "value": "こちらに少しの雪、向かいは空っぽ。閉じると雪が写って、道になる。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "덮으면 눈이 저쪽 면에도 내려요."
+            "value": "이쪽엔 눈 조금, 맞은편은 비어 있다. 닫으면 눈이 찍혀 길이 된다."
           }
         }
       }
@@ -188,25 +188,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "合两次。合上时别站在石头正对面。"
+            "value": "先往右走一格。合上，打开，再合上。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close it twice. Don’t stand facing the stone when you do."
+            "value": "Step right first. Close, open, close again."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "二度閉じよう。閉じるとき石の真向かいに立たないで。"
+            "value": "まず右へ一マス。閉じて、ひらいて、もう一度閉じる。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "두 번 덮어요. 덮을 때 돌 맞은편에 서 있지 마세요."
+            "value": "먼저 오른쪽으로 한 칸. 닫고, 열고, 다시 닫아요."
           }
         }
       }
@@ -218,25 +218,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "再合一次，雪又铺开一圈。"
+            "value": "每多合一次，雪往外铺一圈。合上时，别站在石头正对面。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close it again: the snow spreads."
+            "value": "Each close spreads the snow one ring. Don’t stand where the stone will land."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "もう一度閉じると、雪がひとまわり広がる。"
+            "value": "閉じるたび、雪はひとまわり広がる。閉じるとき、石の真向かいに立たない。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다시 덮으면 눈이 한 바퀴 더 번져요."
+            "value": "닫을 때마다 눈이 한 겹 번진다. 닫을 때 돌 맞은편에 서지 않는다."
           }
         }
       }
@@ -254,19 +254,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Once More"
+            "value": "Snow Again"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "もう一度"
+            "value": "もうひと降り"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "한 번 더"
+            "value": "한 번 더 내리면"
           }
         }
       }
@@ -278,25 +278,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "合两次，树长到她的灯下。一层一层绕上去。"
+            "value": "合两次，再从树底绕上去。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close it twice and the tree reaches her lamp. Wind your way up."
+            "value": "Close twice, then wind your way up from the foot."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "二度閉じると、木は彼女の灯に届く。一段ずつ巻くように登ろう。"
+            "value": "二度閉じて、根元から巻くように登る。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "두 번 덮으면 나무가 그녀의 등불에 닿아요. 한 층씩 돌아 올라가요."
+            "value": "두 번 닫고, 밑동부터 감아 올라가요."
           }
         }
       }
@@ -308,25 +308,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "树我只画了一半。"
+            "value": "合上，印成一整棵。再合一次，树长高一层，够到她的灯。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "I only drew half the tree."
+            "value": "Close it for a whole tree. Close it again and it grows up to her lamp."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "木は半分だけ描いた。"
+            "value": "閉じると、一本の木になる。もう一度閉じると、ひとつ伸びて彼女の灯りに届く。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "나무는 반만 그렸어요."
+            "value": "닫으면 온전한 나무가 된다. 한 번 더 닫으면 자라서 그녀의 등불에 닿는다."
           }
         }
       }
@@ -362,181 +362,241 @@
       }
     },
     "xmas.again": {
-      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+      "comment": "The Christmas card, from the web card's i18n.js (replay). ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "再走一遍"
+            "value": "再玩一次"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Play it again"
+            "value": "Play again"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "もう一度歩く"
+            "value": "もう一度"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다시 걷기"
-          }
-        }
-      }
-    },
-    "xmas.back": {
-      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "回到书"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Back to the book"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本へ戻る"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "책으로 돌아가기"
+            "value": "한 번 더"
           }
         }
       }
     },
     "xmas.book.closed": {
+      "comment": "The Christmas card, from the web card's i18n.js (saidShut). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合上了"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closed"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じた"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫았어요"
+          }
+        }
+      }
+    },
+    "xmas.book.open": {
       "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "卡已合上"
+            "value": "卡打开，{a}°"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "card closed"
+            "value": "card open, {a}°"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "カードを閉じた"
+            "value": "カードがひらいて{a}°"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "카드를 덮었어요"
+            "value": "카드가 {a}° 열렸어요"
           }
         }
       }
     },
     "xmas.book.opened": {
-      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+      "comment": "The Christmas card, from the web card's i18n.js (saidOpen). ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "卡已摊平"
+            "value": "打开了"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "card open flat"
+            "value": "Open"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "カードを平らに開いた"
+            "value": "ひらいた"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "카드를 펼쳤어요"
+            "value": "열었어요"
           }
         }
       }
     },
-    "xmas.caption": {
-      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+    "xmas.closeAll": {
+      "comment": "The Christmas card, from the web card's i18n.js (close). ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "走到了。"
+            "value": "合上"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You made it across."
+            "value": "Close"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "渡れた。"
+            "value": "閉じる"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "건너왔어요."
+            "value": "닫기"
+          }
+        }
+      }
+    },
+    "xmas.closeCard": {
+      "comment": "The Christmas card, from the web card's i18n.js (close). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合上"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫기"
           }
         }
       }
     },
     "xmas.closed.caption": {
-      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+      "comment": "The Christmas card, from the web card's i18n.js (saidWin). ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "走到了。"
+            "value": "你走到了她身边。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You made it across."
+            "value": "You reached her."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "渡れた。"
+            "value": "彼女のところに着いた。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "건너왔어요."
+            "value": "그녀 곁에 닿았어요."
+          }
+        }
+      }
+    },
+    "xmas.count": {
+      "comment": "The Christmas card, from the web card's i18n.js (count). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 {n} 页，共 4 页"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page {n} of 4"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4ページ中 {n}ページ目"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4페이지 중 {n}페이지"
           }
         }
       }
@@ -548,61 +608,181 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "一张夜蓝色的圣诞卡，折痕左边画着半棵雪白的树"
+            "value": "一张深蓝色的圣诞卡，封面上画着半棵雪白的树"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A night-blue Christmas card with half a snow-white tree drawn left of the fold"
+            "value": "A deep blue Christmas card with half a snow-white tree on its cover"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "夜の青のクリスマスカード。折り目の左に、雪の白い木が半分だけ描かれている"
+            "value": "紺色のクリスマスカード。表に、雪の白い木が半分だけ描かれている"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "밤처럼 푸른 크리스마스카드. 접힌 선 왼쪽에 눈처럼 흰 나무가 반만 그려져 있어요"
+            "value": "짙은 파란 크리스마스카드. 표지에 눈처럼 흰 나무가 반만 그려져 있어요"
           }
         }
       }
     },
-    "xmas.crushed": {
-      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+    "xmas.crease": {
+      "comment": "The Christmas card, from the web card's i18n.js (crease). ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "对面的石头合下来压住了你，回到起点"
+            "value": "摊开时过不了折痕。合上再走。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The stone facing you came down on you. Back to the start."
+            "value": "You can’t cross while it’s open. Close the card."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "向かいの石が下りてきた。はじめに戻る"
+            "value": "ひらいたままでは折り目を渡れない。閉じて歩く。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "맞은편 돌이 내려와 눌렀어요. 처음으로 돌아가요"
+            "value": "펼친 채로는 접는 선을 건널 수 없어요. 닫고 걸어가요."
+          }
+        }
+      }
+    },
+    "xmas.crushed": {
+      "comment": "The Christmas card, from the web card's i18n.js (crushed). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石头压下来了。换一格站，再合。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The stone came down on you. Stand elsewhere, then close."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石が下りてきた。別のマスに立って、閉じる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "돌이 내려왔어요. 다른 칸에 서서 닫아요."
+          }
+        }
+      }
+    },
+    "xmas.demoDrag": {
+      "comment": "The Christmas card, from the web card's i18n.js (demoDrag). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把右边这页，拖到左边"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag the right page over the left"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右のページを左へ動かす"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오른쪽 페이지를 왼쪽으로 끌어요"
+          }
+        }
+      }
+    },
+    "xmas.demoStill": {
+      "comment": "The Christmas card, from the web card's i18n.js (demoStill). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按「合上」"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press “Close”"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「閉じる」を押す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「닫기」를 눌러요"
+          }
+        }
+      }
+    },
+    "xmas.demoTap": {
+      "comment": "The Christmas card, from the web card's i18n.js (demoTap). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "点她，走过去"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap her, and walk over"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女に触れて、歩いていく"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀를 눌러 걸어가요"
           }
         }
       }
     },
     "xmas.ending": {
-      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+      "comment": "The Christmas card, from the web card's i18n.js (end). ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
@@ -620,103 +800,253 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "もう半分は、あなたのところに。"
+            "value": "もう半分は、きみの側に。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "나머지 반은, 당신 쪽에 있어요."
+            "value": "나머지 반은, 네 쪽에 있어."
           }
         }
       }
     },
     "xmas.endingLabel": {
+      "comment": "The Christmas card, from the web card's i18n.js (picture). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摊开的深蓝卡片上，一整棵白色的树跨在折痕上。树顶是她的灯，你走过的红线绕在树上，打了一个结。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The open card, deep blue: a whole white tree across the crease, her lamp at the top, and the red thread you walked wound around it, tied in a knot."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ひらいた紺色のカード。白い木が折り目をまたいで立つ。てっぺんに彼女の灯り、歩いてきた赤い糸が木に巻かれ、結ばれている。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "펼친 짙은 파란 카드. 하얀 나무 한 그루가 접는 선 위에 서 있어요. 꼭대기에는 그녀의 등불, 걸어온 붉은 실이 나무를 감고 매듭지어져 있어요."
+          }
+        }
+      }
+    },
+    "xmas.gridLabel": {
       "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "一整棵雪白的树跨在折痕上，树顶是她的灯。你走过的红线绕在树上，在树顶打了一个结。"
+            "value": "卡片：第1到4列是左页，第5到8列是右页"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A whole snow-white tree across the fold, her lamp at the top. The red thread you walked winds round it as a ribbon, knotted at the top."
+            "value": "The card: columns 1 to 4 are the left page, 5 to 8 the right page"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "折り目をまたぐ、まるごと一本の白い木。てっぺんには彼女の灯。あなたが歩いた赤い糸がリボンになって木に巻かれ、てっぺんで結ばれている。"
+            "value": "カード：1〜4列が左ページ、5〜8列が右ページ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "접힌 선에 걸친 온전한 흰 나무, 꼭대기에는 그녀의 등불. 당신이 걸어온 붉은 실이 리본이 되어 나무를 감고 꼭대기에서 매듭지어졌어요."
+            "value": "카드: 1~4열은 왼쪽 페이지, 5~8열은 오른쪽 페이지"
           }
         }
       }
     },
     "xmas.guide.close": {
+      "comment": "The Christmas card, from the web card's i18n.js (hintClose). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把卡合上。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close the card."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カードを閉じる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카드를 닫아요."
+          }
+        }
+      }
+    },
+    "xmas.guide.off": {
       "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "合上卡"
+            "value": "离开了这条路。撤销，或重来，再跟着走。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close the card"
+            "value": "Off the way: undo, or start over, to follow it again"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "カードを閉じる"
+            "value": "この道から外れた。元に戻すか、やり直す"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "카드를 덮어요"
+            "value": "길에서 벗어났어요. 되돌리거나 다시 시작해요"
           }
         }
       }
     },
     "xmas.guide.open": {
+      "comment": "The Christmas card, from the web card's i18n.js (hintOpen). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把卡打开。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the card."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カードをひらく。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카드를 열어요."
+          }
+        }
+      }
+    },
+    "xmas.guide.walk": {
+      "comment": "The Christmas card, from the web card's i18n.js (hintWalk). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "走到亮着的那一格。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk to the glowing square."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "光っているマスまで歩く。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빛나는 칸까지 걸어가요."
+          }
+        }
+      }
+    },
+    "xmas.guide.walkTo": {
       "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把卡摊平"
+            "value": "走到{pos}"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open the card flat"
+            "value": "Walk to {pos}"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "カードを平らに開く"
+            "value": "{pos}まで歩く"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "카드를 펼쳐요"
+            "value": "{pos}까지 걸어가요"
+          }
+        }
+      }
+    },
+    "xmas.hereYou": {
+      "comment": "The Christmas card, from the web card's i18n.js (you). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你在这里"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "you are here"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここにいる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기 있어요"
           }
         }
       }
@@ -734,7 +1064,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "the snow spread a ring"
+            "value": "the snow spread one ring"
           }
         },
         "ja": {
@@ -746,7 +1076,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "눈이 한 바퀴 번졌어요"
+            "value": "눈이 한 겹 번졌어요"
           }
         }
       }
@@ -776,7 +1106,37 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "눈이 건너편에 찍혔어요"
+            "value": "눈이 맞은편에 찍혔어요"
+          }
+        }
+      }
+    },
+    "xmas.inkPrints": {
+      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合上，雪会印到对面"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "closing prints the snow across"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じると、雪が向かいに写る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫으면 눈이 맞은편에 찍혀요"
           }
         }
       }
@@ -788,91 +1148,91 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "{name}。{line}你在{you}，她在{goal}。卡是打开的。"
+            "value": "{name}。{line}你在{you}，她在{goal}。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "{name}. {line} You are at {you}; she is at {goal}. The card is open."
+            "value": "{name}. {line} You are at {you}; she is at {goal}."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "{name}。{line}あなたは{you}、彼女は{goal}。カードは開いている。"
+            "value": "{name}。{line}きみは{you}、彼女は{goal}。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "{name}. {line} 당신은 {you}, 그녀는 {goal}에 있어요. 카드는 펼쳐져 있어요."
+            "value": "{name}. {line} 당신은 {you}, 그녀는 {goal}에 있어요."
+          }
+        }
+      }
+    },
+    "xmas.kind.-": {
+      "comment": "The Christmas card, from the web card's i18n.js (gap). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "empty"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すき間"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "틈"
+          }
+        }
+      }
+    },
+    "xmas.kind..": {
+      "comment": "The Christmas card, from the web card's i18n.js (paper). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "纸"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "paper"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紙"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "종이"
           }
         }
       }
     },
     "xmas.kind.I": {
-      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "雪，每合一次铺开一圈"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "snow, spreads a ring each close"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "雪、閉じるたびにひとまわり広がる"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "눈, 덮을 때마다 한 바퀴 번져요"
-          }
-        }
-      }
-    },
-    "xmas.kind.figure": {
-      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
-      "extractionState": "manual",
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "她，提着灯"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "her, holding the lamp"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "灯を持つ彼女"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "등불을 든 그녀"
-          }
-        }
-      }
-    },
-    "xmas.kind.i": {
-      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+      "comment": "The Christmas card, from the web card's i18n.js (snow). ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
@@ -897,6 +1257,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "눈"
+          }
+        }
+      }
+    },
+    "xmas.kind.figure": {
+      "comment": "The Christmas card, from the web card's i18n.js (her). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她提着灯"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "she is here with the lamp"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女が灯りを持っている"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 등불을 들고 있어요"
+          }
+        }
+      }
+    },
+    "xmas.kind.i": {
+      "comment": "The Christmas card, from the web card's i18n.js (snow). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雪"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "snow"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雪"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "눈"
+          }
+        }
+      }
+    },
+    "xmas.kind.x": {
+      "comment": "The Christmas card, from the web card's i18n.js (stone). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石头"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "stone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "돌"
+          }
+        }
+      }
+    },
+    "xmas.markLabel": {
+      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合上时，石头会落在这一格"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "a stone lands here when the card closes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じると、ここに石が下りる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫으면 이 칸에 돌이 내려와요"
           }
         }
       }
@@ -931,38 +1411,218 @@
         }
       }
     },
-    "xmas.noun.G": {
-      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+    "xmas.next": {
+      "comment": "The Christmas card, from the web card's i18n.js (next). ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "她"
+            "value": "下一页"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "her"
+            "value": "Next page"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "彼女"
+            "value": "次のページ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "그녀"
+            "value": "다음 페이지"
+          }
+        }
+      }
+    },
+    "xmas.no.crease": {
+      "comment": "The Christmas card, from the web card's i18n.js (crease). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摊开时过不了折痕。合上再走。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can’t cross while it’s open. Close the card."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ひらいたままでは折り目を渡れない。閉じて歩く。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "펼친 채로는 접는 선을 건널 수 없어요. 닫고 걸어가요."
+          }
+        }
+      }
+    },
+    "xmas.no.edge": {
+      "comment": "The Christmas card, from the web card's i18n.js (noStep). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那边走不过去。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can’t go that way."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そちらへは進めない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그쪽으로는 갈 수 없어요."
+          }
+        }
+      }
+    },
+    "xmas.no.gap": {
+      "comment": "The Christmas card, from the web card's i18n.js (noStep). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那边走不过去。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can’t go that way."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そちらへは進めない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그쪽으로는 갈 수 없어요."
+          }
+        }
+      }
+    },
+    "xmas.no.step": {
+      "comment": "The Christmas card, from the web card's i18n.js (noStep). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那边走不过去。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can’t go that way."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そちらへは進めない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그쪽으로는 갈 수 없어요."
+          }
+        }
+      }
+    },
+    "xmas.no.stone": {
+      "comment": "The Christmas card, from the web card's i18n.js (noStep). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那边走不过去。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can’t go that way."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そちらへは進めない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그쪽으로는 갈 수 없어요."
+          }
+        }
+      }
+    },
+    "xmas.noWay": {
+      "comment": "The Christmas card, from the web card's i18n.js (noWay). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路还没通。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The path doesn’t reach yet."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "道はまだつながっていない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "길이 아직 이어지지 않았어요."
           }
         }
       }
     },
     "xmas.noun.I": {
-      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+      "comment": "The Christmas card, from the web card's i18n.js (snow). ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
@@ -992,7 +1652,7 @@
       }
     },
     "xmas.noun.i": {
-      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+      "comment": "The Christmas card, from the web card's i18n.js (snow). ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
@@ -1022,7 +1682,7 @@
       }
     },
     "xmas.open": {
-      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+      "comment": "The Christmas card, from the web card's i18n.js (start). ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
@@ -1040,13 +1700,133 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "開く"
+            "value": "ひらく"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "열기"
+          }
+        }
+      }
+    },
+    "xmas.openAll": {
+      "comment": "The Christmas card, from the web card's i18n.js (open). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ひらく"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열기"
+          }
+        }
+      }
+    },
+    "xmas.openCard": {
+      "comment": "The Christmas card, from the web card's i18n.js (open). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ひらく"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열기"
+          }
+        }
+      }
+    },
+    "xmas.page.fixed": {
+      "comment": "The Christmas card, from the web card's i18n.js (left). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左页"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "left page"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左ページ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왼쪽 페이지"
+          }
+        }
+      }
+    },
+    "xmas.page.folding": {
+      "comment": "The Christmas card, from the web card's i18n.js (right). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右页"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "right page"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右ページ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오른쪽 페이지"
           }
         }
       }
@@ -1058,31 +1838,31 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "夜蓝色的纸，白的是雪。"
+            "value": "深蓝的卡纸，白的是雪。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Night-blue paper; the white is snow."
+            "value": "Deep blue card; the white is snow."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "夜の青の紙。白いのは雪。"
+            "value": "紺色のカード。白いのは雪。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "밤처럼 푸른 종이, 흰 것은 눈이에요."
+            "value": "짙은 파란 카드, 흰 것은 눈이에요."
           }
         }
       }
     },
     "xmas.poem": {
-      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+      "comment": "The Christmas card, from the web card's i18n.js (card1, card2, card3). ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
@@ -1094,19 +1874,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It is snowing.\nSnow falls on this page. Close it, and it falls on yours.\nI only drew half the tree."
+            "value": "It’s snowing.\nSnow falls on this page. Close it, and it falls on yours.\nI only drew half the tree."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "雪が降った。\nこの頁に降る雪は、閉じれば、あなたの頁にも降る。\n木は半分だけ描いた。"
+            "value": "雪が降ってきた。\n雪はこのページに降る。閉じれば、きみのページにも降る。\n木は半分しか描いていない。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "눈이 와요.\n이 면에 내린 눈은, 덮으면 당신의 면에도 내려요.\n나무는 반만 그렸어요."
+            "value": "눈이 와.\n눈은 이 페이지에 내려. 닫으면, 네 페이지에도 내려.\n나무는 반만 그렸어."
           }
         }
       }
@@ -1124,7 +1904,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "more squares are within reach; she is not yet"
+            "value": "more squares are within reach, but not her yet"
           }
         },
         "ja": {
@@ -1141,8 +1921,128 @@
         }
       }
     },
-    "xmas.title": {
+    "xmas.restart": {
+      "comment": "The Christmas card, from the web card's i18n.js (again). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重来"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start over"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "やり直す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시"
+          }
+        }
+      }
+    },
+    "xmas.restarted": {
       "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重来了。你在{pos}，撤销可以回到刚才"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Started over. You are at {pos}; undo to go back"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "やり直した。今は{pos}。元に戻すこともできる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 시작했어요. 지금 {pos}, 되돌릴 수 있어요"
+          }
+        }
+      }
+    },
+    "xmas.saidWin": {
+      "comment": "The Christmas card, from the web card's i18n.js (saidWin). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你走到了她身边。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You reached her."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女のところに着いた。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀 곁에 닿았어요."
+          }
+        }
+      }
+    },
+    "xmas.sub": {
+      "comment": "The Christmas card, from the web card's i18n.js (sub). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "折信 · 圣诞小篇"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letterfold · A Christmas Card"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letterfold · クリスマスの小さな一篇"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letterfold · 크리스마스 소품"
+          }
+        }
+      }
+    },
+    "xmas.title": {
+      "comment": "The Christmas card, from the web card's i18n.js (title). ja/ko: TODO-native-check.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
@@ -1167,6 +2067,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "반쪽 나무"
+          }
+        }
+      }
+    },
+    "xmas.undone": {
+      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已撤销。你在{pos}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undone. You are at {pos}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元に戻した。{pos}にいる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "되돌렸어요. 지금 {pos}"
           }
         }
       }
