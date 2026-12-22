@@ -21,9 +21,11 @@ xcrun simctl launch $UDID com.haoqianglyu.letterfold -AppleLanguages "(ja)"
 ```sh
 # 全部：FoldCore 的 XCTest（求解器、规则、对局）+ XCUITest（通过 UI 玩通第 1 关、撤销与 15° 步进、日文）
 xcodebuild test -project Letterfold.xcodeproj -scheme Letterfold -destination "id=$UDID" -derivedDataPath build
-# 只测 FoldCore（纯 Swift，Mac 上几秒钟）
-cd Packages/FoldCore && swift test
+# 只测 FoldCore（纯 Swift；求解器在 Debug 下要十几分钟，所以用 Release）
+(cd Packages/FoldCore && swift test -c release -Xswiftc -enable-testing)
 ```
+
+**CI**（`.github/workflows/ci.yml`）：每个 PR 跑资源检查、FoldCore 全部单元测试、工程文件检查、模拟器构建和 5 个 UI 冒烟用例；全部 UI 测试只在推到 main 或手动触发时跑。本地跑同样的检查：资源用 `python3 .github/scripts/lint_resources.py`；工程文件用 `xcodegen generate` 后看 `git diff` 是否为空（XcodeGen 固定在 2.46.0，别的版本生成的工程不一样，不要手改工程文件）；单元测试和 UI 测试用上面的命令，冒烟用例名单在 `ci.yml` 里，用 `-only-testing:` 指定。评审规则见 [REVIEW.md](REVIEW.md)。
 
 启动参数（截图和调试用）：`-screen cover|map|level|letter|settings`、`-startLevel 5`（从 1 开始）、`-startAngle 130`、`-walkTo 6,2`（先走到某格，必要时先合上）、`-aha YES`（直接播「啊哈」）、`-autoplay YES`、`-resetProgress YES`、`-buttonControl YES`、`-highContrast YES`、`-largeGrid YES`、`-reduceMotion YES`、`-soundMode YES`、`-levelMap "行|行|…"`（UI 测试：把 -startLevel 那关换成别的棋盘，规则回归测试用 0.1 (13) 的旧图，见 `App/UITests/Boards13.swift`）、`-AppleLanguages "(ja)"`。
 
