@@ -3,7 +3,7 @@
 # the rest. (swift test --parallel starts a process per test, and DifficultyTests would redo its four-minute shared
 # analysis in each one.) --skip is the exact complement of the two --filter runs, so no test can fall between them.
 set -uo pipefail
-cd "$(dirname "$0")/../../Packages/FoldCore"
+cd "$(dirname "$0")/../../Packages/FoldCore" || exit 1
 FLAGS=(-c release -Xswiftc -enable-testing)   # -enable-testing: @testable imports in Release
 swift build --build-tests "${FLAGS[@]}" || exit 1
 

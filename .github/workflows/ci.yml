@@ -64,7 +64,11 @@ jobs:
           set -o pipefail
           xcodebuild build-for-testing -project Letterfold.xcodeproj -scheme Letterfold -configuration Debug \
             -destination "$DESTINATION" -derivedDataPath build | xcbeautify --renderer github-actions
+      - name: Boot the simulator
+        timeout-minutes: 15
+        run: .github/scripts/boot_simulator.sh
       - name: UI smoke tests
+        timeout-minutes: 20      # a step limit, unlike the job's, still leaves the upload below to run
         env:
           TESTS: >-
             LetterfoldUITests/testCoverMapAndLevel
@@ -76,7 +80,7 @@ jobs:
           set -o pipefail
           only=(); for t in $TESTS; do only+=("-only-testing:LetterfoldUITests/$t"); done
           xcodebuild test-without-building -project Letterfold.xcodeproj -scheme Letterfold \
-            -destination "$DESTINATION" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/smoke.xcresult" \
+            -destination "id=$UDID" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/smoke.xcresult" \
             -parallel-testing-enabled NO "${only[@]}" | xcbeautify --renderer github-actions
           # xcodebuild passes over a name that matches no test, so a renamed test would drop out unnoticed
           passed=$(xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/smoke.xcresult" | jq .passedTests)
@@ -93,11 +97,24 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # Every UI test: long, so not on pull requests.
+  # Every UI test: long, so not on pull requests. In parts, so that one lost runner does not cost the whole suite.
   full-ui:
     if: github.event_name != 'pull_request'
+    name: full-ui (${{ matrix.part }})
     runs-on: xcode-27
-    timeout-minutes: 180
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [playthrough, early, late, rest]   # rest = every class the other parts do not name
+    env:
+      playthrough: PlaythroughUITests PlanLevelUITests
+      early: >-
+        Chapter3UITests Chapter4UITests Chapter5UITests Chapter6UITests
+        Chapter7UITests Chapter8UITests Chapter9UITests Chapter10UITests
+      late: >-
+        Chapter11UITests Chapter12UITests Chapter13UITests Chapter14UITests Chapter15UITests Chapter16UITests
+        Chapter13GuideUITests Chapter14GuideUITests Chapter15GuideUITests Chapter16GuideUITests
     steps:
       - uses: actions/checkout@v7
       - name: Build (Debug, simulator)
@@ -105,18 +122,30 @@ jobs:
           set -o pipefail
           xcodebuild build-for-testing -project Letterfold.xcodeproj -scheme Letterfold -configuration Debug \
             -destination "$DESTINATION" -derivedDataPath build | xcbeautify --renderer github-actions
-      - name: All UI tests
+      - name: Boot the simulator
+        timeout-minutes: 15
+        run: .github/scripts/boot_simulator.sh
+      - name: UI tests
+        timeout-minutes: 90
+        env:
+          PART: ${{ matrix.part }}
         run: |
           set -o pipefail
+          pick=()
+          if [ "$PART" = rest ]; then
+            for c in $playthrough $early $late; do pick+=("-skip-testing:LetterfoldUITests/$c"); done
+            pick+=(-only-testing:LetterfoldUITests)
+          else
+            for c in ${!PART}; do pick+=("-only-testing:LetterfoldUITests/$c"); done
+          fi
           xcodebuild test-without-building -project Letterfold.xcodeproj -scheme Letterfold \
-            -destination "$DESTINATION" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/full-ui.xcresult" \
-            -parallel-testing-enabled NO -only-testing:LetterfoldUITests \
-            | xcbeautify --renderer github-actions
+            -destination "id=$UDID" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/full-ui.xcresult" \
+            -parallel-testing-enabled NO "${pick[@]}" | xcbeautify --renderer github-actions
       - name: Upload the result bundle
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: full-ui-xcresult
+          name: full-ui-xcresult-${{ matrix.part }}
           path: ${{ runner.temp }}/full-ui.xcresult
           if-no-files-found: ignore
           retention-days: 7
