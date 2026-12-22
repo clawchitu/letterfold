@@ -9,8 +9,8 @@ const fs = require('fs');
 const path = require('path');
 const { chapterOf } = require('./chapters.js');
 const [proto, file, max] = process.argv.slice(2);
-const LEVELS = require(path.join(proto, 'levels.js'));
-const GEN = require(path.join(proto, 'tools', 'gen.js'));
+const LEVELS = require(path.resolve(proto, 'levels.js'));
+const GEN = require(path.resolve(proto, 'tools', 'gen.js'));
 const pack = JSON.parse(fs.readFileSync(file, 'utf8'));
 // fold-proto 0053ff1 reuses the id 'lamp' for 8-1 (3-6 is 'lamp' too). Save slots and strings are keyed by id, so the
 // native app ships the later one under its own id. export.js keeps levels.js order, so levels pair up by index.
