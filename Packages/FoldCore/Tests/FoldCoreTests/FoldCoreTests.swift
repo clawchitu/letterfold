@@ -44,6 +44,7 @@ final class SolverTests: XCTestCase {
             XCTAssertFalse(needs.isEmpty, lv.id)
             let report = solver.report(lv, withDifficulty: false)
             for need in needs { XCTAssertEqual(report.flag(need), true, "\(lv.id) does not need \(need)") }
+            if let waits = lv.waits { XCTAssertGreaterThanOrEqual(try XCTUnwrap(report.waits, lv.id), waits, "\(lv.id): the steps she waits out") }
         }
     }
 }
@@ -61,15 +62,16 @@ final class DifficultyTests: XCTestCase {
     var pack: LevelPack { Self.shared.pack }
     var main: [Level] { pack.levels.filter { !$0.isOptional } }
     struct Cached { let reports: [String: Difficulty.Report]; func analyse(_ lv: Level) -> Difficulty.Report? { reports[lv.id] } }
+    /// The metric is not ported for the levels where she answers (Difficulty.analyse): there the prototype's own numbers stand.
+    private func summary(_ lv: Level) -> Difficulty.Summary? { lv.isReply ? lv.expect?.difficulty : Self.shared.reports[lv.id]?.summary }
 
     /// check.js since the 卷一 retune (difficulty-postmortem.md §1.6): the v2 score is a floor for every tier and a
     /// ceiling only for teach–mid. 「暗信」 are gated by v3 alone.
     func testEveryLevelMeetsItsDeclaredTier() throws {
-        let d = Cached(reports: Self.shared.reports)
         for lv in main {
             let tier = try XCTUnwrap(lv.tier, "\(lv.id) declares no tier")
             let range = try XCTUnwrap(Difficulty.range(of: tier), "\(lv.id): unknown tier \(tier)")
-            let r = try XCTUnwrap(d.analyse(lv), lv.id)
+            let r = try XCTUnwrap(summary(lv), lv.id)
             XCTAssertGreaterThanOrEqual(r.score, range.lowerBound, "\(lv.id) scored \(r.score), declared \(tier) = \(range)")
             if ["teach", "easy", "mid"].contains(tier) { XCTAssertLessThanOrEqual(r.score, range.upperBound, "\(lv.id) scored \(r.score), declared \(tier)") }
         }
@@ -94,7 +96,7 @@ final class DifficultyTests: XCTestCase {
 
     func testMatchesJavaScriptMetric() throws {
         let d = Cached(reports: Self.shared.reports)
-        for lv in pack.levels {
+        for lv in pack.levels where !lv.isReply {
             let js = try XCTUnwrap(lv.expect?.difficulty, lv.id)
             XCTAssertEqual(d.analyse(lv)?.summary, js, lv.id)
         }
@@ -107,6 +109,12 @@ final class DifficultyTests: XCTestCase {
         let solver = Solver(pack.config)
         for lv in pack.levels {
             let s = try XCTUnwrap(solver.shortest(lv), "\(lv.id) unsolvable")
+            var closed = false
+            let states = s.path.map { st -> [Int] in
+                closed = closed || st.posture == .closed || st.face == 1 || st.face == 3
+                return [st.cell.c, st.cell.r, Int(st.angle), closed ? 1 : 0, st.face] + (st.her.map { [$0.c, $0.r] } ?? [])
+            }
+            XCTAssertEqual(states, lv.solution, "\(lv.id): not the solution the proto solver finds")
             let len = s.par + s.steps, tier = lv.isOptional ? "dark" : try XCTUnwrap(lv.tier)
             XCTAssertEqual(len, lv.len, "\(lv.id): measured len \(len), declared \(lv.len ?? -1)")
             if let lo = Difficulty.lenMin[tier] { XCTAssertGreaterThanOrEqual(len, lo, "\(lv.id): too short for \(tier)") }
@@ -149,6 +157,7 @@ final class DifficultyTests: XCTestCase {
                 let cell = Cell(s[0], s[1]), a = Double(s[2])
                 if s.count > 4 && s[4] != g.face { XCTAssertNotEqual(g.flip(), [.blocked], "\(lv.id) flip \(i)") } else if a != g.angle { g.setAngle(a); g.rest() } else { XCTAssertNotEqual(g.step(to: cell), [.blocked], "\(lv.id) step \(i) to \(cell)") }
                 XCTAssertEqual(g.char, cell, "\(lv.id) state \(i)")
+                XCTAssertEqual(g.her, lv.isReply ? Cell(s[5], s[6]) : nil, "\(lv.id) state \(i), she")
                 XCTAssertEqual(g.closedOnce, s[3] == 1, "\(lv.id) state \(i) stamped")
             }
             XCTAssertTrue(g.won, "\(lv.id) is won by its proto solution")

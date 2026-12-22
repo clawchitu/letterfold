@@ -39,9 +39,15 @@ public enum Tile: Character, Sendable, Codable, CaseIterable {
     /// shades and crushes like a stone; a shadow that lands ON it is bent down its column to the first block or the page
     /// edge (`Rules.shadows`, source `Rules.mirrorSource`). A bent shadow does not slide with the angle. Glue takes it as a mirror.
     case mirror = "m"
+    /// Wax (vol. 5 ch. 19 「封」, fold-proto design-ch19.md §1, logic.js `s`): a drop on paper, floor like any paper. The first press
+    /// seals it to the square facing it, for good (`Rules.seal`).
+    case wax = "s"
+    /// Sealed wax (vol. 5 ch. 19, logic.js `w`, runtime only — never drawn in a level): it and the square facing it are one square, a
+    /// sealed pair (`Rules.sealedAt`). Floor.
+    case sealed = "w"
 
     /// Something you can stand on.
-    public var isFloor: Bool { [.paper, .start, .goal, .key, .ink, .openDoor, .tab, .glue, .wetInk, .crane, .ice].contains(self) }
+    public var isFloor: Bool { [.paper, .start, .goal, .key, .ink, .openDoor, .tab, .glue, .wetInk, .crane, .ice, .wax, .sealed].contains(self) }
     /// Something that blocks the stacked cell when the book is closed.
     public var isBlock: Bool { self == .stone || self == .loose || self == .door || self == .mirror }
     /// Stones (fixed or loose) block the light; paper and ink let it through.
@@ -121,6 +127,21 @@ public struct Expectation: Sendable, Codable, Equatable {
     public var needsMirror: Bool?
     /// Vol. 4 ch. 16: unsolvable, dearer, or failing on the real board when water freezes back (the ch. 13 reader, check.js needsThaw).
     public var needsThaw: Bool?
+    /// Vol. 5 ch. 17 「应」 (levels where she answers): the reader of vols. 1–4, for whom she stands on `G`, finds no route, a dearer
+    /// one, or one that fails on the real board.
+    public var needsReply: Bool?
+    /// Vol. 5 ch. 17: how many steps of the solver's solution she waits out, and whether there is one.
+    public var waits: Int?
+    public var needsWait: Bool?
+    /// Vol. 5 ch. 18: … when a shut step never moves her to the other page.
+    public var needsSwap: Bool?
+    /// Vol. 5 ch. 18: … when the hinge moves only you (asked under a left lamp or with loose stones), when no crane carries her.
+    public var needsHerRide: Bool?
+    public var needsHerFly: Bool?
+    /// Vol. 5 ch. 19: … when the wax never sticks, when it lets you both in at once. The Swift solver does not judge these yet
+    /// (docs/plan-1.2.md B5): no level it is given has them.
+    public var needsSeal: Bool?
+    public var needsPass: Bool?
     public var stepped15: Bool
     /// tools/check.js `analyse()` (design-difficulty.md §2); the Swift `Difficulty` port must agree.
     public var difficulty: Difficulty.Summary?
@@ -150,6 +171,13 @@ public struct Expectation: Sendable, Codable, Equatable {
         case "needsSlide": return needsSlide
         case "needsMirror": return needsMirror
         case "needsThaw": return needsThaw
+        case "needsReply": return needsReply
+        case "needsWait": return needsWait
+        case "needsSwap": return needsSwap
+        case "needsHerRide": return needsHerRide
+        case "needsHerFly": return needsHerFly
+        case "needsSeal": return needsSeal
+        case "needsPass": return needsPass
         default: return nil
         }
     }
@@ -169,7 +197,8 @@ public struct Level: Sendable, Codable, Identifiable, Equatable {
     public var optional: Bool?
     /// The declared minimal solution length (posture changes + steps, gen.js `len`), checked against `Solver.shortest`.
     public var len: Int?
-    /// The proto solver's shortest solution (gen.js bestPath) as [c, r, fold angle, stamped] states (tools/level-extras.js).
+    /// The proto solver's shortest solution (gen.js bestPath) as [c, r, fold angle, stamped, face] states (tools/level-extras.js);
+    /// where she answers, her square goes on: [… face, hc, hr].
     public var solution: [[Int]]?
     /// Vol. 2 ch. 8 「灯位」 (levels.js `lamp`): which bank the lamp hangs on — "R" (default), "L" or "LR".
     public var lamp: String?
@@ -178,14 +207,20 @@ public struct Level: Sendable, Codable, Identifiable, Equatable {
     public var trifold: Bool?
     /// Vol. 4 ch. 16 「融」 (levels.js `thaw`, design-vol4.md §1): spring — melted water never freezes back.
     public var thaw: Bool?
+    /// Vol. 5 ch. 17 「应」 (levels.js `reply`, fold-proto design-ch17.md §1): she answers your steps. `G` is only where she starts,
+    /// paper like any other; where she is now is `Board.her`.
+    public var reply: Bool?
+    /// Vol. 5 (levels.js `waits`): at least this many steps of the solution she must wait out.
+    public var waits: Int?
     /// The Christmas card (xmas.json): a faint outline where a stone will come down, and how wide the ending's tree is on
     /// each row, in squares from the crease.
     public var mark: Bool?
     public var tree: [Int]?
     public var isOptional: Bool { optional == true }
     public var isTrifold: Bool { trifold == true }
-    public init(id: String, map: [String], expect: Expectation? = nil, tier: String? = nil, needs: [String]? = nil, lamp: String? = nil, trifold: Bool? = nil, thaw: Bool? = nil, chapter: Int? = nil) {
-        self.id = id; self.map = map; self.expect = expect; self.tier = tier; self.needs = needs; self.lamp = lamp; self.trifold = trifold; self.thaw = thaw; self.chapter = chapter
+    public var isReply: Bool { reply == true }
+    public init(id: String, map: [String], expect: Expectation? = nil, tier: String? = nil, needs: [String]? = nil, lamp: String? = nil, trifold: Bool? = nil, thaw: Bool? = nil, chapter: Int? = nil, reply: Bool? = nil) {
+        self.id = id; self.map = map; self.expect = expect; self.tier = tier; self.needs = needs; self.lamp = lamp; self.trifold = trifold; self.thaw = thaw; self.chapter = chapter; self.reply = reply
     }
     /// Vol. 4 ch. 13: the level has a river (ice squares), so rests melt and flat freezes (check.js grids().ice).
     public var hasIce: Bool { map.contains { $0.contains("~") } }
@@ -274,10 +309,15 @@ public struct Board: Sendable, Equatable {
     public let lamp: String
     /// Vol. 4 (logic.js `s.thaw`): spring — `Rules.freeze` does nothing.
     public let thaw: Bool
+    /// Vol. 5 ch. 17 (logic.js `s.her`): the visible square she stands on, on a level where she answers (`Level.reply`); nil on every
+    /// other. She is part of the board, so whatever keeps a board (undo, a restart) keeps her.
+    public var her: Cell?
+    /// Where she starts: the `G` of a reply level.
+    public let herHome: Cell?
     let n: Int
 
     public init(level: Level, columnsPerPage n: Int = 4) throws {
-        var start: Cell?
+        var start: Cell?, goal: Cell?
         let width = level.map.first?.count ?? 0
         guard width == 2 * n || width == 3 * n else { throw FoldError.ragged }
         grid = try level.map.enumerated().map { r, row in
@@ -285,6 +325,7 @@ public struct Board: Sendable, Equatable {
             return try row.enumerated().map { c, ch in
                 guard let t = Tile(rawValue: ch) else { throw FoldError.badTile(ch) }
                 if t == .start { start = Cell(c, r) }
+                if t == .goal { goal = Cell(c, r) }
                 return t
             }
         }
@@ -294,6 +335,8 @@ public struct Board: Sendable, Equatable {
         self.n = n
         lamp = level.lamp ?? "R"
         thaw = level.thaw == true
+        herHome = level.isReply ? goal : nil
+        her = herHome
         pages = width / n
         h = grid.count
     }
