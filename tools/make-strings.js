@@ -230,7 +230,7 @@ const NATIVE = {
   'xmas.app.label': ['圣诞小篇《半棵树》', 'A Christmas Card: Half a Tree', 'クリスマスの小さな一篇「半分の木」', '크리스마스 소품 ‘반쪽 나무’'],
   'xmas.app.send': ['把这张卡寄给一个人', 'Send this card to someone', 'このカードをだれかに送る', '이 카드를 누군가에게 보내기'],
   'xmas.app.name': ['你的名字（可以不填）', 'Your name (optional)', 'あなたの名前（なくても可）', '당신의 이름(안 써도 돼요)'],
-  'xmas.app.nameNote': ['名字只写在链接里，不会上传。', 'Your name is only in the link. It is never uploaded.', '名前はリンクの中だけ。どこにもアップロードされません。', '이름은 링크 안에만 들어가요. 어디에도 올라가지 않아요.'],
+  'xmas.app.nameNote': ['名字只写在链接里，收到链接的人会看到。App 自己不上传任何东西。', 'Your name is only in the link, and whoever gets the link will see it. The app itself uploads nothing.', '名前はリンクの中にだけ入り、リンクを受け取った人に見えます。App自体は何もアップロードしません。', '이름은 링크 안에만 들어가고, 링크를 받은 사람에게 보여요. 앱은 아무것도 업로드하지 않아요.'],
   'xmas.app.go': ['发出去', 'Share', '送る', '보내기'],
   'xmas.app.cancel': ['先不寄', 'Not now', 'あとで', '나중에'],
   // 1.1: written into the catalog by hand; here so the sync keeps them

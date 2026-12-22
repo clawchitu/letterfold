@@ -8,6 +8,8 @@ struct CardView: View {
     let model: GameModel
     private enum Stage { case cover, play, end }
     @State private var stage: Stage
+    /// Where a level's title and line end.
+    @State private var words = 0.0
 
     init(router: Router, model: GameModel) {
         self.router = router; self.model = model
@@ -18,10 +20,10 @@ struct CardView: View {
     var body: some View {
         ZStack {
             Night.table.ignoresSafeArea()
-            Flakes()
+            Flakes(clear: stage == .play ? words : 0)
             switch stage {
             case .cover: CardCover(close: router.closeCard) { play(from: 0) }.transition(.opacity)
-            case .play: CardLevel(model: model, close: router.closeCard).transition(.opacity)
+            case .play: CardLevel(model: model, words: $words, close: router.closeCard).transition(.opacity)
             case .end: CardEnding(ribbon: CardProgress.shared.ribbon, close: router.closeCard) { play(from: 0) }.transition(.opacity)
             }
         }
@@ -130,6 +132,8 @@ private struct Balanced: View {
 private struct CardCover: View {
     let close: () -> Void
     let open: () -> Void
+    /// More of the poem lies below (the largest text sizes).
+    @State private var more = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.highContrast) private var hc
 
@@ -161,7 +165,13 @@ private struct CardCover: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.horizontal, 26).padding(.top, 30).padding(.bottom, 12)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .scrollBounceBehavior(.basedOnSize).scrollIndicatorsFlash(onAppear: true)
+            .onScrollGeometryChange(for: Bool.self) { $0.contentSize.height - $0.visibleRect.maxY > 12 } action: { _, m in more = m }
+            // the words fade out where they go on, with an arrow
+            .mask(VStack(spacing: 0) { Color.black; LinearGradient(colors: [.black, more ? .clear : .black], startPoint: .top, endPoint: .bottom).frame(height: 64) })
+            .overlay(alignment: .bottom) {
+                if more { Image(systemName: "chevron.down").font(.system(size: 22, weight: .bold)).foregroundStyle(Tok.ink900).accessibilityHidden(true).allowsHitTesting(false) }
+            }
             CardButton(title: L10n.t("xmas.open"), id: "card.open", width: 112, action: open)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.trailing, 24).padding(.bottom, 24).padding(.top, 8)
@@ -190,6 +200,7 @@ private struct CardCover: View {
 
 private struct CardLevel: View {
     @Bindable var model: GameModel
+    @Binding var words: Double
     let close: () -> Void
     let settings = AppSettings.shared
     @State private var walkOpen = false
@@ -198,7 +209,7 @@ private struct CardLevel: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            top
+            top.onGeometryChange(for: Double.self) { Double($0.frame(in: .global).maxY) } action: { words = $0 }
             ZStack(alignment: .bottom) {
                 // the band under the card is kept free for what is said there
                 GeometryReader { g in CardBoard(model: model, available: g.size) }.padding(.bottom, 56)
@@ -217,6 +228,10 @@ private struct CardLevel: View {
             if !Task.isCancelled { withAnimation(.easeOut(duration: 0.3)) { tipReady = true } }
         }
     }
+
+    private var line: Color { settings.contrastHigh ? .white : Color(hex: 0xD2DFF4) }
+    /// The system's Songti and Mincho have no weight between regular and bold: a hair's breadth more makes the medium.
+    private var thin: Bool { L10n.lang.hasPrefix("zh") || L10n.lang.hasPrefix("ja") }
 
     private var top: some View {
         VStack(spacing: 2) {
@@ -242,8 +257,9 @@ private struct CardLevel: View {
                     .accessibilityLabel(L10n.t("hint")).accessibilityValue(model.hintAvailable ? "" : L10n.t("hint.soon")).accessibilityIdentifier("hint")
             }
             .padding(.horizontal, 8).frame(minHeight: 48)
-            Balanced(text: model.levelText.line, size: 16).font(FontBook.shared.songti(.regular, 16, relativeTo: .subheadline))
-                .foregroundStyle(settings.contrastHigh ? .white : Color(hex: 0xD2DFF4))
+            Balanced(text: model.levelText.line, size: 16).font(FontBook.shared.songti(.medium, 16, relativeTo: .subheadline))
+                .foregroundStyle(line)
+                .shadow(color: thin ? line : .clear, radius: 0, x: 0.35)
                 .multilineTextAlignment(.center).lineSpacing(3)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)   // the board needs the room; the line is read out in full
                 .padding(.horizontal, 24).padding(.bottom, DuoScreen.hingeX == nil ? 0 : 8)   // the low inner display: the card would touch it
@@ -363,9 +379,9 @@ private struct CardEnding: View {
             UIAccessibility.post(notification: .screenChanged, argument: nil)
             focus = true
             guard !AppSettings.shared.motionReduced else { drawn = 1; tied = 1; return }
-            try? await Task.sleep(for: .seconds(0.9))
-            withAnimation(.easeInOut(duration: 2.4)) { drawn = 1 }
-            try? await Task.sleep(for: .seconds(2.4))
+            try? await Task.sleep(for: .seconds(0.5))
+            withAnimation(.easeInOut(duration: 3.6)) { drawn = 1 }
+            try? await Task.sleep(for: .seconds(3.6))
             withAnimation(.easeOut(duration: 0.35)) { tied = 1 }
         }
     }

@@ -62,6 +62,8 @@ struct CardShareButton: View {
     let ribbon: [Cell]
     let fonts = FontBook.shared
     @State private var asking = false
+    /// What goes to the share sheet once the name sheet is gone.
+    @State private var link: URL?
     @State private var name = ""
     @State private var frame: CGRect = .zero
     var body: some View {
@@ -78,21 +80,20 @@ struct CardShareButton: View {
         .buttonStyle(PressFade())
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame = $0 }
         .accessibilityIdentifier("card.send")
-        .sheet(isPresented: $asking) {
+        .sheet(isPresented: $asking, onDismiss: { if let url = link { link = nil; share(url: url) } }) {
             NameSheet(name: $name) { go in
+                link = go ? CardLink.url(from: name, base: CardLink.address) : nil
                 asking = false
-                guard go, let url = CardLink.url(from: name, base: CardLink.address) else { return }
-                // the share sheet can only come up once this one is gone
-                Task { @MainActor in try? await Task.sleep(for: .milliseconds(600)); share(url: url) }
             }
         }
     }
 
     private func share(url: URL?) {
-        guard let image = CardShareImage.render(ribbon: ribbon), var top = Self.top else { return }
+        // no picture: the link alone
+        let items: [Any] = (CardShareImage.render(ribbon: ribbon).map { [CardPicture($0)] } ?? []) + (url.map { [$0] } ?? [])
+        guard !items.isEmpty, var top = Self.top else { return }
         while let p = top.presentedViewController, !p.isBeingDismissed { top = p }
         guard !(top is UIActivityViewController) else { return }
-        let items: [Any] = [CardPicture(image)] + (url.map { [$0] } ?? [])
         let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
         sheet.popoverPresentationController?.sourceView = top.view
         sheet.popoverPresentationController?.sourceRect = frame

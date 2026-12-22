@@ -37,11 +37,26 @@ struct CardBoard: View {
 
     var body: some View {
         let geo = CardGeometry.make(level: model.level, available: fitted)
-        let page = geo.page, va = min(180, max(0, model.angle + model.rubber + model.tease))
-        let hinge = DuoScreen.hingeX.map { Double($0) - globalLeft }
+        // the demonstration's peek is one animated value: everything that hangs on the angle has to go through it frame by frame
+        Turning(va: min(180, max(0, model.angle + model.rubber + model.tease))) { turned(geo, $0) }
+            .onGeometryChange(for: Double.self) { Double($0.frame(in: .global).minX) } action: { globalLeft = $0 }
+            .contentShape(Rectangle())
+            .gesture(BookPan(began: { _ in drag = (true, false, model.angle); model.dragBegan() },
+                             changed: { t, touches in panned(t, touches, geo.page.width) },
+                             ended: { t, v in released(t, v, geo.page.width) },
+                             cancelled: { if drag.active { model.dragCancelled() }; drag.active = false }))
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(L10n.t("gridLabel"))
+            .accessibilityValue(model.progressValue)
+            .accessibilityRotor(Text(L10n.t("rotor.path"))) { entries { $0.isFloor } }
+            .accessibilityRotor(Text(L10n.t("rotor.object"))) { entries { [.stone, .wetInk, .goal].contains($0) } }
+    }
+
+    private func turned(_ geo: CardGeometry, _ va: Double) -> some View {
+        let page = geo.page, hinge = DuoScreen.hingeX.map { Double($0) - globalLeft }
         // shut, the card is half as wide: it moves to the middle (never on the Duo, whose crease is the hinge)
         let shift = hinge == nil ? page.width / 2 * (1 - cos(va * .pi / 180)) / 2 : 0
-        CardPages(model: model, geo: geo, va: va)
+        return CardPages(model: model, geo: geo, va: va)
             .overlay(alignment: .topLeading) { targets(geo) }
             .overlay(alignment: .topLeading) {
                 FoldControl(model: model).frame(width: 24, height: page.height).offset(x: page.width - 12)
@@ -50,17 +65,6 @@ struct CardBoard: View {
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { model.boardRect = $0 }
             .position(x: (hinge ?? available.width / 2) + shift, y: available.height / 2)
             .frame(width: available.width, height: available.height)
-            .onGeometryChange(for: Double.self) { Double($0.frame(in: .global).minX) } action: { globalLeft = $0 }
-            .contentShape(Rectangle())
-            .gesture(BookPan(began: { _ in drag = (true, false, model.angle); model.dragBegan() },
-                             changed: { t, touches in panned(t, touches, page.width) },
-                             ended: { t, v in released(t, v, page.width) },
-                             cancelled: { if drag.active { model.dragCancelled() }; drag.active = false }))
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(L10n.t("gridLabel"))
-            .accessibilityValue(model.progressValue)
-            .accessibilityRotor(Text(L10n.t("rotor.path"))) { entries { $0.isFloor } }
-            .accessibilityRotor(Text(L10n.t("rotor.object"))) { entries { [.stone, .wetInk, .goal].contains($0) } }
     }
 
     /// Room for both pages with the crease on the Duo's hinge.
@@ -118,6 +122,14 @@ struct CardBoard: View {
             }
         }
     }
+}
+
+/// Draws its content again for every angle on the way when the angle is animated.
+private struct Turning<Content: View>: View, Animatable {
+    var va: Double
+    let content: (Double) -> Content
+    var animatableData: Double { get { va } set { va = newValue } }
+    var body: some View { content(va) }
 }
 
 /// The two pages as drawn at `va` degrees of fold, with everything on them.
@@ -181,6 +193,7 @@ private struct CardPages: View {
         return CardFigure(size: geo.cell) { CardDraw.him(in: $0) }
             .scaleEffect(x: 1 + 0.15 * s, y: 1 - 0.85 * s).opacity(1 - 0.6 * s)
             .position(x: p.x + dx, y: p.y + 0.35 * s * geo.cell)
+            .transition(.identity)   // from the page to the stack at once: no second one of him fading beside the card
     }
     /// The last square of the hint's walk.
     private var guide: Cell? { model.guideOff ? nil : model.guideRoute.last }
@@ -326,7 +339,7 @@ private struct GhostHand: View {
     let geo: CardGeometry
     var body: some View {
         let open = model.posture == .closed, w = geo.page.width, a = open ? 0.4 : 1.7, b = open ? 1.6 : 0.6
-        Circle().fill(.white.opacity(0.5))
+        Circle().fill(Night.lamp.opacity(0.75))
             .overlay(Circle().strokeBorder(.white, lineWidth: 3))
             .overlay(Circle().stroke(Night.table.opacity(0.55), lineWidth: 2))
             .frame(width: 42, height: 42)

@@ -130,6 +130,8 @@ struct HalfTreeView: View, Animatable {
 
 /// A little snow falling behind the card. Reduce Motion: it hangs still.
 struct Flakes: View {
+    /// No snow above this line (window coordinates): between the words of a title a flake reads as a mark.
+    var clear = 0.0
     private struct Flake { let x, y, r, v, p: Double }
     private static let all: [Flake] = {
         var g = SystemRandomNumberGenerator()
@@ -144,6 +146,13 @@ struct Flakes: View {
                     let y = (f.y * h + f.v * t).truncatingRemainder(dividingBy: h) - 4, x = f.x * s.width + sin(f.p + t * 0.6) * 8
                     c.fill(Path(ellipseIn: CGRect(x: x - f.r, y: y - f.r, width: 2 * f.r, height: 2 * f.r)), with: .color(Color(hex: 0xE2ECFC, alpha: 0.55)))
                 }
+            }
+        }
+        .mask {
+            VStack(spacing: 0) {
+                Color.clear.frame(height: clear)
+                LinearGradient(colors: [clear > 0 ? .clear : .black, .black], startPoint: .top, endPoint: .bottom).frame(height: 28)
+                Color.black
             }
         }
         .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)

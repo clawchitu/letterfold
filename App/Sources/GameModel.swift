@@ -409,6 +409,7 @@ final class GameModel {
     @ObservationIgnored private var settleTask: Task<Void, Never>?
     @ObservationIgnored private var ahaTask: Task<Void, Never>?
     @ObservationIgnored private var stuckTask: Task<Void, Never>?
+    @ObservationIgnored private var cardHintTask: Task<Void, Never>?
     @ObservationIgnored private var hintFadeTask: Task<Void, Never>?
     @ObservationIgnored private var ghostTask: Task<Void, Never>?
     /// Resumes whoever waits for the current hinge motion (the aha), on arrival *and* on cancellation.
@@ -687,6 +688,7 @@ final class GameModel {
         MusicDirector.shared.setChapter(isCard ? 7 : chapter.id)   // the chapter's timbre, crossfading over 2 s (the card: wet ink's)
         announce(intro, delay: 0.6)
         armStuck()
+        if isCard { wakeCardHint() }
         // a first-timer on 1-1 who has not touched the page yet is shown how: a fingertip draws the top page down
         if index == 0 && (isCard || !done.contains(0)) { startGhost(after: isCard ? 0.9 : 3.5) }
         // 2-1: no text; the ghost hand stands the page after 8 s without a fold (or after a failed close, in tap())
@@ -855,6 +857,20 @@ final class GameModel {
             self.armStuck()
         }
     }
+    /// The card's 「?」 wakes well before the hint comes by itself, 15 s into the level: whoever is stuck looks for it first.
+    private func wakeCardHint() {
+        cardHintTask?.cancel()
+        cardHintTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.cardStuckDelay / 4))
+            guard !Task.isCancelled, let self, !self.won else { return }
+            self.hintAvailable = true
+        }
+    }
+    /// `stopAll` stops both clocks: starting over and undo set the card's going again.
+    private func rearmCard() {
+        armStuck()
+        if !hintAvailable { wakeCardHint() }
+    }
     /// One minute (-hintAfter <s> for UI tests).
     static var cardStuckDelay: Double {
         #if DEBUG
@@ -901,7 +917,8 @@ final class GameModel {
         forgetMotion()
         aimCamera(at: angle)
         saidAngle = Int(angle.rounded())
-        if !hintAvailable {
+        if isCard { bestLeft = .max; rearmCard() }
+        else if !hintAvailable {
             armStuck()
         }
         announce(L10n.t("restarted", ["pos": pos(game.char)]))
@@ -1593,7 +1610,7 @@ final class GameModel {
     }
 
     func dragBegan() {
-        if isCard && (reopening || won && !aha) { return }
+        if isCard && (reopening || won) { if aha { finishAhaNow() }; return }   // a solved card stays open
         tuckSlip()
         if aha { finishAhaNow() }
         finishFlipNow()   // the turn lands before the finger takes the page (its undo snapshot must be the turned book)
@@ -1792,7 +1809,7 @@ final class GameModel {
     private func stopAll() {
         autoCreaseTask?.cancel(); autoCreaseTask = nil
         cancelFlip()   // undo / restart / a new level: the turn being undone is not landed or announced
-        stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel()
+        stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel(); cardHintTask?.cancel()
         clearCrush(); stopRideFeel()
         cancelIceRest()
         reopening = false
@@ -2028,6 +2045,7 @@ final class GameModel {
         if aha { finishAhaNow(); return }
         if won { return }
         stopAll()
+        if isCard { rearmCard() }
         guard game.undo() else { announce(L10n.t("nothingToUndo")); haptics.nope(); return }
         clearGlue()
         rollFlight = nil; slides = [:]; sinks = [:]   // the board the roll fell on is gone (Codex review 21 #1)
@@ -2205,7 +2223,7 @@ final class GameModel {
         if isCard {
             CardProgress.shared.win(level.id, levels: pack.levels.map(\.id), path: trail)
             done.insert(index)
-            stuckTask?.cancel(); clearGuide(); foldGlow = false
+            stuckTask?.cancel(); cardHintTask?.cancel(); clearGuide(); foldGlow = false
             withAnimation(.easeOut(duration: 0.2)) { toast = nil }
             startCardAha()
             return
@@ -2401,7 +2419,7 @@ final class GameModel {
         }
         setAngle(0); rubber = 0; press = 0; glow = 0
         cameraTask?.cancel(); cameraTask = nil; cameraPitch = Self.handPitch
-        caption = false; threadProgress = 1; sealShown = chapter.id == 1; sealSettled = true
+        caption = isCard; threadProgress = 1; sealShown = chapter.id == 1; sealSettled = true
         finishAha()
     }
 

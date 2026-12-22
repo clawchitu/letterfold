@@ -19598,25 +19598,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "名字只写在链接里，不会上传。"
+            "value": "名字只写在链接里，收到链接的人会看到。App 自己不上传任何东西。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your name is only in the link. It is never uploaded."
+            "value": "Your name is only in the link, and whoever gets the link will see it. The app itself uploads nothing."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "名前はリンクの中だけ。どこにもアップロードされません。"
+            "value": "名前はリンクの中にだけ入り、リンクを受け取った人に見えます。App自体は何もアップロードしません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이름은 링크 안에만 들어가요. 어디에도 올라가지 않아요."
+            "value": "이름은 링크 안에만 들어가고, 링크를 받은 사람에게 보여요. 앱은 아무것도 업로드하지 않아요."
           }
         }
       }

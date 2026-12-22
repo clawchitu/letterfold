@@ -8,7 +8,7 @@ final class XmasUITests: XCTestCase {
     private var board: FoldDriver { FoldDriver(app: app, vertical: true) }
 
     private let inner = ProcessInfo.processInfo.environment["LF_INNER"] == "1"
-    private func shut() { board.dragX(inner ? 0.72 : 0.86, inner ? 0.03 : 0.2) }
+    private func shut() { let at = { (c: Int) in Double(self.tile(c, 1).frame.midX / self.app.frame.width) }; board.dragX(at(6), at(0)) }
     private func launch(_ args: [String], reset: Bool = true) {
         app = XCUIApplication()
         app.launchArguments = (reset ? ["-resetProgress", "YES", "-resetCard", "YES"] : []) + ["-today", "2026-12-24", "-noOpener", "YES", "-noSlips", "YES",
@@ -68,7 +68,7 @@ final class XmasUITests: XCTestCase {
         }
         XCTAssertTrue(app.descendants(matching: .any)["card.ending"].waitForExistence(timeout: 10))
         XCTAssertEqual(app.descendants(matching: .any)["card.ending"].label, "The other half is on your side.")
-        sleep(1); keep("xmas-ending-drawing"); sleep(4); keep("xmas-ending")
+        sleep(1); keep("xmas-ending-drawing"); sleep(5); keep("xmas-ending")
         XCTAssertTrue(app.buttons["card.send"].isHittable)
         app.buttons["card.back"].tap()
         XCTAssertTrue(card.waitForExistence(timeout: 8)); sleep(1); card.tap()
@@ -105,6 +105,19 @@ final class XmasUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["level.name"].label.contains("Page 2 of 4"), "the first level not yet solved")
         wait("a hint by itself", 9) { probe("said").contains("Close the card") }
         keep("xmas-hint")
+    }
+    /// Starting over and undo set the clocks of 「?」 and of the hint that comes by itself going again.
+    func testTheHintComesAfterStartingOverAndUndo() {
+        for id in ["restart", "undo"] {
+            launch(["-screen", "card", "-cardLevel", "3", "-buttonControl", "YES", "-hintAfter", "12"])
+            XCTAssertTrue(fold.waitForExistence(timeout: 15))
+            tile(1, 1).tap()
+            wait("「?」 is awake") { app.buttons["hint"].isEnabled }
+            app.buttons[id].tap()
+            wait("\(id): \(probe("said"))", 3) { probe("said").contains(id == "undo" ? "Undone" : "Started over") }
+            wait("a hint after \(id)", 18) { probe("said").contains("Walk to") }
+            app.terminate()
+        }
     }
     private func probe(_ key: String) -> String {
         app.descendants(matching: .any)["card.probe.\(key)"].value as? String ?? ""
