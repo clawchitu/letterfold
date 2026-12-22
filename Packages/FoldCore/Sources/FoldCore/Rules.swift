@@ -517,7 +517,7 @@ public struct Rules: Sendable {
 
     /// The lifted page passed upright: every loose stone on the facing page (read through columns N..<2N, so after a turn
     /// the third page's) rolls one cell towards the crease — onto paper it rolls, into a gap it drops and fills it; against
-    /// anything else, or the figure standing crease-side of it (`fig`), it stays. The stone nearest the crease rolls
+    /// anything else, or a figure standing crease-side of it (`fig`; vol. 5: or her), it stays. The stone nearest the crease rolls
     /// first, so a line of them rolls together. Left-page stones never roll. Returns the rolls, nearest the crease first.
     /// Mutates the board.
     ///
@@ -530,7 +530,7 @@ public struct Rules: Sendable {
     @discardableResult
     public func roll(_ b: inout Board, fig: Cell?, noSlide: Bool = false) -> [Roll] {
         var out: [Roll] = []
-        func held(_ c: Int, _ r: Int) -> Bool { if let f = fig { return f.c == c && f.r == r }; return false }
+        func held(_ c: Int, _ r: Int) -> Bool { let at = Cell(c, r); return fig == at || b.her == at }   // vol. 5 ch. 18: she is a brake too
         func moves(_ t: Tile) -> Bool { t == .paper || t == .empty || t == .ice || t == .water }
         for r in 0..<b.h {
             for c in (n + 1)..<b.w where b[c, r] == .loose {   // trifold face 0: the third page rolls with the right page
@@ -611,17 +611,20 @@ public struct Rules: Sendable {
     }
 
     /// Locked = at least one shadow lies on a gap, and every such shadow is connected to what the figure standing at
-    /// `from` can reach right now (the shadow joins the path). Returns the locked gaps, or nil.
+    /// `from` can reach right now (the shadow joins the path). Vol. 5: or to what she can (plan-1.2.md D10): under the left lamp the shadows
+    /// lie on her page, where you never reach them, and the angle has to be held for her. Returns the locked gaps, or nil.
     public func lockCells(_ b: Board, from: Cell, _ a: Double) -> [Cell]? {
         guard a >= config.shadeMin && a < config.foldMin else { return nil }
         let gaps = gapShadows(b, a)
         guard !gaps.isEmpty else { return nil }
-        let r = reachable(b, from: from, posture(a), shadows(b, a))
+        let sh = shadows(b, a)
+        var r = reachable(b, from: from, posture(a), sh)
+        if let her = b.her { r.formUnion(reachable(b, from: her, posture(a), sh)) }
         return gaps.allSatisfy(r.contains) ? gaps : nil
     }
 
     /// Every stretch of the leaning window (fold shadeMin..<foldMin, sampled every `step`°) where the shadows lock,
-    /// for a figure standing at `from`. Consecutive samples with the same gaps merge into one window.
+    /// for a figure standing at `from` (or, vol. 5, for her). Consecutive samples with the same gaps merge into one window.
     public func lockWindows(_ b: Board, from: Cell, step: Double = 0.25) -> [LockWindow] {
         var out: [LockWindow] = []
         var a = config.shadeMin, lastSources: [Int?] = [], lastIce: [Cell] = []
