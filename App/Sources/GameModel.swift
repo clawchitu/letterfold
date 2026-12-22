@@ -2171,7 +2171,7 @@ final class GameModel {
             case .stepped(let to):
                 // glue underfoot: a soft give (design-review-v2c1 §3 触觉 / 声音)
                 if board[to] == .glue { haptics.soft(); sound.glueTick(pan: pan(of: to)) }
-            case .blocked:
+            case .blocked, .refusedTogether, .met:   // the last two: vol. 5, not in the app yet
                 break
             case .flipped:
                 game.tally.turn()   // said by flipBook, with what the press did
@@ -2625,7 +2625,7 @@ final class GameModel {
             case .ink: out.append(L10n.t("inkPrinted"))
             case .crane: out.append(craneWords(s))   // ch. 10 (Chapter10Marks.swift)
             case .crack: out.append(L10n.t("iceCrushed"))   // ch. 13
-            case .glue, .bleed, .freeze: break
+            case .glue, .bleed, .freeze, .seal: break   // seal: no level the app offers has wax (docs/plan-1.2.md E3)
             }
         }
         return out + craneStuckWords()
