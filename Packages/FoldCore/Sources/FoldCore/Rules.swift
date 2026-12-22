@@ -284,10 +284,11 @@ public struct Rules: Sendable {
     }
 
     /// One step from `from` in posture p (sh = shadows(b, angle)).
-    public func neighbours(_ b: Board, _ from: Cell, _ p: Posture, _ sh: [Cell: Int]) -> [Cell] {
+    /// `bothAtOnce`: the wax takes you both in one beat (a player model of the solver's, needsPass).
+    public func neighbours(_ b: Board, _ from: Cell, _ p: Posture, _ sh: [Cell: Int], bothAtOnce: Bool = false) -> [Cell] {
         if p != .closed {
             let open = openNeighbours(b, from.c, from.r, p, sh)
-            return b.her == nil ? open : open.filter { together(b, from, $0, p, sh) == nil }
+            return b.her == nil || bothAtOnce ? open : open.filter { together(b, from, $0, p, sh) == nil }
         }
         let q = proj(from.c)
         var out: [Cell] = []
