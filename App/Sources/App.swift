@@ -17,7 +17,11 @@ struct LetterfoldApp: App {
     }
     private var root: some View {
         Group {
+            #if DEBUG
+            RootView(model: model, router: router).modifier(CardDebug())
+            #else
             RootView(model: model, router: router)
+            #endif
         }
     }
 }
@@ -57,7 +61,7 @@ private struct DuoShotHost: View {
 
 @Observable
 final class Router {
-    enum Screen: String { case cover, map, level, letter, settings, objects }
+    enum Screen: String { case cover, map, level, letter, settings, objects, card }
     private(set) var screen: Screen = .cover
     /// Settings' way back.
     private(set) var back: Screen = .cover
@@ -89,6 +93,9 @@ final class Router {
         withAnimation(rm ? .linear(duration: 0.2) : .easeInOut(duration: 0.35)) { screen = s }
     }
     func goBack() { go(back) }
+    private(set) var cardBack: Screen = .cover
+    func openCard() { if screen != .card { cardBack = screen; go(.card) } }
+    func closeCard() { go(cardBack) }
     /// 「书」 in a level: back where it came from — the contents page of the level's chapter, or the map.
     func leaveLevel(chapter: Int) { contents = levelFromContents ? chapter : nil; go(.map) }
 }
@@ -110,6 +117,7 @@ struct RootView: View {
             case .letter: LetterView(router: router, chapter: model.chapter.id)
             case .settings: SettingsView(router: router)
             case .objects: ObjectsView(model: model, router: router)
+            case .card: CardStubScreen(router: router)
             }
         }
         .transition(.opacity)

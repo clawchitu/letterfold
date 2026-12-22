@@ -22,6 +22,11 @@ struct CoverView: View {
     @State private var tagPetalGone = false
     /// The pull completed: the page is shutting and the map is next.
     @State private var closing = false
+    /// 圣诞小篇 (CardEntry.swift): the blue card in the fold, in season; how far it is drawn out; tapped, on its way to open.
+    @State private var card = SeasonalCard.showsOnCover
+    @State private var cardOut = 0.0
+    @State private var cardOpening = false
+    @Environment(\.scenePhase) private var phase
 
     /// Reduce Motion — and Low Power / a hot device (§6) — draws the seven still petals.
     private var stillPetals: Bool {
@@ -46,7 +51,7 @@ struct CoverView: View {
                 // is lit, all there from the moment it goes out (350 ms)
                 innerPage
                 // the lower half stays on the table
-                CoverSheet(w: w, h: h, top: top, foldL: foldL, foldR: foldR, lampOn: lampOn, petals: petals, tagSlot: $tagSlot)
+                CoverSheet(w: w, h: h, top: top, foldL: foldL, foldR: foldR, lampOn: lampOn, petals: petals, tagSlot: $tagSlot, card: card ? cardOut : nil)
                     .clipShape(HalfPlane(y: hingeL, above: false))
                     .opacity(rmFade)
                 // the upper half is the page: it lifts toward you about the crease, turns its back, and comes down
@@ -59,7 +64,7 @@ struct CoverView: View {
                         LinearGradient(colors: [.black.opacity(0.10 * s), .black.opacity(0.02 * s)], startPoint: .top, endPoint: .bottom)
                             .frame(height: max(0, h - hingeL + 60)).offset(y: hingeL)
                             .allowsHitTesting(false)
-                        CoverSheet(w: w, h: h, top: top, foldL: foldL, foldR: foldR, lampOn: lampOn, petals: nil, tagSlot: nil)
+                        CoverSheet(w: w, h: h, top: top, foldL: foldL, foldR: foldR, lampOn: lampOn, petals: nil, tagSlot: nil, card: card ? cardOut : nil)
                             .overlay {
                                 ZStack {
                                     // the face turning from the lamp, then the back: tracing paper, the face showing
@@ -92,7 +97,15 @@ struct CoverView: View {
                             onSpringBack: { springBack() }) { begin() }
                         .offset(x: tagSlot.minX, y: tagSlot.minY + 4)
                         .opacity(tagSlot == .zero ? 0 : 1)
-                        .allowsHitTesting(!closing)
+                        .allowsHitTesting(!closing && !cardOpening)
+                    if card {
+                        let slot = CardPocket(w: w, foldL: foldL, foldR: foldR).target
+                        CardPocketButton(out: $cardOut) { openCard() }
+                            .frame(width: slot.width, height: slot.height)
+                            .offset(x: slot.minX, y: slot.minY - top)
+                            // it is on the page: gone from under the finger as soon as the page lifts
+                            .allowsHitTesting(cardAtRest).accessibilityHidden(!cardAtRest)
+                    }
                 }
                 .frame(width: w, height: h)
             }
@@ -110,6 +123,7 @@ struct CoverView: View {
         .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in petals.touch(); sway.touch() })
         .onAppear {
             tagPetalGone = false; closing = false
+            card = SeasonalCard.showsOnCover; cardOut = 0; cardOpening = false
             sway.reset(); sway.engine = petals
             petals.fold = .hold(0)
             // screenshots: -coverPull <pt> holds the tag pulled that far; -coverFold <deg> holds the page at an angle
@@ -123,6 +137,8 @@ struct CoverView: View {
                 }
             }
         }
+        // left open over the first or the last night of the season
+        .onChange(of: phase) { _, p in if p == .active, cardAtRest { card = SeasonalCard.showsOnCover } }
         .overlay(alignment: .topTrailing) {
             // settings (design-cover §6.1): a hairline gear, SF gearshape light 20 pt (grows with Dynamic Type, the
             // 44 pt hit area does not), ink; 60 % while pressed, no scale. Only the cover has it.
@@ -138,6 +154,18 @@ struct CoverView: View {
             .opacity(closing || petals.fold.animating ? 0 : 1 - min(1, petals.fold.to / 45))
             .animation(.easeInOut(duration: 0.2), value: petals.fold.animating)
         }
+    }
+
+    /// The page lies flat and nothing is on its way.
+    private var cardAtRest: Bool { !closing && !cardOpening && !petals.fold.animating && petals.fold.to < 0.01 }
+
+    /// The blue card slides out of the fold, then opens. Reduce Motion: it opens where it is, a crossfade.
+    private func openCard() {
+        guard cardAtRest else { return }
+        cardOpening = true
+        if rm { router.openCard(); return }
+        withAnimation(.spring(response: 0.36, dampingFraction: 0.82)) { cardOut = 1 }
+        Task { @MainActor in try? await Task.sleep(for: .milliseconds(340)); router.openCard() }
     }
 
     /// What the lifting page uncovers. Not interactive, not read: it is a picture of the next screen until it is it.
@@ -193,7 +221,7 @@ struct CoverView: View {
     /// where the finger left it), the lamp goes out as it passes 120°, the map behind comes up to full (350 ms),
     /// and only then the map takes over — a crossfade from a picture of itself.
     private func begin() {
-        guard !closing else { return }
+        guard !closing, !cardOpening else { return }
         closing = true
         if AppSettings.shared.hapticScale > 0 { UIImpactFeedbackGenerator(style: .medium).impactOccurred(intensity: AppSettings.shared.hapticScale) }
         // S3 slides off the tag with the Impact (§5.3): 400 ms, fading — the last pink on the screen
@@ -229,6 +257,8 @@ struct CoverSheet: View {
     let lampOn: Bool
     let petals: PetalEngine?
     let tagSlot: Binding<CGRect>?
+    /// The Christmas card in the fold: how far it is out; nil out of season.
+    var card: Double? = nil
     let fonts = FontBook.shared
     @Environment(\.highContrast) private var hc
 
@@ -260,6 +290,7 @@ struct CoverSheet: View {
             FoldBand(left: foldL, right: foldR)
                 .fill(LinearGradient(colors: [.black.opacity(0.07), .black.opacity(0.02)], startPoint: .top, endPoint: .bottom))
                 .ignoresSafeArea()
+            if let card { TuckedCard(pocket: CardPocket(w: w, foldL: foldL, foldR: foldR), out: card) }
             FoldLine(left: foldL, right: foldR).stroke(.white.opacity(0.95), lineWidth: 1.4).offset(y: -0.8).ignoresSafeArea()
             FoldLine(left: foldL, right: foldR).stroke(Tok.ink900.opacity(0.16), lineWidth: 0.8).offset(y: 0.8).ignoresSafeArea()
             // the centre seam and a valley fold lower down
@@ -705,6 +736,7 @@ struct ChapterMapView: View {
                     Spacer()
                     NextPageCard(book: 2, open: volumeTwoOpen) { turn(to: 2) }.frame(width: (width - 64) / 2)
                 }
+                cardLink(width)
                 objectsLink.padding(.top, 10)
             }
             .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 100)
@@ -736,6 +768,7 @@ struct ChapterMapView: View {
                     Spacer()
                     NextPageCard(book: 3, open: volumeThreeOpen) { turn(to: 3) }.frame(width: (width - 64) / 2)
                 }
+                cardLink(width)
                 objectsLink.padding(.top, 10)
             }
             .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 100)
@@ -758,6 +791,7 @@ struct ChapterMapView: View {
                         NextPageCard(book: v + 1, open: volumeOpen(v + 1)) { turn(to: v + 1) }.frame(width: (width - 64) / 2)
                     }
                 }
+                cardLink(width)
                 objectsLink.padding(.top, 10)
             }
             .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 100)
@@ -802,6 +836,16 @@ struct ChapterMapView: View {
             reveal = 0
         } completion: { router.contents = nil }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) { UIAccessibility.post(notification: .screenChanged, argument: nil) }
+    }
+
+    /// The Christmas card, kept at the end of every volume's page by whoever has played it.
+    @ViewBuilder private func cardLink(_ width: Double) -> some View {
+        if SeasonalCard.showsOnMap {
+            HStack {
+                MapCard { router.openCard() }.frame(width: (width - 64) / 2)
+                Spacer()
+            }
+        }
     }
 
     /// 「物件笺 · 已集 6 / 9 ›」 under the last card (§2.6): Songti 15, ink.700, a dotted underline, 44 pt to touch.
