@@ -310,7 +310,7 @@ final class GameModel {
     /// par — a rest at another angle than the last is one (a sweep through standing to shut is one; 0° → 130° on 3-1
     /// is one though both are open), a turn is one; a crush home does not reset it, a restart does, undoing it restores it.
     /// fold.bestFolds: the fewest posture changes each level was delivered in (the contents page's 折 n · 标准 m).
-    private(set) var bestFolds: [String: Int] = SavedProgress.loadBestFolds()
+    private(set) var bestFolds: [String: Int]
     private func noteRest() { game.tally.rest(at: game.angle) }
 
     // 物件笺 (fold-proto design-onboarding §2, §7): one slip per rule object, pulled out of the crease once per player
@@ -382,8 +382,26 @@ final class GameModel {
     /// -gluePullFreeze <0…1> (screenshots): hold every pull at that point of its flight.
     static var glueFreeze: Double? { UserDefaults.standard.object(forKey: "gluePullFreeze") != nil ? UserDefaults.standard.double(forKey: "gluePullFreeze") : nil }
 
-    let haptics = Haptics()
-    let sound = SoundBoard()
+    let haptics: Haptics
+    let sound: SoundBoard
+
+    // 《半棵树》 (docs/xmas-1.1.1.md): the Christmas card plays on this model too, on a pack and a save of its own
+    /// This model plays the card: nothing of the book's is read or written (`CardProgress` instead of `SavedProgress`; no
+    /// slips, openers, rule cards or skips), and its three rules are the web card's (`FoldGame.cardRules`).
+    let isCard: Bool
+    /// The card's model, made the first time the card is opened; it shares this one's sound and haptics.
+    @ObservationIgnored private(set) lazy var card = GameModel(pack: try! LevelPack.xmas(), cardOf: self)
+    /// The whole card is solved: the last level has opened again and the closing picture comes.
+    private(set) var cardDone = false
+    /// Refused by a stone: the card is about to open by itself, and takes no input until it has.
+    private(set) var reopening = false
+    /// The 「合上」 / 「打开」 button lights up (a hint, or a tap that only a shut card could follow).
+    private(set) var foldGlow = false
+    /// The hint is worked out from where the figure is (`FoldGame.cardSolution`); the book's guide keeps to the shipped solution.
+    @ObservationIgnored private var cardRoute: [[Int]]?
+    @ObservationIgnored private var bestLeft = Int.max
+    @ObservationIgnored private var musicBefore: (chapter: Int, motif: Bool)?
+    private var solution: [[Int]]? { isCard ? cardRoute : level.solution }
 
     @ObservationIgnored private var motionTask: Task<Void, Never>?
     @ObservationIgnored private var walkTask: Task<Void, Never>?
@@ -451,8 +469,21 @@ final class GameModel {
     static let step = 15.0
     static let snapPoints: [Double] = [0, 90, 130, 180]
 
+    /// The card's model beside the book's.
+    private init(pack: LevelPack, cardOf book: GameModel) {
+        self.pack = pack
+        isCard = true; haptics = book.haptics; sound = book.sound
+        bestFolds = [:]; slipFirstLevels = [:]; doneIDs = []; done = []
+        let first = try! FoldGame(level: pack.levels[0], config: pack.config)
+        game = first
+        board = first.board; original = first.board; char = first.char; trail = first.trail; lastCloseStep = first.lastCloseStep
+        orientation = .verticalCrease
+        observeFocus()
+    }
+
     init(pack: LevelPack) {
         self.pack = pack
+        isCard = false; haptics = Haptics(); sound = SoundBoard()
         bestFolds = SavedProgress.sanitizeBestFolds(par: Dictionary(pack.levels.compactMap { l in l.expect?.changes.map { (l.id, $0) } }, uniquingKeysWith: { a, _ in a }))
         let first = try! FoldGame(level: pack.levels[0], config: pack.config)
         game = first
@@ -467,7 +498,11 @@ final class GameModel {
         haptics.prepare()
         sound.start()
         MusicDirector.shared.apply()
-        sound.startMotif { [weak self] in self?.goalVoice() }
+        sound.startMotif { [weak self] in Palette.night ? self?.card.goalVoice() : self?.goalVoice() }
+        observeFocus()
+    }
+
+    private func observeFocus() {
         NotificationCenter.default.addObserver(forName: UIAccessibility.elementFocusedNotification, object: nil, queue: .main) { note in
             let id = (note.userInfo?[UIAccessibility.focusedElementUserInfoKey] as? UIAccessibilityIdentification)?.accessibilityIdentifier
             Task { @MainActor [weak self] in self?.focused(id) }
@@ -550,7 +585,7 @@ final class GameModel {
     var level: Level { pack.levels[index] }
     var levelText: (name: String, line: String, hint: String) { L10n.level(level.id) }
     /// The heading: 「2-3 · 墙角」, or 「暗信 1 · 背」 (the 暗信 names come without the prefix since fold-proto e613f80).
-    var titleText: String { isDark ? darkName : L10n.t("level.title", ["code": code, "name": levelText.name]) }
+    var titleText: String { isCard ? levelText.name : isDark ? darkName : L10n.t("level.title", ["code": code, "name": levelText.name]) }
     /// 「暗信 1 · 背」: the 暗信's number in its chapter and its name.
     var darkName: String { L10n.t("darkHead", ["n": (levelDarkIndices.firstIndex(of: index) ?? 0) + 1, "name": levelText.name]) }
     /// From chapter 3 the lamp is lit: a 「斜起」 preset (fold 135°, physical 45°) lands where the shadows show, so
@@ -567,7 +602,7 @@ final class GameModel {
     var hasTabs: Bool { board.grid.contains { $0.contains(.tab) } }
     /// 4-6 两人, 5-7 两盏灯 and the two 暗信 that end at 「她」: the goal square is the other figure (design-ch4 §1,
     /// design-v2c1 §5 ⑨; the 0.1 (14) texts send you 「到她门口」/「她就在旁边」).
-    var goalIsFigure: Bool { ["twoFigures", "twoLamps", "darkDoor", "darkInk"].contains(level.id) }
+    var goalIsFigure: Bool { isCard || ["twoFigures", "twoLamps", "darkDoor", "darkInk"].contains(level.id) }
     /// The two meet in the shut book, a seal drops, 「信，到了。」, then the letter comes by itself (chapter ends only).
     var isFinale: Bool { level.id == "twoFigures" || level.id == "twoLamps" }
     /// A 「暗信」 side letter (levels.json `optional`).
@@ -578,7 +613,7 @@ final class GameModel {
     var finaleGlyph: String { level.id == "twoFigures" ? "成" : chapter.sealGlyph }
     /// The goal square (in 4-6, her square).
     var goal: Cell? { game.goal }
-    var chapter: Chapter { Chapter.all.first { $0.levelIDs.contains(level.id) || $0.darkIDs.contains(level.id) } ?? Chapter.all[0] }
+    var chapter: Chapter { isCard ? Chapter(id: 0, levelIDs: pack.levels.map(\.id), unlocked: true, soon: false) : Chapter.all.first { $0.levelIDs.contains(level.id) || $0.darkIDs.contains(level.id) } ?? Chapter.all[0] }
     var chapterLevelIndices: [Int] { chapter.levelIDs.compactMap { id in pack.levels.firstIndex { $0.id == id } } }
     var code: String {
         if isDark { return L10n.t("dark.title") }
@@ -586,6 +621,7 @@ final class GameModel {
         return L10n.t("level.code", ["ch": chapter.id, "n": n])
     }
     var paper: PaperState {
+        if isCard { return .xmas }
         guard chapter.id >= 4 else { return [PaperState.chapter1, .chapter2, .chapter3][min(2, max(0, chapter.id - 1))] }
         if chapter.volume == 4 { return chapter.id == 16 ? .spring : .vellum }   // ch. 16: the frost grain has faded
         if chapter.volume == 3 { return .card }
@@ -630,6 +666,11 @@ final class GameModel {
         stopAll()
         index = (i + pack.levels.count) % pack.levels.count
         game = try! FoldGame(level: pack.levels[index], config: config)
+        game.cardRules = isCard
+        if isCard {
+            cardDone = false; reopening = false; foldGlow = false; hasFolded = false; bestLeft = .max
+            done = Set(pack.levels.indices.filter { CardProgress.shared.solved.contains(pack.levels[$0].id) })
+        }
         original = game.board
         won = false; aha = false; caption = false; sealShown = false; sealSettled = false; showNext = false
         shownFace = 0
@@ -643,14 +684,11 @@ final class GameModel {
         cameraPitch = Self.handPitch
         sync()
         sound.figureMotif = goalIsFigure
-        MusicDirector.shared.setChapter(chapter.id)   // the chapter's timbre, crossfading over 2 s
+        MusicDirector.shared.setChapter(isCard ? 7 : chapter.id)   // the chapter's timbre, crossfading over 2 s (the card: wet ink's)
         announce(intro, delay: 0.6)
-        stuckTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(Self.stuckDelay))
-            if !Task.isCancelled, let self, !self.won { self.hintAvailable = true }
-        }
+        armStuck()
         // a first-timer on 1-1 who has not touched the page yet is shown how: a fingertip draws the top page down
-        if index == 0 && !done.contains(0) { startGhost(after: 3.5) }
+        if index == 0 && (isCard || !done.contains(0)) { startGhost(after: isCard ? 0.9 : 3.5) }
         // 2-1: no text; the ghost hand stands the page after 8 s without a fold (or after a failed close, in tap())
         teachCount = 0
         if level.id == "stand" || level.id == "shadow" { startTeach(after: 8) }
@@ -661,7 +699,7 @@ final class GameModel {
         slipPaused = (false, false, false)
         introPending = settings.voiceOver
         introText = L10n.cap(intro); introPostedAt = Date().addingTimeInterval(0.6)
-        slipDue = UserDefaults.standard.bool(forKey: "noSlips") ? [] : orderedSlips(Slips.due(level, seen: slipsSeen, columnsPerPage: config.columnsPerPage))
+        slipDue = isCard || UserDefaults.standard.bool(forKey: "noSlips") ? [] : orderedSlips(Slips.due(level, seen: slipsSeen, columnsPerPage: config.columnsPerPage))
         armSlip()
     }
 
@@ -768,10 +806,7 @@ final class GameModel {
         let p = slipPaused
         slipPaused = (false, false, false)
         if p.stuck && !won && !hintAvailable {
-            stuckTask = Task { [weak self] in
-                try? await Task.sleep(for: .seconds(Self.stuckDelay))
-                if !Task.isCancelled, let self, !self.won { self.hintAvailable = true }
-            }
+            armStuck()
         }
         if p.teach { startTeach(after: 8) }
         if p.ghost { startGhost(after: 3.5) }
@@ -794,7 +829,7 @@ final class GameModel {
                 withAnimation(.easeOut(duration: 0.35)) { self.ghost = 1 }
                 try? await Task.sleep(for: .milliseconds(450))
                 if Task.isCancelled { break }
-                withAnimation(.timingCurve(0.4, 0, 0.3, 1, duration: 1.1)) { self.ghost = 2; self.tease = 38 }
+                withAnimation(.timingCurve(0.4, 0, 0.3, 1, duration: 1.1)) { self.ghost = 2; self.tease = self.isCard ? 118 : 38 }   // the card: a peek past upright
                 try? await Task.sleep(for: .milliseconds(1250))
                 if Task.isCancelled { break }
                 withAnimation(.easeIn(duration: 0.3)) { self.ghost = 0 }
@@ -802,6 +837,36 @@ final class GameModel {
                 try? await Task.sleep(for: .seconds(2.4))
             }
         }
+    }
+
+    /// 「?」 wakes after `stuckDelay`. The card does more: a minute without getting any nearer, and it shows one step by itself.
+    private func armStuck() {
+        stuckTask?.cancel()
+        stuckTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(self?.isCard == true ? Self.cardStuckDelay : Self.stuckDelay))
+            guard !Task.isCancelled, let self, !self.won else { return }
+            self.hintAvailable = true
+            guard self.isCard else { return }
+            while self.dragging || self.walking || self.reopening || self.crushAt != nil || self.motionTarget != nil {
+                try? await Task.sleep(for: .seconds(1.5))
+                if Task.isCancelled || self.won { return }
+            }
+            self.hint()
+            self.armStuck()
+        }
+    }
+    /// One minute (-hintAfter <s> for UI tests).
+    static var cardStuckDelay: Double {
+        #if DEBUG
+        if UserDefaults.standard.object(forKey: "hintAfter") != nil { return UserDefaults.standard.double(forKey: "hintAfter") }
+        #endif
+        return 60
+    }
+    /// The card, after every move at rest: nearer to her than ever on this level starts the minute again.
+    private func noteCardProgress() {
+        guard isCard, !won, !walking, !reopening, let s = game.cardSolution() else { return }
+        let left = zip(s, s.dropFirst()).reduce(0) { $0 + ($1.0[2] != $1.1[2] ? 100 : 1) }
+        if left < bestLeft { bestLeft = left; armStuck() }
     }
 
     func stopGhost() {
@@ -837,10 +902,7 @@ final class GameModel {
         aimCamera(at: angle)
         saidAngle = Int(angle.rounded())
         if !hintAvailable {
-            stuckTask = Task { [weak self] in
-                try? await Task.sleep(for: .seconds(Self.stuckDelay))
-                if !Task.isCancelled, let self, !self.won { self.hintAvailable = true }
-            }
+            armStuck()
         }
         announce(L10n.t("restarted", ["pos": pos(game.char)]))
         resyncGuide(auto: true)
@@ -865,7 +927,7 @@ final class GameModel {
     var intro: String {
         let t = levelText, g = game.goal
         return L10n.t(isDark ? "intro.dark" : "intro", ["n": code, "name": isDark ? darkName : t.name, "line": t.line, "you": pos(game.char),
-                                "goal": g.map(pos) ?? L10n.t("elsewhere")]) + " " + L10n.t("paper.ch\(chapter.id)") + (isTrifold ? " " + L10n.t("tri.help") : "")
+                                "goal": g.map(pos) ?? L10n.t("elsewhere")]) + " " + L10n.t(isCard ? "paper.card" : "paper.ch\(chapter.id)") + (isTrifold ? " " + L10n.t("tri.help") : "")
     }
 
     /// The web's hints talk about the right and left pages; on a portrait phone those are the top and bottom pages.
@@ -878,6 +940,7 @@ final class GameModel {
         }
         tuckSlip()
         defer { hintRung += 1 }
+        if isCard { cardHint(); return }
         if hintRung == 0, let first = L10n.levelHint1(level.id) { show(first); return }
         if let k = guideAt {
             // the step again (caption, fingertip); pressed again on it, the next step
@@ -888,6 +951,23 @@ final class GameModel {
         let key = "hint.portrait.\(level.id)", portrait = L10n.t(key)
         show(orientation == .horizontalCrease && portrait != key ? portrait : levelText.hint)
         noteSolutionSeen()
+    }
+
+    /// The card: the next single thing to do, from where the figure is now.
+    private func cardHint() {
+        guard !won, !reopening, let sol = game.cardSolution(), sol.count > 1 else { return }
+        clearGuide()
+        cardRoute = sol; guideSteps = Guide.steps(sol)
+        guard !guideSteps.isEmpty else { return }
+        setGuide(0, off: false)
+        if case .fold = guideSteps[0].kind { glowFold() }
+    }
+    func glowFold() {
+        withAnimation(.easeInOut(duration: 0.25)) { foldGlow = true }
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1.6))
+            withAnimation(.easeInOut(duration: 0.5)) { self?.foldGlow = false }
+        }
     }
 
     // MARK: the visual solution (hint-skip ②)
@@ -990,7 +1070,7 @@ final class GameModel {
     /// Follow her (called after every change at rest): a step done takes the guide away until 「?」; off the route it fades, and
     /// finding her place again (undo, restart) brings it back at the right step.
     func refreshGuide() {
-        guard let k = guideAt, k < guideSteps.count, let sol = level.solution, !won, !aha, !dragging, motionTarget == nil else { return }
+        guard let k = guideAt, k < guideSteps.count, let sol = solution, !won, !aha, !dragging, motionTarget == nil else { return }
         let st = guideSteps[k], start = Guide.State(sol[st.from]), end = Guide.State(sol[st.to])
         let shutNow = angle >= config.foldMin
         var done = false, on = true
@@ -1022,11 +1102,13 @@ final class GameModel {
         }
         if done { pauseGuide(after: k); return }
         if on { if guideOff { setGuide(k, off: false, auto: true) }; return }
+        if isCard { pauseGuide(after: k); return }   // her own way: the next hint starts from there
         resyncGuide(auto: true)
     }
 
     /// Find her place on the route again from the whole state (undo, restart, a detour), or fade it off.
     func resyncGuide(auto: Bool) {
+        if isCard { if let k = guideAt { pauseGuide(after: k) }; return }
         guard let k = guideAt, let sol = level.solution, !won else { return }
         if let j = Guide.match(sol, from: 0, now: guideNow, config: config) {
             let i = Guide.stepIndex(guideSteps, at: j)
@@ -1064,7 +1146,7 @@ final class GameModel {
 
     /// A skip is offered on main-line levels except a chapter's last: the chapter's letter (and the next chapter, by the
     /// strict rule) is only ever earned. 暗信 are optional already — leaving one is the skip.
-    var canSkip: Bool { !isDark && !isLastInChapter && chapter.levelIDs.contains(level.id) }
+    var canSkip: Bool { !isCard && !isDark && !isLastInChapter && chapter.levelIDs.contains(level.id) }
 
     /// The ladder's last rung was shown: the skip comes after `skipDelay` more seconds without a win.
     func noteSolutionSeen() {
@@ -1259,12 +1341,24 @@ final class GameModel {
         crushWaiting = false
         crushTask?.cancel()
         haptics.crush()
-        guard crushAt != nil else { return }
+        guard crushAt != nil else { if isCard { reopenAfterCrush() }; return }
         withAnimation(.timingCurve(0.5, 0, 0.75, 0.4, duration: 0.26)) { squash = 1 }
         crushTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(260 + 140))
             guard !Task.isCancelled, let self else { return }
             self.crushAt = nil; self.squash = 0
+        }
+        if isCard { reopenAfterCrush() }
+    }
+
+    /// The card opens by itself on the snow as it was, the figure back at the start (the web card's `press`).
+    private func reopenAfterCrush() {
+        reopening = true
+        Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(700))
+            guard let self, self.reopening else { return }
+            self.dragging = false; self.angleHint = false
+            self.move(to: 0, .step) { [weak self] in self?.reopening = false; self?.noteCardProgress() }
         }
     }
 
@@ -1272,11 +1366,12 @@ final class GameModel {
 
     /// Chapters 1–2 detent at 0 / 90 / 130 / 180. Chapters 3–4 lean freely: 91°–154° (fold) has no detent (spec §5).
 
-    var detents: [Double] { chapter.id >= 3 ? [0, 90, 180] : Self.snapPoints }
+    var detents: [Double] { isCard ? [0, 180] : chapter.id >= 3 ? [0, 90, 180] : Self.snapPoints }
 
     /// Where a let-go page comes to rest. Chapters 1–2: the nearest detent. Chapter 3: inside a lock window, the
     /// window's middle; elsewhere in the leaning window it stays where it is; 90°'s capture ends at 90°.
     func restTarget(_ projected: Double) -> Double {
+        if isCard { return projected > (dragFrom < 90 ? 45 : 135) ? 180 : 0 }   // only ever open or shut
         guard chapter.id >= 3 else { return Self.snapPoints.min { abs($0 - projected) < abs($1 - projected) } ?? 0 }
         let p = min(180, max(0, projected))
         // where the page actually is decides first (Codex review 5): a lock holds it, a free lean stays, and only a
@@ -1394,6 +1489,7 @@ final class GameModel {
         scheduleIceRest()   // ch. 13: 300 ms at rest in the lamp window melts; flat freezes now
         autoCrease()
         if guideAt != nil { DispatchQueue.main.async { [weak self] in self?.refreshGuide() } }   // once the motion has let go
+        noteCardProgress()
     }
 
     /// How fast the page came down, fold °/s: the last ~80 ms of motion (finger, spring or hinge) when it reached the
@@ -1431,6 +1527,7 @@ final class GameModel {
 
     /// Buttons and VoiceOver: one undoable move to an angle.
     func foldTo(_ a: Double) {
+        if isCard && (reopening || won && !aha) { return }
         tuckSlip()
         if aha { finishAhaNow(); return }
         finishFlipNow()
@@ -1442,6 +1539,7 @@ final class GameModel {
 
     /// Fold (dir > 0) or unfold one 15° step: no precision or timing needed (plan §9).
     func foldBy(_ dir: Int) {
+        if isCard { foldTo(dir > 0 ? 180 : 0); return }
         let now = motionTarget ?? angle, s = Self.step
         let a = dir > 0 ? (now / s + 1e-6).rounded(.down) * s + s : (now / s - 1e-6).rounded(.up) * s - s
         foldTo(min(180, max(0, a)))
@@ -1495,6 +1593,7 @@ final class GameModel {
     }
 
     func dragBegan() {
+        if isCard && (reopening || won && !aha) { return }
         tuckSlip()
         if aha { finishAhaNow() }
         finishFlipNow()   // the turn lands before the finger takes the page (its undo snapshot must be the turned book)
@@ -1570,7 +1669,7 @@ final class GameModel {
     func tap(_ cell: Cell) {
         tuckSlip()
         if aha { finishAhaNow(); return }
-        if won { return }
+        if won || reopening { return }
         stopWalk()
         finishMotionNow()
         playTile(cell)
@@ -1580,6 +1679,7 @@ final class GameModel {
         var exact: Cell?
         if posture == .closed, let k = guideAt, k < guideSteps.count, case let .walk(cells) = guideSteps[k].kind,
            let end = cells.last, end.r == cell.r, rules.proj(end.c) == rules.proj(cell.c), game.path(to: end, exact: true) != nil { exact = end }
+        if isCard { cardWalk(to: cell); return }
         guard let path = exact.flatMap({ game.path(to: $0, exact: true) }) ?? game.path(to: cell) else {
             haptics.nope()
             if settings.soundMode { sound.hollow(pan: pan(of: cell)) }
@@ -1605,11 +1705,33 @@ final class GameModel {
         walk(path)
     }
 
+    /// The card: up the tree she is not reached by the one shortest way but by a wide, winding one, different every time.
+    private func cardWalk(to cell: Cell) {
+        var rng = SystemRandomNumberGenerator()
+        guard let path = level.tree != nil ? game.wander(to: cell, using: &rng) : game.path(to: cell) else {
+            haptics.nope()
+            if settings.soundMode { sound.hollow(pan: pan(of: cell)) }
+            shake[cell, default: 0] += 1
+            // shut, the way would be there: say so, and light the button that shuts it
+            let shutWay = posture != .closed && rules.findPath(board, from: char, to: cell, .closed, [:]) != nil
+            show(L10n.t(shutWay ? "xmas.crease" : "xmas.noWay"))
+            if shutWay { glowFold() }
+            nopes += 1
+            if nopes >= 2 { hintAvailable = true }
+            startGhost(after: 1.5)
+            return
+        }
+        if path.isEmpty { announce(L10n.t("already", ["pos": pos(game.char)])); return }
+        pushUndo()
+        walk(path)
+    }
+
     /// The two rules of the shut book the playtest found nowhere on screen: a stone (or a locked door) on either page
     /// shuts its stack, paper or not; and through a gap in the top page you stand on the page below. Each is said once
     /// per player, in a line, where it first matters. Returns whether it was said now.
     static let ruleBlockedKey = "rule.blocked.seen", ruleUnderKey = "rule.under.seen"
     @discardableResult func teachRule(_ key: String, _ text: String) -> Bool {
+        if isCard { return false }
         let d = UserDefaults.standard
         guard !d.bool(forKey: key) else { return false }
         d.set(true, forKey: key)
@@ -1628,7 +1750,7 @@ final class GameModel {
     /// One step in a screen direction (the 「走」 bookmark, VoiceOver).
     func step(_ d: Spread.Direction) {
         tuckSlip()
-        if won { return }
+        if won || reopening { return }
         stopWalk()
         finishMotionNow()
         if let key = flapWalkBlock { haptics.nope(); show(L10n.t(key)); return }
@@ -1662,6 +1784,7 @@ final class GameModel {
             }
             guard let self, !Task.isCancelled else { return }
             self.walking = false
+            self.noteCardProgress()
             self.announce(L10n.t("arrived", ["pos": self.pos(self.game.char)]))
         }
     }
@@ -1672,6 +1795,7 @@ final class GameModel {
         stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel()
         clearCrush(); stopRideFeel()
         cancelIceRest()
+        reopening = false
     }
 
     // MARK: 「翻」 (design-ch6.md §1–2)
@@ -2078,6 +2202,14 @@ final class GameModel {
         won = true
         MusicDirector.shared.win()   // a short rising phrase
         stopWalk()
+        if isCard {
+            CardProgress.shared.win(level.id, levels: pack.levels.map(\.id), path: trail)
+            done.insert(index)
+            stuckTask?.cancel(); clearGuide(); foldGlow = false
+            withAnimation(.easeOut(duration: 0.2)) { toast = nil }
+            startCardAha()
+            return
+        }
         let wasComplete = chapterComplete
         done.insert(index)
         doneIDs.insert(level.id); SavedProgress.save(doneIDs)
@@ -2141,6 +2273,42 @@ final class GameModel {
         }
     }
 
+    /// The card: together a moment, then it opens on what was printed and the thread draws itself across the crease.
+    private func startCardAha() {
+        ahaTask?.cancel()
+        aha = true; quiet = true
+        let rm = settings.motionReduced
+        ahaTask = Task { [weak self] in
+            guard let self else { return }
+            withAnimation(.easeInOut(duration: rm ? 0.2 : 0.5)) { self.caption = true }
+            try? await Task.sleep(for: .milliseconds(850))
+            if Task.isCancelled { return }
+            if self.angle > 0 {
+                await withCheckedContinuation { (k: CheckedContinuation<Void, Never>) in
+                    self.move(to: 0, .bezier(0.42, 0, 0.58, 1, duration: 0.9)) { k.resume() }
+                }
+                if Task.isCancelled { return }
+            }
+            if !rm {
+                self.threadProgress = 0
+                withAnimation(.timingCurve(0.65, 0, 0.35, 1, duration: 0.6)) { self.threadProgress = 1 }
+                try? await Task.sleep(for: .milliseconds(600))
+                if Task.isCancelled { return }
+            }
+            self.haptics.success()
+            if self.settings.soundMode { self.sound.chord() }
+            self.finishAha()
+        }
+    }
+
+    /// The card has been put away: nothing of it goes on behind the book, and the book's music comes back.
+    func putAway() {
+        stopAll(); clearTransient(); clearGuide()
+        if let b = musicBefore { MusicDirector.shared.setChapter(b.chapter); sound.figureMotif = b.motif; musicBefore = nil }
+    }
+    /// The card is open: the figure's motif and the music are the card's until `putAway`.
+    func takeOut() { if musicBefore == nil { musicBefore = (MusicDirector.shared.chapter, sound.figureMotif) } }
+
     /// 4-6 两人 (design-review-ch4 §3.3, §4.5): the two banks touch and you stand in her square. The book stays shut:
     /// 「啪」, then 「成」 drops across the crease (seal.drop 180 + 90 ms; reduce motion: it is simply there), then
     /// 「信，到了。」 fades in over 1 s, and 1.5 s later the fourth letter. No reunion: opening the book shows the river.
@@ -2189,6 +2357,7 @@ final class GameModel {
     private func finishAha() {
         aha = false; quiet = false
         pending = Pending(); saidAngle = Int(angle.rounded())
+        if isCard && index == pack.levels.count - 1 { cardDone = true; return }   // the closing picture says the rest
         withAnimation(.easeOut(duration: 0.3)) { showNext = true }
         UIAccessibility.post(notification: .screenChanged, argument: L10n.t(captionKey) + " " + L10n.t("levelDone", ["name": levelText.name]))
         if letterWaits { show(L10n.t("skip.letterWaits"), speak: false); announce(L10n.t("skip.letterWaits"), delay: 1.5) }
@@ -2203,9 +2372,9 @@ final class GameModel {
     /// The finale plays only for a whole chapter; with letters still skipped its last level wins like any other.
     var finaleNow: Bool { isFinale && chapterComplete }
     /// The chapter's letter opens from this win's knot: its last level, or the skipped one that made it whole.
-    var letterDue: Bool { !isDark && chapterComplete && (isLastInChapter || completedChapterNow) }
+    var letterDue: Bool { !isCard && !isDark && chapterComplete && (isLastInChapter || completedChapterNow) }
     /// The chapter's last level won with letters still skipped: the knot goes back to the chapter, with a note.
-    var letterWaits: Bool { !isDark && isLastInChapter && !chapterComplete }
+    var letterWaits: Bool { !isCard && !isDark && isLastInChapter && !chapterComplete }
 
     /// A finger during the aha: jump to its last frame.
     func finishAhaNow() {
@@ -2439,7 +2608,7 @@ final class GameModel {
     }
 
     private func focused(_ id: String?) {
-        guard settings.soundMode, let id, id.hasPrefix("tile-") else { return }
+        guard isCard == Palette.night, settings.soundMode, let id, id.hasPrefix("tile-") else { return }
         let p = id.dropFirst(5).split(separator: "-").compactMap { Int($0) }
         if p.count == 2 { playTile(Cell(p[0], p[1])) }
     }
@@ -2492,7 +2661,7 @@ final class GameModel {
         case .inkTo(let n)?: extra = L10n.t("inkTo", ["col": col(n)])
         case .covers(let n)?: extra = L10n.t("covers", ["col": col(n)])
         case .stackBlocked?: extra = L10n.t("stack.blocked")
-        case .throughGap?: extra = L10n.t("stack.under")
+        case .throughGap?: extra = isCard ? "" : L10n.t("stack.under")
         case .iceCracks?: extra = L10n.t("ice.cracks")
         case nil: extra = ""
         }
