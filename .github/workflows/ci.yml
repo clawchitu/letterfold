@@ -1,0 +1,122 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a PR cancels that PR's older run; runs on main and by hand always finish.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  # The image's default Xcode moves with time; the project is built with this one.
+  DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+  DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: levels.json and string catalogs
+        run: python3 .github/scripts/lint_resources.py
+
+  core:
+    runs-on: xcode-27        # standard size, free for public repos; the -xlarge labels are billed
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: FoldCore unit tests
+        run: .github/scripts/core_tests.sh
+
+  app:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      # Pinned: other XcodeGen versions write a different project file (2.49.1 already does).
+      - name: Install XcodeGen
+        env:
+          VERSION: 2.46.0
+          SHA256: 4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$VERSION/xcodegen.zip"
+          echo "$SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: The committed project matches project.yml
+        run: |
+          xcodegen generate
+          if [ -n "$(git status --porcelain -- Letterfold.xcodeproj App/Info.plist)" ]; then
+            git --no-pager diff -- Letterfold.xcodeproj App/Info.plist
+            echo "::error::Run 'xcodegen generate' (XcodeGen 2.46.0) and commit the result; do not edit the project by hand."
+            exit 1
+          fi
+      - name: Build (Debug, simulator)
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Letterfold.xcodeproj -scheme Letterfold -configuration Debug \
+            -destination "$DESTINATION" -derivedDataPath build | xcbeautify --renderer github-actions
+      - name: UI smoke tests
+        env:
+          TESTS: >-
+            LetterfoldUITests/testCoverMapAndLevel
+            LetterfoldUITests/testDragTheBookShutAndWin
+            LetterfoldUITests/testJapanese
+            MapUITests/testMapOpensOnVolumeTwoAtChapterSeven
+            HintSkipUITests/testSkipOnlyAfterTheFullSolutionThenContentsShowsIt
+        run: |
+          set -o pipefail
+          only=(); for t in $TESTS; do only+=("-only-testing:LetterfoldUITests/$t"); done
+          xcodebuild test-without-building -project Letterfold.xcodeproj -scheme Letterfold \
+            -destination "$DESTINATION" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/smoke.xcresult" \
+            -parallel-testing-enabled NO "${only[@]}" | xcbeautify --renderer github-actions
+          # xcodebuild passes over a name that matches no test, so a renamed test would drop out unnoticed
+          passed=$(xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/smoke.xcresult" | jq .passedTests)
+          if [ "$passed" != "${#only[@]}" ]; then
+            echo "::error::$passed of ${#only[@]} smoke tests ran and passed; check the names in TESTS"
+            exit 1
+          fi
+      - name: Upload the result bundle
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-xcresult
+          path: ${{ runner.temp }}/smoke.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Every UI test: long, so not on pull requests.
+  full-ui:
+    if: github.event_name != 'pull_request'
+    runs-on: xcode-27
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build (Debug, simulator)
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Letterfold.xcodeproj -scheme Letterfold -configuration Debug \
+            -destination "$DESTINATION" -derivedDataPath build | xcbeautify --renderer github-actions
+      - name: All UI tests
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project Letterfold.xcodeproj -scheme Letterfold \
+            -destination "$DESTINATION" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/full-ui.xcresult" \
+            -parallel-testing-enabled NO -only-testing:LetterfoldUITests \
+            | xcbeautify --renderer github-actions
+      - name: Upload the result bundle
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: full-ui-xcresult
+          path: ${{ runner.temp }}/full-ui.xcresult
+          if-no-files-found: ignore
+          retention-days: 7
