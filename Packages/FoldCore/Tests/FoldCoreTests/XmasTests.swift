@@ -145,6 +145,54 @@ final class XmasTests: XCTestCase {
         XCTAssertTrue(crushed(e)); XCTAssertTrue(presses(e))   // the book presses even as the stone comes down
     }
 
+    // MARK: the way up the tree, and the hint
+
+    private struct Seeded: RandomNumberGenerator {
+        var s: UInt64
+        mutating func next() -> UInt64 { s &+= 0x9E3779B97F4A7C15; var z = s; z = (z ^ (z >> 30)) &* 0xBF58476D1CE4E5B9; z = (z ^ (z >> 27)) &* 0x94D049BB133111EB; return z ^ (z >> 31) }
+    }
+
+    /// Tapping her on the last level: a real way there, near the shortest, the same for the same seed, different between seeds.
+    func testWanderingUpTheTree() throws {
+        let g = try game(3)
+        for c in [Cell(5, 6), Cell(6, 6), Cell(7, 6)] { g.step(to: c) }
+        g.setAngle(180); g.step(to: Cell(7, 5)); g.setAngle(0); g.setAngle(180)
+        let goal = try XCTUnwrap(g.goal), short = try XCTUnwrap(g.path(to: goal))
+        var ways: Set<[Cell]> = []
+        for seed in 1...20 as ClosedRange<UInt64> {
+            var a = Seeded(s: seed), b = Seeded(s: seed)
+            let w = try XCTUnwrap(g.wander(to: goal, using: &a))
+            XCTAssertEqual(w, g.wander(to: goal, using: &b))
+            XCTAssertLessThanOrEqual(w.count, short.count + 6)
+            XCTAssertEqual(Set(w.map { Cell(g.rules.proj($0.c), $0.r) }).count, w.count, "no square twice")
+            ways.insert(w)
+        }
+        XCTAssertEqual(ways.count, 4)   // as many as the web card finds from here
+        var r = Seeded(s: 7)
+        for c in try XCTUnwrap(g.wander(to: goal, using: &r)) { XCTAssertFalse(g.step(to: c).contains(.blocked)) }
+        XCTAssertTrue(g.won)
+        // a close goal is simply walked to, and no way is no way
+        let h = try game(1)
+        XCTAssertNil(h.wander(to: Cell(4, 0), using: &r))
+        XCTAssertEqual(h.wander(to: Cell(2, 1), using: &r), [Cell(1, 1), Cell(2, 1)])
+    }
+
+    /// The hint leads home one act at a time, from the start of every level, and costs what the shortest solution does.
+    func testTheHintAlwaysLeadsHome() throws {
+        for (i, lv) in pack.levels.enumerated() {
+            let g = try game(i)
+            var acts = 0
+            while !g.won {
+                let s = try XCTUnwrap(g.cardSolution(), lv.id)
+                acts += 1
+                guard acts < 40, s.count > 1 else { XCTFail(lv.id); break }
+                if Double(s[1][2]) != g.angle { XCTAssertFalse(crushed(g.setAngle(Double(s[1][2]))), lv.id) }
+                else { XCTAssertFalse(g.step(to: Cell(s[1][0], s[1][1])).contains(.blocked), lv.id) }
+            }
+            XCTAssertEqual(acts, lv.len, lv.id)
+        }
+    }
+
     // MARK: the UI test's plan
 
     func testUIPlanIsCurrent() throws {
