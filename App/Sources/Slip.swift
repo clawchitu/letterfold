@@ -122,8 +122,13 @@ struct SlipLayer: View {
                 let x = min(max(a.page.midX - w / 2, -margin + 8), size.width + margin - 8 - w)
                 return CGRect(x: x, y: max(8, a.crease - 8 - h), width: w, height: h)
             }
-            let h = min(MiniBook.size.height + 24, max(a.page.height - 16, a.crease - 16))
             let x = min(max(a.page.midX - w / 2, -margin + 8), size.width + margin - 8 - w)
+            if let need = SlipView.longHeight(model.slipPages, width: w, horizontal: true) {
+                // 应笺: a long text is not cut; where it needs more than the top page its foot comes down over the bottom one, as 三折笺's does
+                let h = max(min(MiniBook.size.height + 24, a.crease - 16), min(need, size.height - 16))
+                return CGRect(x: x, y: max(8, a.crease - 8 - h), width: w, height: h)
+            }
+            let h = min(MiniBook.size.height + 24, max(a.page.height - 16, a.crease - 16))
             return CGRect(x: x, y: a.crease - 8 - h, width: w, height: h)
         }
         let w = min(max(a.page.width - 24, minWidth), 460)
@@ -135,8 +140,12 @@ struct SlipLayer: View {
             let x = min(max(a.page.minX + (a.page.width - w) / 2, -margin + 8), size.width + margin - 8 - w)
             return CGRect(x: x, y: max(8, min(a.page.minY + 12, size.height - 8 - h)), width: w, height: h)
         }
-        let h = min(a.page.height - 24, MiniBook.size.width + 24 + 170)
         let x = min(max(a.page.minX + (a.page.width - w) / 2, -margin + 8), size.width + margin - 8 - w)
+        if let need = SlipView.longHeight(model.slipPages, width: w, horizontal: false) {
+            let h = min(max(a.page.height - 24, need), size.height - 16)
+            return CGRect(x: x, y: max(8, min(a.page.minY + 12, size.height - 8 - h)), width: w, height: h)
+        }
+        let h = min(a.page.height - 24, MiniBook.size.width + 24 + 170)
         return CGRect(x: x, y: a.page.minY + 12, width: w, height: h)
     }
 
@@ -199,6 +208,8 @@ struct SlipView: View {
     @Environment(\.highContrast) private var hc
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var linePitch: CGFloat = 29
+    /// The body text's own height (a long text on a short screen is longer than its window, and scrolls).
+    @State private var textHeight: CGFloat = 0
 
     /// the slips whose pictures are two still beats above the text (松石, 纸鹤, 来回), not a film
     static let twoBeats: Set<SlipID> = [.roll, .crane, .fro, .trifold]
@@ -218,12 +229,26 @@ struct SlipView: View {
         ids.filter { twoBeats.contains($0) }.map(pictureHeight).max()
     }
 
+    /// Film slips whose text is longer than the small book is tall: the slip grows with it, and it scrolls where even the screen is too short.
+    static let longText: Set<SlipID> = [.reply]
+
+    /// The height such a slip needs at `width`, at the reader's own text size; nil when none is among `ids`.
+    static func longHeight(_ ids: [SlipID], width: CGFloat, horizontal: Bool) -> CGFloat? {
+        ids.filter { longText.contains($0) }.map { id in
+            let v = MiniBook.visible, text = SlipText.body(id, horizontalCrease: horizontal)
+            // beside the small book (at most 1.3 of its size), or under it lying on its side
+            let column = horizontal ? width - 18 - 14 - v.width * 1.3 : width - 18
+            let base = textRoom(text, width: column - 8, size: UIFontMetrics(forTextStyle: .subheadline).scaledValue(for: 15)) + 24
+            return horizontal ? base : base + v.width * min(1.3, (width - 18) / v.height) + 10
+        }.max()
+    }
+
     /// The column's height for `text` at `width`: the body's lines (15 pt, 7 pt apart) plus the title row and 「收起」.
-    static func textRoom(_ text: String, width: CGFloat) -> CGFloat {
+    static func textRoom(_ text: String, width: CGFloat, size: CGFloat = 15) -> CGFloat {
         let style = NSMutableParagraphStyle(); style.lineSpacing = 7
         let r = (text as NSString).boundingRect(with: CGSize(width: max(1, width), height: .greatestFiniteMagnitude),
                                                 options: [.usesLineFragmentOrigin, .usesFontLeading],
-                                                attributes: [.font: UIFont.systemFont(ofSize: 15), .paragraphStyle: style], context: nil)
+                                                attributes: [.font: UIFont.systemFont(ofSize: size), .paragraphStyle: style], context: nil)
         return ceil(r.height * 1.25) + 12 + 32 + 10 + 34 + 10   // Songti and Hangul set taller than the system face
     }
 
@@ -322,18 +347,20 @@ struct SlipView: View {
                 let pitch = max(1, linePitch)
                 let lines = max(1, floor(g.size.height / pitch))
                 let shown = min(g.size.height, lines * pitch)
+                let scrolls = big || (Self.longText.contains(id) && textHeight - 12 > shown + 1)
                 ScrollView {
                     Text(L10n.tight(text, size: 15)).font(SlipFont.font(.regular, 15, .subheadline))
                         .lineSpacing(7)
                         .foregroundStyle(ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.trailing, 8).padding(.bottom, 12)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { textHeight = $0 }
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .scrollIndicators(big ? .visible : .hidden)
+                .scrollIndicators(scrolls ? .visible : .hidden)
                 .mask { VStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 12) } }
                 .frame(height: shown, alignment: .top)
-                .allowsHitTesting(big)
+                .allowsHitTesting(scrolls)
                 .simultaneousGesture(TapGesture().onEnded { (onTuck ?? { model.tuckSlip() })() })
             }
             .background(alignment: .topLeading) {
