@@ -721,6 +721,126 @@
         }
       }
     },
+    "brake18.hint": {
+      "comment": "Level \"brake18\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上（页边：她等），下（她到 (4,2)）。合上——页过立起那一下，她那页的松石都往折痕滚一格：(8,1) 到 (7,1)，(7,3) 到 (6,3)；第 1 叠对第 4 叠。合着：往折痕走一叠（第 2 叠第 4 行：(7,4) 是缺口、(2,4) 是纸——换到左页的是你；她等：折痕外没有叠），上（第 2 叠第 3 行：(2,3) 是缺口、(7,3) 是纸，你回到右页；她等：石头 (5,1)），下（她到第 4 叠第 3 行：(4,3) 是缺口、(5,3) 是纸——她落到右页 (5,3)），退回第 1 叠（她等：松石 (6,3)），你在 (8,4)。摊平——又一下过立起：(7,1) 掉进缺口 (6,1)；(6,3) 本该滚到 (5,3)，可她站在那里：石头停住，她是刹车。上（她到 (5,2)），左（石头 (6,2)：她等），上、上（松石 (5,1)：她等两次），下（她到 (5,3)），下（她到 (5,4)）。斜到 30°——这一下 (6,3) 滚到 (5,3)，她刚让开的格。左（她到 (6,4)，面对面），下（页边：她等）——(6,4)，同一格。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up (the page edge: she waits), down (she to (4,2)). Close — as the page passes upright every loose stone on her page rolls one square towards the crease: (8,1) to (7,1), (7,3) to (6,3); stack 1 facing stack 4. Shut: one stack towards the crease (stack 2, row 4: (7,4) is a gap, (2,4) paper — YOU switch to the left page; she waits: no stack beyond the crease), up (stack 2, row 3: (2,3) a gap, (7,3) paper — back on the right page; she waits: the stone (5,1)), down (she steps to stack 4, row 3: (4,3) is a gap, (5,3) paper — SHE lands on the right page, (5,3)), back to stack 1 (she waits: the loose stone (6,3)); you stand on (8,4). Lay the book flat — another pass: (7,1) drops into the gap (6,1); (6,3) should roll to (5,3), but she stands there: the stone stays. SHE is the brake. Up (she to (5,2)), left (the stone (6,2): she waits), up, up (the loose stone (5,1): two waits), down (she to (5,3)), down (she to (5,4)). Lean to 30° — this pass rolls (6,3) onto (5,3), the square she just left. Left (she to (6,4), face to face), down (the edge: she waits) — (6,4), the same square."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上（ページの端：待つ）、下（彼女は(4,2)へ）。閉じる——ページが立つ瞬間、彼女のページの転がる石はみな折り目へ一マス：(8,1)は(7,1)へ、(7,3)は(6,3)へ；重なり1と4。閉じたまま：折り目へ一つ（重なり2の4行目：(7,4)は穴、(2,4)は紙——左ページへ移るのはきみ；彼女は待つ：折り目の先に重なりはない）、上（重なり2の3行目：(2,3)は穴、(7,3)は紙——右ページに戻る；彼女は待つ：石(5,1)）、下（彼女は重なり4の3行目へ：(4,3)は穴、(5,3)は紙——彼女が右ページ(5,3)に降りる）、重なり1へ戻る（彼女は待つ：転がる石(6,3)）；きみは(8,4)。平らに開く——もう一度立つ：(7,1)は穴(6,1)に落ちる；(6,3)は(5,3)へ転がるはずが、彼女がそこに立っている：石は止まる。彼女がブレーキ。上（彼女は(5,2)へ）、左（石(6,2)：待つ）、上、上（転がる石(5,1)：二度待つ）、下（彼女は(5,3)へ）、下（彼女は(5,4)へ）。30°に傾ける——この一度で(6,3)は(5,3)、彼女がいま空けたマスへ。左（彼女は(6,4)へ、向かい合う）、下（端：待つ）——(6,4)、同じマス。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위(페이지 가장자리: 기다려요), 아래(그녀는 (4,2)로). 닫아요—페이지가 서는 순간 그녀 페이지의 구르는 돌이 모두 접힌 선 쪽으로 한 칸: (8,1)은 (7,1)로, (7,3)은 (6,3)으로; 1겹과 4겹. 닫은 채: 접힌 선 쪽으로 한 겹(2겹 4행: (7,4)는 틈, (2,4)는 종이—왼쪽 페이지로 옮겨 가는 건 너예요; 그녀는 기다려요: 접힌 선 너머엔 겹이 없어요), 위(2겹 3행: (2,3)은 틈, (7,3)은 종이—오른쪽 페이지로 돌아와요; 그녀는 기다려요: 돌 (5,1)), 아래(그녀는 4겹 3행으로: (4,3)은 틈, (5,3)은 종이—그녀가 오른쪽 페이지 (5,3)에 내려요), 1겹으로 되돌아가요(그녀는 기다려요: 구르는 돌 (6,3)); 너는 (8,4)에. 책을 펼쳐요—또 한 번 서요: (7,1)은 틈 (6,1)에 떨어지고; (6,3)은 (5,3)으로 굴러야 하는데 그녀가 거기 서 있어요: 돌이 멈춰요. 그녀가 브레이크예요. 위(그녀는 (5,2)로), 왼쪽(돌 (6,2): 기다려요), 위, 위(구르는 돌 (5,1): 두 번 기다려요), 아래(그녀는 (5,3)으로), 아래(그녀는 (5,4)로). 30°로 기울여요—이번에 (6,3)이 (5,3), 그녀가 방금 비운 칸으로 굴러요. 왼쪽(그녀는 (6,4)로, 마주 봐요), 아래(가장자리: 기다려요)—(6,4), 같은 칸."
+          }
+        }
+      }
+    },
+    "brake18.hint1": {
+      "comment": "Level \"brake18\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松石只在立起的那页滚，那页是她的。你每次过立起都在替她那页搬石头——而她站在哪，石头就停在哪：她是刹车。摊平那一下她要是不在 (5,3)，石头就滚进她的路，她再也下不来。先合、再摊、再斜：三次过立起，一次都不是为了你。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loose stones roll only on the lifted page, and that page is hers. Every pass of yours moves the stones on HER side — and wherever she stands, a stone stops short: she is the brake. Were she not on (5,3) when you lay the book flat, the stone would roll into her road and she could never come down. Close, lay flat, lean: three passes, none of them for you."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "転がる石が転がるのは立てたページだけ。そのページは彼女のもの。きみが立てるたびに動くのは彼女の側の石——そして彼女の立つところで石は止まる：彼女がブレーキ。平らに開くとき彼女が(5,3)にいなければ、石は彼女の道へ転がり込み、彼女は二度と降りてこられない。閉じ、開き、傾ける：三度立てて、どれもきみのためではない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구르는 돌은 세운 페이지에서만 굴러요. 그 페이지는 그녀의 것이에요. 네가 세울 때마다 움직이는 건 그녀 쪽 돌—그리고 그녀가 선 곳에서 돌은 멈춰요: 그녀가 브레이크예요. 책을 펼칠 때 그녀가 (5,3)에 없으면 돌이 그녀의 길로 굴러들어, 그녀는 다시 내려올 수 없어요. 닫고, 펼치고, 기울여요: 세 번 세우는데, 하나도 너를 위한 게 아니에요."
+          }
+        }
+      }
+    },
+    "brake18.line": {
+      "comment": "Level \"brake18\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她那页的松石，滚到她跟前停下。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The loose stone on her page rolls up to her and stops."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女のページの転がる石は、彼女の前で止まる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀 페이지의 구르는 돌은 그녀 앞에서 멈춰요."
+          }
+        }
+      }
+    },
+    "brake18.name": {
+      "comment": "Level \"brake18\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刹车"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Brake"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブレーキ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브레이크"
+          }
+        }
+      }
+    },
     "bridge.hint": {
       "comment": "Level \"bridge\": hint. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -2337,6 +2457,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "나루"
+          }
+        }
+      }
+    },
+    "ferry18.hint": {
+      "comment": "Level \"ferry18\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上（她头顶 (8,1) 是石头，她等）。斜到 30°：你的石头 (2,2) 把影子投到她那页的缺口 (7,2) 上。右（她踏上影子），右（(6,2) 没有光，她等）。再斜到 50°：影子往折痕滑一格，把她送到 (6,2)。上（她到 (6,1)），上（页边：她等）。合上：第 3 叠对第 3 叠。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up (the stone (8,1) over her head: she waits). Lean to 30°: your stone (2,2) throws its shadow onto the gap (7,2) on her page. Right (she steps onto the shadow), right ((6,2) is unlit: she waits). Lean on to 50°: the shadow slides one square towards the crease and carries her to (6,2). Up (she to (6,1)), up (the page edge: a wait). Close: stack 3 facing stack 3."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上（頭上(8,1)は石、彼女は待つ）。30°に傾ける：きみの石(2,2)が、彼女のページの穴(7,2)に影を投げる。右（彼女は影に乗る）、右（(6,2)に光はない、彼女は待つ）。さらに50°へ：影は折り目へ一マス滑り、彼女を(6,2)へ運ぶ。上（彼女は(6,1)へ）、上（ページの端：待つ）。閉じる：重なり3と3。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위(머리 위 (8,1)은 돌, 그녀는 기다려요). 30°로 기울여요: 네 돌 (2,2)가 그녀 페이지의 틈 (7,2)에 그림자를 던져요. 오른쪽(그녀는 그림자 위에 올라서요), 오른쪽((6,2)엔 빛이 없어요, 그녀는 기다려요). 50°까지 더 기울여요: 그림자가 접힌 선 쪽으로 한 칸 미끄러지며 그녀를 (6,2)로 실어 가요. 위(그녀는 (6,1)로), 위(페이지 가장자리: 기다려요). 닫아요: 3겹과 3겹."
+          }
+        }
+      }
+    },
+    "ferry18.hint1": {
+      "comment": "Level \"ferry18\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她被石头和缺口围着，自己一步也走不出。灯在你这岸，你一格影子也没有——影子全在她那页：你一斜，她就滑。斜一次只是让她站上去；再斜一次，才是渡。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stones and gaps box her in: on her own she cannot take a step. The lamp is on YOUR bank, so you never get a shadow — they all fall on her page: you lean, she slides. One lean only puts her on the shadow; the second lean is the ferry."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石と穴に囲まれて、彼女は自分では一歩も出られない。ランプはきみの岸——きみに影は一つも落ちず、影はぜんぶ彼女のページに。きみが傾けば、彼女が滑る。一度目の傾きは乗せるだけ。二度目が、渡し。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "돌과 틈에 갇혀 그녀는 혼자선 한 걸음도 못 나와요. 등불은 네 기슭에—네겐 그림자가 하나도 없고, 그림자는 전부 그녀의 페이지에. 네가 기울이면, 그녀가 미끄러져요. 첫 기울임은 태우기만 해요. 두 번째가, 건너기예요."
+          }
+        }
+      }
+    },
+    "ferry18.line": {
+      "comment": "Level \"ferry18\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灯在你这岸，影子落在她那页。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The lamp is on your bank; the shadow falls on her page."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ランプはきみの岸、影は彼女のページに落ちる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "등불은 네 기슭에, 그림자는 그녀의 페이지에 떨어져요."
+          }
+        }
+      }
+    },
+    "ferry18.name": {
+      "comment": "Level \"ferry18\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "渡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferry"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "渡し"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "건너"
           }
         }
       }
@@ -5641,6 +5881,126 @@
         }
       }
     },
+    "look18.hint": {
+      "comment": "Level \"look18\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上（她到 (8,1)），右（她到 (7,1)），右（缺口 (6,1)：她等），左（她回到 (8,1)——河化的时候她得站在纸上）。合上：第 2 叠对第 1 叠。合着往下一步：第 2 叠下面 (2,4) 是缺口、上面 (7,4) 是冰——落到 (7,4)、她那页的是你（她到 (8,2)）。上（她前面那叠里有石头 (1,1)：她等），再往折痕走一叠到 (6,3)（她又等）。开到 70°：这一停化掉冰 (7,1) (7,3) (7,4)——你站在纸上。退到 40°：石头 (1,1) 的影子罩住水 (7,1)。下（(6,4)：压碎的冰，在石头 (3,4) 的影子下；她等：石头 (8,3)），上（她到 (8,1)），左（页边：她等），右（她踏上有影子的水 (7,1)）。斜到 70°：影子滑到 (5,1)，把她载过去。左（缺口 (6,1)：她等），上（页边：她等），上——(5,1)，同一格，在影子上。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up (she to (8,1)), right (she to (7,1)), right (the gap (6,1): she waits), left (she back to (8,1) — she must stand on paper when the river melts). Close: stack 2 facing stack 1. One closed step DOWN: stack 2 is a gap below (2,4) and ice above (7,4) — YOU land on (7,4), her page (she to (8,2)). Up (the stone (1,1) in her stack ahead: she waits), one stack towards the crease to (6,3) (she waits again). Open to 70°: the rest melts the ice (7,1) (7,3) (7,4) — you stand on paper. Lean back to 40°: the (1,1) stone shades the water (7,1). Down ((6,4): crushed ice under the (3,4) stone's shadow; she waits: the stone (8,3)), up (she to (8,1)), left (the page edge: she waits), right (she steps onto the shaded water (7,1)). Lean to 70°: the shadow slides to (5,1) and carries her. Left (the gap (6,1): she waits), up (the edge: she waits), up — (5,1), the same square, on the shadow."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上（彼女は(8,1)へ）、右（彼女は(7,1)へ）、右（穴(6,1)：待つ）、左（彼女は(8,1)に戻る——川が溶けるとき彼女は紙の上にいなければ）。閉じる：重なり2と1。閉じたまま下へ一歩：重なり2は下(2,4)が穴、上(7,4)が氷——(7,4)、彼女のページに降りるのはきみ（彼女は(8,2)へ）。上（彼女の前の重なりに石(1,1)：待つ）、折り目へ一つ、(6,3)へ（また待つ）。70°に開く：この休みで氷(7,1)(7,3)(7,4)が溶ける——きみは紙の上。40°へ戻す：石(1,1)の影が水(7,1)を覆う。下（(6,4)：砕けた氷、石(3,4)の影の下；彼女は待つ：石(8,3)）、上（彼女は(8,1)へ）、左（ページの端：待つ）、右（彼女は影のかかった水(7,1)に乗る）。70°へ傾ける：影は(5,1)へ滑り、彼女を運ぶ。左（穴(6,1)：待つ）、上（端：待つ）、上——(5,1)、同じマス、影の上で。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위(그녀는 (8,1)로), 오른쪽(그녀는 (7,1)로), 오른쪽(틈 (6,1): 기다려요), 왼쪽(그녀는 (8,1)로 돌아와요—강이 녹을 때 그녀는 종이 위에 있어야 해요). 닫아요: 2겹과 1겹. 닫은 채 아래로 한 걸음: 2겹은 아래 (2,4)가 틈, 위 (7,4)가 얼음—(7,4), 그녀의 페이지에 내리는 건 너예요(그녀는 (8,2)로). 위(그녀 앞 겹에 돌 (1,1): 기다려요), 접힌 선 쪽으로 한 겹, (6,3)으로(또 기다려요). 70°로 열어요: 이 멈춤에 얼음 (7,1) (7,3) (7,4)가 녹아요—너는 종이 위에. 40°로 되돌려요: 돌 (1,1)의 그림자가 물 (7,1)을 덮어요. 아래((6,4): 부서진 얼음, 돌 (3,4)의 그림자 아래; 그녀는 기다려요: 돌 (8,3)), 위(그녀는 (8,1)로), 왼쪽(페이지 가장자리: 기다려요), 오른쪽(그녀는 그림자 덮인 물 (7,1)에 올라서요). 70°로 기울여요: 그림자가 (5,1)로 미끄러지며 그녀를 실어 가요. 왼쪽(틈 (6,1): 기다려요), 위(가장자리: 기다려요), 위—(5,1), 같은 칸, 그림자 위에서."
+          }
+        }
+      }
+    },
+    "look18.hint1": {
+      "comment": "Level \"look18\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冰是地：影子罩着冰，谁也载不动。河得先是水，影子才是她的渡船——而化河的那一停，她要是站在冰上就掉下去。所以先把她走到纸上，再从单面的叠过到她那页，在她那页化河。先停 40° 的话，石头 (1,1) 的影子护住了 (7,1)：它还是冰，她只是站上去而已。哪一停她活得下来，取决于她那时在哪——纸上印不出来。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ice is floor: a shadow over ice carries no one. The river has to be water before the shadow can be her ferry — and the rest that melts it would drown her if she stood on ice. So walk her onto paper first, cross to her page through the one-sided stack, and melt the river from there. Rest at 40° first and the (1,1) stone shelters (7,1): it stays ice, and she only stands on it. Which rest she survives depends on where she is at that moment — and no sheet prints that."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "氷は地面：氷の上の影は誰も運ばない。川が水になってはじめて、影は彼女の渡し舟になる——そして川を溶かす休みは、彼女が氷の上に立っていれば彼女を落とす。だからまず彼女を紙の上へ歩かせ、片面の重なりで彼女のページへ渡り、そこで川を溶かす。先に40°で休めば石(1,1)の影が(7,1)を守る：氷のままで、彼女はただ乗るだけ。どの休みを彼女が生き延びるかは、そのとき彼女がどこにいるかで決まる——紙には印刷できない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얼음은 땅이에요: 얼음 위의 그림자는 아무도 싣지 못해요. 강이 먼저 물이 되어야 그림자가 그녀의 나룻배가 돼요—그런데 강을 녹이는 그 멈춤에 그녀가 얼음 위에 서 있으면 빠져요. 그러니 먼저 그녀를 종이 위로 걷게 하고, 한 면짜리 겹으로 그녀의 페이지에 건너가, 거기서 강을 녹여요. 40°에서 먼저 멈추면 돌 (1,1)의 그림자가 (7,1)을 지켜요: 그대로 얼음이고, 그녀는 올라설 뿐이에요. 어느 멈춤에서 그녀가 살아남는지는 그때 그녀가 어디 있느냐에 달렸고—종이엔 찍히지 않아요."
+          }
+        }
+      }
+    },
+    "look18.line": {
+      "comment": "Level \"look18\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冰是地，水才是渡口。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ice is ground; only water is a ferry."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "氷は地面、水だけが渡し場。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얼음은 땅, 물만이 나루예요."
+          }
+        }
+      }
+    },
+    "look18.name": {
+      "comment": "Level \"look18\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "化河"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "川解け"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "녹은 강"
+          }
+        }
+      }
+    },
     "mirror.hint": {
       "comment": "Level \"mirror\": hint. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -5757,6 +6117,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "거울"
+          }
+        }
+      }
+    },
+    "odd18.hint": {
+      "comment": "Level \"odd18\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上（缺口 (8,3)：她等），右（她踏上鹤 (7,4)）。合上：第 3 叠对第 2 叠——压这一下所有鹤都飞：她脚下的鹤把她载到 (2,4)，左页。合着：往折痕走一叠（第 4 叠；她等：第 2 叠第 4 行是缺口压着石头 (6,4)），下（页边：她等），上（她到 (2,3)），退回第 3 叠（她到 (1,3)），第 2 叠（页边：她等），第 1 叠——上面 (8,1) 是缺口、下面 (1,1) 是纸：换到左页的是你（她等），第 2 叠（她到 (2,3)）。开到 50°：右（她到 (1,3)，面对面），右（页边：她等），下、下、下（缺口 (1,4)：三次等；石头 (6,4) 的影子托着你走第 4 行）。退到 40°：影子把你载到 (3,4)。左（她到 (2,3)），上（缺口 (2,2)：她等）——(2,3)，同一格。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up (the gap (8,3): she waits), right (she steps onto the crane (7,4)). Close: stack 3 facing stack 2 — the press flies every crane, and the one under her carries her to (2,4), the LEFT page. Shut: one stack towards the crease (stack 4; she waits: stack 2, row 4 is a gap over the stone (6,4)), down (the page edge: she waits), up (she to (2,3)), back to stack 3 (she to (1,3)), stack 2 (the edge: she waits), stack 1 — a gap above (8,1), paper below (1,1): YOU land on the left page (she waits), stack 2 (she to (2,3)). Open to 50°: right (she to (1,3), face to face), right (the edge: she waits), down, down, down (the gap (1,4): three waits; the (6,4) stone's shadow holds you on row 4). Lean back to 40°: the shadow carries you to (3,4). Left (she to (2,3)), up (the gap (2,2): she waits) — (2,3), the same square."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上（穴(8,3)：待つ）、右（彼女は鶴(7,4)に乗る）。閉じる：重なり3と2——押すと鶴はみんな飛ぶ。彼女の足もとの鶴が彼女を(2,4)、左ページへ運ぶ。閉じたまま：折り目へ一つ（重なり4；彼女は待つ：重なり2の4行目は石(6,4)の上の穴）、下（ページの端：待つ）、上（彼女は(2,3)へ）、重なり3へ戻る（彼女は(1,3)へ）、重なり2（端：待つ）、重なり1——上(8,1)は穴、下(1,1)は紙：左ページに降りるのはきみ（彼女は待つ）、重なり2（彼女は(2,3)へ）。50°に開く：右（彼女は(1,3)へ、向かい合う）、右（端：待つ）、下、下、下（穴(1,4)：三度待つ；石(6,4)の影がきみを4行目に支える）。40°へ戻す：影がきみを(3,4)へ運ぶ。左（彼女は(2,3)へ）、上（穴(2,2)：待つ）——(2,3)、同じマス。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위(틈 (8,3): 기다려요), 오른쪽(그녀는 학 (7,4)에 올라서요). 닫아요: 3겹과 2겹—누르면 학이 모두 날아요. 그녀 발밑의 학이 그녀를 (2,4), 왼쪽 페이지로 실어 가요. 닫은 채: 접힌 선 쪽으로 한 겹(4겹; 그녀는 기다려요: 2겹 4행은 돌 (6,4) 위의 틈), 아래(페이지 가장자리: 기다려요), 위(그녀는 (2,3)으로), 3겹으로 되돌아가요(그녀는 (1,3)으로), 2겹(가장자리: 기다려요), 1겹—위 (8,1)은 틈, 아래 (1,1)은 종이: 왼쪽 페이지에 내리는 건 너예요(그녀는 기다려요), 2겹(그녀는 (2,3)으로). 50°로 열어요: 오른쪽(그녀는 (1,3)으로, 마주 봐요), 오른쪽(가장자리: 기다려요), 아래, 아래, 아래(틈 (1,4): 세 번 기다려요; 돌 (6,4)의 그림자가 너를 4행에 받쳐 줘요). 40°로 되돌려요: 그림자가 너를 (3,4)로 실어 가요. 왼쪽(그녀는 (2,3)으로), 위(틈 (2,2): 기다려요)—(2,3), 같은 칸."
+          }
+        }
+      }
+    },
+    "odd18.hint1": {
+      "comment": "Level \"odd18\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鹤飞的那一下，载走的是她——飞到你不在的那页。开着追不上，合着才跟得过去：单面的叠把你换到左页。到了同一页，镜像步是面对面：隔奇数格就要她等一次——页边和缺口替你拦她。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the cranes fly, it is HER they carry — to the page you are not on. Open, you cannot follow; shut, you can: a one-sided stack switches you to the left page. On one page the mirror step is face to face: an odd distance needs one wait of hers — the page edge and the gaps do that for you."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鶴が飛ぶとき運ばれるのは彼女——きみのいないページへ。開いたままでは追えない。閉じれば追える：片面の重なりがきみを左ページへ移す。同じページでは鏡の一歩は向かい合い：奇数マスの隔たりには彼女の待ちが一度いる——ページの端と穴がそれをしてくれる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "학이 날 때 실려 가는 건 그녀예요—네가 없는 페이지로. 열어 둔 채로는 못 따라가요. 닫으면 따라가요: 한 면짜리 겹이 너를 왼쪽 페이지로 옮겨요. 같은 페이지에선 거울 걸음이 마주 보기예요: 홀수 칸 거리엔 그녀의 기다림이 한 번 필요해요—페이지 가장자리와 틈이 그걸 대신해 줘요."
+          }
+        }
+      }
+    },
+    "odd18.line": {
+      "comment": "Level \"odd18\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鹤载的也可以是她。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The crane carries her too."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鶴が運ぶのは、彼女でもいい。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "학이 실어 가는 건 그녀일 수도 있어요."
+          }
+        }
+      }
+    },
+    "odd18.name": {
+      "comment": "Level \"odd18\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她的鹤"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her crane"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女の鶴"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀의 학"
           }
         }
       }
@@ -10167,6 +10647,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "붙은 페이지"
+          }
+        }
+      }
+    },
+    "swap18.hint": {
+      "comment": "Level \"swap18\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左、下、下（石头 (2,3)、缺口 (1,4)、页边：她等三次），上（她到 (1,2)）。合上：第 4 叠对第 1 叠。合着往上一步：第 1 叠上面 (8,1) 是纸、下面 (1,1) 是缺口——她落在 (8,1)，你这页。开到 70°：下、下（她面对面跟着走 (8,2) (8,3)），下（缺口 (8,4)：她等），右（她到 (7,3)）。合上：第 3 叠对第 2 叠；上、上、上（(2,2) 的石头堵着她前面那叠：三次等），右（她从第 2 叠到第 3 叠：(6,3) 是缺口，她落回左页 (3,3)），左、下、下（她脚下 (3,4) 是石头：三次等）。第 3 叠相遇，在 (3,3)。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Left, down, down (the stone (2,3), the gap (1,4), the page edge: she waits three times), up (she to (1,2)). Close: stack 4 facing stack 1. One closed step UP: stack 1 is paper above (8,1) and a gap below (1,1) — she lands on (8,1), YOUR page. Open to 70°: down, down (she walks (8,2) (8,3) face to face with you), down (the gap (8,4): a wait), right (she to (7,3)). Close: stack 3 facing stack 2; up, up, up (the stone (2,2) blocks her stack ahead: three waits), right (she goes stack 2 → 3: (6,3) is a gap, she lands back on the left page, (3,3)), left, down, down (the stone (3,4) under her: three waits). Meet in stack 3, on (3,3)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左、下、下（石(2,3)、穴(1,4)、ページの端：彼女は三度待つ）、上（彼女は(1,2)へ）。閉じる：重なり4と1。閉じたまま上へ一歩：重なり1は上(8,1)が紙、下(1,1)が穴——彼女は(8,1)、きみのページに降りる。70°に開く：下、下（彼女は向かい合って(8,2)(8,3)を歩く）、下（穴(8,4)：待つ）、右（彼女は(7,3)へ）。閉じる：重なり3と2。上、上、上（石(2,2)が彼女の前の重なりを塞ぐ：三度待つ）、右（彼女は重なり2から3へ：(6,3)は穴、左ページ(3,3)に降りる）、左、下、下（足もと(3,4)は石：三度待つ）。重なり3、(3,3)で出会う。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왼쪽, 아래, 아래(돌 (2,3), 틈 (1,4), 페이지 가장자리: 그녀는 세 번 기다려요), 위(그녀는 (1,2)로). 닫아요: 4겹과 1겹. 닫은 채 위로 한 걸음: 1겹은 위 (8,1)이 종이, 아래 (1,1)이 틈—그녀는 (8,1), 네 페이지에 내려요. 70°로 열어요: 아래, 아래(그녀는 마주 보며 (8,2) (8,3)을 걸어요), 아래(틈 (8,4): 기다려요), 오른쪽(그녀는 (7,3)으로). 닫아요: 3겹과 2겹. 위, 위, 위(돌 (2,2)가 그녀 앞 겹을 막아요: 세 번 기다려요), 오른쪽(그녀는 2겹에서 3겹으로: (6,3)은 틈, 왼쪽 페이지 (3,3)에 내려요), 왼쪽, 아래, 아래(발밑 (3,4)는 돌: 세 번 기다려요). 3겹, (3,3)에서 만나요."
+          }
+        }
+      }
+    },
+    "swap18.hint1": {
+      "comment": "Level \"swap18\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开着追她，她以同样的速度走开。合着的书里她也在走叠——单面的叠把她换到你这岸。开书时她在哪一岸，取决于她踩过哪些单面叠，纸上印不出来。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chase her in the open book and she walks away at your speed. In the shut book she walks the stacks too — a one-sided stack switches her to your bank. Which bank she is on when the book opens depends on which one-sided stacks SHE stepped through; no sheet prints that."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開いたまま追えば、彼女は同じ速さで離れていく。閉じた本の中でも彼女は重なりを歩く——片面の重なりが彼女をきみの岸へ移す。開いたとき彼女がどちらの岸にいるかは、彼女がどの片面の重なりを踏んだかで決まる。紙には印刷できない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "열어 둔 채 쫓으면 그녀는 같은 속도로 멀어져요. 닫힌 책 속에서도 그녀는 겹을 걸어요—한 면짜리 겹이 그녀를 네 기슭으로 옮겨요. 책을 열 때 그녀가 어느 기슭에 있는지는 그녀가 어떤 한 면짜리 겹을 밟았는지에 달렸고, 종이엔 찍히지 않아요."
+          }
+        }
+      }
+    },
+    "swap18.line": {
+      "comment": "Level \"swap18\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单面的叠，换的是走过它的人——她也一样。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A one-sided stack switches whoever walks it — her too."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "片面だけ紙の重なりは、歩いた人を向こうへ移す——彼女も。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 면만 종이인 겹은, 밟은 사람을 건너편으로 옮겨요—그녀도요."
+          }
+        }
+      }
+    },
+    "swap18.name": {
+      "comment": "Level \"swap18\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "换岸"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Banks"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "岸"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기슭"
           }
         }
       }

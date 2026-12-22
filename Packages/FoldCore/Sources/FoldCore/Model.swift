@@ -129,10 +129,11 @@ public struct Expectation: Sendable, Codable, Equatable {
     public var needsWait: Bool?
     /// Vol. 5 ch. 18: … when a shut step never moves her to the other page.
     public var needsSwap: Bool?
-    /// Vol. 5 ch. 18–19: … when no shadow carries her, no crane carries her, the wax never sticks, the wax lets you both in at once. The
-    /// Swift solver does not judge these yet (docs/plan-1.2.md B3, B5): no level it is given has them.
+    /// Vol. 5 ch. 18: … when the hinge moves only you (asked under a left lamp or with loose stones), when no crane carries her.
     public var needsHerRide: Bool?
     public var needsHerFly: Bool?
+    /// Vol. 5 ch. 19: … when the wax never sticks, when it lets you both in at once. The Swift solver does not judge these yet
+    /// (docs/plan-1.2.md B5): no level it is given has them.
     public var needsSeal: Bool?
     public var needsPass: Bool?
     public var stepped15: Bool
