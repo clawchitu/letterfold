@@ -106,6 +106,19 @@ final class XmasUITests: XCTestCase {
         wait("a hint by itself", 9) { probe("said").contains("Close the card") }
         keep("xmas-hint")
     }
+    /// Starting over and undo set the clocks of 「?」 and of the hint that comes by itself going again.
+    func testTheHintComesAfterStartingOverAndUndo() {
+        for id in ["restart", "undo"] {
+            launch(["-screen", "card", "-cardLevel", "3", "-buttonControl", "YES", "-hintAfter", "12"])
+            XCTAssertTrue(fold.waitForExistence(timeout: 15))
+            tile(1, 1).tap()
+            wait("「?」 is awake") { app.buttons["hint"].isEnabled }
+            app.buttons[id].tap()
+            wait("\(id): \(probe("said"))", 3) { probe("said").contains(id == "undo" ? "Undone" : "Started over") }
+            wait("a hint after \(id)", 18) { probe("said").contains("Walk to") }
+            app.terminate()
+        }
+    }
     private func probe(_ key: String) -> String {
         app.descendants(matching: .any)["card.probe.\(key)"].value as? String ?? ""
     }

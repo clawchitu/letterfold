@@ -861,10 +861,15 @@ final class GameModel {
     private func wakeCardHint() {
         cardHintTask?.cancel()
         cardHintTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(min(15, Self.cardStuckDelay)))
+            try? await Task.sleep(for: .seconds(Self.cardStuckDelay / 4))
             guard !Task.isCancelled, let self, !self.won else { return }
             self.hintAvailable = true
         }
+    }
+    /// `stopAll` stops both clocks: starting over and undo set the card's going again.
+    private func rearmCard() {
+        armStuck()
+        if !hintAvailable { wakeCardHint() }
     }
     /// One minute (-hintAfter <s> for UI tests).
     static var cardStuckDelay: Double {
@@ -912,7 +917,8 @@ final class GameModel {
         forgetMotion()
         aimCamera(at: angle)
         saidAngle = Int(angle.rounded())
-        if !hintAvailable {
+        if isCard { bestLeft = .max; rearmCard() }
+        else if !hintAvailable {
             armStuck()
         }
         announce(L10n.t("restarted", ["pos": pos(game.char)]))
@@ -1604,7 +1610,7 @@ final class GameModel {
     }
 
     func dragBegan() {
-        if isCard && (reopening || won && !aha) { return }
+        if isCard && (reopening || won) { if aha { finishAhaNow() }; return }   // a solved card stays open
         tuckSlip()
         if aha { finishAhaNow() }
         finishFlipNow()   // the turn lands before the finger takes the page (its undo snapshot must be the turned book)
@@ -2039,6 +2045,7 @@ final class GameModel {
         if aha { finishAhaNow(); return }
         if won { return }
         stopAll()
+        if isCard { rearmCard() }
         guard game.undo() else { announce(L10n.t("nothingToUndo")); haptics.nope(); return }
         clearGlue()
         rollFlight = nil; slides = [:]; sinks = [:]   // the board the roll fell on is gone (Codex review 21 #1)
@@ -2412,7 +2419,7 @@ final class GameModel {
         }
         setAngle(0); rubber = 0; press = 0; glow = 0
         cameraTask?.cancel(); cameraTask = nil; cameraPitch = Self.handPitch
-        caption = false; threadProgress = 1; sealShown = chapter.id == 1; sealSettled = true
+        caption = isCard; threadProgress = 1; sealShown = chapter.id == 1; sealSettled = true
         finishAha()
     }
 

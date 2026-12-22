@@ -147,6 +147,7 @@ struct CoverView: View {
                     .frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .buttonStyle(PressFade())
+            .allowsHitTesting(!cardOpening)   // the card is on its way: it must come back to the cover
             .accessibilityLabel(L10n.t("cover.settings"))
             .accessibilityIdentifier("cover.settings")
             .padding(.trailing, 12)
