@@ -14,7 +14,7 @@ const STRING_CHAPTER = {
   17: ['herWaits', 'herCrushed', 'herGlue', 'herMelted', 'herFell', 'herHere', 'slip.reply.'],
   18: ['herRode', 'herFlew', 'herBrake', 'herSwapped', 'slip.ferry.'],
   19: ['kind.s', 'noun.s', 'kind.w', 'noun.w', 'sealed', 'no.together', 'slip.seal.'],
-  20: ['no.flapHer', 'slip.send.'],
+  20: ['no.flapHer', 'herOff', 'slip.send.'],
 };
 function stringChapter(key) {
   const n = /^(?:chHead\.|ch\.|paper\.ch|letter\.)(\d+)(?:\.|$)/.exec(key), v = /^vol\.(\d+)$/.exec(key);
