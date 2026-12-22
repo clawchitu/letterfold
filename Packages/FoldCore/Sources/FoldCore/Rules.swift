@@ -54,7 +54,7 @@ public struct Rules: Sendable {
 
     /// Everything that is floor only while the page leans (logic.js `shadows`): cell -> the column of the stone that
     /// shades it (right-page stones onto the left page under the right lamp, then left-page stones onto the facing page
-    /// under the left lamp, first come first served), then each open angle gate -> `Rules.gateSource`. Empty unless lit.
+    /// under the left lamp, first come first served; none of a sealed stone, ch. 19), then each open angle gate -> `Rules.gateSource`. Empty unless lit.
     public func shadows(_ b: Board, _ a: Double) -> [Cell: Int] {
         var out: [Cell: Int] = [:]
         if !lit(a) { return out }
@@ -62,7 +62,7 @@ public struct Rules: Sendable {
         var hits: [Cell] = []   // vol. 4 ch. 15: shadows that land on a mirror (bent after every direct shadow and gate)
         for r in 0..<b.h {
             if right {
-                for c in n..<b.w where b[c, r].isOpaque {   // trifold face 0: the third page's stones shade too (logic.js vw)
+                for c in n..<b.w where b[c, r].isOpaque && !sealedAt(b, Cell(c, r)) {   // trifold face 0: the third page's stones shade too (logic.js vw)
                     let q = shadowColumn(c, a)
                     if q < 0 { continue }
                     if out[Cell(q, r)] == nil { out[Cell(q, r)] = c }
@@ -70,7 +70,7 @@ public struct Rules: Sendable {
                 }
             }
             if left {
-                for c in stride(from: n - 1, through: 0, by: -1) where b[c, r].isOpaque {
+                for c in stride(from: n - 1, through: 0, by: -1) where b[c, r].isOpaque && !sealedAt(b, Cell(c, r)) {
                     let q = shadowColumnL(c, a)
                     if q < 0 { continue }
                     if out[Cell(q, r)] == nil { out[Cell(q, r)] = c }
@@ -109,7 +109,8 @@ public struct Rules: Sendable {
 
     static let dirs = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 
-    /// Neighbours while open: no crease crossing, except standing tabs; shadows are floor.
+    /// Neighbours while open: no crease crossing, except standing tabs and (ch. 19) from one half of a sealed pair to the other;
+    /// shadows are floor. This is the ground alone: a step onto the wax may still be refused to you (`together`, in `neighbours`).
     public func openNeighbours(_ b: Board, _ c: Int, _ r: Int, _ p: Posture, _ sh: [Cell: Int]) -> [Cell] {
         var out: [Cell] = []
         if c < 0 { return out }   // trifold face 2: on the left page, aside from the third page's book — out of reach
@@ -125,15 +126,49 @@ public struct Rules: Sendable {
             let t = b[nc, nr]
             if t.isFloor || (sh[Cell(nc, nr)] != nil && !t.isBlock) { out.append(Cell(nc, nr)) }
         }
+        if let over = bridge(b, Cell(c, r)), !out.contains(over) { out.append(over) }
         return out
+    }
+
+    // MARK: wax (vol. 5 ch. 19 「封」, fold-proto design-ch19.md §1, logic.js sealedAt / seal / together)
+
+    /// Is this square half of a sealed pair: sealed wax, or the square it is stuck to? No press touches that stack again (no crush, print,
+    /// glue, crane, bleed or roll), and its stones cast no shadow.
+    public func sealedAt(_ b: Board, _ x: Cell) -> Bool {
+        x.c >= 0 && x.c < 2 * n && (b[x] == .sealed || b[mirror(x.c), x.r] == .sealed)
+    }
+    /// The other half of the sealed pair at `x`, where you can step across the crease onto it with the book open. nil: `x` is not
+    /// sealed, or it is sealed to a stone or a gap.
+    public func bridge(_ b: Board, _ x: Cell) -> Cell? {
+        guard sealedAt(b, x) else { return nil }
+        let m = Cell(mirror(x.c), x.r)
+        return b[m].isFloor ? m : nil
+    }
+
+    /// 「别两个人一起进来」: your step from `from` onto `to`, half of a sealed pair, while her answer to it would be onto the other half, neither
+    /// of you in the pair yet. The wax takes one at a time: the step is refused, and she does not move. Returns her half, or nil when
+    /// the two of you do not collide. Open or standing only.
+    public func together(_ b: Board, _ from: Cell, _ to: Cell, _ p: Posture, _ sh: [Cell: Int]) -> Cell? {
+        guard p != .closed, let her = b.her, sealedAt(b, to) else { return nil }
+        let half = Cell(mirror(to.c), to.r)
+        if her == to || her == half || from == half { return nil }   // one of you is in already
+        guard openNeighbours(b, from.c, from.r, p, sh).contains(to) else { return nil }   // no ground for you: that is the reason
+        let hers = Cell(her.c - across(from, to), her.r + to.r - from.r)
+        return hers == half && openNeighbours(b, her.c, her.r, p, sh).contains(hers) ? hers : nil
+    }
+    /// The columns an open step goes: across a sealed pair it is one step towards the crease, however far apart the halves lie.
+    private func across(_ from: Cell, _ to: Cell) -> Int {
+        let dc = to.c - from.c
+        return from.c >= 0 && isRight(from.c) != isRight(to.c) ? dc.signum() : dc
     }
 
     /// Closing drops the right page's stones onto their mirror cells: a character on the left page under one
     /// is crushed (design-review-ch3 §2). A ridden shadow ends in that same cell, so the two readings agree.
     /// Stones on the left page never move, so standing on the right page above one only blocks, never crushes —
     /// unless you stand on glue: then the stone below is pulled up onto your square (design-v2c1.md §1).
+    /// Ch. 19: a sealed stack never presses, the one safe roof.
     public func crushed(_ b: Board, _ from: Cell, _ a: Double) -> Bool {
-        a >= config.foldMin && b[mirror(from.c), from.r].isOpaque && (!isRight(from.c) || b[from] == .glue)
+        a >= config.foldMin && b[mirror(from.c), from.r].isOpaque && (!isRight(from.c) || b[from] == .glue) && !sealedAt(b, from)
     }
 
     /// Why the book crushed the figure at `from` (fold-proto e613f80 `crushCause`): `.glue` when it stood on top-page
@@ -153,7 +188,8 @@ public struct Rules: Sendable {
 
     /// Why a square cannot be entered or a step is refused (fold-proto e613f80 `cellBlock` / `stepBlock` / `pathBlock`).
     /// `card`: shut, a page lies on a stone. `crease`: open, the pages only join when shut or on standing tabs.
-    public enum Block: String, Sendable { case edge, stone, card, door, gap, crease }
+    /// `together` (ch. 19): the way is open, but the wax does not take you both in one beat (`Rules.together`).
+    public enum Block: String, Sendable { case edge, stone, card, door, gap, crease, together }
     /// A blocker and where it is: `c` is the actual column open, the bottom-page (stack) column shut.
     public struct Blocker: Sendable, Equatable {
         public let why: Block; public let c: Int; public let r: Int
@@ -184,12 +220,13 @@ public struct Rules: Sendable {
         if neighbours(b, from, p, sh).contains(where: { col($0) == col(from) + dc && $0.r == from.r + dr }) { return nil }
         let c = col(from) + dc, r = from.r + dr
         if r < 0 || r >= b.h || c < 0 || c >= (p == .closed ? n : b.w) { return Blocker(.edge, c, r) }
+        if together(b, from, Cell(c, r), p, sh) != nil { return Blocker(.together, c, r) }
         if p != .closed && ((from.c == n - 1 && dc == 1) || (from.c == n && dc == -1) || (from.c == 2 * n - 1 && dc == 1) || (from.c == 2 * n && dc == -1)) { return Blocker(.crease, c, r) }   // trifold: the second crease too
         return Blocker(cellBlock(b, c, r, p, sh) ?? .gap, c, r)
     }
 
     /// Why the figure at `from` cannot walk to `target`: the target itself, or else the blocker on the edge of what it
-    /// can reach that lies closest to the target (doors, cards and stones before the crease and gaps on a tie).
+    /// can reach that lies closest to the target (on a tie the wax that will not take you both, then doors, cards and stones before the crease and gaps).
     /// nil if a path exists.
     public func pathBlock(_ b: Board, from: Cell, to target: Cell, _ p: Posture, _ sh: [Cell: Int]) -> Blocker? {
         if findPath(b, from: from, to: target, p, sh) != nil { return nil }
@@ -205,7 +242,7 @@ public struct Rules: Sendable {
                 if let x = stepBlock(b, cur, dc, dr, p, sh), x.why != .edge { cands.append(x) }
             }
         }
-        let rank: [Block: Int] = [.door: 0, .card: 1, .stone: 2, .crease: 3, .gap: 4]
+        let rank: [Block: Int] = [.together: 0, .door: 1, .card: 2, .stone: 3, .crease: 4, .gap: 5]
         func dist(_ x: Blocker) -> Int { abs(x.c - col(target.c)) + abs(x.r - target.r) }
         let best = cands.enumerated().min { l, m in
             (dist(l.element), rank[l.element.why]!, l.offset) < (dist(m.element), rank[m.element.why]!, m.offset)
@@ -248,7 +285,10 @@ public struct Rules: Sendable {
 
     /// One step from `from` in posture p (sh = shadows(b, angle)).
     public func neighbours(_ b: Board, _ from: Cell, _ p: Posture, _ sh: [Cell: Int]) -> [Cell] {
-        if p != .closed { return openNeighbours(b, from.c, from.r, p, sh) }
+        if p != .closed {
+            let open = openNeighbours(b, from.c, from.r, p, sh)
+            return b.her == nil ? open : open.filter { together(b, from, $0, p, sh) == nil }
+        }
         let q = proj(from.c)
         var out: [Cell] = []
         for (dq, dr) in Rules.dirs {
@@ -301,7 +341,7 @@ public struct Rules: Sendable {
     /// You have just stepped from `from` to `to`: the square she answers with, or nil when she waits (or the level has no her). Open
     /// or standing she takes the mirror of your step on her own page; shut, the same step along the stacks, landing as you would
     /// (`land`). What is no ground for you is none for her: the crease, the edge, a gap no shadow covers, a stone, a door, water, a
-    /// gate lying down. Her waiting is the only way walking changes the distance between you. A step you were refused is no step:
+    /// gate lying down. A step through the wax (ch. 19) is one step towards the crease, for her too. Her waiting is the only way walking changes the distance between you. A step you were refused is no step:
     /// she does not answer it.
     public func echo(_ b: Board, from: Cell, to: Cell, _ p: Posture, _ sh: [Cell: Int]) -> Cell? {
         guard let her = b.her else { return nil }
@@ -310,7 +350,7 @@ public struct Rules: Sendable {
             let q = proj(her.c) + proj(to.c) - proj(from.c)
             return q >= 0 && q < n && r >= 0 && r < b.h && foldOpen(b, q, r) ? land(b, her.c, q, r) : nil
         }
-        let ahead = Cell(her.c - (to.c - from.c), r)
+        let ahead = Cell(her.c - across(from, to), r)
         return openNeighbours(b, her.c, her.r, p, sh).contains(ahead) ? ahead : nil
     }
 
@@ -319,7 +359,9 @@ public struct Rules: Sendable {
     public func echoBlock(_ b: Board, from: Cell, to: Cell, _ p: Posture, _ sh: [Cell: Int]) -> (facing: Cell, why: Block)? {
         guard let her = b.her else { return nil }
         let shut = p == .closed
-        guard let x = stepBlock(b, her, shut ? proj(to.c) - proj(from.c) : from.c - to.c, to.r - from.r, p, sh) else { return nil }
+        if echo(b, from: from, to: to, p, sh) != nil { return nil }
+        var alone = b; alone.her = nil   // she is asked as the one who walks: the wax refuses only your step
+        guard let x = stepBlock(alone, her, shut ? proj(to.c) - proj(from.c) : -across(from, to), to.r - from.r, p, sh) else { return nil }
         return (Cell(shut && isRight(her.c) ? mirror(x.c) : x.c, x.r), x.why)
     }
 
@@ -330,7 +372,7 @@ public struct Rules: Sendable {
     // MARK: pressing the pages together
 
     public struct Stamp: Sendable, Equatable {
-        public enum Kind: String, Sendable { case door, ink, glue, bleed, crane, crack, freeze }
+        public enum Kind: String, Sendable { case door, ink, glue, bleed, crane, crack, freeze, seal }
         public var kind: Kind
         /// door / ink: [source, target]. glue: [the stone's old cell, the glue cell it lands on]. bleed: every square the
         /// wet ink spread onto in this press (one ring).
@@ -341,6 +383,8 @@ public struct Rules: Sendable {
         public var was: [Tile] = []
         /// crack (vol. 4 ch. 13): every ice / water square a stone came down on (a gap now, for good). freeze: every water
         /// square that froze back at the end of the press.
+        /// seal (vol. 5 ch. 19): [the wax, the square it is stuck to], one event per drop, last of the press. The second square may be a
+        /// stone or a gap (`Rules.bridge` says whether you can step across).
         /// crane (vol. 3 ch. 10): `cells` = [the crane, its landing] — or [the crane] alone when it was soaked (`inked`).
         /// `glued`: it landed on glue — it carried over one last time and both squares are plain paper.
         public var inked: Bool = false
@@ -364,7 +408,7 @@ public struct Rules: Sendable {
         for w in wet {
             for (dc, dr) in Rules.dirs {
                 let nc = w.c + dc, nr = w.r + dr, k = Cell(nc, nr)
-                if nc < 0 || nc >= 2 * n || nr < 0 || nr >= b.h || isRight(nc) != isRight(w.c) || seen.contains(k) { continue }
+                if nc < 0 || nc >= 2 * n || nr < 0 || nr >= b.h || isRight(nc) != isRight(w.c) || seen.contains(k) || sealedAt(b, k) { continue }   // ch. 19: none bleeds into a sealed pair
                 let t = b[nc, nr]
                 if t == .empty || t == .glue { seen.insert(k); b[nc, nr] = .wetInk; cells.append(k); was.append(t) }
             }
@@ -403,6 +447,17 @@ public struct Rules: Sendable {
         events += fly(&b)   // vol. 3 ch. 10: last of all, the cranes fly (after the roll of the sweep, the bleed, the keys, the ink, the glue)
         let froze = freeze(&b)   // vol. 4 ch. 13: closed, the river is frozen (the lamp is shut out) — unless it is spring (thaw)
         if !froze.isEmpty { events.append(Stamp(kind: .freeze, cells: froze)) }
+        return events + seal(&b)   // vol. 5 ch. 19: the first press does all it would have done, then the wax seals
+    }
+
+    /// Vol. 5 ch. 19 (logic.js `seal`): every drop of wax on the two pressed pages sticks to the square facing it. Once: later presses find no
+    /// wax to seal. Mutates the board.
+    public func seal(_ b: inout Board) -> [Stamp] {
+        var events: [Stamp] = []
+        for r in 0..<b.h { for c in 0..<(2 * n) where b[c, r] == .wax {
+            b[c, r] = .sealed
+            events.append(Stamp(kind: .seal, cells: [Cell(c, r), Cell(mirror(c), r)]))
+        } }
         return events
     }
 
@@ -467,7 +522,7 @@ public struct Rules: Sendable {
     /// listed on the board as it is after the glue and judged one by one in reading order. Paper or a gap: it lands there
     /// (its old square is paper). Wet ink: it is soaked — it stays, as wet ink, and never flies again. Glue: it is stuck —
     /// it carries over one last time and both squares are plain paper. Anything else (a stone, a loose stone, a door, a
-    /// key, dry ink, her square, the start, another crane): it cannot fly. Mutates the board.
+    /// key, dry ink, her square, the start, another crane, sealed wax): it cannot fly. Mutates the board.
     public func fly(_ b: inout Board) -> [Stamp] {
         var cranes: [Cell] = [], events: [Stamp] = []
         for r in 0..<b.h { for c in 0..<(2 * n) where b[c, r] == .crane { cranes.append(Cell(c, r)) } }   // only the two pressed pages (trifold)
@@ -517,7 +572,7 @@ public struct Rules: Sendable {
 
     /// The lifted page passed upright: every loose stone on the facing page (read through columns N..<2N, so after a turn
     /// the third page's) rolls one cell towards the crease — onto paper it rolls, into a gap it drops and fills it; against
-    /// anything else, or a figure standing crease-side of it (`fig`; vol. 5: or her), it stays. The stone nearest the crease rolls
+    /// anything else, or a figure standing crease-side of it (`fig`; vol. 5: or her) or a sealed pair, it stays. The stone nearest the crease rolls
     /// first, so a line of them rolls together. Left-page stones never roll. Returns the rolls, nearest the crease first.
     /// Mutates the board.
     ///
@@ -530,7 +585,7 @@ public struct Rules: Sendable {
     @discardableResult
     public func roll(_ b: inout Board, fig: Cell?, noSlide: Bool = false) -> [Roll] {
         var out: [Roll] = []
-        func held(_ c: Int, _ r: Int) -> Bool { let at = Cell(c, r); return fig == at || b.her == at }   // vol. 5 ch. 18: she is a brake too
+        func held(_ c: Int, _ r: Int) -> Bool { let at = Cell(c, r); return fig == at || b.her == at || sealedAt(b, at) }   // vol. 5: she is a brake too (ch. 18), and a sealed pair a wall (ch. 19)
         func moves(_ t: Tile) -> Bool { t == .paper || t == .empty || t == .ice || t == .water }
         for r in 0..<b.h {
             for c in (n + 1)..<b.w where b[c, r] == .loose {   // trifold face 0: the third page rolls with the right page
@@ -619,7 +674,10 @@ public struct Rules: Sendable {
         guard !gaps.isEmpty else { return nil }
         let sh = shadows(b, a)
         var r = reachable(b, from: from, posture(a), sh)
-        if let her = b.her { r.formUnion(reachable(b, from: her, posture(a), sh)) }
+        if let her = b.her {
+            var alone = b; alone.her = nil   // the wax refuses your steps, not hers
+            r.formUnion(reachable(alone, from: her, posture(a), sh))
+        }
         return gaps.allSatisfy(r.contains) ? gaps : nil
     }
 
@@ -647,12 +705,20 @@ public struct Rules: Sendable {
 
     /// On the letter, or the shut book has the two of you in one stack. The third page's own crease (face 2) shuts no book: folded over
     /// the letter with you on top, it has not brought you to her (ch. 12, 12-2 hole; issue #7) — that stack is right | third.
-    /// Where she answers (vol. 5) it is meeting her: shut, the same stack; else the same square.
+    /// Where she answers (vol. 5) it is meeting her (`meeting`).
     public func isWin(_ b: Board, _ ch: Cell, _ p: Posture) -> Bool {
-        if let her = b.her {
-            return her.r == ch.r && (p == .closed && !(b.trifold && b.face == 2) ? proj(her.c) == proj(ch.c) : her.c == ch.c)
-        }
+        if b.her != nil { return meeting(b, ch, p) != nil }
         if b[ch] == .goal { return true }
         return p == .closed && !(b.trifold && b.face == 2) && b[mirror(ch.c), ch.r] == .goal
+    }
+
+    /// How the two of you met (vol. 5): in one stack of the shut book, on one square, or (ch. 19) in a sealed pair with the book open, you on
+    /// the wax and she on the square it is stuck to (`hers`). The other way round, she on the wax, is a pass and no meeting.
+    public enum Meeting: Sendable, Equatable { case stack, square, wax(hers: Cell) }
+    public func meeting(_ b: Board, _ ch: Cell, _ p: Posture) -> Meeting? {
+        guard let her = b.her, her.r == ch.r else { return nil }
+        if p == .closed && !(b.trifold && b.face == 2) { return proj(her.c) == proj(ch.c) ? .stack : nil }
+        if her == ch { return .square }
+        return b[ch] == .sealed && her.c == mirror(ch.c) ? .wax(hers: her) : nil
     }
 }
