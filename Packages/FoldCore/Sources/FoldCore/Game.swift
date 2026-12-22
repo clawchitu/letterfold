@@ -114,16 +114,13 @@ public final class FoldGame {
         /// Whose shadow she rode: undo is not a step, and must not pick the stone again (N1).
         var rideSrc: Int? = nil
         var herRideSrc: Int? = nil
-        /// Only on a restart's snapshot: the 折数 and resting angle before it, which undoing the restart brings back
-        /// (Codex review 18 #2).
+        /// Only on the snapshot of a restart, or of a move that ended in one (a death where she answers): the 折数 and resting angle before
+        /// it, which undoing it brings back (Codex review 18 #2).
         var tally: FoldTally? = nil
-        /// Only where the move ended in a death that laid the book flat (vol. 5): the angle it rested at before. The death made the flat book
-        /// the resting one; taken back, laying it flat costs its fold again. The count stays: an undo gives no fold back.
-        var restAngle: Double? = nil
     }
     private var undoStack: [Snapshot] = []
     public var canUndo: Bool { !undoStack.isEmpty }
-    /// 折数 so far (the app notes rests and turns). A restart zeroes it and undoing the restart restores it (count and
+    /// 折数 so far (the app notes rests and turns). A restart, and a death where she answers, zeroes it and undoing that restores it (count and
     /// resting angle); other undos leave it (a fold that was made and taken back was still made).
     public var tally = FoldTally()
     /// The page has rested at the angle it is at, and what that melts or freezes is done (`restDue`).
@@ -284,8 +281,11 @@ public final class FoldGame {
         board = try! Board(level: level, columnsPerPage: config.columnsPerPage)
         char = board.start; trail = [board.start]; lastCloseStep = 0; rideSrc = nil; herRideSrc = nil
         angle = 0; posture = rules.posture(0); shade = rules.shadows(board, 0)
-        if level.isReply, let last = undoStack.indices.last, undoStack[last].restAngle == nil { undoStack[last].restAngle = tally.restAngle }
-        closedOnce = false; stuck = false; laidFlatNow = true; tally.rebase(0)
+        closedOnce = false; stuck = false; laidFlatNow = true
+        if level.isReply {   // the same as `restart`, the count too; one save may hold several deaths, and is from before the first
+            if let last = undoStack.indices.last, undoStack[last].tally == nil { undoStack[last].tally = tally }
+            tally = FoldTally(restAngle: 0)
+        } else { tally.rebase(0) }
         events.append(.laidFlat)
     }
 
@@ -568,7 +568,7 @@ public final class FoldGame {
     /// hinge came back to where it was: the snapshot must stay (Codex review 11).
     public var changedSinceUndo: Bool {
         guard let s = undoStack.last else { return false }
-        return s.board != board || s.char != char || s.trail != trail || s.closedOnce != closedOnce || s.stuck != stuck
+        return s.board != board || s.char != char || s.trail != trail || s.closedOnce != closedOnce || s.stuck != stuck || s.tally != nil   // a death from the start: only the count began again
     }
 
     /// Forget the last pushUndo (a drag that ended where it started).
@@ -594,7 +594,6 @@ public final class FoldGame {
         board = s.board; char = s.char; angle = s.angle; trail = s.trail; closedOnce = s.closedOnce; stuck = s.stuck
         lastCloseStep = s.lastCloseStep; pressed = s.pressed; rested = s.rested
         if let t = s.tally { tally = t }
-        else if let a = s.restAngle { tally.rebase(a) }
         // ch. 12: a crease switch rebased the rest angle into the other hinge's degrees — undoing it must rest at the
         // restored hinge's angle again, or the next move of that hinge is not counted (Codex review 26)
         else if board.trifold { tally.rebase(angle) }

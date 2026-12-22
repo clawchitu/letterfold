@@ -1,8 +1,8 @@
 import XCTest
 @testable import FoldCore
 
-/// A death lays the book flat for nothing (vol. 5, trifolds); taken back, the book leans again, and laying it flat costs its fold as ever (Opus's
-/// review of #26). Folds are noted as the app notes them: `tally.rest(at:)` once the page has come to rest.
+/// Where she answers, a death is a restart: the folds start again from none, and taken back it brings back the folds and the resting angle of the
+/// position before it, so laying that page flat costs its fold as ever (the reviews of #26). Ch. 12 keeps counting through a death. Folds are noted as the app notes them: `tally.rest(at:)` once the page has come to rest.
 final class DeathUndoTests: XCTestCase {
     private func turn(_ g: FoldGame, to a: Double) -> [GameEvent] {
         g.pushUndo()
@@ -26,23 +26,34 @@ final class DeathUndoTests: XCTestCase {
     func testTheFoldAfterAnUndoneDeathCounts() throws {
         for (map, trifold, reply) in [(two, false, true), ([".S.....x....", "......G....."], true, true), ([".S.....x....", "......G....."], true, false)] {
             let g = try leaning(map, trifold: trifold, reply: reply)
-            XCTAssertTrue(died(turn(g, to: 180))); XCTAssertEqual(g.tally, tally(1, 0), "the fall itself costs nothing")
+            XCTAssertTrue(died(turn(g, to: 180))); XCTAssertEqual(g.tally, tally(reply ? 0 : 1, 0))
             g.undo(); XCTAssertEqual(g.angle, 120); XCTAssertEqual(g.tally, tally(1, 120))
             _ = turn(g, to: 0); XCTAssertEqual(g.tally.count, 2)
         }
     }
 
-    /// Two deaths, a fold between them, all taken back: no fold is given back, and none is free afterwards.
+    /// Won in the life after a death, nothing taken back: it says what that life took.
+    func testWonAfterADeath() throws {
+        let g = try leaning(two)
+        _ = turn(g, to: 60); XCTAssertEqual(g.tally.count, 2)
+        XCTAssertTrue(died(turn(g, to: 180))); XCTAssertEqual(g.tally, tally(0, 0))
+        g.pushUndo(); g.step(to: Cell(1, 1)); XCTAssertEqual(g.her, Cell(6, 1), "she waits at the edge")
+        _ = turn(g, to: 180)
+        XCTAssertTrue(g.won); XCTAssertEqual(g.tally.count, 1)
+    }
+
+    /// Two deaths, folds between them, all taken back.
     func testTwoDeathsUndone() throws {
         let g = try leaning(two)
         XCTAssertTrue(died(turn(g, to: 180)))
         g.pushUndo(); g.step(to: Cell(0, 0))
-        _ = turn(g, to: 130); XCTAssertEqual(g.tally, tally(2, 130))
-        XCTAssertTrue(died(turn(g, to: 180))); XCTAssertEqual(g.tally, tally(2, 0))
-        g.undo(); XCTAssertEqual(g.angle, 130); XCTAssertEqual(g.tally, tally(2, 130))
-        g.undo(); g.undo(); XCTAssertEqual(g.char, Cell(1, 0)); XCTAssertEqual(g.tally.count, 2)
-        g.undo(); XCTAssertEqual(g.angle, 120); XCTAssertEqual(g.tally, tally(2, 120))
-        _ = turn(g, to: 0); XCTAssertEqual(g.tally.count, 3)
+        _ = turn(g, to: 130); XCTAssertEqual(g.tally, tally(1, 130))
+        _ = turn(g, to: 100); XCTAssertEqual(g.tally, tally(2, 100))
+        XCTAssertTrue(died(turn(g, to: 180))); XCTAssertEqual(g.tally, tally(0, 0))
+        g.undo(); XCTAssertEqual(g.angle, 100); XCTAssertEqual(g.tally, tally(2, 100))
+        g.undo(); g.undo(); g.undo(); XCTAssertEqual(g.char, Cell(1, 0)); XCTAssertEqual(g.tally.count, 2, "an undone fold is not given back within a life")
+        g.undo(); XCTAssertEqual(g.angle, 120); XCTAssertEqual(g.tally, tally(1, 120))
+        _ = turn(g, to: 0); XCTAssertEqual(g.tally.count, 2)
     }
 
     /// Two deaths in a move that was saved once: the save is from before the first.
@@ -56,10 +67,20 @@ final class DeathUndoTests: XCTestCase {
     func testARestartAfterADeathUndone() throws {
         let g = try leaning(two)
         XCTAssertTrue(died(turn(g, to: 180)))
-        _ = turn(g, to: 60); XCTAssertEqual(g.tally.count, 2)
+        _ = turn(g, to: 60); XCTAssertEqual(g.tally, tally(1, 60))
         g.restart(); XCTAssertEqual(g.tally, tally(0, 0))
-        g.undo(); XCTAssertEqual(g.tally, tally(2, 60), "the restart undone")
-        g.undo(); g.undo(); XCTAssertEqual(g.angle, 120); XCTAssertEqual(g.tally, tally(2, 120), "and the death")
+        g.undo(); XCTAssertEqual(g.tally, tally(1, 60), "the restart undone")
+        g.undo(); g.undo(); XCTAssertEqual(g.angle, 120); XCTAssertEqual(g.tally, tally(1, 120), "and the death")
+    }
+
+    /// From the start itself a death changes nothing but the count: its save still must not be dropped as a drag that did nothing, or the
+    /// lean before it would come back with no fold counted.
+    func testTheSaveOfADeathIsKept() throws {
+        let g = try FoldGame(level: Level(id: "t", map: ["S......x", ".....G.."], reply: true))
+        _ = turn(g, to: 60); _ = turn(g, to: 0); XCTAssertEqual(g.tally, tally(2, 0))
+        g.pushUndo(); XCTAssertTrue(died(g.setAngle(180)))
+        XCTAssertTrue(g.changedSinceUndo)
+        g.undo(); XCTAssertEqual(g.tally, tally(2, 0))
     }
 
     /// Ice on a trifold (no level has both): drowned at a rest, she starts again laid out flat, as after any death there (engine.js `die`). Without
@@ -75,6 +96,41 @@ final class DeathUndoTests: XCTestCase {
     }
 
     // MARK: every level with her
+
+    /// Random play as the app plays, drags called off included: the count is never below the folds of the moves that still stand (an undo within a life
+    /// gives none back), and exactly those while nothing has been undone.
+    func testTheCountIsNeverBelowTheFoldsMade() throws {
+        let pack = try LevelPack.bundled()
+        var dice = Dice(s: 7), deaths = 0, undone = 0
+        for lv in pack.levels where lv.isReply { for _ in 0..<40 {
+            let g = try FoldGame(level: lv, config: pack.config)
+            var made = 0, saved: [Int] = [], exact = true
+            for _ in 0..<60 where !g.won {
+                let roll = Int.random(in: 0..<10, using: &dice), from = g.angle
+                if roll < 2, !saved.isEmpty {
+                    g.takeBack(); made = saved.removeLast(); exact = false; undone += 1
+                } else if roll < 5, let n = g.neighbours.randomElement(using: &dice) {
+                    saved.append(made); g.pushUndo(); g.step(to: n)
+                } else if roll == 5, g.creaseBlock == nil {
+                    saved.append(made); g.pushUndo(); g.switchCrease()
+                } else if roll == 6 {   // a drag that comes back to where it began
+                    saved.append(made); g.pushUndo()
+                    let ev = g.setAngle(Double(Int.random(in: 0...36, using: &dice) * 5)) + (g.won ? [] : g.setAngle(from))
+                    g.tally.rest(at: g.angle)
+                    if died(ev) { made = FoldTally.cost(from: 0, to: g.angle); deaths += 1 } else if g.angle != from { made += 1 }
+                    if g.angle == from, !g.changedSinceUndo { g.dropUndo(); saved.removeLast() }
+                } else {
+                    saved.append(made)
+                    let ev = turn(g, to: Double(Int.random(in: 0...36, using: &dice) * 5))
+                    if died(ev) { made = 0; deaths += 1 } else { made += FoldTally.cost(from: from, to: g.angle) }
+                }
+                XCTAssertGreaterThanOrEqual(g.tally.count, made, lv.id)
+                if exact { XCTAssertEqual(g.tally.count, made, lv.id) }
+            }
+        } }
+        print("random play: \(deaths) deaths, \(undone) undos")
+        XCTAssertGreaterThan(deaths, 0)
+    }
 
     private struct Dice: RandomNumberGenerator {
         var s: UInt64
