@@ -371,6 +371,9 @@ final class GameModel {
     var slides: [Cell: SlideFX] = [:]
     var sinks: [Cell: SinkFX] = [:]
     @ObservationIgnored var iceRestTask: Task<Void, Never>?
+    /// While a step makes the page rest first (`restBeforeStep`), what the rest says goes to `heldWords`, and then leads the step's own words.
+    @ObservationIgnored var heldWords: String?
+    @ObservationIgnored var leadWords: String?
     /// The fall being handled is the ice melting under her (`.drowned` comes just before its `.fell`).
     @ObservationIgnored var drownedNow = false
     /// glue.pull (design-review-v2c1 §3): stones flying across the crease to the glue that took them, the faint mark
@@ -1821,7 +1824,7 @@ final class GameModel {
         cancelFlip()   // undo / restart / a new level: the turn being undone is not landed or announced
         stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel(); cardHintTask?.cancel()
         clearCrush(); stopRideFeel()
-        cancelIceRest()
+        cancelIceRest(); leadWords = nil
         reopening = false
     }
 
@@ -2767,7 +2770,9 @@ final class GameModel {
 
     func announce(_ text: String, delay: Double = 0.05) {
         guard !text.isEmpty else { return }
-        let s = L10n.cap(text)
+        if heldWords != nil { heldWords = text; return }
+        let s = L10n.cap(leadWords.map { $0 + L10n.t("semi") + text } ?? text)
+        leadWords = nil
         lastAnnouncement = s
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             if UIAccessibility.isVoiceOverRunning || AppSettings.shared.speak {

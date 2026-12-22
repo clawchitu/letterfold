@@ -59,6 +59,9 @@ final class Chapter13UITests: PlaythroughUITests {
         shot("13-2-pause")
         tile(0, 2).tapVisible(0); Thread.sleep(forTimeInterval: 1)
         XCTAssertEqual(ice, ["3,2"], "the rest first"); XCTAssertEqual(f.probe("me"), "0,2", "then the step")
+        let said = f.probe("said")
+        if let melt = said.range(of: "化成了水"), let there = said.range(of: "到了") { XCTAssertLessThan(melt.lowerBound, there.lowerBound, said) }
+        else { XCTFail("the melt and the step in one: \(said)") }
         shot("13-2-melted-then-walked")
         app.buttons["undo"].tap(); Thread.sleep(forTimeInterval: 1)
         XCTAssertEqual(ice, ["3,2"], "the step is taken back, not the rest"); XCTAssertEqual(f.probe("me"), "0,1")

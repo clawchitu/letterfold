@@ -114,7 +114,12 @@ extension GameModel {
     func restBeforeStep() -> Bool {
         guard iceRestTask != nil, !dragging, !won else { return true }
         cancelIceRest()
-        return !restIce()
+        // said together with where the step gets to: on its own, the step's words would cut it off
+        heldWords = ""
+        let died = restIce(), words = heldWords ?? ""
+        heldWords = nil
+        if died { announce(words) } else if !words.isEmpty { leadWords = words }
+        return !died
     }
 
     /// The rest lands: FoldGame melts (or freezes), and the model says and shows what happened. Returns true if it was someone's death.
