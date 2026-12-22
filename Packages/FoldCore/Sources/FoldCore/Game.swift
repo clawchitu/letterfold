@@ -327,15 +327,29 @@ public final class FoldGame {
     /// Vol. 2 dead ends: glue (a stone glued away), a third page (a turn that blocks a stack) or wet ink (a blot that
     /// grew over the road or spoiled the glue) can end the level. Wet ink and turns change the board press by press, so
     /// those levels are checked against the live board, not "the start board stamped once" (Codex review 19 #1).
-    /// Not where she answers your steps (vol. 5), until step C1 of docs/plan-1.2.md turns it on for those levels.
+    /// Where she answers your steps (vol. 5) `checkReplyDeadEnd` decides.
     private func checkDeadEnd(_ events: inout [GameEvent]) {
         let all = level.map.joined(), wet = all.contains("I") || all.contains("r") || all.contains("h") || all.contains("~")   // wet ink, loose stones, cranes, ice (ch. 13): the live board
-        guard !stuck, !won, !level.isReply, all.contains("g") || board.pages > 2 || wet else { return }
+        if level.isReply { checkReplyDeadEnd(&events); return }
+        guard !stuck, !won, all.contains("g") || board.pages > 2 || wet else { return }
         let solver = Solver(config)
         let ok = board.pages > 2 || wet
             ? solver.canStillWin(level, board: board, from: char, angle: posture == .closed ? 180 : angle, riding: rideSrc, herRiding: herRideSrc)
             : solver.canStillWin(level, from: char, angle: posture == .closed ? 180 : angle, closedOnce: closedOnce, riding: rideSrc, her: board.her, herRiding: herRideSrc)
         if !ok { stuck = true; events.append(.deadEnd) }
+    }
+
+    /// Where she answers, a level is most often lost by where the two of you stand, and that is not news to break to anyone: only a board
+    /// changed for good (wax, glue) is, and only once the book opens on it, not on the press, which has its own moment. For good: with
+    /// both of you back at the beginning it could not be won either.
+    private func checkReplyDeadEnd(_ events: inout [GameEvent]) {
+        guard !stuck, !won, posture != .closed else { return }
+        let fresh = beginning
+        var here = fresh; here.her = board.her
+        guard board != here, live.route() == nil else { return }
+        var again = board; again.her = fresh.her
+        let both = LivePosition(config: config, board: again, cell: board.start, angle: 0, riding: nil, herRiding: nil, owesRest: hasIce, beginning: fresh)
+        if both.route() == nil { stuck = true; events.append(.deadEnd) }
     }
 
     // MARK: ice (vol. 4 ch. 13 「冰」, main.js rest)
@@ -362,6 +376,12 @@ public final class FoldGame {
         if rules.lit(angle) && (!meltWouldTake.isEmpty || onWater(char) || onWater(board.her)) { return .afterPause }
         rested = true
         return .none
+    }
+
+    private var beginning: Board { try! Board(level: level, columnsPerPage: config.columnsPerPage) }
+    /// Everything that decides whether, and how, the level can still be won from here.
+    public var live: LivePosition {
+        LivePosition(config: config, board: board, cell: char, angle: angle, riding: rideSrc, herRiding: herRideSrc, owesRest: hasIce && !rested && !won && !onFlap, beginning: beginning)
     }
 
     private func onWater(_ fig: Cell?) -> Bool { fig.map { rules.meltedUnder(board, $0) } ?? false }
@@ -612,6 +632,22 @@ public final class FoldGame {
         // restored hinge's angle again, or the next move of that hinge is not counted (Codex review 26)
         else if board.trifold { tally.rebase(angle) }
         posture = rules.posture(angle); shade = rules.shadows(board, angle); rideSrc = s.rideSrc; herRideSrc = s.herRideSrc; won = false
+        return true
+    }
+
+    /// The positions behind this one, for finding the last that can still be won (docs/plan-1.2.md C1).
+    public var wayBack: WayBack {
+        let first = beginning
+        return WayBack(level: level, config: config, positions: undoStack.map { s in
+            .init(live: LivePosition(config: config, board: s.board, cell: s.char, angle: s.angle, riding: s.rideSrc, herRiding: s.herRideSrc,
+                                     owesRest: hasIce && !s.rested, beginning: first), goingTo: s.goingTo)
+        })
+    }
+    /// As many undos in one, exactly (`WayBack.moves` never points at a position an undo would not stop at).
+    @discardableResult
+    public func undo(_ moves: Int) -> Bool {
+        guard moves > 0, moves <= undoStack.count else { return false }
+        for _ in 0..<moves { takeBack() }
         return true
     }
 
