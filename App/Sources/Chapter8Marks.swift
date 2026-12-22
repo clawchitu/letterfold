@@ -201,12 +201,14 @@ struct LiftedPageThrough: View {
                 let shaded = src != nil && !t.isFloor && t != .gate
                 ZStack {
                     TileFace(tile: t, size: geo.tile, paper: model.paper, mirrorAxisVertical: geo.horizontal,
-                             inkVariant: model.inkVariant(c), gateStanding: Rules.gateStands(model.shade, c), gateCreaseAtTop: geo.horizontal)
+                             inkVariant: model.inkVariant(c), gateStanding: Rules.gateStands(model.shade, c), gateCreaseAtTop: geo.horizontal,
+                             iceSeed: model.iceSeed(c))
                     if shaded { ShadeMark(size: geo.tile) }
+                    if model.game.hasIce { IceOverlay(model: model, cell: c, size: geo.tile) }   // ch. 18: under the left lamp the river melts up here
                     if model.lockFlash.contains(c) {
                         RoundedRectangle(cornerRadius: 3, style: .continuous).strokeBorder(Tok.lockEdge, lineWidth: 2).frame(width: geo.tile, height: geo.tile)
                     }
-                    if c == me { Puppet(frame: 0, facingLeft: false, rim: shaded).frame(width: geo.tile * 0.62, height: geo.tile * 0.84) }
+                    if c == me && !model.level.isReply { Puppet(frame: 0, facingLeft: false, rim: shaded).frame(width: geo.tile * 0.62, height: geo.tile * 0.84) }
                 }
                 .frame(width: geo.tile, height: geo.tile)
                 .position(geo.center(Cell(rules.mirror(c.c), c.r)))

@@ -582,6 +582,7 @@ final class GameModel {
         if start > 0, start <= pack.levels.count, let rows = d.string(forKey: "levelMap")?.split(separator: "|").map({ $0.replacingOccurrences(of: "_", with: "-") }), !rows.isEmpty {
             pack.levels[start - 1].map = rows; pack.levels[start - 1].solution = nil
             if d.bool(forKey: "levelReply") { pack.levels[start - 1].reply = true }   // -levelReply YES: she answers on it (vol. 5)
+            if let lamp = d.string(forKey: "levelLamp") { pack.levels[start - 1].lamp = lamp }   // -levelLamp L
         }
         let m = GameModel(pack: pack)
         if start > 0 { m.go(start - 1) }
@@ -617,7 +618,7 @@ final class GameModel {
         }
         if d.object(forKey: "startAngle") != nil {
             m.setAngle(d.double(forKey: "startAngle")); m.pending = Pending(); m.saidAngle = Int(m.angle)
-            m.cameraPitch = m.looksAtWall(m.angle) ? wallPitch : handPitch
+            m.cameraPitch = m.restPitch(m.angle)
         }
         if d.object(forKey: "cameraPitch") != nil { m.cameraPitch = d.double(forKey: "cameraPitch") }   // screenshots: a mid-drag frame
         if d.bool(forKey: "autoplay") { m.autoplay() }
@@ -1285,6 +1286,7 @@ final class GameModel {
         // a hold is noted before this update's roll is handled; the flight is settled after handle() installs any new flight, so an
         // update that skips the whole window never leaves a stale flight to come back on re-entry (Codex review 21 #2)
         if paper.ballsUpright && rules.passes(before, angle) && rollFlight == nil { noteHeldIfAny() }
+        if !quiet && !lost { noteHerBrake(before: before) }   // ch. 18 (Chapter18Marks.swift): on the board as it was before the roll
         if lost { posture = rules.posture(a); shade = rules.shadows(board, a); canUndo = game.canUndo } else { sync() }
         if posture == .closed { tuckSlip() }   // the book shut (a hand on the hinge): the slip goes back (§2.2 ④)
         if paper.backlit { setLamp(posture == .closed ? 0 : 1, now: false) }   // reduce motion keeps the timed fade too
@@ -1386,13 +1388,12 @@ final class GameModel {
 
     /// Called on every angle change: on a shadow, and the shadow moving → hum; 90 ms without motion → silence.
     private func rideFeel() {
-        let n = config.columnsPerPage
-        guard paper.backlit, crushAt == nil, !rules.isRight(char.c), !board[char].isFloor, let src = shade[char], src >= 0 else { stopRideFeel(); return }   // a bent / gate source never slides (Codex P3)
+        guard paper.backlit, crushAt == nil, let d = level.isReply ? replyRide() : rideDistance(rules.isRight(char.c) ? nil : char) else { stopRideFeel(); return }
         let now = CACurrentMediaTime()
         let recent = angleSamples.filter { now - $0.t < 0.06 }
         guard let first = recent.first, let last = recent.last, last.t - first.t > 0.004 else { return }
         // the shadow sits d·(−cos fold) squares from the crease: it moves d·sin(fold)·dθ/dt squares a second
-        let d = Double(src - n + 1), w = (last.a - first.a) / (last.t - first.t) * .pi / 180
+        let w = (last.a - first.a) / (last.t - first.t) * .pi / 180
         let speed = abs(d * sin(angle * .pi / 180) * w)
         guard speed > 0.05 else { return }
         haptics.ride(0.2 + 0.8 * min(1, speed / 4))
@@ -1618,7 +1619,7 @@ final class GameModel {
     /// (320 ms ease-in-out from the release; reduce motion 200 ms linear); anywhere else → back to 12°.
     /// Never while a finger or the hinge drives the page: those freeze the camera where it is.
     func aimCamera(at target: Double) {
-        let goal = looksAtWall(target) ? Self.wallPitch : Self.handPitch
+        let goal = restPitch(target)
         cameraTask?.cancel(); cameraTask = nil
         guard goal != cameraPitch else { return }
         let from = cameraPitch, t0 = CACurrentMediaTime(), rm = settings.motionReduced
@@ -2267,7 +2268,9 @@ final class GameModel {
 
     // MARK: events -> haptics, sound, VoiceOver
 
-    private func sync() {
+    /// Not private: from another file `sync()` would then be the C library's, and the model would keep the old board (the ice that a rest had
+    /// melted stayed ice, and she stood on it, until the next move).
+    func sync() {
         board = game.board; char = game.char; her = game.her; trail = game.trail; lastCloseStep = game.lastCloseStep; posture = game.posture; shade = game.shade; canUndo = game.canUndo
         // mid-turn the tiles stay on the face still showing; they swap at 90° (flipBook sets shownFace at the midpoint)
         if flipping { board.face = shownFace } else { shownFace = game.face }
@@ -2291,6 +2294,7 @@ final class GameModel {
             switch e {
             case .postureChanged(let was, let to):
                 pending.mode = true
+                noteSides(shut: to == .closed, opened: was == .closed, you: here, her: hers)   // ch. 18
                 if to == .closed { closedNow = true } else if was == .closed { noteCraneOpened() }
                 if to == .closed && !game.won {
                     // three-page books: how the layers work, once (playtest-ch6 §2 #1); else the gap rule
@@ -2321,7 +2325,7 @@ final class GameModel {
                 if s.kind == .crane {
                     if !cranePress { beginCranePress(); cranePress = true }
                     if let to = s.to { landed.insert(to) }
-                    noteCrane(s, inkFirst: inkFirst, carrying: s.cells[0] == here)
+                    noteCrane(s, inkFirst: inkFirst, carrying: s.cells[0] == here || s.cells[0] == hers)
                 } else { inkFirst = true }
             case .connected:
                 pending.connected = true; pending.lost = false
@@ -2389,6 +2393,7 @@ final class GameModel {
             case .offBook:
                 offBook = true
             case .melted(let cells):   // ch. 13 (Chapter13Marks.swift)
+                if level.isReply { for c in cells { board[c.c, c.r] = .water } }   // if someone stood on it, that is what the death is seen on
                 noteMelted(cells)
             case .drowned:
                 drownedNow = true

@@ -480,9 +480,10 @@ private struct BookBody: View {
             // squares and shadows, then the sheet's stones with their rim, then the thread and the figure
             if model.paper.backlit && showBack && va < 160 { SideTurnVeil(model: model, geo: geo, rotorSpace: rotorSpace, va: ra, pressed: pressed) }
             // vol. 5: the leaning page's squares and whoever stands on them, through the sheet and turned with it (Chapter17Marks.swift)
-            if showBack && va < 160 && model.level.isReply && !model.liftedPageLive {
+            // ch. 18, the left lamp: the sheet draws its squares itself (LiftedPageThrough), the two of you are still drawn here
+            if showBack && va < 160 && model.level.isReply {
                 ZStack(alignment: .topLeading) {
-                    LiftedSquares(model: model, geo: geo)
+                    if !model.liftedPageLive { LiftedSquares(model: model, geo: geo) }
                     LiftedFigures(model: model, geo: geo)
                 }
                 .scaleEffect(x: -1, y: 1)
@@ -1688,7 +1689,7 @@ private struct CameraBook: View {
                 LiftedSquares(model: model, geo: geo)
                     .projectionEffect(cam.transform(o: edge0, eu: ex, ev: fold)).offset(y: model.press * 2)
             }
-            if showBack && th < 160 && !model.liftedPageLive, let h = model.her, geo.spread.page(of: h.c) == .folding {
+            if showBack && th < 160, let h = model.her, geo.spread.page(of: h.c) == .folding {
                 let p = cam.project(center3D(h, fold: fold, W: W, H: H))
                 HerFigure(model: model, tile: geo.tile * cam.k, rim: true)
                     .position(x: p.x + model.meetShift(h, geo.tile) * cam.k, y: p.y - geo.tile * 0.40 * cam.k)
@@ -1696,7 +1697,7 @@ private struct CameraBook: View {
             }
             // past 90° the folding page shows its back: a figure standing on it (a third page, a lean) is drawn upright
             // where her square is, every chapter (ch. 8's LiftedPageThrough draws its own; b20: on 7-6 she vanished)
-            if showBack && th < 160 && !model.liftedPageLive && !model.puppetOnRamp && geo.spread.page(of: model.figureCell.c) == .folding {
+            if showBack && th < 160 && (!model.liftedPageLive || model.level.isReply) && !model.puppetOnRamp && geo.spread.page(of: model.figureCell.c) == .folding {
                 let p = cam.project(center3D(model.figureCell, fold: fold, W: W, H: H))
                 Puppet(frame: 0, facingLeft: false, rim: true)
                     .frame(width: geo.tile * 0.62 * cam.k, height: geo.tile * 0.84 * cam.k)

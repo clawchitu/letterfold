@@ -5731,6 +5731,36 @@
         }
       }
     },
+    "herFlewAway": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鹤把她带到了对面那页"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The crane carried her to the facing page"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鶴が彼女を向かいのページへ連れていった"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "학이 그녀를 맞은편 페이지로 데려갔어요"
+          }
+        }
+      }
+    },
     "herGlue": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",

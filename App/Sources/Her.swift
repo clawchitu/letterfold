@@ -18,6 +18,12 @@ struct HerNews {
     var rideFrom: Cell?
     /// A crane brought her to this square.
     var flewTo: Cell?
+    /// A loose stone would have rolled on if she had not stood in its way (ch. 18).
+    var braked = false
+    /// Which page each of you was on as the book shut, true for the folding one; and, once it is open again, what that came to.
+    var sidesAtShut: (you: Bool, her: Bool)?
+    var sides: Sides?
+    enum Sides { case swapped, together }
 }
 
 /// How she is drawn between events (§4.0): she sets out 80 ms after you, and a wait shows for `herWaitPose`.
@@ -29,6 +35,11 @@ struct HerPose: Equatable {
     /// Her walking frame, 0 when she stands.
     var frame = 0
     var waiting = false
+    /// When a loose stone stopped in front of her: her lamp swings from then on, for `joltFor`.
+    var joltAt: Date?
+    static let joltFor = 0.9
+    /// Degrees her lamp is off its rest, `t` seconds after the stone stopped.
+    static func swing(_ t: Double) -> Double { t < 0 || t >= joltFor ? 0 : 26 * exp(-3.6 * t) * sin(2 * .pi * 2.6 * t) }
 }
 
 extension GameModel {
@@ -92,8 +103,7 @@ extension GameModel {
 
     func herFlew(to: Cell) {
         herNews.flewTo = to
-        herOnRight = rules.isRight(to.c)
-        haptics.craneLift()
+        herOnRight = rules.isRight(to.c)   // felt with the crane's own take-off and landing (noteCrane)
     }
 
     /// 「她等着：石头挡住了」: with the reason your own refused step gives.
@@ -153,11 +163,18 @@ extension GameModel {
 
     /// What the hinge did to her, for the fold's announcement: a ridden shadow, a crane.
     func herFoldWords() -> [String] {
-        defer { herNews.rideFrom = nil; herNews.flewTo = nil }
+        defer { herNews.rideFrom = nil; herNews.flewTo = nil; herNews.braked = false; herNews.sides = nil }
         guard let her else { return [] }
         var out: [String] = []
         if let from = herNews.rideFrom, from.c != her.c { out.append(L10n.t("herRode", ["col": her.c + 1])) }
-        if herNews.flewTo != nil { out.append(L10n.t("herFlew")) }
+        // the crane crosses the crease: to your page, or away from it (18-3 begins with the two of you on one page)
+        if let to = herNews.flewTo { out.append(L10n.t(rules.isRight(to.c) == rules.isRight(char.c) ? "herFlew" : "herFlewAway")) }
+        if herNews.braked { out.append(L10n.t("herBrake")) }
+        switch herNews.sides {
+        case .swapped: out.append(L10n.t("herSwapped"))
+        case .together: out.append(L10n.t("herHere"))
+        case nil: break
+        }
         return out
     }
 

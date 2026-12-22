@@ -6,7 +6,7 @@ import FoldCore
 extension PaperState {
     /// 回信笺.
     static let reply = PaperState(color: Color(hex: 0xF4EFE4), translucency: 0.2, inkSaturation: 0.86, backlit: true, thread: Day.threadAged,
-                                  backlight: 0.5, skin: .letter)
+                                  backlight: 0.5, skin: .letter, balls: true)
 }
 
 // MARK: - her figure (docs/plan-1.2.md §4.0, step D2a)
@@ -20,9 +20,14 @@ struct HerFigure: View {
     private var pose: HerPose { model.herPose }
 
     var body: some View {
+        // a stone stopped at her feet (ch. 18): her lamp swings on its pole until it has died away
+        if let since = pose.joltAt { TimelineView(.animation) { ctx in figure(swing: HerPose.swing(ctx.date.timeIntervalSince(since))) } } else { figure(swing: 0) }
+    }
+
+    private func figure(swing: Double) -> some View {
         let still = AppSettings.shared.motionReduced
         // a wait: she checks herself, a little back on her heels, and the lamp swings and hangs low
-        Recipient(frame: pose.frame, droop: pose.waiting ? 18 : 0, lampLit: model.herLampLit, flare: model.herLampFlare, rim: rim, poleEdge: true)
+        return Recipient(frame: pose.frame, droop: (pose.waiting ? 18 : 0) + swing, lampLit: model.herLampLit, flare: model.herLampFlare, rim: rim, poleEdge: true)
             .rotationEffect(.degrees(pose.waiting ? 4 : 0), anchor: .bottom)
             .animation(still ? nil : .spring(response: 0.32, dampingFraction: 0.35), value: pose.waiting)
             .scaleEffect(x: pose.right ? -1 : 1)
