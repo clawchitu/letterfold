@@ -50,9 +50,11 @@ final class Chapter19Tests: XCTestCase {
         XCTAssertTrue(ev.contains(.herFell(.stone))); XCTAssertEqual(ev.filter { $0 == .laidFlat }.count, 1)
         XCTAssertFalse(ev.contains { if case .stamped = $0 { return true }; return false })
         XCTAssertEqual(g.board[1, 1], .wax); XCTAssertEqual(g.angle, 0)
-        for n in [Cell(6, 3), Cell(6, 2)] { g.step(to: n) }
+        // the rest of that way, each step taken, now with an open book and soft wax
+        func walk(_ way: [Cell]) { for n in way { XCTAssertEqual(g.step(to: n).first, .stepped(to: n)); XCTAssertEqual(g.char, n) } }
+        walk([Cell(6, 3), Cell(6, 2)])
         g.setAngle(0)
-        for n in [Cell(6, 3), Cell(5, 3), Cell(5, 2), Cell(5, 1), Cell(5, 2), Cell(4, 2), Cell(5, 2), Cell(5, 3)] { g.step(to: n) }
+        walk([Cell(6, 3), Cell(5, 3), Cell(5, 2), Cell(5, 1), Cell(5, 2), Cell(4, 2), Cell(5, 2), Cell(5, 3)])
         XCTAssertFalse(g.won)
     }
 
