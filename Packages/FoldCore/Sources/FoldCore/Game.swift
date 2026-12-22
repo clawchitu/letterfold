@@ -199,8 +199,8 @@ public final class FoldGame {
         if cardRules { applyCard(a, &events); return }
         // shadows move; a character standing on nothing but shadow goes with them
         var previous = shade
-        // vol. 3 ch. 9: the lifted page passed upright — the loose stones roll first (the figure holds the one she stands
-        // in front of), and the rest of this sub-step (shadows, a ride, the crush) is judged on the rolled board
+        // vol. 3 ch. 9: the lifted page passed upright — the loose stones roll first (a figure holds the one it stands
+        // in front of, she too), and the rest of this sub-step (shadows, a ride, the crush) is judged on the rolled board
         // (check.js move: roll, then ride / fall / crush, then the press)
         if rules.passes(before, a) {
             let rolls = rules.roll(&board, fig: char)
@@ -309,8 +309,8 @@ public final class FoldGame {
         guard !stuck, !won, !level.isReply, all.contains("g") || board.pages > 2 || wet else { return }
         let solver = Solver(config)
         let ok = board.pages > 2 || wet
-            ? solver.canStillWin(level, board: board, from: char, angle: posture == .closed ? 180 : angle, riding: rideSrc)
-            : solver.canStillWin(level, from: char, angle: posture == .closed ? 180 : angle, closedOnce: closedOnce, riding: rideSrc)
+            ? solver.canStillWin(level, board: board, from: char, angle: posture == .closed ? 180 : angle, riding: rideSrc, herRiding: herRideSrc)
+            : solver.canStillWin(level, from: char, angle: posture == .closed ? 180 : angle, closedOnce: closedOnce, riding: rideSrc, her: board.her, herRiding: herRideSrc)
         if !ok { stuck = true; events.append(.deadEnd) }
     }
 
@@ -438,17 +438,19 @@ public final class FoldGame {
 
     /// 「翻」: turn the closed book over (logic.js flip). Refused (returns [.blocked], nothing changes) unless closed, on
     /// the left page, in a three-page book — read `flipBlock` for the reason. The press stamps like a close; a stone on
-    /// the new facing page over the figure restarts the level: grids and face as they began, the figure on the start
+    /// the new facing page over the figure (or over her: `.herFell`) restarts the level: grids and face as they began, the figure on the start
     /// (else on 6-3, whose start lies under a third-page stone, the next opening crushes her again). The book stays
     /// shut and undo still steps back to before the turn. Call pushUndo first.
     @discardableResult
     public func flip() -> [GameEvent] {
         guard !won, flipBlock == nil else { return [.blocked] }
         let before = reachable, goalBefore = goalInReach
+        var turned = board; turned.face ^= 1
+        let hers = board.her.flatMap { rules.crushCause(turned, $0, config.foldMin) }   // judged with you, before the press
         let (stamps, crush) = rules.flip(&board, char)
         var events: [GameEvent] = [.flipped(face: board.face)]
-        if let crush {
-            events.append(.flipCrushed(crush))
+        if crush != nil || hers != nil {
+            events.append(crush.map { .flipCrushed($0) } ?? .herFell(hers == .glue ? .glue : .stone))
             board = try! Board(level: level, columnsPerPage: config.columnsPerPage)
             char = board.start; trail = [board.start]; lastCloseStep = 0; closedOnce = false; stuck = false
         } else {
