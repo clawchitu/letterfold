@@ -17,11 +17,23 @@ public enum SlipID: String, CaseIterable, Sendable, Codable {
     /// Ch. 12 「三折」 (fold-proto design-ch12 §5, tools/slips.js 'trifold'): the second crease, a posture slip (first in
     /// 12-1). Slip sixteen.
     case trifold
+    /// Ch. 13 「冰」 (fold-proto design-ch13 §2, i18n slip.ice): ice melts where the page comes to rest in the lamp window,
+    /// outside the shadows; flat it freezes back (first in 13-1). Slip seventeen.
+    case ice
+    /// Ch. 14 「滑」 (fold-proto design-ch14 §2, i18n slip.slide): a loose stone on ice slides to the first square that is not
+    /// ice — paper stops it, a gap it fills, water it sinks in (paper for good) (first in 14-1). Slip eighteen.
+    case slide
+    /// Ch. 15 「镜」 (fold-proto design-ch15 §2, tools/slips.js `mirror`, i18n slip.mirror): a mirror is a stone, but a shadow
+    /// that lands on it is bent down its column to the first block (first in 15-1). Slip nineteen.
+    case mirror
+    /// Ch. 16 「融」 (fold-proto design-ch16 §2, i18n slip.thaw): spring — what a rest melts stays water, flat or pressed; a
+    /// melted square is a gap, and a shut stack over water drops her to the facing page (first in 16-1). Slip twenty.
+    case thaw
 }
 
 /// The slips' triggers and the save logic around them (design-onboarding §7.2–7.3), pure so they are tested here.
 public enum Slips {
-    static let floorChars: Set<Character> = [".", "S", "G", "k", "i", "o", "p", "g", "I", "h"]
+    static let floorChars: Set<Character> = [".", "S", "G", "k", "i", "o", "p", "g", "I", "h", "~"]
 
     /// 压: a right-page stone whose mirror square is paper the figure can stand on (check.js `crushable`).
     public static func crushable(_ level: Level, columnsPerPage n: Int = 4) -> Bool {
@@ -55,6 +67,11 @@ public enum Slips {
             // fro / past / park — not expect.needsFro, which check.js also finds on ch. 9/10 jump / late / ground
             case .fro: return needs.contains("needsFro")
             case .trifold: return level.isTrifold && pages == 3
+            case .ice: return s.contains("~")
+            // the declared needs (levels.js): 13-4 crack has a loose stone and ice that never meet
+            case .slide: return needs.contains("needsSlide")
+            case .mirror: return s.contains("m")
+            case .thaw: return level.thaw == true
             }
         }
     }
@@ -178,6 +195,8 @@ public struct SlipDemo: Sendable {
         case walk(Cell), walkStack(Cell), flip, at(Cell), win, pause(Int), still
         /// Ch. 12: take hold of the other crease (FoldGame.switchCrease; tools/slips.js `flap` beats).
         case crease
+        /// Ch. 13: the page comes to rest here — these ice squares melt (and she must not be on one).
+        case rest(melts: [Cell])
     }
     public enum Failure: Error, CustomStringConvertible {
         case rule(SlipID, String)
@@ -192,9 +211,11 @@ public struct SlipDemo: Sendable {
     public let beats: [Beat]
     /// Ch. 12: the map is left | right | third on two creases (levels.js `trifold`).
     public var trifold = false
+    /// Ch. 16: spring (levels.js `thaw`) — nothing freezes back.
+    public var thaw = false
 
-    public init(id: SlipID, level: String, map: [String], lamp: String? = nil, beats: [Beat], trifold: Bool = false) {
-        self.id = id; self.level = level; self.map = map; self.lamp = lamp; self.beats = beats; self.trifold = trifold
+    public init(id: SlipID, level: String, map: [String], lamp: String? = nil, beats: [Beat], trifold: Bool = false, thaw: Bool = false) {
+        self.id = id; self.level = level; self.map = map; self.lamp = lamp; self.beats = beats; self.trifold = trifold; self.thaw = thaw
     }
 
     /// tools/slips.js, beat for beat (plus pauses, a still marker and the closing opens the storyboards ask for).
@@ -270,13 +291,38 @@ public struct SlipDemo: Sendable {
         SlipDemo(id: .trifold, level: "12-1", map: ["S---.--.-G--", "............"], beats: [
             .angle(180, ms: 420), .pause(250), .angle(0, ms: 300), .crease, .angle(180, ms: 420), .crease, .still, .pause(200),
             .angle(180, ms: 420), .walkStack(Cell(1, 0)), .win], trifold: true),
+        // 冰: walk out over the ice while the book lies flat (it is paper); lean to physical 70° and let it rest — the ice
+        // behind her has no shadow and melts; the stone's shadow bridges the gap; across, down to her. The still: at rest,
+        // the ice turned to water (i18n slip.ice.pic)
+        SlipDemo(id: .ice, level: "13-1", map: ["S~.--..x", "---Gx---"], beats: [
+            .walk(Cell(2, 0)), .pause(300), .angle(110, ms: 500, shadowAt: Cell(3, 0)), .rest(melts: [Cell(1, 0)]), .still, .pause(300),
+            .walk(Cell(3, 1)), .win]),
+        // 滑: lean past upright — the loose stone rolls onto the ice, slides the length of it and sinks in the water at the
+        // crease: that square is paper now; back flat, step up onto it and walk the frozen river round to her. The still:
+        // flat again, the water turned to paper (i18n slip.slide.pic)
+        SlipDemo(id: .slide, level: "14-1", map: ["----u~~r", "----S--G"], beats: [
+            .bump(0, -1, .gap), .pause(300), .angle(100, ms: 600, rolled: [Cell(7, 0), Cell(4, 0)]), .pause(300), .angle(0, ms: 400),
+            .still, .pause(200), .walk(Cell(7, 1)), .win]),
+        // 镜 (tools/slips.js `mirror`): lean to physical 70° — the stone's shadow lies on the paper (3,0), one square; on to
+        // physical 50° — it lands on the mirror (1,0) and runs down the column: the gap (1,1) is floor; across it to her.
+        // The still: the bent shadow over the gap (i18n slip.mirror.pic)
+        SlipDemo(id: .mirror, level: "15-1", map: [".m..---x", "S-G-----"], beats: [
+            .angle(110, ms: 500, shadowAt: Cell(3, 0)), .pause(300), .angle(130, ms: 400, shadowAt: Cell(1, 1)), .still, .pause(300),
+            .walk(Cell(2, 1)), .win]),
+        // 融 (16-1 spring's board; design-ch16 §2, i18n slip.thaw.pic): out to (3,0) under the stone's shadow; lean and
+        // rest — the two ice squares outside the shadow melt; lay the book flat and the water stays water (the still);
+        // close, step onto the stack over the water — she is on the facing page; open a little and walk down to her
+        SlipDemo(id: .thaw, level: "16-1", map: ["S~~...x.", "---xG---"], beats: [
+            .walk(Cell(3, 0)), .pause(300), .angle(100, ms: 500, shadowAt: Cell(3, 0)), .rest(melts: [Cell(1, 0), Cell(2, 0)]),
+            .angle(0, ms: 400), .still, .pause(500), .angle(180, ms: 450), .pause(150), .walkStack(Cell(5, 0)), .walkStack(Cell(4, 0)),
+            .angle(110, ms: 400), .walk(Cell(4, 1)), .win], thaw: true),
     ]
 
     public static func demo(_ id: SlipID) -> SlipDemo { all.first { $0.id == id }! }
 
     /// Plays the script on the real engine; throws on the first move the rules refuse.
     public func film(config: FoldConfig = .standard) throws -> SlipFilm {
-        let game = try FoldGame(level: Level(id: "slip.\(id.rawValue)", map: map, lamp: lamp, trifold: trifold ? true : nil), config: config)
+        let game = try FoldGame(level: Level(id: "slip.\(id.rawValue)", map: map, lamp: lamp, trifold: trifold ? true : nil, thaw: thaw ? true : nil), config: config)
         var frames: [SlipFrame] = []
         var still: Int?
         func fail(_ m: String) -> Failure { .rule(id, m) }
@@ -331,6 +377,12 @@ public struct SlipDemo: Sendable {
                 add(.hold, ms)
             case .still:
                 still = frames.count - 1
+            case let .rest(melts):
+                let events = game.rest()
+                let melted = events.compactMap { e -> [Cell]? in if case let .melted(c) = e { return c }; return nil }.first ?? []
+                if melted != melts { throw fail("at rest expected \(melts) to melt, got \(melted)") }
+                if events.contains(.drowned) { throw fail("she stood on the ice that melted") }
+                add(.hold, 450)
             case .crease:
                 if let why = game.creaseBlock { throw fail("cannot take the other crease: \(why)") }
                 game.switchCrease()

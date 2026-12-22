@@ -22,6 +22,11 @@ struct CoverView: View {
     @State private var tagPetalGone = false
     /// The pull completed: the page is shutting and the map is next.
     @State private var closing = false
+    /// 圣诞小篇 (CardEntry.swift): the blue card in the fold, in season; how far it is drawn out; tapped, on its way to open.
+    @State private var card = SeasonalCard.showsOnCover
+    @State private var cardOut = 0.0
+    @State private var cardOpening = false
+    @Environment(\.scenePhase) private var phase
 
     /// Reduce Motion — and Low Power / a hot device (§6) — draws the seven still petals.
     private var stillPetals: Bool {
@@ -46,7 +51,7 @@ struct CoverView: View {
                 // is lit, all there from the moment it goes out (350 ms)
                 innerPage
                 // the lower half stays on the table
-                CoverSheet(w: w, h: h, top: top, foldL: foldL, foldR: foldR, lampOn: lampOn, petals: petals, tagSlot: $tagSlot)
+                CoverSheet(w: w, h: h, top: top, foldL: foldL, foldR: foldR, lampOn: lampOn, petals: petals, tagSlot: $tagSlot, card: card ? cardOut : nil)
                     .clipShape(HalfPlane(y: hingeL, above: false))
                     .opacity(rmFade)
                 // the upper half is the page: it lifts toward you about the crease, turns its back, and comes down
@@ -59,7 +64,7 @@ struct CoverView: View {
                         LinearGradient(colors: [.black.opacity(0.10 * s), .black.opacity(0.02 * s)], startPoint: .top, endPoint: .bottom)
                             .frame(height: max(0, h - hingeL + 60)).offset(y: hingeL)
                             .allowsHitTesting(false)
-                        CoverSheet(w: w, h: h, top: top, foldL: foldL, foldR: foldR, lampOn: lampOn, petals: nil, tagSlot: nil)
+                        CoverSheet(w: w, h: h, top: top, foldL: foldL, foldR: foldR, lampOn: lampOn, petals: nil, tagSlot: nil, card: card ? cardOut : nil)
                             .overlay {
                                 ZStack {
                                     // the face turning from the lamp, then the back: tracing paper, the face showing
@@ -92,7 +97,15 @@ struct CoverView: View {
                             onSpringBack: { springBack() }) { begin() }
                         .offset(x: tagSlot.minX, y: tagSlot.minY + 4)
                         .opacity(tagSlot == .zero ? 0 : 1)
-                        .allowsHitTesting(!closing)
+                        .allowsHitTesting(!closing && !cardOpening)
+                    if card {
+                        let slot = CardPocket(w: w, foldL: foldL, foldR: foldR).target
+                        CardPocketButton(out: $cardOut) { openCard() }
+                            .frame(width: slot.width, height: slot.height)
+                            .offset(x: slot.minX, y: slot.minY - top)
+                            // it is on the page: gone from under the finger as soon as the page lifts
+                            .allowsHitTesting(cardAtRest).accessibilityHidden(!cardAtRest)
+                    }
                 }
                 .frame(width: w, height: h)
             }
@@ -110,6 +123,7 @@ struct CoverView: View {
         .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in petals.touch(); sway.touch() })
         .onAppear {
             tagPetalGone = false; closing = false
+            card = SeasonalCard.showsOnCover; cardOut = 0; cardOpening = false
             sway.reset(); sway.engine = petals
             petals.fold = .hold(0)
             // screenshots: -coverPull <pt> holds the tag pulled that far; -coverFold <deg> holds the page at an angle
@@ -123,6 +137,8 @@ struct CoverView: View {
                 }
             }
         }
+        // left open over the first or the last night of the season
+        .onChange(of: phase) { _, p in if p == .active, cardAtRest { card = SeasonalCard.showsOnCover } }
         .overlay(alignment: .topTrailing) {
             // settings (design-cover §6.1): a hairline gear, SF gearshape light 20 pt (grows with Dynamic Type, the
             // 44 pt hit area does not), ink; 60 % while pressed, no scale. Only the cover has it.
@@ -131,6 +147,7 @@ struct CoverView: View {
                     .frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .buttonStyle(PressFade())
+            .allowsHitTesting(!cardOpening)   // the card is on its way: it must come back to the cover
             .accessibilityLabel(L10n.t("cover.settings"))
             .accessibilityIdentifier("cover.settings")
             .padding(.trailing, 12)
@@ -138,6 +155,18 @@ struct CoverView: View {
             .opacity(closing || petals.fold.animating ? 0 : 1 - min(1, petals.fold.to / 45))
             .animation(.easeInOut(duration: 0.2), value: petals.fold.animating)
         }
+    }
+
+    /// The page lies flat and nothing is on its way.
+    private var cardAtRest: Bool { !closing && !cardOpening && !petals.fold.animating && petals.fold.to < 0.01 }
+
+    /// The blue card slides out of the fold, then opens. Reduce Motion: it opens where it is, a crossfade.
+    private func openCard() {
+        guard cardAtRest else { return }
+        cardOpening = true
+        if rm { router.openCard(); return }
+        withAnimation(.spring(response: 0.36, dampingFraction: 0.82)) { cardOut = 1 }
+        Task { @MainActor in try? await Task.sleep(for: .milliseconds(340)); router.openCard() }
     }
 
     /// What the lifting page uncovers. Not interactive, not read: it is a picture of the next screen until it is it.
@@ -193,7 +222,7 @@ struct CoverView: View {
     /// where the finger left it), the lamp goes out as it passes 120°, the map behind comes up to full (350 ms),
     /// and only then the map takes over — a crossfade from a picture of itself.
     private func begin() {
-        guard !closing else { return }
+        guard !closing, !cardOpening else { return }
         closing = true
         if AppSettings.shared.hapticScale > 0 { UIImpactFeedbackGenerator(style: .medium).impactOccurred(intensity: AppSettings.shared.hapticScale) }
         // S3 slides off the tag with the Impact (§5.3): 400 ms, fading — the last pink on the screen
@@ -229,6 +258,8 @@ struct CoverSheet: View {
     let lampOn: Bool
     let petals: PetalEngine?
     let tagSlot: Binding<CGRect>?
+    /// The Christmas card in the fold: how far it is out; nil out of season.
+    var card: Double? = nil
     let fonts = FontBook.shared
     @Environment(\.highContrast) private var hc
 
@@ -260,6 +291,7 @@ struct CoverSheet: View {
             FoldBand(left: foldL, right: foldR)
                 .fill(LinearGradient(colors: [.black.opacity(0.07), .black.opacity(0.02)], startPoint: .top, endPoint: .bottom))
                 .ignoresSafeArea()
+            if let card { TuckedCard(pocket: CardPocket(w: w, foldL: foldL, foldR: foldR), out: card) }
             FoldLine(left: foldL, right: foldR).stroke(.white.opacity(0.95), lineWidth: 1.4).offset(y: -0.8).ignoresSafeArea()
             FoldLine(left: foldL, right: foldR).stroke(Tok.ink900.opacity(0.16), lineWidth: 0.8).offset(y: 0.8).ignoresSafeArea()
             // the centre seam and a valley fold lower down
@@ -481,6 +513,7 @@ struct ChapterMapView: View {
     let router: Router
     let fonts = FontBook.shared
     @Environment(\.highContrast) private var hc
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// The two-banks map has a page per volume (design-review-v2c1 §3 地图). Once book one is all delivered the map
     /// opens on vol. 2's page 「翻页」; 「‹ 卷一《两岸》」 turns back to the first page. nil: the default.
     private var page: Int? { router.mapPage }
@@ -498,7 +531,12 @@ struct ChapterMapView: View {
     }
 
     private var volumeTwoOpen: Bool { Chapter.all.first { $0.id == 5 }.map(model.isUnlocked) ?? false }
-    private var volumeThreeOpen: Bool { Chapter.all.first { $0.id == 9 }.map(model.isUnlocked) ?? false }
+    private var volumeThreeOpen: Bool { volumeOpen(3) }
+    /// A volume's page can be turned to once its first chapter is open (卷四: chapter 12 delivered, and its release day).
+    private func volumeOpen(_ v: Int) -> Bool {
+        guard let first = Volume.all.first(where: { $0.id == v })?.firstChapter else { return false }
+        return Chapter.all.first { $0.id == first }.map(model.isUnlocked) ?? false
+    }
     /// The page shown: the one turned to, else the page of the chapter being played (the 「继续」 level's).
     private var shown: Int { model.mapPage(page) }
     /// Set once the map has landed on the chapter being played: the first landing jumps, a later page turn back glides.
@@ -573,20 +611,22 @@ struct ChapterMapView: View {
                     Text("\(vol1Done) / \(vol1.count)").font(.subheadline.monospacedDigit()).foregroundStyle(Tok.ink700)
                         .accessibilityLabel(L10n.t("ch.count", ["n": vol1Done, "total": vol1.count]))
                         .accessibilityIdentifier("map.count")
-                } else if shown == 3 {
-                    // 「‹ 卷二《翻页》25 / 25」: book two folded away the same way (design-review-vol3-art §3.9)
-                    let vol2 = Chapter.volumeChapters(2).flatMap { model.chapterIndices($0) }
-                    let vol2Done = vol2.filter { model.done.contains($0) }.count
-                    Button { turn(to: 2) } label: {
+                } else if shown >= 3 {
+                    // 「‹ 卷二《翻页》25 / 25」: the book before folded away the same way (design-review-vol3-art §3.9);
+                    // 卷四's page goes back to 卷三《倾》
+                    let back = shown - 1
+                    let prev = Chapter.volumeChapters(back).flatMap { model.chapterIndices($0) }
+                    let prevDone = prev.filter { model.done.contains($0) }.count
+                    Button { turn(to: back) } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "chevron.left")
-                            Text(L10n.t("map.vol2Back")).lineLimit(1).minimumScaleFactor(0.7)
-                            Text("\(vol2Done) / \(vol2.count)").monospacedDigit().foregroundStyle(Tok.ink700)
+                            Text(L10n.t("map.vol\(back)Back")).lineLimit(1).minimumScaleFactor(0.7)
+                            Text("\(prevDone) / \(prev.count)").monospacedDigit().foregroundStyle(Tok.ink700)
                         }
                         .font(.subheadline).foregroundStyle(Tok.ink900).frame(minHeight: 44)
                     }
-                    .accessibilityLabel(L10n.t("map.vol2BackLabel", ["n": vol2Done, "total": vol2.count]))
-                    .accessibilityIdentifier("map.vol2")
+                    .accessibilityLabel(L10n.t("map.vol\(back)BackLabel", ["n": prevDone, "total": prev.count]))
+                    .accessibilityIdentifier("map.vol\(back)")
                     Spacer()
                 } else {
                     // 「‹ 卷一《两岸》25 / 25」: book one, folded away into the way back (frame v2c1-map)
@@ -614,7 +654,7 @@ struct ChapterMapView: View {
             GeometryReader { g in
                 ScrollViewReader { proxy in
                 ScrollView {
-                    if shown == 1 { volumeOne(g.size.width) } else if shown == 2 { volumeTwo(g.size.width) } else { volumeThree(g.size.width) }
+                    if shown == 1 { volumeOne(g.size.width) } else if shown == 2 { volumeTwo(g.size.width) } else { laterVolume(shown, g.size.width) }
                 }
                 .clipped()
                 // 「开始」 lands on the chapter being played, a third of the way down (above 「继续」), not on page one's top;
@@ -638,7 +678,9 @@ struct ChapterMapView: View {
                     case 1 where up && volumeTwoOpen: turn(to: 2)
                     case 2 where up && volumeThreeOpen: turn(to: 3)
                     case 2 where down: turn(to: 1)
+                    case 3 where up && volumeOpen(4): turn(to: 4)
                     case 3 where down: turn(to: 2)
+                    case 4 where down: turn(to: 3)
                     default: break
                     }
                 })
@@ -696,6 +738,7 @@ struct ChapterMapView: View {
                     Spacer()
                     NextPageCard(book: 2, open: volumeTwoOpen) { turn(to: 2) }.frame(width: (width - 64) / 2)
                 }
+                cardLink(width)
                 objectsLink.padding(.top, 10)
             }
             .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 100)
@@ -727,21 +770,30 @@ struct ChapterMapView: View {
                     Spacer()
                     NextPageCard(book: 3, open: volumeThreeOpen) { turn(to: 3) }.frame(width: (width - 64) / 2)
                 }
+                cardLink(width)
                 objectsLink.padding(.top, 10)
             }
             .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 100)
         }
     }
 
-    /// 卷三《倾》 (frame V6, design-review-vol3-art §3.9): 「九 滚」 on card paper with the thread knotted at it, then the
-    /// dashed 「未写」 cards of chapters 10–12.
-    private func volumeThree(_ width: Double) -> some View {
+    /// 卷三《倾》 (frame V6, design-review-vol3-art §3.9): its chapters on card paper with the thread knotted at the
+    /// first, then the next page, 卷四《冰》 (1.1); 卷四's page the same, on vellum, with no page after it yet.
+    private func laterVolume(_ v: Int, _ width: Double) -> some View {
         ZStack(alignment: .top) {
             Rectangle().fill(Tok.ink900.opacity(0.12)).frame(width: 1).frame(maxHeight: .infinity)
             ThreadDrop(from: 0, to: 46, color: hc ? Tok.hcLine : Tok.threadAged).frame(height: 48)
             Knot(color: hc ? Tok.hcLine : Tok.threadAged, small: true).offset(x: -6, y: 46 - 7)
             VStack(spacing: 18) {
-                ForEach(Chapter.volumeChapters(3)) { ch in card(ch, width) }
+                ForEach(Chapter.volumeChapters(v)) { ch in card(ch, width) }
+                if v < Volume.newest {
+                    // after a volume's finale, the next page (as 卷一 hands over to 卷二)
+                    HStack {
+                        Spacer()
+                        NextPageCard(book: v + 1, open: volumeOpen(v + 1)) { turn(to: v + 1) }.frame(width: (width - 64) / 2)
+                    }
+                }
+                cardLink(width)
                 objectsLink.padding(.top, 10)
             }
             .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 100)
@@ -788,6 +840,16 @@ struct ChapterMapView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) { UIAccessibility.post(notification: .screenChanged, argument: nil) }
     }
 
+    /// The Christmas card, kept at the end of every volume's page by whoever has played it.
+    @ViewBuilder private func cardLink(_ width: Double) -> some View {
+        if SeasonalCard.showsOnMap {
+            HStack {
+                MapCard { router.openCard() }.frame(width: typeSize.isAccessibilitySize ? width - 40 : (width - 64) / 2)
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
     /// 「物件笺 · 已集 6 / 9 ›」 under the last card (§2.6): Songti 15, ink.700, a dotted underline, 44 pt to touch.
     private var objectsLink: some View {
         let n = SlipID.allCases.filter { model.slipsSeen.contains($0.rawValue) }.count
@@ -813,7 +875,7 @@ extension GameModel {
     }
     /// The map's page: the one turned to, else the current chapter's volume, else the newest open book's; never past it.
     func mapPage(_ turned: Int?) -> Int {
-        let newest = Chapter.all.first { $0.id == 9 }.map(isUnlocked) == true ? 3 : Chapter.all.first { $0.id == 5 }.map(isUnlocked) == true ? 2 : 1
+        let newest = Volume.all.last { v in Chapter.all.first { $0.id == v.firstChapter }.map(isUnlocked) == true }?.id ?? 1
         return min(max(1, turned ?? currentChapter?.volume ?? newest), newest)
     }
     func chapterIndices(_ ch: Chapter) -> [Int] { ch.levelIDs.compactMap { id in pack.levels.firstIndex { $0.id == id } } }
@@ -827,6 +889,8 @@ extension GameModel {
     func isUnlocked(_ ch: Chapter) -> Bool {
         guard ch.unlocked else { return false }
         if ch.id == 1 { return true }
+        // a volume with a release day stays sealed until then (Volume.release; none set in 1.1)
+        if !Volume.of(chapter: ch.id).released { return false }
         // strict: every level of the previous chapter delivered, nothing else (FoldCore.SavedProgress.chapterOpen)
         let prev = Chapter.all[ch.id - 2].levelIDs.filter { id in pack.levels.contains { $0.id == id } }
         return SavedProgress.chapterOpen(previous: prev, done: Set(done.map { pack.levels[$0].id }))
@@ -862,7 +926,7 @@ private struct ChapterCard: View {
         let idx = model.chapterIndices(chapter)
         let n = idx.filter { model.done.contains($0) }.count
         let delivered = model.isUnlocked(chapter) && n == idx.count && !idx.isEmpty
-        let paper: Color = chapter.volume == 3 ? Tok.paperCard : [PaperState.chapter1.color, PaperState.chapter2.color, PaperState.chapter3.color, PaperState.chapter4.color,
+        let paper: Color = chapter.volume == 4 ? Tok.paperVellum : chapter.volume == 3 ? Tok.paperCard : [PaperState.chapter1.color, PaperState.chapter2.color, PaperState.chapter3.color, PaperState.chapter4.color,
                             Tok.paperLetter, Tok.paperLetter, Tok.paperLetter, Tok.paperLetter][min(7, chapter.id - 1)]
         let status = chapter.soon ? L10n.t(chapter.volume >= 2 ? "ch.unwritten" : "ch.soon") : !model.isUnlocked(chapter) ? L10n.t("ch.sealed") : delivered ? L10n.t("ch.delivered") : L10n.t("ch.inProgress")
         let sealed = !chapter.soon && !model.isUnlocked(chapter)
@@ -1223,6 +1287,11 @@ nonisolated struct LooseThread: Shape {
 // MARK: - settings (frame final-v2-settings)
 
 struct SettingsView: View {
+    /// 「1.1 (31)」: the marketing version and the build, from the bundle.
+    static var version: String {
+        let i = Bundle.main.infoDictionary
+        return "\(i?["CFBundleShortVersionString"] as? String ?? "") (\(i?["CFBundleVersion"] as? String ?? ""))"
+    }
     @Bindable var settings = AppSettings.shared
     let router: Router
     let fonts = FontBook.shared
@@ -1336,6 +1405,16 @@ struct SettingsView: View {
                 .buttonStyle(.plain)
                 .background(RoundedRectangle(cornerRadius: 14).fill(Color(hex: 0xFCFBF8)))
                 .accessibilityIdentifier("settings.objects")
+                // the colophon: the version and who made the book, small, ink-grey, at the very bottom (1.1)
+                VStack(spacing: 4) {
+                    Text(Self.version).font(.caption.monospacedDigit())
+                    Text(L10n.t("credit")).font(.caption).multilineTextAlignment(.center)
+                }
+                .foregroundStyle(Tok.ink600)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 28)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("settings.credit")
             }
             .padding(.horizontal, 16).padding(.bottom, 24)
         }

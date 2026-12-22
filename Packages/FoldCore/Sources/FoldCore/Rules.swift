@@ -46,6 +46,8 @@ public struct Rules: Sendable {
     public func lit(_ a: Double) -> Bool { a >= config.shadeMin && a < config.foldMin }
     /// The `shadows` value of an open angle gate (logic.js maps it to 'A'): no stone casts it.
     public static let gateSource = -1
+    /// Vol. 4 ch. 15: the `shadows` value of a square under a mirror that a shadow hits (logic.js 'm'): the bent column.
+    public static let mirrorSource = -2
     /// Whether the angle gate at `c` stands open (walkable): any shadow entry does, a stone's shadow landing on it
     /// (two lamps) as much as `gateSource` — the entry, not its source, is what makes it floor (Codex review 20 #1).
     public static func gateStands(_ shadows: [Cell: Int], _ c: Cell) -> Bool { shadows[c] != nil }
@@ -57,21 +59,35 @@ public struct Rules: Sendable {
         var out: [Cell: Int] = [:]
         if !lit(a) { return out }
         let right = b.lamp.contains("R"), left = b.lamp.contains("L")
+        var hits: [Cell] = []   // vol. 4 ch. 15: shadows that land on a mirror (bent after every direct shadow and gate)
         for r in 0..<b.h {
             if right {
                 for c in n..<b.w where b[c, r].isOpaque {   // trifold face 0: the third page's stones shade too (logic.js vw)
                     let q = shadowColumn(c, a)
-                    if q >= 0 && out[Cell(q, r)] == nil { out[Cell(q, r)] = c }
+                    if q < 0 { continue }
+                    if out[Cell(q, r)] == nil { out[Cell(q, r)] = c }
+                    if b[q, r] == .mirror { hits.append(Cell(q, r)) }
                 }
             }
             if left {
                 for c in stride(from: n - 1, through: 0, by: -1) where b[c, r].isOpaque {
                     let q = shadowColumnL(c, a)
-                    if q >= 0 && out[Cell(q, r)] == nil { out[Cell(q, r)] = c }
+                    if q < 0 { continue }
+                    if out[Cell(q, r)] == nil { out[Cell(q, r)] = c }
+                    if b[q, r] == .mirror { hits.append(Cell(q, r)) }
                 }
             }
             for c in 0..<(2 * n) where b[c, r] == .gate && out[Cell(c, r)] == nil { out[Cell(c, r)] = Rules.gateSource }
         }
+        for m in hits { out.merge(bentColumn(b, m).map { ($0, Rules.mirrorSource) }) { old, _ in old } }   // a direct shadow wins
+        return out
+    }
+
+    /// Vol. 4 ch. 15 (logic.js `bend`): the squares below a hit mirror, down its column to the first block or the page edge.
+    public func bentColumn(_ b: Board, _ m: Cell) -> [Cell] {
+        var out: [Cell] = []
+        var r = m.r + 1
+        while r < b.h && !b[m.c, r].isBlock { out.append(Cell(m.c, r)); r += 1 }
         return out
     }
 
@@ -206,6 +222,9 @@ public struct Rules: Sendable {
         if b[from].isFloor { return from }
         if b[from] == .gate { return lit(a) ? from : nil }
         guard let src, src != Rules.gateSource else { return nil }
+        if src == Rules.mirrorSource {   // ch. 15: a bent shadow does not slide — it is there (the mirror is hit) or it is gone
+            return a < config.foldMin && shadows(b, a)[from] != nil && !b[from].isBlock ? from : nil
+        }
         let q = isRight(src) ? shadowColumn(src, a) : shadowColumnL(src, a)
         if q < 0 || a >= config.foldMin || b[q, from.r].isBlock { return nil }
         return Cell(q, from.r)
@@ -225,11 +244,12 @@ public struct Rules: Sendable {
     }
 
     /// BFS from `from` to `target`. Closed, the target matches by stack (proj(c), r). [] = already there, nil = unreachable.
-    public func findPath(_ b: Board, from: Cell, to target: Cell, _ p: Posture, _ sh: [Cell: Int]) -> [Cell]? {
+    public func findPath(_ b: Board, from: Cell, to target: Cell, _ p: Posture, _ sh: [Cell: Int], exact: Bool = false) -> [Cell]? {
         // The search runs over real cells — closed, the page you stand on decides where the next step lands (`land`),
         // so reaching a stack on one page is not the same as reaching it on the other (playtest 10/20: tap-to-walk
-        // refused routes single steps allowed). Only the target matches by stack.
-        func key(_ x: Cell) -> Cell { p == .closed ? Cell(proj(x.c), x.r) : x }
+        // refused routes single steps allowed). Only the target matches by stack — unless `exact`: that very page's
+        // square (the guide's ring, ch. 14 14-4 pave: the shut stack (2,0)/(5,0) must be reached on the right page).
+        func key(_ x: Cell) -> Cell { p == .closed && !exact ? Cell(proj(x.c), x.r) : x }
         let goal = key(target)
         if key(from) == goal { return [] }
         var prev: [Cell: Cell] = [:]
@@ -263,7 +283,7 @@ public struct Rules: Sendable {
     // MARK: pressing the pages together
 
     public struct Stamp: Sendable, Equatable {
-        public enum Kind: String, Sendable { case door, ink, glue, bleed, crane }
+        public enum Kind: String, Sendable { case door, ink, glue, bleed, crane, crack, freeze }
         public var kind: Kind
         /// door / ink: [source, target]. glue: [the stone's old cell, the glue cell it lands on]. bleed: every square the
         /// wet ink spread onto in this press (one ring).
@@ -272,6 +292,8 @@ public struct Rules: Sendable {
         public var wet: Bool = false
         /// bleed: what each of `cells` was before the ink covered it (`.empty` or `.glue`), logic.js `cells[].was`.
         public var was: [Tile] = []
+        /// crack (vol. 4 ch. 13): every ice / water square a stone came down on (a gap now, for good). freeze: every water
+        /// square that froze back at the end of the press.
         /// crane (vol. 3 ch. 10): `cells` = [the crane, its landing] — or [the crane] alone when it was soaked (`inked`).
         /// `glued`: it landed on glue — it carried over one last time and both squares are plain paper.
         public var inked: Bool = false
@@ -311,6 +333,8 @@ public struct Rules: Sendable {
         var events: [Stamp] = []
         let bled = bleed(&b)
         if !bled.cells.isEmpty { events.append(Stamp(kind: .bleed, cells: bled.cells, was: bled.was)) }
+        let cracked = crushIce(&b)   // vol. 4 ch. 13: the stones come down on the ice before anything is glued or printed
+        if !cracked.isEmpty { events.append(Stamp(kind: .crack, cells: cracked)) }
         for r in 0..<b.h {
             for q in 0..<n {
                 let m = mirror(q)
@@ -322,16 +346,75 @@ public struct Rules: Sendable {
                     } else if (A == .ink || A == .wetInk) && B == .empty {
                         b[c, r] = A
                         events.append(Stamp(kind: .ink, cells: [Cell(a, r), Cell(c, r)], wet: A == .wetInk))
-                    } else if A == .glue && B.isOpaque {   // a loose stone the glue takes is held: it arrives as a stone
-                        b[a, r] = .stone; b[c, r] = .paper
+                    } else if A == .glue && B.isOpaque {   // a loose stone the glue takes is held: it arrives as a stone; a mirror (ch. 15) stays a mirror
+                        b[a, r] = B == .mirror ? .mirror : .stone; b[c, r] = .paper
                         events.append(Stamp(kind: .glue, cells: [Cell(c, r), Cell(a, r)]))
                     }
                 }
             }
         }
         events += fly(&b)   // vol. 3 ch. 10: last of all, the cranes fly (after the roll of the sweep, the bleed, the keys, the ink, the glue)
+        let froze = freeze(&b)   // vol. 4 ch. 13: closed, the river is frozen (the lamp is shut out) — unless it is spring (thaw)
+        if !froze.isEmpty { events.append(Stamp(kind: .freeze, cells: froze)) }
         return events
     }
+
+    // MARK: ice (vol. 4 ch. 13 「冰」, fold-proto design-ch13.md §1, logic.js litCols / melt / freeze / crushIce / meltCause)
+
+    /// The lit page's visible columns: under the right-bank lamp the flat LEFT page (the lifted page's stones shade it);
+    /// under the left-bank lamp the LIFTED page; two lamps light both. The page that faces away from its lamp never melts.
+    public func litCols(_ b: Board) -> [Int] {
+        var out: [Int] = []
+        if b.lamp.contains("R") { out += Array(0..<n) }
+        if b.lamp.contains("L") { out += Array(n..<b.w) }
+        return out
+    }
+
+    /// The page came to REST at fold angle `a` (the finger let go and the page settled; the solver: a sampled angle was
+    /// reached). In the lamp window every ice square on the lit page that no shadow covers melts: `.ice` → `.water`. Moving
+    /// through the window melts nothing — only the rest does. `noShelter` is the player model in which shadows do not
+    /// protect the ice (check.js needsShelter). Returns the melted cells (row by row, lit columns in order). Mutates the board.
+    @discardableResult
+    public func melt(_ b: inout Board, _ a: Double, noShelter: Bool = false) -> [Cell] {
+        guard lit(a) else { return [] }
+        let sh = noShelter ? [:] : shadows(b, a)
+        var out: [Cell] = []
+        let cols = litCols(b)
+        for r in 0..<b.h { for c in cols where b[c, r] == .ice && sh[Cell(c, r)] == nil {
+            b[c, r] = .water; out.append(Cell(c, r))
+        } }
+        return out
+    }
+
+    /// The water that would melt if the page rested at `a` now (the UI's mist before the rest lands). Does not mutate.
+    public func wouldMelt(_ b: Board, _ a: Double) -> [Cell] { var w = b; return melt(&w, a) }
+
+    /// Laid flat (or pressed), the water freezes back into ice: `.water` → `.ice` on every page (raw grid). Spring
+    /// (`Board.thaw`) skips it. Returns the frozen cells (grid columns). Mutates the board.
+    @discardableResult
+    public func freeze(_ b: inout Board) -> [Cell] {
+        guard !b.thaw else { return [] }
+        var out: [Cell] = []
+        for r in 0..<b.h { for c in 0..<b.grid[r].count where b.grid[r][c] == .water { b.grid[r][c] = .ice; out.append(Cell(c, r)) } }
+        return out
+    }
+
+    /// The press: every stone (fixed or loose) facing ice or water crushes it — the square is a gap from then on (`.empty`).
+    /// Read through the visible columns, so after a turn it is the third page's stones that crush. Returns the crushed
+    /// cells. Mutates the board.
+    @discardableResult
+    public func crushIce(_ b: inout Board) -> [Cell] {
+        var out: [Cell] = []
+        for r in 0..<b.h { for q in 0..<n {
+            let m = mirror(q), L = b[q, r], R = b[m, r]
+            if R.isOpaque && (L == .ice || L == .water) { b[q, r] = .empty; out.append(Cell(q, r)) }
+            else if L.isOpaque && (R == .ice || R == .water) { b[m, r] = .empty; out.append(Cell(m, r)) }
+        } }
+        return out
+    }
+
+    /// After a melt: did the figure's own square turn to water? (logic.js `meltCause` — 'melt'.)
+    public func meltedUnder(_ b: Board, _ fig: Cell) -> Bool { b[fig] == .water }
 
     /// Paper crane (vol. 3 ch. 10 「鹤」, logic.js `fly`): at every press each crane flies to its mirror cell, all of them
     /// listed on the board as it is after the glue and judged one by one in reading order. Paper or a gap: it lands there
@@ -372,9 +455,17 @@ public struct Rules: Sendable {
 
     /// One loose stone's roll: `from` -> `to` (one cell towards the crease); `filled` = it dropped into a gap, which is
     /// paper from then on (the stone is gone).
+    ///
+    /// Vol. 4 ch. 14 「滑」 (logic.js roll, design-ch14.md §1): `slid` = the ice squares it slid across; `sank` = it sank in
+    /// water, or broke through the last ice square (`filled` too: the stone is gone and `to` is paper for good).
     public struct Roll: Sendable, Equatable {
+        public enum Sank: String, Sendable { case water, ice }
         public let from: Cell, to: Cell, filled: Bool
-        public init(from: Cell, to: Cell, filled: Bool) { self.from = from; self.to = to; self.filled = filled }
+        public var slid: Int = 0
+        public var sank: Sank? = nil
+        public init(from: Cell, to: Cell, filled: Bool, slid: Int = 0, sank: Sank? = nil) {
+            self.from = from; self.to = to; self.filled = filled; self.slid = slid; self.sank = sank
+        }
     }
 
     /// The lifted page passed upright: every loose stone on the facing page (read through columns N..<2N, so after a turn
@@ -382,16 +473,34 @@ public struct Rules: Sendable {
     /// anything else, or the figure standing crease-side of it (`fig`), it stays. The stone nearest the crease rolls
     /// first, so a line of them rolls together. Left-page stones never roll. Returns the rolls, nearest the crease first.
     /// Mutates the board.
+    ///
+    /// Vol. 4 ch. 14 「滑」: a stone that rolls onto ICE does not stop. It slides along the continuous ice to the first
+    /// square that is not ice: paper stops it (it rests there), a gap it drops into and fills, WATER it sinks in (paper
+    /// from then on). Anything else ahead of the ice — a stone, a door, ink, glue, a key, her square, the start, the
+    /// figure, the crease — and it breaks through the LAST ice square and sinks (paper too). It never rests on ice; rolling
+    /// straight into water sinks it the same way. `noSlide` is the ch. 9 player's model (Solver needsSlide): ice is paper,
+    /// water a gap — one square and stop.
     @discardableResult
-    public func roll(_ b: inout Board, fig: Cell?) -> [Roll] {
+    public func roll(_ b: inout Board, fig: Cell?, noSlide: Bool = false) -> [Roll] {
         var out: [Roll] = []
+        func held(_ c: Int, _ r: Int) -> Bool { if let f = fig { return f.c == c && f.r == r }; return false }
+        func moves(_ t: Tile) -> Bool { t == .paper || t == .empty || t == .ice || t == .water }
         for r in 0..<b.h {
             for c in (n + 1)..<b.w where b[c, r] == .loose {   // trifold face 0: the third page rolls with the right page
-                if let f = fig, f.c == c - 1, f.r == r { continue }
-                let ahead = b[c - 1, r]
-                guard ahead == .paper || ahead == .empty else { continue }
-                b[c - 1, r] = ahead == .empty ? .paper : .loose; b[c, r] = .paper
-                out.append(Roll(from: Cell(c, r), to: Cell(c - 1, r), filled: ahead == .empty))
+                if held(c - 1, r) { continue }
+                var ahead = b[c - 1, r]
+                if noSlide { if ahead == .ice { ahead = .paper } else if ahead == .water { ahead = .empty } }
+                guard moves(ahead) else { continue }
+                b[c, r] = .paper
+                var d = c - 1, slid = 0
+                var sank: Roll.Sank?
+                while ahead == .ice {   // sliding: the next square is ice too, or something stops the stone on this ice
+                    let next: Tile? = d - 1 >= n && !held(d - 1, r) ? b[d - 1, r] : nil
+                    if let t = next, moves(t) { d -= 1; slid += 1; ahead = t } else { sank = .ice; break }
+                }
+                if ahead == .water { sank = .water }
+                b[d, r] = ahead == .paper ? .loose : .paper
+                out.append(Roll(from: Cell(c, r), to: Cell(d, r), filled: ahead != .paper, slid: slid, sank: sank))
             }
         }
         return out
@@ -451,7 +560,7 @@ public struct Rules: Sendable {
     /// The shadows that lie on gaps (bare squares) at fold angle `a`, on either page: the right lamp shades the bottom
     /// page, the left lamp the lifted one (Codex review 20 #3). Shadows on paper, a stone or a gate do not count.
     public func gapShadows(_ b: Board, _ a: Double) -> [Cell] {
-        shadows(b, a).keys.filter { b[$0] == .empty }.sorted { ($0.r, $0.c) < ($1.r, $1.c) }
+        shadows(b, a).keys.filter { b[$0] == .empty || b[$0] == .water }.sorted { ($0.r, $0.c) < ($1.r, $1.c) }
     }
 
     /// Locked = at least one shadow lies on a gap, and every such shadow is connected to what the figure standing at
@@ -468,15 +577,18 @@ public struct Rules: Sendable {
     /// for a figure standing at `from`. Consecutive samples with the same gaps merge into one window.
     public func lockWindows(_ b: Board, from: Cell, step: Double = 0.25) -> [LockWindow] {
         var out: [LockWindow] = []
-        var a = config.shadeMin, lastSources: [Int?] = []
+        var a = config.shadeMin, lastSources: [Int?] = [], lastIce: [Cell] = []
         while a < config.foldMin {
             if let cells = lockCells(b, from: from, a) {
                 // the same gaps shaded by other stones are another lock: under two lamps a gap can change hands inside
                 // one stretch, and resting at the merged middle put 8-7's figure on the wrong stone's shadow
                 let sh = shadows(b, a), sources = cells.map { sh[$0] }
-                if let last = out.last, last.cells == cells, sources == lastSources, abs(last.hi - (a - step)) < 1e-6 { out[out.count - 1].hi = a }
+                // vol. 4 ch. 13: a lock is also split where the ice it shelters changes, so the page that rests at the
+                // window's middle melts what it would have melted where the finger let go
+                let iceKey = sh.keys.filter { b[$0] == .ice }.sorted { ($0.r, $0.c) < ($1.r, $1.c) }
+                if let last = out.last, last.cells == cells, sources == lastSources, iceKey == lastIce, abs(last.hi - (a - step)) < 1e-6 { out[out.count - 1].hi = a }
                 else { out.append(LockWindow(lo: a, hi: a, cells: cells)) }
-                lastSources = sources
+                lastSources = sources; lastIce = iceKey
             }
             a += step
         }

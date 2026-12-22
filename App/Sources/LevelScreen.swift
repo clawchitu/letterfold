@@ -147,7 +147,8 @@ struct LevelScreen: View {
     /// 二 · 立: the first time chapter 2 opens, its opener plays once (frame 6-A). -noOpener YES skips it.
     private func checkOpener() {
         let d = UserDefaults.standard
-        let key = ["stand": "opener.2", "shadow": "opener.3", "twoShades": "opener.4", "glue": "opener.5", "turn": "opener.6", "roll": "opener.9", "fro": "opener.11", "home": "opener.12"][model.level.id]
+        let key = ["stand": "opener.2", "shadow": "opener.3", "twoShades": "opener.4", "glue": "opener.5", "turn": "opener.6", "roll": "opener.9", "fro": "opener.11", "home": "opener.12",
+                   "ice": "opener.13", "slide": "opener.14", "mirror": "opener.15", "spring": "opener.16"][model.level.id]
         guard let key, !d.bool(forKey: key), !d.bool(forKey: "noOpener") else { return }
         d.set(true, forKey: key)
         opener = true
@@ -284,7 +285,7 @@ private struct FooterButtons: View {
             }
         }
         .padding(6)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color(hex: 0xF4F0E8)).shadow(color: .black.opacity(0.08), radius: 6, y: 2))
+        .background(RoundedRectangle(cornerRadius: 14).fill(Tok.footer).shadow(color: .black.opacity(0.08), radius: 6, y: 2))
         .padding(.horizontal, 12)
         .accessibilityElement(children: .contain)
         .accessibilitySortPriority(20_000)
@@ -303,10 +304,10 @@ private struct CreaseButton: View {
                 Text("⫽").font(.system(size: 17, weight: .semibold))
                 Text(L10n.t("pre.third")).font(FontBook.shared.songti(.bold, 20, relativeTo: .title3)).lineLimit(1).minimumScaleFactor(0.7)
             }
-            .foregroundStyle(on ? (hc ? Color.white : Tok.paperNew) : Tok.ink900)
+            .foregroundStyle(on ? (hc ? Tok.hcPaper : Tok.paperNew) : Tok.ink900)
             .padding(.horizontal, 26)
             .frame(minHeight: 48)
-            .background(Capsule().fill(on ? (hc ? Color.black : Tok.ink900) : Color(hex: 0xF4F0E8)).shadow(color: .black.opacity(hc ? 0 : 0.10), radius: 5, y: 2))
+            .background(Capsule().fill(on ? (hc ? Tok.hcInk : Tok.ink900) : Tok.footer).shadow(color: .black.opacity(hc ? 0 : 0.10), radius: 5, y: 2))
             .overlay(Capsule().stroke(Tok.ink900.opacity(hc ? 1 : 0.55), lineWidth: hc ? 2 : 1))
             .contentShape(Capsule())
         }
@@ -331,7 +332,7 @@ private struct FlipButton: View {
             .foregroundStyle(Tok.ink900)
             .padding(.horizontal, 26)
             .frame(minHeight: 48)
-            .background(Capsule().fill(Color(hex: 0xF4F0E8)).shadow(color: .black.opacity(0.10), radius: 5, y: 2))
+            .background(Capsule().fill(Tok.footer).shadow(color: .black.opacity(0.10), radius: 5, y: 2))
             .overlay(Capsule().stroke(Tok.ink900.opacity(0.55), lineWidth: 1))
             .contentShape(Capsule())
         }
@@ -407,7 +408,7 @@ nonisolated struct BookmarkShape: Shape {
     }
 }
 
-private struct WalkPanel: View {
+struct WalkPanel: View {
     let model: GameModel
     @Binding var open: Bool
     var body: some View {
@@ -440,7 +441,7 @@ private struct WalkPanel: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color(hex: 0xFCFBF8)).shadow(color: .black.opacity(0.15), radius: 12, y: 4))
+        .background(RoundedRectangle(cornerRadius: 14).fill(Tok.panel).shadow(color: .black.opacity(0.15), radius: 12, y: 4))
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape) { open = false }
@@ -450,7 +451,7 @@ private struct WalkPanel: View {
         Button { model.step(d) } label: {
             Image(systemName: symbol).font(.system(size: 17, weight: .semibold)).foregroundStyle(Tok.ink900)
                 .frame(width: 52, height: 48)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0xF1EDE5)))
+                .background(RoundedRectangle(cornerRadius: 10).fill(Tok.keycap))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(L10n.t(key))
@@ -461,7 +462,7 @@ private struct WalkPanel: View {
         Button(action: action) {
             Text(title).font(.subheadline).foregroundStyle(Tok.ink900).lineLimit(1).minimumScaleFactor(0.7)
                 .frame(minWidth: 80, minHeight: 44)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0xF1EDE5)))
+                .background(RoundedRectangle(cornerRadius: 10).fill(Tok.keycap))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(L10n.spokenText(label))   // 听一行: 行 read háng (IPA hint)
@@ -470,7 +471,7 @@ private struct WalkPanel: View {
 }
 
 /// Sound mode, for a sighted helper (frame a11y-d, basic): the last announcement as a caption.
-private struct SoundCaption: View {
+struct SoundCaption: View {
     let text: String
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -518,11 +519,12 @@ private struct ChapterOpener: View {
     var body: some View {
         let rm = AppSettings.shared.motionReduced
         let cjk = L10n.lang.hasPrefix("zh") || L10n.lang.hasPrefix("ja")
-        let book2 = chapter.volume >= 2, book3 = chapter.volume == 3
-        // a new book's paper: 卷二 old paper → letter paper; 卷三 letter paper → card (design-review-vol3-art §3.6)
-        let newPaper = book3 ? Tok.paperCard : Tok.paperLetter
+        let book2 = chapter.volume >= 2, book3 = chapter.volume == 3, book4 = chapter.volume == 4
+        // a new book's paper: 卷二 old paper → letter paper; 卷三 letter paper → card (design-review-vol3-art §3.6);
+        // 卷四 card → vellum (design-vol4.md §3)
+        let newPaper = book4 ? Tok.paperVellum : book3 ? Tok.paperCard : Tok.paperLetter
         ZStack {
-            PaperSurface(color: book3 ? Tok.paperLetter : book2 ? PaperState.aged.color : Tok.paperNew).ignoresSafeArea()
+            PaperSurface(color: book4 ? Tok.paperCard : book3 ? Tok.paperLetter : book2 ? PaperState.aged.color : Tok.paperNew).ignoresSafeArea()
             if book2 && rm {
                 PaperSurface(color: newPaper).ignoresSafeArea().opacity(wipe)
             } else {
@@ -533,7 +535,7 @@ private struct ChapterOpener: View {
                 if book2 {
                     HStack(spacing: 10) {
                         Rectangle().fill(Tok.ink600.opacity(0.6)).frame(width: 22, height: 1)
-                        Text(book3 ? L10n.t("map.book3") + " · " + L10n.t("vol.3") : L10n.t("vol.2")).font(FontBook.shared.songti(.regular, 15, relativeTo: .subheadline)).foregroundStyle(Tok.ink700).tracking(cjk ? 4 : 0.5)
+                        Text(book4 ? L10n.t("map.book4") + " · " + L10n.t("vol.4") : book3 ? L10n.t("map.book3") + " · " + L10n.t("vol.3") : L10n.t("vol.2")).font(FontBook.shared.songti(.regular, 15, relativeTo: .subheadline)).foregroundStyle(Tok.ink700).tracking(cjk ? 4 : 0.5)
                         Rectangle().fill(Tok.ink600.opacity(0.6)).frame(width: 22, height: 1)
                     }
                 }
@@ -546,7 +548,14 @@ private struct ChapterOpener: View {
                 if chapter.id == 3 { LampBook().frame(width: 150, height: 120).padding(.top, 22).accessibilityHidden(true) }
                 if chapter.id == 4 { WornBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
                 // 十一 · 来回: the book stands up and lies back down (design-ch11 §8.4), not the still standing book
-                if chapter.id == 11 { FroBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
+                // 十三 · 冰: a page leaning over the ice; outside the shadow it fogs, one square melts (Chapter13Marks.swift)
+                // 十四 · 滑: the stone slides the length of the ice and sinks in the water, which is paper (Chapter14Marks.swift)
+                // 十五 · 镜: the shadow lands on the mirror and the column goes dark at once; 十六 · 融: the river thaws (Chapter15Marks.swift)
+                if chapter.id == 16 { SpringBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
+                else if chapter.id == 15 { MirrorBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
+                else if chapter.id == 14 { SlideBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
+                else if chapter.id == 13 { IceBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
+                else if chapter.id == 11 { FroBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
                 // 十二 · 三折: the third leaf folds in, then the book shuts (Chapter12Marks.swift)
                 else if chapter.id == 12 { TrifoldBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
                 else if book3 { StandBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
@@ -597,7 +606,7 @@ private struct LampBook: View {
                     .overlay(hc ? nil : RadialGradient(colors: [Tok.lamp.opacity(0.75), .clear], center: UnitPoint(x: 0.5, y: 0.2), startRadius: 0, endRadius: w * 0.5)
                         .mask(Path { p in p.addLines([CGPoint(x: w * 0.04, y: h * 0.40), CGPoint(x: w * 0.96, y: h * 0.40), CGPoint(x: w * 0.86, y: h * 0.06), CGPoint(x: w * 0.14, y: h * 0.06)]); p.closeSubpath() }))
                     .overlay(Path { p in p.addLines([CGPoint(x: w * 0.04, y: h * 0.40), CGPoint(x: w * 0.96, y: h * 0.40), CGPoint(x: w * 0.86, y: h * 0.06), CGPoint(x: w * 0.14, y: h * 0.06)]); p.closeSubpath() }
-                        .stroke(hc ? Color.black : Tok.edgeLower.opacity(0.5), lineWidth: hc ? 1.5 : 0.75))
+                        .stroke(hc ? Tok.hcInk : Tok.edgeLower.opacity(0.5), lineWidth: hc ? 1.5 : 0.75))
                 StoneSilhouette(size: t).position(x: w * 0.5, y: h * 0.30)
             }
         }
@@ -611,12 +620,12 @@ private struct WornBook: View {
         GeometryReader { g in
             let w = g.size.width, h = g.size.height
             VStack(spacing: 0) {
-                Rectangle().fill(hc ? Color.white : PaperState.chapter4.color.mix(with: .white, by: 0.08))
-                Rectangle().fill(hc ? Color.white : PaperState.chapter4.color.mix(with: Color(hex: 0x8A7A62), by: 0.05))
+                Rectangle().fill(hc ? Tok.hcPaper : PaperState.chapter4.color.mix(with: .white, by: 0.08))
+                Rectangle().fill(hc ? Tok.hcPaper : PaperState.chapter4.color.mix(with: Color(hex: 0x8A7A62), by: 0.05))
             }
-            .overlay(Rectangle().strokeBorder(hc ? Color.black : Tok.edgeLower.opacity(0.35), lineWidth: hc ? 1.5 : 0.75))
+            .overlay(Rectangle().strokeBorder(hc ? Tok.hcInk : Tok.edgeLower.opacity(0.35), lineWidth: hc ? 1.5 : 0.75))
             .overlay {
-                if hc { Rectangle().stroke(.black, style: StrokeStyle(lineWidth: 1, dash: [4, 3])).frame(height: 1) }
+                if hc { Rectangle().stroke(Tok.hcInk, style: StrokeStyle(lineWidth: 1, dash: [4, 3])).frame(height: 1) }
                 else { Rectangle().fill(.white.opacity(0.95)).frame(height: 3).blur(radius: 0.8) }
             }
             .frame(width: w, height: h)
@@ -636,7 +645,7 @@ private struct LetterBook: View {
             VStack(spacing: 0) {
                 ForEach(0..<2, id: \.self) { half in
                     ZStack(alignment: .topLeading) {
-                        Rectangle().fill(hc ? Color.white : Tok.paperLetter.mix(with: half == 0 ? .white : Color(hex: 0x8A7A62), by: half == 0 ? 0.3 : 0.04))
+                        Rectangle().fill(hc ? Tok.hcPaper : Tok.paperLetter.mix(with: half == 0 ? .white : Color(hex: 0x8A7A62), by: half == 0 ? 0.3 : 0.04))
                         if !hc { RuledGrid(tile: t - 2, gap: 2, pad: 6, across: cols, down: rows, opacity: 0.22) }
                         if half == 1 {
                             GlueMark(size: t * 1.05).position(x: 6 + (Double(cols) - 0.5) * t, y: 6 + (Double(rows) - 0.5) * t)
@@ -645,8 +654,8 @@ private struct LetterBook: View {
                     .frame(height: h / 2)
                 }
             }
-            .overlay(Rectangle().strokeBorder(hc ? Color.black : Tok.edgeLower.opacity(0.35), lineWidth: hc ? 1.5 : 0.75))
-            .overlay { Rectangle().fill(hc ? Color.black : Tok.ink900.opacity(0.18)).frame(height: hc ? 1.5 : 0.8) }
+            .overlay(Rectangle().strokeBorder(hc ? Tok.hcInk : Tok.edgeLower.opacity(0.35), lineWidth: hc ? 1.5 : 0.75))
+            .overlay { Rectangle().fill(hc ? Tok.hcInk : Tok.ink900.opacity(0.18)).frame(height: hc ? 1.5 : 0.8) }
             .frame(width: w, height: h)
             .shadow(color: .black.opacity(hc ? 0 : 0.14), radius: 6, y: 4)
         }

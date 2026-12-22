@@ -61,7 +61,7 @@ struct PaperSurface: View {
     var color: Color
     var back = false
     var body: some View {
-        color.overlay(Image(uiImage: back ? PaperTexture.back : PaperTexture.front).resizable(resizingMode: .tile).opacity(back ? 0.9 : 0.75))
+        color.overlay(Image(uiImage: back ? PaperTexture.back : PaperTexture.front).resizable(resizingMode: .tile).opacity(Tok.fibre(back ? 0.9 : 0.75)))
     }
 }
 
@@ -69,8 +69,8 @@ struct PaperSurface: View {
 struct TableBackground: View {
     @Environment(\.highContrast) private var hc
     var body: some View {
-        if hc { Color.white.ignoresSafeArea() }
-        else { PaperSurface(color: Color(hex: 0xEFEBE3)).ignoresSafeArea() }
+        if hc { Tok.hcPaper.ignoresSafeArea() }
+        else { PaperSurface(color: Tok.desk).ignoresSafeArea() }
     }
 }
 
@@ -116,6 +116,10 @@ struct TileFace: View {
     var craneFX: CraneFX? = nil
     /// The gate's crease-side edge is the top of this drawing (the lifted page seen from behind)
     var gateCreaseAtTop = false
+    /// Ch. 13: which crack pattern this square's ice has (GameModel.iceSeed).
+    var iceSeed = 0
+    /// Ch. 15: the mirror's face as drawn, ╱ (true) or ╲ (MirrorTurn, Chapter15Marks.swift).
+    var mirrorRising = true
     @Environment(\.highContrast) private var hc
     @Environment(\.goalIsFigure) private var goalIsFigure
     @Environment(\.skin) private var skin
@@ -193,6 +197,15 @@ struct TileFace: View {
                 if !bare { PathTile(size: size, paper: paper) }
                 GlueMark(size: size)
             }
+        // ch. 13 「冰」 (Chapter13Marks.swift): ice glazes a path square; water is a gap with an ink wash in it
+        case .ice:
+            ZStack {
+                if !bare { PathTile(size: size, paper: paper) }
+                IceGlaze(size: size, seed: iceSeed, bare: bare)
+            }
+        case .water: if !bare { WaterWash(size: size, seed: iceSeed) }
+        // ch. 15 「镜」 (Chapter15Marks.swift): a small silvered stone, its face ╱ / ╲
+        case .mirror: MirrorStone(size: size, rising: mirrorRising)
         }
     }
 }
@@ -213,9 +226,9 @@ struct PathTile: View {
         let r = RoundedRectangle(cornerRadius: 3, style: .continuous)
         if hc {
             ZStack {
-                r.fill(.white)
-                r.strokeBorder(.black, lineWidth: doubleFrame ? 2 : 3)
-                if doubleFrame { r.inset(by: 8).stroke(.black, lineWidth: 2) }
+                r.fill(Tok.hcPaper)
+                r.strokeBorder(Tok.hcInk, lineWidth: doubleFrame ? 2 : 3)
+                if doubleFrame { r.inset(by: 8).stroke(Tok.hcInk, lineWidth: 2) }
             }
         } else if paper.card {
             CardPathTile(size: size)
@@ -228,10 +241,10 @@ struct PathTile: View {
         } else {
             r.fill(paper.tileFace)
                 .overlay(PaperSurface(color: .clear).clipShape(r).opacity(0.6))
-                .overlay(r.fill(LinearGradient(colors: [.white.opacity(0.28), .clear, .black.opacity(0.03)], startPoint: .top, endPoint: .bottom)))
+                .overlay(r.fill(LinearGradient(colors: [Tok.sheen(0.28), .clear, .black.opacity(0.03)], startPoint: .top, endPoint: .bottom)))
                 .overlay(r.strokeBorder(Tok.tileEdge, lineWidth: 1))   // design-skins §1.2: 1 pt all round (was a lit top-left edge)
-                .shadow(color: Color(hex: 0x5A4A36).opacity(0.28), radius: 0, x: 0, y: 1)
-                .shadow(color: Color(hex: 0x5A4A36).opacity(0.10), radius: 2.5, x: 0, y: 1.5)
+                .shadow(color: Tok.castShade.opacity(0.28), radius: 0, x: 0, y: 1)
+                .shadow(color: Tok.castShade.opacity(0.10), radius: 2.5, x: 0, y: 1.5)
         }
     }
 }
@@ -248,10 +261,10 @@ struct GlueMark: View {
         let w = size * 0.58, h = size * 0.48
         ZStack {
             if hc {
-                Dots(spacing: 9, radius: 1.25).fill(.black)
+                Dots(spacing: 9, radius: 1.25).fill(Tok.hcInk)
                     .clipShape(RoundedRectangle(cornerRadius: 2)).padding(3)
-                GlueDrop().fill(.white).frame(width: size * 0.30, height: size * 0.36)
-                GlueDrop().stroke(.black, style: StrokeStyle(lineWidth: 2.4, lineJoin: .round)).frame(width: size * 0.30, height: size * 0.36)
+                GlueDrop().fill(Tok.hcPaper).frame(width: size * 0.30, height: size * 0.36)
+                GlueDrop().stroke(Tok.hcInk, style: StrokeStyle(lineWidth: 2.4, lineJoin: .round)).frame(width: size * 0.30, height: size * 0.36)
             } else {
                 // the smear, feathered: a soft halo to 22 %, the body at 62 %
                 Ellipse().fill(Tok.glue.opacity(0.22)).frame(width: w * 1.16, height: h * 1.16).blur(radius: size * 0.035)
@@ -315,11 +328,11 @@ struct StartDimple: View {
     @Environment(\.highContrast) private var hc
     var body: some View {
         if hc {
-            Circle().stroke(.black, lineWidth: 2.5).frame(width: size * 0.2, height: size * 0.2)
+            Circle().stroke(Tok.hcInk, lineWidth: 2.5).frame(width: size * 0.2, height: size * 0.2)
         } else {
             Circle()
-                .fill(RadialGradient(colors: [Color(hex: 0xD9D0C1), Color(hex: 0xE9E3D8)], center: UnitPoint(x: 0.4, y: 0.35), startRadius: 0, endRadius: size * 0.1))
-                .overlay(Circle().stroke(LinearGradient(colors: [.black.opacity(0.18), .white.opacity(0.8)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
+                .fill(RadialGradient(colors: [Tok.dimpleIn, Tok.dimpleOut], center: UnitPoint(x: 0.4, y: 0.35), startRadius: 0, endRadius: size * 0.1))
+                .overlay(Circle().stroke(LinearGradient(colors: [.black.opacity(0.18), Tok.sheen(0.8)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
                 .frame(width: size * 0.16, height: size * 0.16)
         }
     }
@@ -333,8 +346,8 @@ struct Flag: View {
         let w = size * 0.42, h = size * 0.56
         ZStack(alignment: .bottomLeading) {
             if !hc { Ellipse().fill(.black.opacity(0.14)).frame(width: w * 0.5, height: h * 0.08).offset(x: -w * 0.05, y: h * 0.03) }
-            Rectangle().fill(hc ? .black : Tok.ink900).frame(width: hc ? 3 : 2, height: h).offset(x: w * 0.18)
-            FlagCloth().fill(hc ? AnyShapeStyle(.black) : AnyShapeStyle(LinearGradient(colors: [Tok.thread, Tok.threadDark], startPoint: .top, endPoint: .bottom)))
+            Rectangle().fill(hc ? Tok.hcInk : Tok.ink900).frame(width: hc ? 3 : 2, height: h).offset(x: w * 0.18)
+            FlagCloth().fill(hc ? AnyShapeStyle(Tok.hcInk) : AnyShapeStyle(LinearGradient(colors: [Tok.thread, Tok.threadDark], startPoint: .top, endPoint: .bottom)))
                 .frame(width: w * 0.8, height: h * 0.42).offset(x: w * 0.18 + 1, y: -h * 0.56)
             if !hc { FlagFold().fill(.white.opacity(0.18)).frame(width: w * 0.8, height: h * 0.42).offset(x: w * 0.18 + 1, y: -h * 0.56) }
         }
@@ -383,9 +396,9 @@ struct StoneBlock: View {
         let s = size * 0.62
         ZStack {
             if hc {
-                StoneOutline().fill(.white)
-                Hatch(spacing: 5).stroke(.black, lineWidth: 1.8).clipShape(StoneOutline())
-                StoneOutline().stroke(.black, style: StrokeStyle(lineWidth: 3, lineJoin: .round))
+                StoneOutline().fill(Tok.hcPaper)
+                Hatch(spacing: 5).stroke(Tok.hcInk, lineWidth: 1.8).clipShape(StoneOutline())
+                StoneOutline().stroke(Tok.hcInk, style: StrokeStyle(lineWidth: 3, lineJoin: .round))
             } else {
                 Ellipse().fill(RadialGradient(colors: [.black.opacity(0.22), .clear], center: .center, startRadius: 0, endRadius: s * 0.45))
                     .frame(width: s * 0.95, height: s * 0.22).offset(y: s * 0.27)
@@ -439,9 +452,9 @@ struct WetInk: View {
         ZStack {
             if hc {
                 if spent {
-                    Circle().strokeBorder(.black, style: StrokeStyle(lineWidth: 2.5, dash: [5, 4])).frame(width: s, height: s)
+                    Circle().strokeBorder(Tok.hcInk, style: StrokeStyle(lineWidth: 2.5, dash: [5, 4])).frame(width: s, height: s)
                 } else {
-                    SkinInkBlot(skin: skin, variant: variant).fill(.black).frame(width: s, height: s)
+                    SkinInkBlot(skin: skin, variant: variant).fill(Tok.hcInk).frame(width: s, height: s)
                 }
             } else {
                 // halo: the ink travelling along the fibres
@@ -493,8 +506,8 @@ struct WetBlot: View {
         let s = size * 0.96
         ZStack {
             if hc {
-                SkinInkBlot(skin: skin, variant: variant).fill(.black).frame(width: s * 0.66, height: s * 0.66)
-                Circle().strokeBorder(.black, style: StrokeStyle(lineWidth: 2, dash: [4, 3])).frame(width: s * 0.94, height: s * 0.94)
+                SkinInkBlot(skin: skin, variant: variant).fill(Tok.hcInk).frame(width: s * 0.66, height: s * 0.66)
+                Circle().strokeBorder(Tok.hcInk, style: StrokeStyle(lineWidth: 2, dash: [4, 3])).frame(width: s * 0.94, height: s * 0.94)
             } else {
                 Circle().fill(Tok.ink900.opacity(0.12)).frame(width: s, height: s).blur(radius: 2)
                 SkinInkBlot(skin: skin, variant: variant)
@@ -566,16 +579,16 @@ struct DoorGlyph: View {
     var body: some View {
         let w = size * 0.5, h = size * 0.66, bar = hc ? 3.0 : 2.5
         ZStack {
-            Rectangle().fill(hc ? .white : Color(hex: 0xFBF9F4)).frame(width: w, height: h)
+            Rectangle().fill(hc ? Tok.hcPaper : Color(hex: 0xFBF9F4)).frame(width: w, height: h)
             if open {
                 Rectangle().fill(Color(hex: 0xE4DCCD)).frame(width: w * 0.22, height: h).offset(x: -w * 0.39)
                 Rectangle().fill(.black.opacity(0.06)).frame(width: w * 0.78, height: h).offset(x: w * 0.11)
             } else {
                 Rectangle().fill(Color(hex: 0xE7E0D3)).frame(width: w * 0.5, height: h).offset(x: w * 0.25)
-                KeyholeShape().fill(Tok.figure).frame(width: w * 0.16, height: h * 0.2).offset(x: w * 0.06)
+                KeyholeShape().fill(Palette.night ? Tok.doorFrame : Tok.figure).frame(width: w * 0.16, height: h * 0.2).offset(x: w * 0.06)
             }
-            VStack { Rectangle().frame(height: bar); Spacer(); Rectangle().frame(height: bar) }.foregroundStyle(hc ? Color.black : Tok.doorFrame).frame(width: w + 6, height: h + bar)
-            if hc { Rectangle().stroke(.black, lineWidth: 3).frame(width: w, height: h) }
+            VStack { Rectangle().frame(height: bar); Spacer(); Rectangle().frame(height: bar) }.foregroundStyle(hc ? Tok.hcInk : Tok.doorFrame).frame(width: w + 6, height: h + bar)
+            if hc { Rectangle().stroke(Tok.hcInk, lineWidth: 3).frame(width: w, height: h) }
         }
     }
 }
@@ -600,8 +613,8 @@ struct ShadeMark: View {
         ZStack {
             // a whole square, soft-edged, ±45° crosshatch (design-ch3 §4); #6E604E is 5.05:1 on the backlit paper
             r.fill(Tok.shade.opacity(hc ? 0 : 0.94)).blur(radius: hc ? 0 : 1.5)
-            CrossHatch(spacing: 6).stroke(hc ? .black : Tok.paperNew.opacity(0.32), lineWidth: hc ? 1.8 : 0.8).clipShape(r)
-            if hc { r.strokeBorder(.black, style: StrokeStyle(lineWidth: 2.5, dash: [5, 3])) }
+            CrossHatch(spacing: 6).stroke(hc ? Tok.hcInk : Tok.paperNew.opacity(0.32), lineWidth: hc ? 1.8 : 0.8).clipShape(r)
+            if hc { r.strokeBorder(Tok.hcInk, style: StrokeStyle(lineWidth: 2.5, dash: [5, 3])) }
         }
         .frame(width: size, height: size)
     }
@@ -625,9 +638,9 @@ struct StoneSilhouette: View {
             if !hc && skin == .shadow { s.stroke(Tok.lamp, style: StrokeStyle(lineWidth: 3, lineJoin: .round)) }
             else if rim && !hc { s.stroke(Tok.rimLight, style: StrokeStyle(lineWidth: 3, lineJoin: .round)) }
             if hc {
-                s.fill(.white)
-                Hatch(spacing: 5).stroke(.black, lineWidth: 1.5).clipShape(s)
-                s.stroke(.black, lineWidth: 3)
+                s.fill(Tok.hcPaper)
+                Hatch(spacing: 5).stroke(Tok.hcInk, lineWidth: 1.5).clipShape(s)
+                s.stroke(Tok.hcInk, lineWidth: 3)
             } else {
                 s.fill(Tok.figure).blur(radius: reduced ? 0 : 0.6)
                 if reduced && skin != .shore && skin != .letter {
@@ -662,15 +675,15 @@ struct Puppet: View {
     var body: some View {
         ZStack {
             if hc && hcRim {
-                PuppetShape(frame: frame).stroke(.white, style: StrokeStyle(lineWidth: 4, lineJoin: .round))
-                PuppetCane(frame: frame).stroke(.white, style: StrokeStyle(lineWidth: 6.2, lineCap: .round))
+                PuppetShape(frame: frame).stroke(Tok.hcPaper, style: StrokeStyle(lineWidth: 4, lineJoin: .round))
+                PuppetCane(frame: frame).stroke(Tok.hcPaper, style: StrokeStyle(lineWidth: 6.2, lineCap: .round))
             }
             if rim && !hc {
                 PuppetShape(frame: frame).stroke(Tok.paperNew, style: StrokeStyle(lineWidth: 3, lineJoin: .round))
                 PuppetCane(frame: frame).stroke(Tok.paperNew, style: StrokeStyle(lineWidth: 4.5, lineCap: .round))
             }
             PuppetShape(frame: frame).fill(Tok.figure, style: FillStyle(eoFill: true))
-            if hc { PuppetShape(frame: frame).stroke(.white, lineWidth: 1.2) }
+            if hc { PuppetShape(frame: frame).stroke(Tok.hcPaper, lineWidth: 1.2) }
             PuppetCane(frame: frame).stroke(Tok.figure, style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
         }
         .scaleEffect(x: facingLeft ? -1 : 1)
@@ -737,16 +750,16 @@ struct Recipient: View {
     var body: some View {
         ZStack {
             RecipientShape().fill(Tok.figure, style: FillStyle(eoFill: true))
-            if hc { RecipientShape().stroke(.white, lineWidth: 1.2) }
+            if hc { RecipientShape().stroke(Tok.hcPaper, lineWidth: 1.2) }
             RecipientPole().stroke(Tok.figure, style: StrokeStyle(lineWidth: 2, lineCap: .round))
             GeometryReader { g in
                 let w = g.size.width, h = g.size.height
                 let lamp = RoundedRectangle(cornerRadius: w * 0.04)
                 ZStack {
                     if !hc { Circle().fill(Tok.lamp.opacity(0.55)).frame(width: w * 0.42, height: w * 0.42).blur(radius: 3) }
-                    lamp.fill(hc ? Color.white : Tok.lamp)
-                    lamp.stroke(hc ? Color.black : Tok.figure, lineWidth: hc ? 2 : 1.2)
-                    Rectangle().fill(hc ? Color.black : Tok.figure).frame(width: w * 0.16, height: 1.2).offset(y: -h * 0.045)
+                    lamp.fill(hc ? Tok.hcPaper : Tok.lamp)
+                    lamp.stroke(hc ? Tok.hcInk : Tok.figure, lineWidth: hc ? 2 : 1.2)
+                    Rectangle().fill(hc ? Tok.hcInk : Tok.figure).frame(width: w * 0.16, height: 1.2).offset(y: -h * 0.045)
                 }
                 .frame(width: w * 0.17, height: h * 0.12)
                 .position(x: w * 0.12, y: h * 0.47)
@@ -870,7 +883,7 @@ struct ThreadView: View {
         let live = ThreadShape(pieces: pieces.filter { $0.step >= liveFrom }, drawn: drawn)
         ZStack {
             if hc {
-                shape.stroke(.white, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                shape.stroke(Tok.hcPaper, style: StrokeStyle(lineWidth: 8, lineCap: .round))
                 shape.stroke(Tok.hcLine, style: StrokeStyle(lineWidth: 4, lineCap: .round, dash: [9, 4]))
             } else {
                 old.stroke(color.opacity(0.4), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 5]))

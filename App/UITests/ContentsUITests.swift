@@ -177,7 +177,7 @@ final class HintSkipUITests: XCTestCase {
     }
 
     /// ②: after the nudge the 「?」 shows the route from where she stands (here: the book shut after 1-2's first walk,
-    /// so the second walk), and a fold step moves on by itself once she has made it.
+    /// so the second walk). One step per 「?」: a step done takes the guide away, and the next comes only when asked for.
     func testVisualGuideFollowsHer() {
         func toast(_ app: XCUIApplication) -> XCUIElement { app.descendants(matching: .any)["toast.bubble"] }
         var app = launch(["-screen", "level", "-startLevel", "2", "-fold.doneIDs", "(bridge)", "-hintAfter", "1", "-probe", "YES", "-replayTo", "8"])
@@ -198,6 +198,9 @@ final class HintSkipUITests: XCTestCase {
         keep(app, "guide-fold")
         app.buttons["fold.close"].tap()
         let next = NSPredicate(format: "label CONTAINS 'Walk the dotted line'")
+        sleep(4)
+        XCTAssertFalse(toast(app).exists && toast(app).label.contains("Walk the dotted line"), "the next step waits for 「?」")
+        XCTAssertTrue(waitEnabled(h2, 6)); h2.tap()
         XCTAssertEqual(XCTWaiter().wait(for: [expectation(for: next, evaluatedWith: toast(app))], timeout: 6), .completed, toast(app).label)
     }
 
@@ -234,6 +237,67 @@ final class HintSkipUITests: XCTestCase {
         hint.tap()                                    // the step again
         XCTAssertTrue(toast.waitForExistence(timeout: 4))
         XCTAssertTrue(toast.label.contains("Fold the third page"), toast.label)
+    }
+
+    /// Ch. 13 「冰」 13-1 `ice`, walked onto the paper at (2,0): the guide's toast captions the lean (a rest in the lamp
+    /// window that melts the ice at (1,0) behind her), and after the guide's own lean has rested and melted, it stays on
+    /// route and captions the walk to her — then following it wins. The lean is made by -guideDemo.
+    func testIceGuideCaptionsTheLeanAndStaysOnRouteThroughTheMelt() {
+        let app = launch(["-screen", "level", "-startLevel", "78", "-hintAfter", "1", "-probe", "YES", "-replayTo", "2", "-guideDemo", "YES"])
+        let toast = app.descendants(matching: .any)["toast.bubble"]
+        let lean = NSPredicate(format: "label CONTAINS 'Lean the page to about'")
+        XCTAssertEqual(XCTWaiter().wait(for: [expectation(for: lean, evaluatedWith: toast)], timeout: 20), .completed,
+                       "the lean step: \(toast.exists ? toast.label : "-")")
+        keep(app, "guide-ice-lean")
+        // the walk's caption comes as the lean arrives and is soon followed by the melt's note (the rest), then the guide
+        // walks her home: either toast shows the guide went on (an XCUI snapshot can miss the ~2 s walk caption while
+        // the ghost hand animates); never 「Off the route」
+        let walk = NSPredicate(format: "label CONTAINS 'Walk the dotted line' OR label CONTAINS 'melted'")
+        XCTAssertEqual(XCTWaiter().wait(for: [expectation(for: walk, evaluatedWith: toast)], timeout: 12), .completed,
+                       "after the lean, the walk / the melt: \(toast.exists ? toast.label : "-")")
+        XCTAssertFalse(toast.exists && toast.label.contains("Off the route"), toast.label)
+        keep(app, "guide-ice-walk")
+        XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 20), "following the guide through the melt wins")
+    }
+
+    /// Ch. 14 「滑」 14-2 `aim`: the guide's lean is a rest (the ice melts), then flat — the stone rolls into that water
+    /// and sinks — then the close and the lean through the gate. Followed step by step it never says 「Off the route」
+    /// (the sunk square is paper, as the solution expects) and wins.
+    /// Ch. 15 「镜」 15-2 `bend` and ch. 16 「融」 16-2 `hole16`: the guide's leans must land where the shadow hits the mirror
+    /// (bend: the ladder up the bent column) and where the spring rest melts the hole (hole16: a rest is for good).
+    /// Followed step by step it never says 「Off the route」 and wins.
+    func testMirrorAndSpringGuidesStayOnRoute() {
+        for (id, n) in [("bend", 88), ("hole16", 93)] {
+            let app = launch(["-screen", "level", "-startLevel", "\(n)", "-hintAfter", "1", "-probe", "YES", "-guideDemo", "YES"])
+            let toast = app.descendants(matching: .any)["toast.bubble"]
+            let next = app.buttons["win.next"]
+            var seen: [String] = []
+            let end = Date().addingTimeInterval(120)
+            while Date() < end && !next.exists {
+                if toast.exists, let l = Optional(toast.label), !l.isEmpty, seen.last != l { seen.append(l) }
+                Thread.sleep(forTimeInterval: 0.25)
+            }
+            keep(app, "guide-\(id)")
+            XCTAssertTrue(next.exists, "\(id): following the guide wins: \(seen)")
+            XCTAssertFalse(seen.contains { $0.contains("Off the route") }, "\(id): \(seen)")
+            app.terminate()
+        }
+    }
+
+    func testSlideGuideStaysOnRouteThroughTheSink() {
+        let app = launch(["-screen", "level", "-startLevel", "84", "-hintAfter", "1", "-probe", "YES", "-guideDemo", "YES"])
+        let toast = app.descendants(matching: .any)["toast.bubble"]
+        let next = app.buttons["win.next"]
+        var seen: [String] = []
+        let end = Date().addingTimeInterval(90)
+        while Date() < end && !next.exists {
+            if toast.exists, let l = Optional(toast.label), !l.isEmpty, seen.last != l { seen.append(l) }
+            Thread.sleep(forTimeInterval: 0.25)
+        }
+        keep(app, "guide-aim")
+        XCTAssertTrue(next.exists, "following the guide through the sink wins: \(seen)")
+        XCTAssertFalse(seen.contains { $0.contains("Off the route") }, "\(seen)")
+        XCTAssertTrue(seen.contains { $0.contains("Lean the page to about") }, "the rest step is captioned: \(seen)")
     }
 
     /// Codex re-review: 11-1 `fro` — lean, walk one square, undo the walk: the guide comes back to the walk (the lean is

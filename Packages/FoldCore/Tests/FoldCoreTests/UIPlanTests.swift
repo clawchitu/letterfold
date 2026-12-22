@@ -88,6 +88,8 @@ final class UIPlanTests: XCTestCase {
                     let ev2 = turn(g, to: r)
                     if ev2.contains(where: { if case .fell = $0 { return true } else { return false } }) { return nil }
                 }
+                // ch. 13: the page has come to rest — the lamp window melts, flat freezes (GameModel's settle, 300 ms on)
+                if g.rest().contains(where: { if case .fell = $0 { return true } else { return false } }) { return nil }
             case .walk: break
             }
         }
@@ -126,10 +128,19 @@ final class UIPlanTests: XCTestCase {
             // the tap that follows goes to the end of the next walk (shut: its first stack)
             let next: Cell? = k + 1 < sol.count && sol[k + 1].a == a && sol[k + 1].face == sol[k].face ? (a >= 180 ? sol[k + 1].cell : sol[nextEnd].cell) : nil
             let riding = !g.board[g.char].isFloor   // a shadow on either page (ch. 8), or a gate
+            // ch. 15–16: rest where the solver's angle leaves the same board and the same shadows. Spring keeps what a rest
+            // melts for good (16-2 hole16: standing at 90° melts nothing, the stack is no hole at the close that follows),
+            // and a bent shadow does not carry her where a stone's does (16-4 take16: (2,2) must be under the (5,2) shadow,
+            // not only the mirror's column, for the ride to 110 that follows)
+            // — unless the walk that follows is the last: then any rest that lets it reach her will do (16-2's last walk is
+            // on the lifted page, which the app only lets her tap flat)
+            let strict = (lv.thaw == true || lv.map.joined().contains("m")) && nextEnd < sol.count - 1
+            let ref = strict ? run(lv, acts + [.lean(phys: Int(180 - a), tol: 0)], detents: d) : nil
             func ok(_ phys: Int) -> Bool {
                 guard let h = run(lv, acts + [riding ? .creep(phys: phys, tol: 0) : .lean(phys: phys, tol: 0)], detents: d) else { return false }
                 if h.won { return true }
                 guard h.char == want else { return false }
+                if let ref, h.board.grid != ref.board.grid || h.shade != ref.shade { return false }
                 if let n = next { return tappable(n, h) && h.path(to: n) != nil }
                 return true
             }
@@ -151,6 +162,10 @@ final class UIPlanTests: XCTestCase {
                 // prefer a resting point (a lock's middle rests where it is) and then the solver's own angle
                 if t > best.tol || (t == best.tol && abs(Double(c) - (180 - a)) < abs(Double(best.center) - (180 - a))) { best = (c, t) }
             }
+            // aim where the page will actually rest: between upright and the lean window (phys 91…134) a let-go page
+            // drops back to 90°, so a target there (13-5 take's creep to 100) is one no drag can hold — aim at 90°
+            let restPhys = 180 - Int(rest(180 - Double(best.center), g, detents: false).rounded())
+            if restPhys != best.center && (restPhys == 90 || restPhys == 180) && ok(restPhys) { best = (restPhys, best.tol) }
             if best.center == 90 && !riding { acts.append(.stand) }
             else if best.center == 180 && !riding { acts.append(.open) }
             else { acts.append(riding ? .creep(phys: best.center, tol: min(best.tol, 6)) : .lean(phys: best.center, tol: min(best.tol, 8))) }

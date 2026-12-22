@@ -1,3 +1,4 @@
+#if canImport(AVFoundation)   // the rest of FoldCore builds without Apple's frameworks (CI on Linux)
 import AVFoundation
 
 /// Letterfold's generative background music: real-time synthesis on AVAudioSourceNodes (MusicDSP.swift), no audio
@@ -164,3 +165,4 @@ public final class MusicEngine: @unchecked Sendable {
         return out
     }
 }
+#endif

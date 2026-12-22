@@ -931,6 +931,246 @@
         }
       }
     },
+    "ch.13": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冰"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ice"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "氷"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얼음"
+          }
+        }
+      }
+    },
+    "ch.13.line": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "河结冰了。灯一亮，没有影子的地方就化。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The river froze. Lift the lamp, and whatever has no shadow melts."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "川が凍った。灯りを上げると、影のないところから溶ける。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "강이 얼었다. 등불을 들면, 그림자 없는 곳부터 녹는다."
+          }
+        }
+      }
+    },
+    "ch.14": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "미끄러짐"
+          }
+        }
+      }
+    },
+    "ch.14.line": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石头在冰上停不下来。想让它停，先在前面化一滩水。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On ice the stone does not stop. To stop it, melt some water in its way first."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "氷の上で石は止まらない。止めたければ、先に行く手を溶かして水にする。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얼음 위에서 돌은 멈추지 않는다. 멈추게 하려면, 먼저 앞을 녹여 물로 만든다."
+          }
+        }
+      }
+    },
+    "ch.15": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "镜"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirror"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鏡"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거울"
+          }
+        }
+      }
+    },
+    "ch.15.line": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影子只有一格宽。放一面镜子，它就顺着河流下去。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A shadow is one square wide. Set a mirror in it and it runs down the river."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影は一マスの幅しかない。鏡を一枚置けば、影は川に沿って流れていく。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그림자는 한 칸 너비뿐이다. 거울 하나를 놓으면, 그림자는 강을 따라 흘러내린다."
+          }
+        }
+      }
+    },
+    "ch.16": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "融"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "融ける"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "해빙"
+          }
+        }
+      }
+    },
+    "ch.16.line": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "春天了。化了的，不再冻。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spring. What has melted does not freeze again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "春が来た。溶けたものは、もう凍らない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봄이다. 녹은 것은 다시 얼지 않는다."
+          }
+        }
+      }
+    },
     "ch.2": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -1801,6 +2041,126 @@
         }
       }
     },
+    "chHead.13": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十三 · 冰"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "13 · Ice"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十三 · 氷"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "13장 · 얼음"
+          }
+        }
+      }
+    },
+    "chHead.14": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十四 · 滑"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14 · Slide"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十四 · 滑る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "14장 · 미끄러짐"
+          }
+        }
+      }
+    },
+    "chHead.15": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十五 · 镜"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 · Mirror"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十五 · 鏡"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15장 · 거울"
+          }
+        }
+      }
+    },
+    "chHead.16": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十六 · 融"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "16 · Thaw"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十六 · 融ける"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "16장 · 해빙"
+          }
+        }
+      }
+    },
     "chHead.2": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -2577,6 +2937,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "내려앉을 자리가 막혀 학이 날지 못해요"
+          }
+        }
+      }
+    },
+    "credit": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haoqiang Lyu 作品 · 合作 Chitu、Shuai Yuan"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By Haoqiang Lyu · with Chitu and Shuai Yuan"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haoqiang Lyu 作品 · 協力 Chitu、Shuai Yuan"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haoqiang Lyu 작품 · 함께 Chitu, Shuai Yuan"
           }
         }
       }
@@ -3867,6 +4257,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "겹친 4열로 읽어요"
+          }
+        }
+      }
+    },
+    "froze": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摊平了，河又冻上"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laid flat: the river froze again"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寝かせた。川がまた凍った"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "눕혔어요. 강이 다시 얼었어요"
           }
         }
       }
@@ -5251,6 +5671,126 @@
         }
       }
     },
+    "ice.cracks": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合上时，对页的石头会压碎这块冰"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "when the book closes, the stone opposite crushes this ice"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じると、向かいの石がこの氷を砕く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫으면 맞은편 돌이 이 얼음을 부숴요"
+          }
+        }
+      }
+    },
+    "ice.shards": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "碎冰，不会再冻上"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "crushed ice: it will not freeze again"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "砕けた氷、もう凍らない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "부서진 얼음, 다시 얼지 않아요"
+          }
+        }
+      }
+    },
+    "ice.wouldMelt": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停在这里，这块冰会化"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rest here and this ice melts"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここで止めると、この氷は溶ける"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서 멈추면 이 얼음은 녹아요"
+          }
+        }
+      }
+    },
+    "iceCrushed": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石头压碎了冰"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the stone crushed the ice"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石が氷を砕いた"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "돌이 얼음을 부쉈어요"
+          }
+        }
+      }
+    },
     "inkBled": {
       "comment": "UI. From fold-proto i18n.js. ja/ko: TODO-native-check.",
       "extractionState": "manual",
@@ -6211,6 +6751,36 @@
         }
       }
     },
+    "kind.m": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "镜"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mirror"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鏡"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거울"
+          }
+        }
+      }
+    },
     "kind.o": {
       "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -6511,6 +7081,36 @@
         }
       }
     },
+    "kind.u": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "water"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "물"
+          }
+        }
+      }
+    },
     "kind.x": {
       "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -6627,6 +7227,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "문진돌(돌)"
+          }
+        }
+      }
+    },
+    "kind.~": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冰"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ice"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "氷"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얼음"
           }
         }
       }
@@ -7353,6 +7983,486 @@
     },
     "letter.12.title": {
       "comment": "UI. From fold-proto i18n.js. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右岸来信"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Letter from the Right Bank"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右岸からの手紙"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오른쪽 강가에서 온 편지"
+          }
+        }
+      }
+    },
+    "letter.13.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "河结冰了，一眼全是路。\n可你一举灯，没有影子的地方就化——\n躲到石头底下去。\n它挡了你一卷，现在它是伞。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The river froze: one look, and it is all road.\nBut raise the lamp and whatever has no shadow melts —\nget under the stone.\nIt stood in your way for a whole book. Now it is your umbrella."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "川が凍った。ひと目で、ぜんぶ道。\nでもきみが灯りを上げると、影のないところは溶ける——\n石の下に隠れて。\n一巻のあいだ、きみをふさいだ石。いまは傘。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "강이 얼었어. 한눈에, 전부 길이야.\n그런데 네가 등불을 들면, 그림자 없는 곳은 녹아—\n돌 밑으로 숨어.\n한 권 내내 너를 막던 돌이, 이제는 우산이야."
+          }
+        }
+      }
+    },
+    "letter.13.end": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卷四《冰》第一章完。\n下一章，石头停不下来。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End of Book Four, chapter one.\nNext, the stone will not stop."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第四巻『氷』第一章、完。\n次の章、石は止まらない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제4권 《얼음》 1장 끝.\n다음 장, 돌이 멈추지 않아."
+          }
+        }
+      }
+    },
+    "letter.13.sign": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——左岸"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— the Left Bank"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——左岸より"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— 왼쪽 강가에서"
+          }
+        }
+      }
+    },
+    "letter.13.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左岸来信"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Letter from the Left Bank"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左岸からの手紙"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왼쪽 강가에서 온 편지"
+          }
+        }
+      }
+    },
+    "letter.14.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石头在冰上停不下来。\n想让它停，先在前面化一滩水——\n它沉下去的地方，从此是纸。\n我踩着它过来。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the ice the stone will not stop.\nTo stop it, melt a pool of water in its way first —\nwhere it sinks is paper from then on.\nI am walking across on it."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "氷の上で、石は止まらない。\n止めたければ、先に行く手に水を溶かしておいて——\n沈んだところは、それから紙。\nわたしはそれを踏んで渡る。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얼음 위에서 돌은 멈추지 않아.\n멈추게 하려면, 먼저 앞에 물을 녹여 둬—\n가라앉은 곳은, 그때부터 종이야.\n나는 그걸 밟고 건너갈게."
+          }
+        }
+      }
+    },
+    "letter.14.end": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卷四《冰》第二章完。\n下一章，影子有多长。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End of Book Four, chapter two.\nNext, how long a shadow is."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第四巻『氷』第二章、完。\n次の章、影はどれだけ長いか。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제4권 《얼음》 2장 끝.\n다음 장, 그림자는 얼마나 긴가."
+          }
+        }
+      }
+    },
+    "letter.14.sign": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——右岸"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— the Right Bank"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——右岸より"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— 오른쪽 강가에서"
+          }
+        }
+      }
+    },
+    "letter.14.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右岸来信"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Letter from the Right Bank"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右岸からの手紙"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오른쪽 강가에서 온 편지"
+          }
+        }
+      }
+    },
+    "letter.15.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影子只有一格，河有三格。\n我放了一面镜子，影子就顺着河流下去——\n整条河都在荫里。\n别让胶把镜子拿走。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A shadow is one square; the river is three.\nI set a mirror in it, and the shadow ran down the river —\nthe whole river in the shade.\nDo not let the glue take the mirror."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影は一マス、川は三マス。\n鏡を一枚置いたら、影が川に沿って流れていった——\n川ぜんぶが陰のなか。\n糊に鏡を持っていかせないで。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그림자는 한 칸, 강은 세 칸.\n거울 하나를 놓았더니, 그림자가 강을 따라 흘러내렸어—\n강 전체가 그늘 속이야.\n풀이 거울을 가져가게 두지 마."
+          }
+        }
+      }
+    },
+    "letter.15.end": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卷四《冰》第三章完。\n下一章，春天。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End of Book Four, chapter three.\nNext, spring."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第四巻『氷』第三章、完。\n次の章、春。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제4권 《얼음》 3장 끝.\n다음 장, 봄."
+          }
+        }
+      }
+    },
+    "letter.15.sign": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——左岸"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— the Left Bank"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——左岸より"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— 왼쪽 강가에서"
+          }
+        }
+      }
+    },
+    "letter.15.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左岸来信"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Letter from the Left Bank"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左岸からの手紙"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왼쪽 강가에서 온 편지"
+          }
+        }
+      }
+    },
+    "letter.16.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "春天了。化了的，不再冻。\n你护了一卷的河——\n最后一次，让它化完吧。\n冰化了，河又是河。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is spring. What has melted does not freeze again.\nYou kept this river for a whole book —\none last time, let it melt through.\nThe ice is gone; the river is a river again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "春が来た。溶けたものは、もう凍らない。\n一巻のあいだ、きみが守ってきた川——\n最後にもう一度、ぜんぶ溶かしてしまおう。\n氷は溶けて、川はまた川。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봄이 왔어. 녹은 것은 다시 얼지 않아.\n한 권 내내 네가 지켜 온 강—\n마지막으로 한 번, 다 녹게 두자.\n얼음이 녹으니, 강은 다시 강이야."
+          }
+        }
+      }
+    },
+    "letter.16.end": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卷四《冰》完。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End of Book Four, Ice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第四巻『氷』、完。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제4권 《얼음》 끝."
+          }
+        }
+      }
+    },
+    "letter.16.sign": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——右岸"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— the Right Bank"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——右岸より"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— 오른쪽 강가에서"
+          }
+        }
+      }
+    },
+    "letter.16.title": {
+      "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
@@ -9181,6 +10291,36 @@
         }
       }
     },
+    "map.book4": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卷四"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Book Four"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第四巻"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제4권"
+          }
+        }
+      }
+    },
     "map.continue": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -9361,6 +10501,36 @@
         }
       }
     },
+    "map.toBook4": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一页：卷四《冰》"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next page: Book Four, Ice"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の頁：第四巻『氷』"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 페이지: 제4권 《얼음》"
+          }
+        }
+      }
+    },
     "map.vol1Back": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -9507,6 +10677,156 @@
           "stringUnit": {
             "state": "translated",
             "value": "제3권 《기울기》"
+          }
+        }
+      }
+    },
+    "map.vol3BackLabel": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回到卷三《倾》，已送达 {n} / {total}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Book Three, Tilt: {n} of {total} delivered"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第三巻『傾く』へ戻る、{n} / {total} 通 届いた"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제3권 《기울기》로, {total}통 중 {n}통 도착"
+          }
+        }
+      }
+    },
+    "map.vol4Back": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卷四《冰》"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Book Four: Ice"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第四巻『氷』"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제4권 《얼음》"
+          }
+        }
+      }
+    },
+    "map.vol4BackLabel": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回到卷四《冰》，已送达 {n} / {total}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Book Four, Ice: {n} of {total} delivered"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第四巻『氷』へ戻る、{n} / {total} 通 届いた"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제4권 《얼음》으로, {total}통 중 {n}통 도착"
+          }
+        }
+      }
+    },
+    "melted": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "脚下的冰化了，纸人落进了水里，回到起点"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ice under your feet melted; the paper figure fell into the river. Back to the start."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "足もとの氷が溶けて、紙の人形は川に落ちた。最初から"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "발밑의 얼음이 녹아, 종이 인형이 강에 빠졌어요. 처음부터"
+          }
+        }
+      }
+    },
+    "melted.n": {
+      "comment": "UI. From fold-proto i18n.js. Placeholders: {n}",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停住了：{n} 格冰化成了水"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At rest: {n} squares of ice melted"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "止まった：氷が{n}マス、水になった"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "멈췄어요: 얼음 {n}칸이 물이 됐어요"
           }
         }
       }
@@ -10381,6 +11701,36 @@
         }
       }
     },
+    "noun.m": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "镜"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mirror"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鏡"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거울"
+          }
+        }
+      }
+    },
     "noun.o": {
       "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -10471,6 +11821,36 @@
         }
       }
     },
+    "noun.u": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "water"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "물"
+          }
+        }
+      }
+    },
     "noun.x": {
       "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -10497,6 +11877,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "돌"
+          }
+        }
+      }
+    },
+    "noun.~": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冰"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ice"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "氷"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얼음"
           }
         }
       }
@@ -11187,6 +12597,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "두꺼운 종이. 오른쪽 페이지 바깥에 셋째 페이지가 이어진다. 제 접는 선을 가졌다."
+          }
+        }
+      }
+    },
+    "paper.ch13": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "皮纸，透光。河面结了一层冰。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vellum; the light comes through. A skin of ice on the river."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "薄い皮紙。光が透ける。川に氷が張っている。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얇은 가죽 종이. 빛이 비친다. 강에 얼음이 얼었다."
+          }
+        }
+      }
+    },
+    "paper.ch14": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "皮纸，透光。冰面亮得像镜子，石头一碰就滑。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vellum; the light comes through. The ice shines like a mirror, and a stone slides at a touch."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "薄い皮紙。光が透ける。氷は鏡のように光り、石は触れれば滑る。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얇은 가죽 종이. 빛이 비친다. 얼음은 거울처럼 빛나고, 돌은 닿기만 해도 미끄러진다."
+          }
+        }
+      }
+    },
+    "paper.ch15": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "皮纸，透光。河里立着一面镜子，影子一落上去就折成一列。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vellum; the light comes through. A mirror stands in the river, and a shadow that lands on it folds into a column."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "薄い皮紙。光が透ける。川に鏡が立ち、影は落ちたとたん一列に折れる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얇은 가죽 종이. 빛이 비친다. 강에 거울이 서 있고, 그림자는 닿는 순간 한 줄로 꺾인다."
+          }
+        }
+      }
+    },
+    "paper.ch16": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "皮纸，透光。冰纹褪了，河面在化。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vellum; the light comes through. The frost has faded from it; the river is going."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "薄い皮紙。光が透ける。氷の紋は薄れ、川が溶けていく。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얇은 가죽 종이. 빛이 비친다. 얼음 무늬는 옅어지고, 강이 녹아 간다."
           }
         }
       }
@@ -12477,6 +14007,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "구르는 돌이 틈에 빠져, 거기는 종이가 됐어요"
+          }
+        }
+      }
+    },
+    "rolledSank": {
+      "comment": "UI. From fold-proto i18n.js. Placeholders: {col}",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松石在冰上滑着，沉到了{col}，那里是纸了"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the loose stone slid over the ice and sank at {col}: paper now"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "転がる石が氷の上を滑って{col}で沈み、そこは紙になった"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구르는 돌이 얼음 위를 미끄러지다 {col:에서} 가라앉아, 거기는 종이가 됐어요"
+          }
+        }
+      }
+    },
+    "rolledSlid": {
+      "comment": "UI. From fold-proto i18n.js. Placeholders: {col}",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松石在冰上滑到了{col}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the loose stone slid over the ice to {col}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "転がる石が氷の上を{col}まで滑った"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구르는 돌이 얼음 위를 미끄러져 {col:으로} 갔어요"
           }
         }
       }
@@ -14221,6 +15811,96 @@
         }
       }
     },
+    "slip.ice.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结了冰的河，摊平时是纸，能走。书停在灯窗里，受光那页上没有影子罩着的冰就化成水——站在上面就落水。摊平，水又冻回去。合上时石头正对的冰会被压碎，碎了就不再冻。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The frozen river is paper while the book lies flat: you can walk it. When the hinge comes to rest in the lamp window, every ice square on the lit page that no shadow covers melts into water — stand on it and you fall. Lay the book flat and the water freezes back. Ice that a stone comes down on when the book closes is crushed, and never freezes again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "凍った川。本が平らなあいだは紙で、歩ける。灯りの窓で本が止まると、光の当たるページの、影に覆われていない氷は水になる——上に立っていれば落ちる。寝かせれば、水はまた凍る。閉じたとき石の向かいにある氷は砕けて、二度と凍らない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얼어붙은 강. 책이 평평할 때는 종이라서 걸을 수 있어요. 등불 창에서 책이 멈추면, 빛을 받는 페이지에서 그림자에 덮이지 않은 얼음은 물이 돼요—그 위에 서 있으면 빠져요. 눕히면 물은 다시 얼어요. 닫힐 때 돌과 마주 보는 얼음은 부서지고, 다시는 얼지 않아요."
+          }
+        }
+      }
+    },
+    "slip.ice.pic": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图：摊平走上冰；斜起停住，影子外的冰化了；放平又冻上。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture: walk out on the ice; lean and stop — the ice outside the shadow melts; lay it flat and it freezes."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "図：平らなまま氷の上へ。傾けて止めると、影の外の氷が溶ける。寝かせると、また凍る。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그림: 평평한 채로 얼음 위로. 기울여 멈추면, 그림자 밖의 얼음이 녹아요. 눕히면 다시 얼어요."
+          }
+        }
+      }
+    },
+    "slip.ice.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冰"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ice"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "氷"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얼음"
+          }
+        }
+      }
+    },
     "slip.ink.body": {
       "comment": "UI. Native app only. 物件笺 (fold-proto design-onboarding §2.4–2.5). ja/ko: TODO-native-check.",
       "extractionState": "manual",
@@ -14397,6 +16077,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "등불"
+          }
+        }
+      }
+    },
+    "slip.mirror.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "镜子是一块石头：挡路、投影、压冰，都和石头一样。可影子落到镜子上就不停：顺着镜子那一列往下折，一直罩到第一个挡住它的东西或页边——荫里的冰不化，荫里的缺口能走。折影不随角度滑：影子打在镜子上它就在，一离开镜子它就没了。胶粘走镜子，它到对页还是镜子。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mirror is a stone: it blocks, it shades, it crushes ice like any stone. But a shadow that lands on a mirror does not stop there: it is bent down the mirror's column, to the first thing that blocks it or the page edge — ice in its shade stays ice, a gap in its shade is floor. A bent shadow does not slide with the angle: while the shadow is on the mirror it is there; the moment it leaves, it is gone. Glue that takes a mirror keeps it a mirror on the other page."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鏡は石：道をふさぎ、影を落とし、氷を砕く——石と同じ。でも鏡に落ちた影はそこで止まらない：鏡の列に沿って下へ折れ、最初にさえぎるものか、ページの端まで届く——陰の氷は溶けず、陰のすき間は歩ける。折れた影は角度で滑らない：影が鏡に当たっているあいだはあり、離れたとたんに消える。糊が鏡を持っていっても、向こうのページで鏡のまま。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거울은 돌이에요: 길을 막고, 그림자를 드리우고, 얼음을 부수는 것도 돌과 같아요. 하지만 거울에 닿은 그림자는 거기서 멈추지 않아요: 거울의 세로줄을 따라 아래로 꺾여, 처음 막는 것이나 페이지 끝까지 닿아요—그늘 속 얼음은 녹지 않고, 그늘 속 틈은 걸을 수 있어요. 꺾인 그림자는 각도를 따라 미끄러지지 않아요: 그림자가 거울에 닿아 있는 동안은 있고, 떠나는 순간 사라져요. 풀이 거울을 가져가도, 건너편 페이지에서 그대로 거울이에요."
+          }
+        }
+      }
+    },
+    "slip.mirror.pic": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图：斜起，影子落到镜子上，整列冰都在荫里；再斜一点，影子离开镜子，整列一起没了。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture: lean — the shadow lands on the mirror and the whole column of ice is in the shade; lean a little more, the shadow leaves the mirror, and the column goes with it."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "図：傾けると、影が鏡に落ち、氷の列ぜんぶが陰に入る。もう少し傾けると影は鏡を離れ、列ごと消える。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그림: 기울이면 그림자가 거울에 닿고, 얼음 세로줄 전체가 그늘에 들어요. 조금 더 기울이면 그림자가 거울을 떠나고, 세로줄도 함께 사라져요."
+          }
+        }
+      }
+    },
+    "slip.mirror.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "镜"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mirror"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鏡"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거울"
           }
         }
       }
@@ -15121,6 +16891,96 @@
         }
       }
     },
+    "slip.slide.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松石滚上冰就不停：顺着冰一直滑到第一格不是冰的地方——纸就停，缺口就填，水就沉。沉下去的那格从此是纸，不冻，也压不碎。前面被挡住，它在最后一格冰上破冰沉下去。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A loose stone that rolls onto ice does not stop: it slides along the ice to the first square that is not ice — paper stops it, a gap it fills, water it sinks in, and that square is paper from then on: it neither freezes nor is crushed. Blocked ahead, it breaks through the last ice square and sinks there."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "転がる石は氷に乗ると止まらない：氷に沿って、氷でない最初のマスまで滑る——紙なら止まり、すき間なら埋め、水なら沈む。沈んだマスはそれから紙で、凍りも砕けもしない。行く手がふさがれていれば、最後の氷を破ってそこに沈む。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구르는 돌은 얼음에 오르면 멈추지 않아요: 얼음을 따라, 얼음이 아닌 첫 칸까지 미끄러져요—종이면 멈추고, 틈이면 메우고, 물이면 가라앉아요. 가라앉은 칸은 그때부터 종이라서, 얼지도 부서지지도 않아요. 앞이 막혀 있으면 마지막 얼음을 깨고 거기에 가라앉아요."
+          }
+        }
+      }
+    },
+    "slip.slide.pic": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图：斜起，石头滑过整条冰；前面有一滩水，它沉下去，水成了纸。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture: lean, and the stone slides the whole length of the ice; with water ahead it sinks, and the water is paper."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "図：傾けると、石は氷をはしまで滑る。前に水があれば沈み、水は紙になる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그림: 기울이면 돌이 얼음을 끝까지 미끄러져요. 앞에 물이 있으면 가라앉고, 물은 종이가 돼요."
+          }
+        }
+      }
+    },
+    "slip.slide.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slide"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "미끄러짐"
+          }
+        }
+      }
+    },
     "slip.stone.body": {
       "comment": "UI. Native app only. 物件笺 (fold-proto design-onboarding §2.4–2.5). ja/ko: TODO-native-check.",
       "extractionState": "manual",
@@ -15237,6 +17097,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "종이 조각"
+          }
+        }
+      }
+    },
+    "slip.thaw.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "春天：停在灯窗里化掉的水，摊平不冻，合上也不冻。每停一次，河就少一截，停过的角都算数。化开的地方是缺口：影子罩住它就能走、能载你；松石滑进去就沉成纸；合上时，脚下那叠若是水，你就掉到对页去。石头正对的冰照旧压碎。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spring: the water a rest in the lamp window makes does not freeze back — not when the book lies flat, not at a press. Every rest spends a length of the river, and every angle you stopped at counts. What has melted is a gap: a shadow over it is floor and carries you; a loose stone that slides into it sinks and is paper; and when the book closes, a stack whose square under you is water drops you onto the facing page. A stone still crushes the ice it comes down on."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "春：灯の窓で止まって溶けた水は、寝かせても閉じても凍らない。止まるたびに川は一節ずつ減り、止めた角度はぜんぶ数に入る。溶けたところはすき間：影がかかれば歩けて、運んでくれる。転がる石が滑り込めば沈んで紙になる。閉じたとき足もとの重なりが水なら、向こうのページへ落ちる。石の真下の氷は、やはり砕ける。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봄: 등불 창에서 멈춰 녹은 물은 눕혀도, 닫아도 다시 얼지 않아요. 멈출 때마다 강이 한 토막씩 줄고, 멈춘 각도는 전부 셈에 들어가요. 녹은 자리는 틈이에요: 그림자가 덮으면 걸을 수 있고, 나를 실어 가요. 구르는 돌이 미끄러져 들어가면 가라앉아 종이가 돼요. 닫았을 때 발밑 겹이 물이면, 건너편 페이지로 떨어져요. 돌 바로 밑의 얼음은 여전히 부서져요."
+          }
+        }
+      }
+    },
+    "slip.thaw.pic": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图：停一次，没罩住的冰化了；摊平，水还是水；合上，从水那叠掉到对面。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture: one rest, and the ice outside the shadow melts; lay the book flat, the water stays; close it, and you fall through that stack to the other page."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "図：一度止めると、影の外の氷が溶ける。寝かせても水のまま。閉じると、水の重なりから向こうのページへ落ちる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그림: 한 번 멈추면 그림자 밖의 얼음이 녹아요. 눕혀도 물 그대로. 닫으면 물인 겹에서 건너편 페이지로 떨어져요."
+          }
+        }
+      }
+    },
+    "slip.thaw.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "融"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thaw"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "融ける"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "해빙"
           }
         }
       }
@@ -16077,6 +18027,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "책은 세운 자리와 닫힌 자리 사이 어디에서든 멈출 수 있어요"
+          }
+        }
+      }
+    },
+    "thawed": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "春天：摊平了，水还是水"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spring: laid flat, the water stays water"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "春：寝かせても、水は水のまま"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봄: 눕혀도, 물은 물 그대로"
           }
         }
       }
@@ -16951,6 +18931,36 @@
         }
       }
     },
+    "vol.4": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冰"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ice"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "氷"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "얼음"
+          }
+        }
+      }
+    },
     "walk.close": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -17427,6 +19437,216 @@
           "stringUnit": {
             "state": "translated",
             "value": "계속"
+          }
+        }
+      }
+    },
+    "xmas.app.cancel": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先不寄"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あとで"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나중에"
+          }
+        }
+      }
+    },
+    "xmas.app.go": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发出去"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보내기"
+          }
+        }
+      }
+    },
+    "xmas.app.kind": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圣诞小篇"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Christmas Card"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリスマスの小さな一篇"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "크리스마스 소품"
+          }
+        }
+      }
+    },
+    "xmas.app.label": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圣诞小篇《半棵树》"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Christmas Card: Half a Tree"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クリスマスの小さな一篇「半分の木」"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "크리스마스 소품 ‘반쪽 나무’"
+          }
+        }
+      }
+    },
+    "xmas.app.name": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的名字（可以不填）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your name (optional)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたの名前（なくても可）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "당신의 이름(안 써도 돼요)"
+          }
+        }
+      }
+    },
+    "xmas.app.nameNote": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名字只写在链接里，收到链接的人会看到。App 自己不上传任何东西。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your name is only in the link, and whoever gets the link will see it. The app itself uploads nothing."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前はリンクの中にだけ入り、リンクを受け取った人に見えます。App自体は何もアップロードしません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름은 링크 안에만 들어가고, 링크를 받은 사람에게 보여요. 앱은 아무것도 업로드하지 않아요."
+          }
+        }
+      }
+    },
+    "xmas.app.send": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把这张卡寄给一个人"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send this card to someone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このカードをだれかに送る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 카드를 누군가에게 보내기"
           }
         }
       }

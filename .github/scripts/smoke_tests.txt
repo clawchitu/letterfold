@@ -1,0 +1,5 @@
+LetterfoldUITests/testCoverMapAndLevel
+LetterfoldUITests/testDragTheBookShutAndWin
+LetterfoldUITests/testJapanese
+MapUITests/testMapOpensOnVolumeTwoAtChapterSeven
+HintSkipUITests/testSkipOnlyAfterTheFullSolutionThenContentsShowsIt

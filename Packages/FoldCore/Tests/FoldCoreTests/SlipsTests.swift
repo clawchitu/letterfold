@@ -13,7 +13,11 @@ final class SlipsTests: XCTestCase {
         "roll", "twice", "jump", "hold", "late", "order", "settle",
         "crane", "land", "cross", "ground", "soak", "over",
         "fro", "still", "hover", "past", "park",
-        "home", "hole", "return", "drop", "twofold"]
+        "home", "hole", "return", "drop", "twofold",
+        "ice", "thaw", "shade", "crack", "take",
+        "slide", "aim", "brake", "pave",
+        "mirror", "bend", "glued", "slide15", "take15",
+        "spring", "hole16", "look", "take16", "river"]
 
     func defaults() -> UserDefaults {
         let name = "slips.test.\(UUID().uuidString)"
@@ -32,7 +36,7 @@ final class SlipsTests: XCTestCase {
             XCTAssertTrue(film.frames.indices.contains(film.still), "\(demo.id)")
             XCTAssertLessThanOrEqual(film.totalMs, 4400, "\(demo.id): a loop is 3.6–4.4 s with its end pause")
             // the demo board shows the slip's own rule
-            XCTAssertTrue(Slips.triggers(Level(id: "x", map: demo.map, lamp: demo.lamp, trifold: demo.trifold ? true : nil)).contains(demo.id) || [.shadow, .ride, .fro].contains(demo.id), "\(demo.id)")
+            XCTAssertTrue(Slips.triggers(Level(id: "x", map: demo.map, lamp: demo.lamp, trifold: demo.trifold ? true : nil, thaw: demo.thaw ? true : nil)).contains(demo.id) || [.shadow, .ride, .fro, .slide].contains(demo.id), "\(demo.id)")
         }
         // the beats that matter, frame by frame
         let glue = try SlipDemo.demo(.glue).film(config: pack.config)
@@ -88,7 +92,7 @@ final class SlipsTests: XCTestCase {
         XCTAssertEqual(tri.frames[tri.still].board.face, 3, "the still: the third page folded onto the right page")
         XCTAssertEqual(tri.frames[tri.still].board.w, 8)
         XCTAssertTrue(tri.frames.last!.won)
-        XCTAssertEqual(SlipID.allCases.count, 16, "已集 n / 16")
+        XCTAssertEqual(SlipID.allCases.count, 20, "已集 n / 20")
         let turn = try SlipDemo.demo(.turn).film(config: pack.config)
         XCTAssertEqual(turn.frames.last!.board.face, 1)
         XCTAssertTrue(turn.frames.last!.won)
@@ -108,7 +112,7 @@ final class SlipsTests: XCTestCase {
         let first = Slips.firstLevels(pack.levels, order: Self.mainLine)
         XCTAssertEqual(first, [.stone: "facing", .door: "key", .ink: "ink", .tab: "stand", .shadow: "shadow", .press: "press",
                                .ride: "ride", .glue: "glue", .turn: "turn", .wet: "wet", .lamp: "leftLamp", .gate: "gate", .roll: "roll", .crane: "crane",
-                               .fro: "fro", .trifold: "home"])
+                               .fro: "fro", .trifold: "home", .ice: "ice", .slide: "slide", .mirror: "mirror", .thaw: "spring"])
         let bridge = pack.levels.first { $0.id == "bridge" }!
         XCTAssertEqual(Slips.due(bridge, seen: []), [])
         let glue = pack.levels.first { $0.id == "glue" }!
@@ -128,8 +132,30 @@ final class SlipsTests: XCTestCase {
             XCTAssertFalse(Slips.triggers(lv).contains(.fro), "\(id) must not trigger the fro slip")
         }
         let fro = pack.levels.filter { Slips.triggers($0).contains(.fro) }.map(\.id)
-        XCTAssertEqual(Set(fro), ["fro", "past", "park"])
+        XCTAssertEqual(Set(fro), ["fro", "past", "park", "aim", "pave", "slide15"], "ch. 14 aim / pave and 15-4 slide15 declare the lean that comes back")
         XCTAssertEqual(Slips.due(pack.levels.first { $0.id == "fro" }!, seen: ["glue", "roll"]), [.fro])
+        // ch. 13: the ice slip melts the square behind her at the rest, and the still shows it as water
+        let ice = try SlipDemo.demo(.ice).film(config: pack.config)
+        XCTAssertEqual(ice.frames[ice.still].board[Cell(1, 0)], .water)
+        XCTAssertEqual(Slips.firstLevels(pack.levels, order: Self.mainLine)[.ice], "ice")
+        // ch. 14: the slide slip's stone slides over the ice and sinks in the water — the still shows it as paper
+        let slide = try SlipDemo.demo(.slide).film(config: pack.config)
+        XCTAssertEqual(slide.frames[slide.still].board[Cell(4, 0)], .paper, "the water it sank in")
+        XCTAssertEqual(slide.frames[slide.still].board[Cell(5, 0)], .ice, "the ice it slid over stays ice")
+        XCTAssertFalse(slide.frames[slide.still].board.grid[0].contains(.loose))
+        XCTAssertTrue(slide.frames.last!.won)
+        XCTAssertFalse(Slips.triggers(pack.levels.first { $0.id == "crack" }!).contains(.slide), "13-4's loose stone never meets the ice")
+        // ch. 15: the mirror slip's still shows the bent shadow over the gap under the mirror
+        let mirror = try SlipDemo.demo(.mirror).film(config: pack.config)
+        XCTAssertEqual(mirror.frames[mirror.still].shade[Cell(1, 1)], Rules.mirrorSource, "the bent column")
+        XCTAssertTrue(mirror.frames.last!.won)
+        XCTAssertEqual(pack.levels.filter { Slips.triggers($0).contains(.mirror) }.map(\.id), ["mirror", "bend", "glued", "slide15", "take15", "take16", "river"])
+        // ch. 16: the thaw slip's still is the flat book with the melted water still water; she wins on the facing page
+        let thaw = try SlipDemo.demo(.thaw).film(config: pack.config)
+        XCTAssertEqual(thaw.frames[thaw.still].angle, 0)
+        XCTAssertEqual(thaw.frames[thaw.still].board.grid[0][1], .water, "spring: flat, the water stays")
+        XCTAssertTrue(thaw.frames.last!.won)
+        XCTAssertEqual(pack.levels.filter { Slips.triggers($0).contains(.thaw) }.map(\.id), ["spring", "hole16", "look", "take16", "river"])
     }
 
     func testSeedOldSaveAndNewPlayer() throws {
@@ -195,7 +221,7 @@ final class FoldTallyTests: XCTestCase {
                 if face != prevFace {
                     _ = g.flip(); g.tally.turn()
                 } else if s[2] != prev[2] {
-                    _ = g.setAngle(Double(s[2])); g.tally.rest(at: g.angle)
+                    _ = g.setAngle(Double(s[2])); g.rest(); g.tally.rest(at: g.angle)   // ch. 13: the rest melts
                 } else {
                     XCTAssertNotEqual(g.step(to: Cell(s[0], s[1])), [.blocked], "\(lv.id) step to \(s)")
                 }

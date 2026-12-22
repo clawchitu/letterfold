@@ -27,13 +27,25 @@ public enum Tile: Character, Sendable, Codable, CaseIterable {
     /// Paper crane (vol. 3 ch. 10 「鹤」, design-ch10.md §1): a square of paper folded into a crane — floor, like any paper.
     /// At every press (a close, a turn) it flies to its mirror cell and carries whoever stands on it (`Rules.fly`).
     case crane = "h"
+    /// Ice (vol. 4 ch. 13 「冰」, fold-proto design-ch13.md §1, logic.js `~`): the frozen river — floor while it is ice, lets
+    /// the light through, blocks nothing. When the page comes to REST in the lamp window, every ice square on the lit page
+    /// that no shadow covers melts into `.water` (`Rules.melt`); laid flat (and at every press) the water freezes back
+    /// (`Rules.freeze`); a stone facing it at a press crushes it into a gap for good (`Rules.crushIce`).
+    case ice = "~"
+    /// Water (vol. 4 ch. 13, logic.js `u`, runtime only — never drawn in a level): melted ice. A gap in every rule (a shadow
+    /// over it carries you); the one difference from `.empty` is that it freezes back.
+    case water = "u"
+    /// Mirror (vol. 4 ch. 15 「镜」, fold-proto design-ch15.md §1, logic.js `m`): a stone with a bright diagonal face. It blocks,
+    /// shades and crushes like a stone; a shadow that lands ON it is bent down its column to the first block or the page
+    /// edge (`Rules.shadows`, source `Rules.mirrorSource`). A bent shadow does not slide with the angle. Glue takes it as a mirror.
+    case mirror = "m"
 
     /// Something you can stand on.
-    public var isFloor: Bool { [.paper, .start, .goal, .key, .ink, .openDoor, .tab, .glue, .wetInk, .crane].contains(self) }
+    public var isFloor: Bool { [.paper, .start, .goal, .key, .ink, .openDoor, .tab, .glue, .wetInk, .crane, .ice].contains(self) }
     /// Something that blocks the stacked cell when the book is closed.
-    public var isBlock: Bool { self == .stone || self == .loose || self == .door }
+    public var isBlock: Bool { self == .stone || self == .loose || self == .door || self == .mirror }
     /// Stones (fixed or loose) block the light; paper and ink let it through.
-    public var isOpaque: Bool { self == .stone || self == .loose }
+    public var isOpaque: Bool { self == .stone || self == .loose || self == .mirror }
 }
 
 /// The three postures of the book. The web prototype calls them open / pop / fold.
@@ -98,6 +110,17 @@ public struct Expectation: Sendable, Codable, Equatable {
     public var needsHover: Bool?
     /// Vol. 3 ch. 12 「三折」: unsolvable without turning the second crease (the third page on its own edge).
     public var needsTrifold: Bool?
+    /// Vol. 4 ch. 13 「冰」: the player who reads ice as paper (it never melts) finds no route, a dearer one, or one that
+    /// drowns on the real board (check.js `survives`).
+    public var needsIce: Bool?
+    /// Vol. 4 ch. 13: unsolvable, or dearer, when shadows do not protect the ice (check.js `noShelter`).
+    public var needsShelter: Bool?
+    /// Vol. 4 ch. 14: unsolvable, dearer, or failing on the real board when a stone on ice rolls one square (check.js `noSlide`).
+    public var needsSlide: Bool?
+    /// Vol. 4 ch. 15: unsolvable, dearer, or failing on the real board with the mirror read as a plain stone (check.js needsMirror).
+    public var needsMirror: Bool?
+    /// Vol. 4 ch. 16: unsolvable, dearer, or failing on the real board when water freezes back (the ch. 13 reader, check.js needsThaw).
+    public var needsThaw: Bool?
     public var stepped15: Bool
     /// tools/check.js `analyse()` (design-difficulty.md §2); the Swift `Difficulty` port must agree.
     public var difficulty: Difficulty.Summary?
@@ -122,6 +145,11 @@ public struct Expectation: Sendable, Codable, Equatable {
         case "needsFro": return needsFro
         case "needsHover": return needsHover
         case "needsTrifold": return needsTrifold
+        case "needsIce": return needsIce
+        case "needsShelter": return needsShelter
+        case "needsSlide": return needsSlide
+        case "needsMirror": return needsMirror
+        case "needsThaw": return needsThaw
         default: return nil
         }
     }
@@ -146,11 +174,19 @@ public struct Level: Sendable, Codable, Identifiable, Equatable {
     /// Vol. 3 ch. 12 「三折」 (levels.js `trifold`, fold-proto design-ch12.md §1): the 12-column map is left | right | third,
     /// the third page hanging off the right page's OUTER edge on a second crease (not ch. 6's back of the right leaf).
     public var trifold: Bool?
+    /// Vol. 4 ch. 16 「融」 (levels.js `thaw`, design-vol4.md §1): spring — melted water never freezes back.
+    public var thaw: Bool?
+    /// The Christmas card (xmas.json): a faint outline where a stone will come down, and how wide the ending's tree is on
+    /// each row, in squares from the crease.
+    public var mark: Bool?
+    public var tree: [Int]?
     public var isOptional: Bool { optional == true }
     public var isTrifold: Bool { trifold == true }
-    public init(id: String, map: [String], expect: Expectation? = nil, tier: String? = nil, needs: [String]? = nil, lamp: String? = nil, trifold: Bool? = nil) {
-        self.id = id; self.map = map; self.expect = expect; self.tier = tier; self.needs = needs; self.lamp = lamp; self.trifold = trifold
+    public init(id: String, map: [String], expect: Expectation? = nil, tier: String? = nil, needs: [String]? = nil, lamp: String? = nil, trifold: Bool? = nil, thaw: Bool? = nil) {
+        self.id = id; self.map = map; self.expect = expect; self.tier = tier; self.needs = needs; self.lamp = lamp; self.trifold = trifold; self.thaw = thaw
     }
+    /// Vol. 4 ch. 13: the level has a river (ice squares), so rests melt and flat freezes (check.js grids().ice).
+    public var hasIce: Bool { map.contains { $0.contains("~") } }
 }
 
 /// levels.json, exported from fold-proto by `node tools/export.js`.
@@ -192,8 +228,14 @@ public struct LevelPack: Sendable, Codable {
     public static func decode(_ data: Data) throws -> LevelPack { try JSONDecoder().decode(LevelPack.self, from: data) }
 
     /// The levels shipped inside FoldCore.
-    public static func bundled() throws -> LevelPack {
-        guard let url = Bundle.module.url(forResource: "levels", withExtension: "json") else {
+    public static func bundled() throws -> LevelPack { try resource("levels") }
+
+    /// The Christmas card's four levels (docs/xmas-1.1.1.md), written by tools/sync-xmas.sh: a pack of their own, never part
+    /// of the book's 96.
+    public static func xmas() throws -> LevelPack { try resource("xmas") }
+
+    private static func resource(_ name: String) throws -> LevelPack {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "json") else {
             throw CocoaError(.fileNoSuchFile)
         }
         return try decode(Data(contentsOf: url))
@@ -228,6 +270,8 @@ public struct Board: Sendable, Equatable {
     /// Vol. 2 ch. 8: the lamp's bank — "R" (right-page stones shade the left page), "L" (left-page stones shade the
     /// lifted page), "LR" (both). logic.js `s.lamp` / `lampOf`.
     public let lamp: String
+    /// Vol. 4 (logic.js `s.thaw`): spring — `Rules.freeze` does nothing.
+    public let thaw: Bool
     let n: Int
 
     public init(level: Level, columnsPerPage n: Int = 4) throws {
@@ -247,6 +291,7 @@ public struct Board: Sendable, Equatable {
         self.start = start
         self.n = n
         lamp = level.lamp ?? "R"
+        thaw = level.thaw == true
         pages = width / n
         h = grid.count
     }

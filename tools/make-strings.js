@@ -183,6 +183,20 @@ const NATIVE = {
   'map.book3': ['卷三', 'Book Three', '第三巻', '제3권'],
   'map.toBook3': ['下一页：卷三《倾》', 'Next page: Book Three, Tilt', '次の頁：第三巻『傾く』', '다음 페이지: 제3권 《기울기》'],
   'map.vol3Back': ['卷三《倾》', 'Book Three: Tilt', '第三巻『傾く』', '제3권 《기울기》'],
+  // 1.1: 卷四《冰》 chapter 13 「冰」 (fold-proto design-ch13.md): the map's fourth page, the ice's VoiceOver words.
+  // 'vol.4' is the volume's NAME here (as 'vol.3' 倾); fold-proto's own 'vol.4' (卷四) is the book number, kept as map.book4
+  'ch.13': ['冰', 'Ice', '氷', '얼음'],
+  'ch.14': ['滑', 'Slide', '滑る', '미끄러짐'],   // 1.1 (32): chapter 14 「滑」 (fold-proto design-ch14.md)
+  'vol.4': ['冰', 'Ice', '氷', '얼음'],
+  'map.book4': ['卷四', 'Book Four', '第四巻', '제4권'],
+  'map.vol4Back': ['卷四《冰》', 'Book Four: Ice', '第四巻『氷』', '제4권 《얼음》'],
+  'map.vol4BackLabel': ['回到卷四《冰》，已送达 {n} / {total}', 'Back to Book Four, Ice: {n} of {total} delivered', '第四巻『氷』へ戻る、{n} / {total} 通 届いた', '제4권 《얼음》으로, {total}통 중 {n}통 도착'],
+  'map.toBook4': ['下一页：卷四《冰》', 'Next page: Book Four, Ice', '次の頁：第四巻『氷』', '다음 페이지: 제4권 《얼음》'],
+  'map.vol3BackLabel': ['回到卷三《倾》，已送达 {n} / {total}', 'Back to Book Three, Tilt: {n} of {total} delivered', '第三巻『傾く』へ戻る、{n} / {total} 通 届いた', '제3권 《기울기》로, {total}통 중 {n}통 도착'],
+  'ice.wouldMelt': ['停在这里，这块冰会化', 'rest here and this ice melts', 'ここで止めると、この氷は溶ける', '여기서 멈추면 이 얼음은 녹아요'],
+  'ice.cracks': ['合上时，对页的石头会压碎这块冰', 'when the book closes, the stone opposite crushes this ice', '閉じると、向かいの石がこの氷を砕く', '닫으면 맞은편 돌이 이 얼음을 부숴요'],
+  'ice.shards': ['碎冰，不会再冻上', 'crushed ice: it will not freeze again', '砕けた氷、もう凍らない', '부서진 얼음, 다시 얼지 않아요'],
+  'iceCrushed': ['石头压碎了冰', 'the stone crushed the ice', '石が氷を砕いた', '돌이 얼음을 부쉈어요'],
   'map.vol2BackLabel': ['回到卷二《翻页》，已送达 {n} / {total}', 'Back to Book Two, Turning the Page: {n} of {total} delivered', '第二巻『ページをめくる』へ戻る、{n} / {total} 通 届いた', '제2권 《책장 넘기기》으로, {total}통 중 {n}통 도착'],
   // 0.1 (20) M (dc73881): VoiceOver says whether a gate stands — kept here so a re-sync does not drop them
   'gate.state.open': ["现在立着，可以走", "standing now, walkable", "いま立っている、歩ける", "지금 서 있음, 걸을 수 있음"],
@@ -210,6 +224,18 @@ const NATIVE = {
   restartLabel: ['重新开始本关', 'Restart the level', 'この関を最初からやり直す', '이 단계를 처음부터 다시 시작'],
   restartHint: ['回到这一关的开头，撤销可以回来', 'Back to how the level began; undo brings you back', '関の最初に戻る。戻すで元に戻せる', '단계 처음으로 돌아가요. 되돌리기로 돌아올 수 있어요'],
   restarted: ['已重新开始。你在{pos}，撤销可以回到刚才', 'Restarted. You are at {pos}; undo to go back', 'やり直しました。あなたは{pos}。戻すでさっきに戻れます', '다시 시작했어요. 지금 {pos}, 되돌리기로 방금 전으로 돌아갈 수 있어요'],
+  // 1.1.1: 圣诞小篇 《半棵树》 (docs/xmas-1.1.1.md): the cover's blue card, the map's, and sending it (the
+  // card's own words are in Xmas.xcstrings, tools/sync-xmas.sh). ja / ko: TODO-native-check.
+  'xmas.app.kind': ['圣诞小篇', 'A Christmas Card', 'クリスマスの小さな一篇', '크리스마스 소품'],
+  'xmas.app.label': ['圣诞小篇《半棵树》', 'A Christmas Card: Half a Tree', 'クリスマスの小さな一篇「半分の木」', '크리스마스 소품 ‘반쪽 나무’'],
+  'xmas.app.send': ['把这张卡寄给一个人', 'Send this card to someone', 'このカードをだれかに送る', '이 카드를 누군가에게 보내기'],
+  'xmas.app.name': ['你的名字（可以不填）', 'Your name (optional)', 'あなたの名前（なくても可）', '당신의 이름(안 써도 돼요)'],
+  'xmas.app.nameNote': ['名字只写在链接里，收到链接的人会看到。App 自己不上传任何东西。', 'Your name is only in the link, and whoever gets the link will see it. The app itself uploads nothing.', '名前はリンクの中にだけ入り、リンクを受け取った人に見えます。App自体は何もアップロードしません。', '이름은 링크 안에만 들어가고, 링크를 받은 사람에게 보여요. 앱은 아무것도 업로드하지 않아요.'],
+  'xmas.app.go': ['发出去', 'Share', '送る', '보내기'],
+  'xmas.app.cancel': ['先不寄', 'Not now', 'あとで', '나중에'],
+  // 1.1: written into the catalog by hand; here so the sync keeps them
+  'ch.15': ['镜', 'Mirror', '鏡', '거울'],
+  'ch.16': ['融', 'Thaw', '融ける', '해빙'],
 };
 const A11Y = /^(kind|noun|pos|col|here|fallsHere|doorKey|crushedHere|inkPrints|tabBridge|stoneShadow|keyOpens|inkTo|covers|book\.|connected|lost|doorOpened|inkPrinted|shadow|intro|elsewhere|stack|already|arrived|cantReach|no\.|slid|undone|win$|dir\.|goal|where|leftPage|rightPage|nowhere|nothingToUndo|lv|walkHere|sep|list|semi|angle$|step|foldLessLabel|foldMoreLabel)/;
 
@@ -456,5 +482,7 @@ const brand = { zh: '折信', en: 'Letterfold', ja: '折り文', ko: '접은 편
 fs.writeFileSync(path.join(outDir, 'InfoPlist.xcstrings'), catalog({
   CFBundleDisplayName: { comment: 'App name on the Home Screen', values: brand },
   CFBundleName: { comment: 'App name', values: brand },
+  NSPhotoLibraryAddUsageDescription: { comment: 'Asked when "Save Image" is picked in the Christmas card\'s share sheet', values: {
+    zh: '把贺卡的图片存进你的照片。', en: 'Saves the picture of the card to your photos.', ja: 'カードの絵を写真に保存します。', ko: '카드 그림을 사진에 저장해요.' } },
 }));
 console.log(`Localizable: ${Object.keys(ui).length} keys, Levels: ${Object.keys(lv).length} keys`);

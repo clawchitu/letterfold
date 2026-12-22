@@ -26,10 +26,20 @@ enum L10n {
     static var locale: Locale { Locale(identifier: lang) }
 
     static func t(_ key: String, _ params: [String: any CustomStringConvertible] = [:]) -> String {
-        fill(bundle.localizedString(forKey: key, value: key, table: "Localizable"), params)
+        fill(card(key) ?? bundle.localizedString(forKey: key, value: key, table: "Localizable"), params)
+    }
+
+    /// The Christmas card's words (Xmas.xcstrings, tools/sync-xmas.sh): every `xmas.*` key, and while the card is open the
+    /// card's own way of saying one of the book's (`xmas.kind.I`: snow, not ink).
+    private static func card(_ key: String) -> String? {
+        let own = key.hasPrefix("xmas.")
+        guard own || Palette.night else { return nil }
+        let k = own ? key : "xmas." + key, v = bundle.localizedString(forKey: k, value: "", table: "Xmas")
+        return v.isEmpty || v == k ? nil : v
     }
 
     static func level(_ id: String) -> (name: String, line: String, hint: String) {
+        if id.hasPrefix("xmas.") { return (t("\(id).name"), t("\(id).line"), t("\(id).hint")) }
         func get(_ part: String) -> String { bundle.localizedString(forKey: "\(id).\(part)", value: id, table: "Levels") }
         return (get("name"), get("line"), get("hint"))
     }

@@ -151,7 +151,14 @@ final class ProgressTests: XCTestCase {
         // vol. 3 chapter 11 「来回」 (fold-proto design-ch11.md)
         XCTAssertEqual(Array(ids[67..<72]), ["fro", "still", "hover", "past", "park"])
         // vol. 3 chapter 12 「三折」 (fold-proto design-ch12.md)
-        XCTAssertEqual(Array(ids.suffix(5)), ["home", "hole", "return", "drop", "twofold"])
+        XCTAssertEqual(Array(ids[72..<77]), ["home", "hole", "return", "drop", "twofold"])
+        // vol. 4 chapter 13 「冰」 (fold-proto design-ch13.md)
+        XCTAssertEqual(Array(ids[77..<82]), ["ice", "thaw", "shade", "crack", "take"])
+        // vol. 4 chapter 14 「滑」 (fold-proto design-ch14.md)
+        XCTAssertEqual(Array(ids[82..<86]), ["slide", "aim", "brake", "pave"])
+        // vol. 4 chapters 15 「镜」 and 16 「融」 (fold-proto design-ch15.md, design-ch16.md)
+        XCTAssertEqual(Array(ids[86..<91]), ["mirror", "bend", "glued", "slide15", "take15"])
+        XCTAssertEqual(Array(ids.suffix(5)), ["spring", "hole16", "look", "take16", "river"])
         XCTAssertEqual(Set(ids).count, ids.count)
     }
 
@@ -176,14 +183,18 @@ final class ProgressTests: XCTestCase {
         let pack = try LevelPack.bundled()
         SavedProgress.save(Set(Self.build13), d)
         let done = SavedProgress.load(d)
-        // chapters 6 to 12 did not exist in 0.1 (13): they stay to play
+        // chapters 6 to 13 did not exist in 0.1 (13): they stay to play
         let ch6: Set = ["turn", "overleaf", "twoFaces", "inlay", "bleed", "pressedFlower", "lastPage",
                         "wet", "print", "ring", "spoiled", "pocket", "through",
                         "leftLamp", "lift", "banks", "gate", "taken", "twolamps",
                         "roll", "twice", "jump", "hold", "late", "order", "settle",
                         "crane", "land", "cross", "ground", "soak", "over",
                         "fro", "still", "hover", "past", "park",
-                        "home", "hole", "return", "drop", "twofold"]
+                        "home", "hole", "return", "drop", "twofold",
+                        "ice", "thaw", "shade", "crack", "take",
+                        "slide", "aim", "brake", "pave",
+                        "mirror", "bend", "glued", "slide15", "take15",
+                        "spring", "hole16", "look", "take16", "river"]
         for lv in pack.levels where !lv.isOptional && !ch6.contains(lv.id) { XCTAssertTrue(done.contains(lv.id), "\(lv.id) stays solved") }
         for id in ch6 { XCTAssertFalse(done.contains(id), id) }
         XCTAssertTrue(SavedProgress.chapterOpen(previous: ["glue", "lend", "bridgeGlue", "oldHome", "ferry", "twiceClosed", "twoLamps"], done: done), "chapter 6 opens after all of chapter 5")

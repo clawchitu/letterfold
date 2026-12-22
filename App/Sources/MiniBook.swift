@@ -58,13 +58,15 @@ struct MiniBook: View {
         case .ink: [.ink]
         case .tab: [.tab]
         case .glue: [.glue, .stone]
-        case .roll: [.loose]
+        case .roll, .slide: [.loose]
+        case .thaw: [.ice, .water]   // ch. 16: the river, ice and the water that stays
+        case .mirror: [.mirror]   // ch. 15: the mirror, and (below) the column its shadow bends down
         case .crane: [.crane]
         case .fro: [.loose, .glue]   // ch. 11: the stone that rolls and the glue it never meets
         case .trifold: [.goal]   // ch. 12: her on the folded third page
         default: []
         }
-        var cells = all.filter { want.contains(b[$0]) || ((film.id == .shadow || film.id == .ride) && st.shade[$0] != nil) }
+        var cells = all.filter { want.contains(b[$0]) || ((film.id == .shadow || film.id == .ride || film.id == .mirror) && st.shade[$0] != nil) }
         // an object on the top page of a closed book lies over its opposite square
         cells = cells.map { $0.c >= 4 && th > 90 ? Cell(7 - $0.c, $0.r) : $0 }
         // the object first; her square joins it only when both fit the window (else the middle is blank paper)
@@ -511,7 +513,8 @@ private struct MiniPage: View {
             } else {
                 if !hc { frame.fill(dashed ? paper.tileFace.opacity(0.35) : paper.tileFace.opacity(0.85)) } else if !dashed { frame.fill(.white) }
                 frame.stroke(edge, style: StrokeStyle(lineWidth: lw, dash: dashed ? [3, 2] : []))
-                glyph(t, c).rotationEffect(.degrees(sideways ? -90 : 0))
+                // a mirror's face is page geometry (it turns with the page), the other glyphs stay upright
+                glyph(t, c).rotationEffect(.degrees(sideways && t != .mirror ? -90 : 0))
             }
             ForEach(Array(state.marks.enumerated()), id: \.offset) { _, m in
                 if m.0 == c && t != m.1 {
@@ -529,6 +532,8 @@ private struct MiniPage: View {
             Circle().stroke(hc ? Tok.hcLine : paper.thread, lineWidth: hc ? 2 : 1.3).frame(width: 9, height: 9)
         case .ink:
             WetInk(size: MiniBook.tile, paper: paper, mirrored: c.c >= 4, variant: 0)
+        case .mirror:   // ch. 15: its ╱ / ╲ as the mini spread lies (Codex P3: not always ╱)
+            TileFace(tile: t, size: MiniBook.tile, paper: paper, bare: true, mirrorRising: MirrorTurn(c, spread: MiniBook.spread).rising)
         default:
             TileFace(tile: t, size: MiniBook.tile, paper: paper, bare: true)
         }

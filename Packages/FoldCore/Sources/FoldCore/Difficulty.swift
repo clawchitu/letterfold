@@ -31,17 +31,26 @@ public struct Difficulty: Sendable {
     /// close) raises hard 4 -> 5 and final 5 -> 6. FoldCore has no chapters and ch. 11 shares its tiles with ch. 9/10, so no
     /// structural rule separates it (needsFro is also true on 9-3 / 9-5 / 10-4): it is recognised by its level ids.
     public static let chapter11: Set<String> = ["fro", "still", "hover", "past", "park"]
+    /// Ch. 14 「滑」's levels (check.js PAR_MAX_CH[14]).
+    public static let chapter14: Set<String> = ["slide", "aim", "brake", "pave"]
+    /// Ch. 15 「镜」 (PAR_MAX_CH[15] mid 4) and ch. 16 「融」 (PAR_MAX_CH[16] mid 4 / hard 5 / final 6).
+    public static let chapter15: Set<String> = ["mirror", "bend", "glued", "slide15", "take15"]
+    public static let chapter16: Set<String> = ["spring", "hole16", "look", "take16", "river"]
     public static func parMax(for level: Level) -> Int {
         if level.isOptional { return parMax["dark"]! }
         if chapter11.contains(level.id), let t = level.tier, let m = ["hard": 5, "final": 6][t] { return m }
         // check.js PAR_MAX_CH[12] (design-ch12.md §3.3): the second crease costs its own posture changes. Ch. 12 is the
         // trifold chapter, so its levels are the trifold ones.
         if level.isTrifold, let t = level.tier, let m = ["mid": 4, "hard": 5, "final": 6][t] { return m }
+        // check.js PAR_MAX_CH[14] (design-ch14.md §3): rest first, pass second — a lean that comes back before the close
+        // and the opening; mid 3 → 4 in this chapter only
+        if chapter14.contains(level.id) || chapter15.contains(level.id), level.tier == "mid" { return 4 }
+        if chapter16.contains(level.id), let t = level.tier, let m = ["mid": 4, "hard": 5, "final": 6][t] { return m }
         return parMax[level.tier ?? ""] ?? 3
     }
     public static func range(of tier: String) -> ClosedRange<Int>? { tiers.first { $0.name == tier }?.range }
     /// The mechanics `combo` counts (check.js MECHANICS).
-    static let mechanics = ["needsFold", "needsPop", "needsShade", "needsRide", "needsKey", "needsInk", "needsGlue", "needsFlip", "needsWet", "needsLamp", "needsGate", "needsRoll", "needsCrane", "needsFro", "needsHover", "needsTrifold"]
+    static let mechanics = ["needsFold", "needsPop", "needsShade", "needsRide", "needsKey", "needsInk", "needsGlue", "needsFlip", "needsWet", "needsLamp", "needsGate", "needsRoll", "needsCrane", "needsFro", "needsHover", "needsTrifold", "needsIce", "needsShelter", "needsSlide", "needsMirror", "needsThaw"]
 
     /// What levels.json ships under `expect.difficulty`.
     public struct Summary: Sendable, Codable, Equatable {
@@ -102,7 +111,9 @@ public struct Difficulty: Sendable {
     }
 
     public func analyse(_ level: Level) -> Report? {
-        guard let best = solver.solve(level), let B = solver.chain(level) else { return nil }
+        // one grid chain for the solution and the exploration: the path's g indices must read the same grids (vol. 4 ch. 13:
+        // the melts make many grids, and a second chain numbers them in another order)
+        guard let B = solver.chain(level), let best = solver.solve(level, angles: Solver.angles, from: nil, chain: B) else { return nil }
         let base = B.base, goal = base.locate(.goal)
         let cfg = rules.config
         let angles = Solver.angles
@@ -251,6 +262,10 @@ public struct Difficulty: Sendable {
             // either page (fold-proto 15c073d: under the left lamp a glued stone shades the lifted page, ch. 8)
             guard s.g != 0, feel(s.a) == .lean, !board(s)[cell(s)].isFloor,
                   let src = rules.shadows(board(s), s.a)[cell(s)] else { return false }
+            // an open angle gate (src = gateSource, -1): check.js reads base.grid[r][-1] → undefined → "not opaque" → made.
+            // Kept for parity with the shipped metric (13-3 shade stands on its gate after a press); port upstream if fixed.
+            if src == Rules.gateSource { return true }
+            if src == Rules.mirrorSource { return false }   // ch. 15: a bent shadow has no column (check.js src !== 'm')
             return !base.grid[s.r][board(s).colOf(src, s.r)].isOpaque   // a rolled loose stone's shadow is made too
         }
         let structure = best.cost + (forks == 1 ? 1 : 0) + (walk >= 8 ? 1 : 0) + (trap ? 1 : 0) + (window <= 2 ? 1 : 0) + (combo >= 3 ? 1 : 0)

@@ -182,10 +182,10 @@ struct BookView: View {
             ForEach(rotorCells { $0.isFloor }, id: \.self) { c in AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace) }
         }
         .accessibilityRotor(Text(L10n.t("rotor.gap"))) {
-            ForEach(rotorCells { $0 == .empty }, id: \.self) { c in AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace) }
+            ForEach(rotorCells { $0 == .empty || $0 == .water }, id: \.self) { c in AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace) }
         }
         .accessibilityRotor(Text(L10n.t("rotor.object"))) {
-            ForEach(rotorCells { [.stone, .loose, .key, .door, .openDoor, .ink, .wetInk, .goal, .tab, .glue, .gate].contains($0) }, id: \.self) { c in
+            ForEach(rotorCells { [.stone, .loose, .key, .door, .openDoor, .ink, .wetInk, .goal, .tab, .glue, .gate, .mirror].contains($0) }, id: \.self) { c in
                 AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace)
             }
         }
@@ -470,7 +470,7 @@ private struct BookBody: View {
                 let gra = t <= 90 ? min(t, Self.standFront) : max(t, Self.standBack)
                 Rectangle()
                     .fill(Tok.ink900.opacity(hc ? 0.08 : 0.04))
-                    .overlay(Rectangle().stroke(hc ? Color.black : Tok.ink900.opacity(0.45), style: StrokeStyle(lineWidth: hc ? 2.5 : 1.4, dash: [6, 4])))
+                    .overlay(Rectangle().stroke(hc ? Tok.hcInk : Tok.ink900.opacity(0.45), style: StrokeStyle(lineWidth: hc ? 2.5 : 1.4, dash: [6, 4])))
                     .frame(width: page.width, height: page.height)
                     .rotation3DEffect(.degrees(-gra), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.32)
                     .offset(x: page.width)
@@ -478,10 +478,10 @@ private struct BookBody: View {
                     .allowsHitTesting(false).accessibilityHidden(true)
                 if t > 0 && t < model.config.foldMin {
                     Text("\(Int((180 - t).rounded()))°").font(.system(size: 16, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(hc ? Color.black : Tok.ink900)
+                        .foregroundStyle(hc ? Tok.hcInk : Tok.ink900)
                         .padding(.horizontal, 7).padding(.vertical, 2)
-                        .background(Capsule().fill(hc ? Color.white : model.paper.color.opacity(0.95)))
-                        .overlay(Capsule().stroke(hc ? Color.black : Tok.ink900.opacity(0.35), lineWidth: hc ? 2 : 0.8))
+                        .background(Capsule().fill(hc ? Tok.hcPaper : model.paper.color.opacity(0.95)))
+                        .overlay(Capsule().stroke(hc ? Tok.hcInk : Tok.ink900.opacity(0.35), lineWidth: hc ? 2 : 0.8))
                         .position(x: page.width, y: -12)
                         .allowsHitTesting(false).accessibilityHidden(true)
                 }
@@ -600,7 +600,7 @@ private struct SideLeanTargets: View {
 }
 
 /// The adjustable fold element: "{posture} {angle}°, adjustable, swipe up or down 15° at a time".
-private struct FoldControl: View {
+struct FoldControl: View {
     let model: GameModel
     var body: some View {
         Color.clear
@@ -640,11 +640,11 @@ private struct Crease: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             if hc {
-                Rectangle().fill(.black).frame(width: horizontal ? length : 2, height: horizontal ? 2 : length)
+                Rectangle().fill(Tok.hcInk).frame(width: horizontal ? length : 2, height: horizontal ? 2 : length)
                 if white > 0 {
                     // high contrast: the whitened crease is a 1 pt dashed line beside it (white is invisible on white)
                     Path { p in p.move(to: .zero); p.addLine(to: horizontal ? CGPoint(x: length, y: 0) : CGPoint(x: 0, y: length)) }
-                        .stroke(.black, style: StrokeStyle(lineWidth: 1, dash: [4, 3])).offset(x: horizontal ? 0 : 4, y: horizontal ? 4 : 0)
+                        .stroke(Tok.hcInk, style: StrokeStyle(lineWidth: 1, dash: [4, 3])).offset(x: horizontal ? 0 : 4, y: horizontal ? 4 : 0)
                 }
             } else {
                 if white > 0 {
@@ -653,7 +653,7 @@ private struct Crease: View {
                         .blur(radius: 1.6).offset(x: horizontal ? 0 : -2, y: horizontal ? -2 : 0)
                 }
                 Rectangle().fill(Tok.ink900.opacity(0.30)).frame(width: horizontal ? length : 0.8, height: horizontal ? 0.8 : length)
-                Rectangle().fill(.white.opacity(0.95)).frame(width: horizontal ? length : 1.1, height: horizontal ? 1.1 : length)
+                Rectangle().fill(Tok.creaseLight).frame(width: horizontal ? length : 1.1, height: horizontal ? 1.1 : length)
                     .offset(x: horizontal ? 0 : 2.0, y: horizontal ? 2.0 : 0)
             }
             if glow > 0 {
@@ -707,15 +707,26 @@ private struct TileItem: View {
     var body: some View {
         let c = cell
         let t = model.shownTile(c)
-        let shaded = model.shade[c] != nil && !t.isFloor && t != .gate
+        let shaded = model.shade[c] != nil && !t.isFloor && t != .gate && t != .mirror
+        let turn = t == .mirror ? MirrorTurn(c, spread: geo.spread) : nil
         let face = TileFace(tile: t, size: geo.tile, paper: model.paper, inkPrint: model.isInkPrint(c), inkSpent: model.isInkSpent(c),
                             mirrorAxisVertical: geo.horizontal, printedAt: model.inkPrintedAt[c], figureShift: model.meetShift(c, geo.tile),
                             inkVariant: model.inkVariant(c), bledAt: model.bledAt(c), gateStanding: Rules.gateStands(model.shade, c),
-                            craneFX: model.craneFX[c])
+                            craneFX: model.craneFX[c], iceSeed: model.iceSeed(c), mirrorRising: turn?.rising ?? true)
         let r = RoundedRectangle(cornerRadius: 3, style: .continuous)
         ZStack {
+            // ch. 15: a shadow lands on the mirror — it turns there, under the stone (Chapter15Marks.swift)
+            if let turn, model.shade[c] != nil, model.mirrorBends(c) { MirrorTurnShade(size: geo.tile, turn: turn) }
             face
             if shaded { ShadeMark(size: geo.tile) }
+            // ch. 15: the bent column, every square at once
+            if model.shade[c] == Rules.mirrorSource { BentShadeBand(size: geo.tile, across: geo.horizontal, floor: t.isFloor) }
+            // ch. 16: spring — the water stays; a faint thaw shimmer on it
+            if t == .water && model.board.thaw { ThawShimmer(size: geo.tile, seed: model.iceSeed(c)) }
+            // ch. 13: mist, the rest's cracks, melt / freeze / crush (Chapter13Marks.swift)
+            if model.game.hasIce { IceOverlay(model: model, cell: c, size: geo.tile) }
+            // ch. 14: where a slide went down — the water / ice until the stone gets there, then the splash (Chapter14Marks.swift)
+            if model.sinks[c] != nil { SinkOverlay(model: model, cell: c, size: geo.tile) }
             // ch. 12, the folded leaf: a square of the right page seen through a hole of the third page over it
             if model.seenThroughHole(c) { ThroughHoleMark(size: geo.tile) }
             // the shadows lock onto this gap: its outline lights up for 400 ms (design-review-ch3 §3)
@@ -736,7 +747,7 @@ private struct LockFlash: View {
     @Environment(\.highContrast) private var hc
     var body: some View {
         RoundedRectangle(cornerRadius: 3, style: .continuous)
-            .strokeBorder(hc ? Color.black : Tok.lockEdge, lineWidth: hc ? 3 : 2)
+            .strokeBorder(hc ? Tok.hcInk : Tok.lockEdge, lineWidth: hc ? 3 : 2)
             .shadow(color: hc ? .clear : Tok.lamp, radius: 4)
             .frame(width: size, height: size)
     }
@@ -752,11 +763,14 @@ private struct TileEdges: View {
     var body: some View {
         ForEach(cells, id: \.cell) { item in
             let c = item.cell, t = model.board[c]
-            let shaded = model.shade[c] != nil && !t.isFloor && t != .gate
+            let shaded = model.shade[c] != nil && !t.isFloor && t != .gate && t != .mirror
             ZStack {
+                // ch. 13: mist over ice that would melt here softens its edge (the glaze keeps a crisp one)
+                let misty = !hc && t == .ice && model.iceMist.contains(c)
                 if !hc && (t.isFloor || shaded) {
-                    RoundedRectangle(cornerRadius: 3, style: .continuous).strokeBorder(Tok.edgeLower, lineWidth: 1)
+                    RoundedRectangle(cornerRadius: 3, style: .continuous).strokeBorder(Tok.edgeLower.opacity(misty ? 0.35 : 1), lineWidth: 1)
                 }
+                if misty { IceMistHalo(size: geo.tile) }
                 if model.lockFlash.contains(c) { LockFlash(size: geo.tile) }
             }
             .frame(width: geo.tile, height: geo.tile)
@@ -909,7 +923,7 @@ private struct GuideRoute: View {
     let end: CGPoint?
     @Environment(\.highContrast) private var hc
     var body: some View {
-        let ink = hc ? Color.black : Tok.ink900.opacity(0.6)
+        let ink = hc ? Tok.hcInk : Tok.ink900.opacity(0.6)
         ZStack {
             ThreadShape(pieces: pieces, drawn: 1e6).stroke(ink, style: StrokeStyle(lineWidth: hc ? 3.5 : 2.6, lineCap: .round, dash: [0.1, 7]))
             if let end { Circle().stroke(ink, lineWidth: hc ? 2.5 : 1.6).frame(width: 20, height: 20).position(end) }
@@ -967,6 +981,7 @@ private struct FixedPage: View {
             } else {
             PageSheet(horizontal: geo.horizontal, isFixed: true, color: model.paper.color)
             if model.paper.ruled && !hc { RuledGrid(tile: geo.tile, gap: geo.gap, pad: geo.pad, across: s.slotsAcross, down: s.slotsDown) }
+            if model.paper.iceGrain && !hc { IceGrain(seed: 1) }
             MarginLayer(model: model, geo: geo, page: .fixed)
             if model.board.lamp.contains("L") { LampCorner(geo: geo, fixed: true, lamp: model.board.lamp) }
             TileLayer(model: model, geo: geo, rotorSpace: rotorSpace, cells: cells, interactive: !covered && targets)
@@ -1013,6 +1028,7 @@ private struct FrontFace: View {
         ZStack(alignment: .topLeading) {
             PageSheet(horizontal: geo.horizontal, isFixed: false, color: model.paper.color)
             if model.paper.ruled && !hc { RuledGrid(tile: geo.tile, gap: geo.gap, pad: geo.pad, across: s.slotsAcross, down: s.slotsDown) }
+            if model.paper.iceGrain && !hc { IceGrain(seed: 2) }
             MarginLayer(model: model, geo: geo, page: .folding)
             if model.board.lamp.contains("L") { LampCorner(geo: geo, fixed: false, lamp: model.board.lamp) }
             if model.shownFace == 1 { TurnedFace(model: model, geo: geo, bleed: true) }
@@ -1074,7 +1090,7 @@ private struct BackFace: View {
         let lit = backlit ? model.lamp(angle) : 0
         let rt = AppSettings.shared.transparencyReduced
         ZStack(alignment: .topLeading) {
-            if hc { Tok.hcGround.overlay(Rectangle().strokeBorder(.black, lineWidth: 1.5)) }
+            if hc { Tok.hcGround.overlay(Rectangle().strokeBorder(Tok.hcInk, lineWidth: 1.5)) }
             else if backlit {
                 // chapter 3: the top page held up to the lamp (design-ch3 §4): warm, translucent, fibres showing; the
                 // lamp is on the viewer's side above the book, never under the canopy (design-review-ch3 §5.1)
@@ -1097,7 +1113,7 @@ private struct BackFace: View {
                 // lit as it comes down; the spine at the crease is a mountain fold: a highlight, then shade.
                 // On the paper only: the stack, the thread and the figure sit above it (review-3 §closed)
                 Color.black.opacity(0.12 * sin(a)).allowsHitTesting(false)
-                LinearGradient(colors: [.white.opacity(0.55), .white.opacity(0), .black.opacity(0.05)], startPoint: geo.horizontal ? .top : .trailing,
+                LinearGradient(colors: [Tok.sheen(0.55), .white.opacity(0), .black.opacity(0.05)], startPoint: geo.horizontal ? .top : .trailing,
                                endPoint: UnitPoint(x: geo.horizontal ? 0.5 : 0.9, y: geo.horizontal ? 0.12 : 0.5))
                     .allowsHitTesting(false)
             }
@@ -1207,15 +1223,15 @@ private struct StackTile: View {
                 let inset: CGFloat = lowSquare ? (hc ? 7 : 4) : 0
                 let dash = StrokeStyle(lineWidth: hc ? (lowSquare ? 2 : 3) : 1, dash: hc ? [7, 4] : [4, 3])
                 if hc {
-                    if !lowSquare { r.fill(.white) }
-                    r.inset(by: inset + (lowSquare ? 1 : 1.5)).stroke(.black, style: dash)
+                    if !lowSquare { r.fill(Tok.hcPaper) }
+                    r.inset(by: inset + (lowSquare ? 1 : 1.5)).stroke(Tok.hcInk, style: dash)
                     // the goal's double frame (design-spec §7) on a carried goal too; inside the dashed frame on a stack
-                    if U == .goal { r.inset(by: lowSquare ? 12 : 8).stroke(.black, lineWidth: 2) }
+                    if U == .goal { r.inset(by: lowSquare ? 12 : 8).stroke(Tok.hcInk, lineWidth: 2) }
                 } else {
                     if !lowSquare {
                         // the top page's square from behind: cooler, the emboss reversed (dark above, lit below)
                         r.fill(Tok.tileMirror)
-                            .overlay(r.fill(LinearGradient(colors: [.black.opacity(0.05), .clear, .white.opacity(0.35)], startPoint: .top, endPoint: .bottom)))
+                            .overlay(r.fill(LinearGradient(colors: [.black.opacity(0.05), Color.clear, Tok.sheen(0.35)], startPoint: .top, endPoint: .bottom)))
                     }
                     r.inset(by: inset + 0.5).stroke(Tok.edgeUpper, style: dash)
                 }
@@ -1223,7 +1239,7 @@ private struct StackTile: View {
             if L == .stone { PaperStone(size: size) }
             if U == .stone {
                 PaperStone(size: size)
-                    .overlay(r.inset(by: 0.5).stroke(hc ? Color.black : Tok.edgeUpper, style: StrokeStyle(lineWidth: hc ? 2 : 1, dash: hc ? [7, 4] : [4, 3])))
+                    .overlay(r.inset(by: 0.5).stroke(hc ? Tok.hcInk : Tok.edgeUpper, style: StrokeStyle(lineWidth: hc ? 2 : 1, dash: hc ? [7, 4] : [4, 3])))
             }
             // what sits on the squares, upright and at full strength; the lower page's first, the upper on top
             glyph(L, cell: lower)
@@ -1287,7 +1303,7 @@ private struct TurnedFace: View {
     var body: some View {
         let s = geo.spread, page = geo.pageSize
         if hc {
-            Rectangle().strokeBorder(.black, style: StrokeStyle(lineWidth: 3, dash: [7, 5]))
+            Rectangle().strokeBorder(Tok.hcInk, style: StrokeStyle(lineWidth: 3, dash: [7, 5]))
                 .padding(6).allowsHitTesting(false).accessibilityHidden(true)
         } else {
             ZStack(alignment: .topLeading) {
@@ -1338,14 +1354,14 @@ private struct PageSheet: View {
     @Environment(\.highContrast) private var hc
     var body: some View {
         if hc {
-            Tok.hcGround.overlay(Rectangle().strokeBorder(.black, lineWidth: 1.5))
+            Tok.hcGround.overlay(Rectangle().strokeBorder(Tok.hcInk, lineWidth: 1.5))
         } else {
             // the valley: each page curls down a little into the crease
             let toCrease: UnitPoint = horizontal ? (isFixed ? .top : .bottom) : (isFixed ? .trailing : .leading)
             let away: UnitPoint = horizontal ? (isFixed ? UnitPoint(x: 0.5, y: 0.08) : UnitPoint(x: 0.5, y: 0.92)) : (isFixed ? UnitPoint(x: 0.92, y: 0.5) : UnitPoint(x: 0.08, y: 0.5))
             PaperSurface(color: color)
                 .overlay(LinearGradient(colors: [.black.opacity(0.07), .clear], startPoint: toCrease, endPoint: away))
-                .overlay(LinearGradient(colors: [.clear, .white.opacity(0.35)], startPoint: UnitPoint(x: 0.5, y: 0.5), endPoint: horizontal ? (isFixed ? .bottom : .top) : (isFixed ? .leading : .trailing)))
+                .overlay(LinearGradient(colors: [.clear, Tok.sheen(0.35)], startPoint: UnitPoint(x: 0.5, y: 0.5), endPoint: horizontal ? (isFixed ? .bottom : .top) : (isFixed ? .leading : .trailing)))
         }
     }
 }
@@ -1557,7 +1573,7 @@ private struct CameraBook: View {
                     } else {
                         TrifoldPage(model: model, geo: geo, rotorSpace: rotorSpace, part: .third, angle: th)
                             .frame(width: page.width, height: page.height)
-                            .environment(\.looseUpright, model.paper.card)
+                            .environment(\.looseUpright, model.paper.ballsUpright)
                             .projectionEffect(cam.transform(o: edge0 + 2 * H * fold, eu: ex, ev: -fold))
                     }
                 }
@@ -1571,14 +1587,14 @@ private struct CameraBook: View {
                         .overlay { if model.finaleSealSplit, let g = model.goalStackSlot {
                             FinaleSealHalf(edge: .top, at: CGPoint(x: geo.center(x: g.x, y: 0).x, y: page.height))
                         } }
-                        .environment(\.looseUpright, model.paper.card)
+                        .environment(\.looseUpright, model.paper.ballsUpright)
                         .projectionEffect(cam.transform(o: edge0 + H * fold, eu: ex, ev: -fold))
                 }
             }
             .offset(y: showBack ? model.press * 2 : 0)
             .shadow(color: .black.opacity(hc ? 0 : 0.12 * max(0, sin(t))), radius: 6, x: 0, y: 3)
             // ch. 9: the lifted page's loose stones, upright over the projected page (they roll; the page squashes, they do not)
-            if model.paper.card && !showBack {
+            if model.paper.ballsUpright && !showBack {
                 LooseBallsLayer(model: model, tile: geo.tile, scale: cam.k) { c in cam.project(center3D(c, fold: fold, W: W, H: H)) }
                     .frame(width: geo.bookSize.width, height: geo.bookSize.height, alignment: .topLeading)
                 // §3.4: the figure over the balls (FrontFace leaves her out under looseUpright), on the page's projection
@@ -1658,14 +1674,14 @@ private struct CameraBook: View {
                 ZStack {
                     Path { p in p.addLines(pts); p.closeSubpath() }.fill(Tok.ink900.opacity(hc ? 0.08 : 0.04))
                     Path { p in p.addLines(pts); p.closeSubpath() }
-                        .stroke(hc ? Color.black : Tok.ink900.opacity(0.45), style: StrokeStyle(lineWidth: hc ? 2.5 : 1.4, dash: [6, 4]))
+                        .stroke(hc ? Tok.hcInk : Tok.ink900.opacity(0.45), style: StrokeStyle(lineWidth: hc ? 2.5 : 1.4, dash: [6, 4]))
                     // the angle to reach (lean / stand only: shut and flat say it in the caption)
                     if t > 0 && t < model.config.foldMin {
                         Text("\(Int((180 - t).rounded()))°").font(.system(size: 16, weight: .semibold).monospacedDigit())
-                            .foregroundStyle(hc ? Color.black : Tok.ink900)
+                            .foregroundStyle(hc ? Tok.hcInk : Tok.ink900)
                             .padding(.horizontal, 7).padding(.vertical, 2)
-                            .background(Capsule().fill(hc ? Color.white : model.paper.color.opacity(0.95)))
-                            .overlay(Capsule().stroke(hc ? Color.black : Tok.ink900.opacity(0.35), lineWidth: hc ? 2 : 0.8))
+                            .background(Capsule().fill(hc ? Tok.hcPaper : model.paper.color.opacity(0.95)))
+                            .overlay(Capsule().stroke(hc ? Tok.hcInk : Tok.ink900.opacity(0.35), lineWidth: hc ? 2 : 0.8))
                             .position(cam.project(edge0 + (W - 30) * ex))   // on the crease, at the hinge: where an angle is read
                     }
                 }
@@ -1676,7 +1692,7 @@ private struct CameraBook: View {
             // own routes cannot be seen); the shut book draws its route on the stack (BackFace)
             if model.posture != .closed && !model.guideRoute.isEmpty {
                 let pts = model.guideRoute.map { cam.project(center3D($0, fold: fold, W: W, H: H)) }
-                let ink = hc ? Color.black : Tok.ink900.opacity(0.6)
+                let ink = hc ? Tok.hcInk : Tok.ink900.opacity(0.6)
                 ZStack {
                     Path { p in p.addLines(pts) }.stroke(ink, style: StrokeStyle(lineWidth: hc ? 3.5 : 2.6, lineCap: .round, lineJoin: .round, dash: [0.1, 7]))
                     Circle().stroke(ink, lineWidth: hc ? 2.5 : 1.6).frame(width: 20, height: 20).position(pts.last!)
@@ -1767,7 +1783,7 @@ private struct CameraBook: View {
                 let path = Path { p in p.addLines(pts) }
                 ZStack {
                     if hc {
-                        path.stroke(.white, style: StrokeStyle(lineWidth: 8, lineCap: .round, lineJoin: .round))
+                        path.stroke(Tok.hcPaper, style: StrokeStyle(lineWidth: 8, lineCap: .round, lineJoin: .round))
                         path.stroke(Tok.hcLine, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round, dash: [9, 4]))
                     } else {
                         path.stroke(.black.opacity(0.22), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [8, 5])).offset(x: 0.7, y: 1.3)
@@ -1786,15 +1802,15 @@ private struct RampFlap: View {
     @Environment(\.highContrast) private var hc
     var body: some View {
         ZStack {
-            Rectangle().fill(hc ? Color.white : paper.tileFace)
+            Rectangle().fill(hc ? Tok.hcPaper : paper.tileFace)
             if !hc { Color.white.opacity(lit) }
             // 渡板 / 笺条 (design-skins §2.1): the V stays, its face takes the skin's grain or ruling
             if !hc && (paper.skin == .shore || paper.skin == .letter) {
                 TabPattern(skin: paper.skin).stroke(Tok.ink700.opacity(paper.skin == .shore ? 0.34 : 0.28), lineWidth: 1)
             } else {
-                Stripes(spacing: 100.0 / 7).stroke(hc ? Color.black : Tok.ink900.opacity(0.26), lineWidth: hc ? 2 : 1)
+                Stripes(spacing: 100.0 / 7).stroke(hc ? Tok.hcInk : Tok.ink900.opacity(0.26), lineWidth: hc ? 2 : 1)
             }
-            Rectangle().strokeBorder(hc ? Color.black : Tok.ink900.opacity(0.30), lineWidth: hc ? 3 : 0.8)
+            Rectangle().strokeBorder(hc ? Tok.hcInk : Tok.ink900.opacity(0.30), lineWidth: hc ? 3 : 0.8)
         }
     }
 }
@@ -1808,13 +1824,13 @@ private struct CreaseLine: View {
         let line = Path { p in p.move(to: a); p.addLine(to: b) }
         ZStack {
             if hc {
-                line.stroke(.black, lineWidth: 2)
+                line.stroke(Tok.hcInk, lineWidth: 2)
                 // the whitened crease (design-review-ch4 §3.5): a 1 pt dashed line in high contrast
-                if white > 0 { line.offsetBy(dx: 0, dy: 4).stroke(.black, style: StrokeStyle(lineWidth: 1, dash: [4, 3])) }
+                if white > 0 { line.offsetBy(dx: 0, dy: 4).stroke(Tok.hcInk, style: StrokeStyle(lineWidth: 1, dash: [4, 3])) }
             } else {
                 if white > 0 { line.stroke(.white.opacity(0.8 * white), lineWidth: 6).blur(radius: 1.6) }
                 line.stroke(Tok.ink900.opacity(0.30), lineWidth: 0.8)
-                line.offsetBy(dx: 0, dy: 1.6).stroke(.white.opacity(0.95), lineWidth: 1.1)
+                line.offsetBy(dx: 0, dy: 1.6).stroke(Tok.creaseLight, lineWidth: 1.1)
             }
             if glow > 0 { line.stroke(.white, lineWidth: 5).blur(radius: 3).opacity(0.9 * glow) }
         }
@@ -1943,7 +1959,7 @@ private struct GluePullLayer: View {
                     // the glue square lights up as the stone lands
                     let f = rm ? (t < 0.3 ? 1 - t / 0.3 : 0) : (t >= 0.22 && t < 0.52 ? sin(.pi * (t - 0.22) / 0.3) : 0)
                     if f > 0 {
-                        QuadShape(points: quad(p.to)).stroke(hc ? Color.black : Tok.glue, lineWidth: hc ? 3 : 2.5)
+                        QuadShape(points: quad(p.to)).stroke(hc ? Tok.hcInk : Tok.glue, lineWidth: hc ? 3 : 2.5)
                             .shadow(color: hc ? .clear : Tok.glue, radius: 5)
                             .opacity(f)
                     }
@@ -2005,7 +2021,7 @@ private struct TrifoldPage: View {
         ZStack(alignment: .topLeading) {
             switch part {
             case .thirdBack:
-                if hc { Tok.hcGround.overlay(Rectangle().strokeBorder(.black, style: StrokeStyle(lineWidth: 1.5, dash: [6, 3]))) }
+                if hc { Tok.hcGround.overlay(Rectangle().strokeBorder(Tok.hcInk, style: StrokeStyle(lineWidth: 1.5, dash: [6, 3]))) }
                 else {
                     PaperSurface(color: Tok.paperBack, back: true)
                     Color.black.opacity(0.10 * sin(a)).allowsHitTesting(false)
@@ -2043,7 +2059,7 @@ private struct ThroughHoleMark: View {
     @Environment(\.highContrast) private var hc
     var body: some View {
         RoundedRectangle(cornerRadius: 3, style: .continuous)
-            .strokeBorder(hc ? Color.black : Tok.ink700.opacity(0.55), style: StrokeStyle(lineWidth: hc ? 2.5 : 1.4, dash: [4, 3]))
+            .strokeBorder(hc ? Tok.hcInk : Tok.ink700.opacity(0.55), style: StrokeStyle(lineWidth: hc ? 2.5 : 1.4, dash: [4, 3]))
             .background(RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Color.black.opacity(hc ? 0 : 0.05)))
             .padding(size * 0.07)
             .frame(width: size, height: size)
