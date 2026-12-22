@@ -45,20 +45,19 @@ final class GridChain: @unchecked Sendable {
         return flights[g * 4 + face]?[fig] ?? fig
     }
     /// The lifted page passed upright (vol. 3 ch. 9, check.js grids().roll): grid g with the loose stones on the page of
-    /// `face` rolled, unless the figure holds one. Keyed on the figure's cell only when it stands on the facing page —
-    /// on the left page it is in nobody's way. No roll: g itself.
-    private struct RollKey: Hashable { let g: Int, face: Int, held: Cell?, noSlide: Bool }
+    /// `face` rolled, unless the figure holds one, or she does (vol. 5 ch. 18). Keyed on their cells only when they stand on the
+    /// facing page — on the left page they are in nobody's way. No roll: g itself.
+    private struct RollKey: Hashable { let g: Int, face: Int, held: Cell?, her: Cell?, noSlide: Bool }
     private var rollMemo: [RollKey: Int] = [:]
-    func roll(_ g: Int, _ face: Int, _ fig: Cell, noSlide: Bool = false) -> Int {
-        let held: Cell? = rules.isRight(fig.c) ? fig : nil
-        let k = RollKey(g: g, face: face, held: held, noSlide: noSlide)
+    func roll(_ g: Int, _ face: Int, _ fig: Cell, her: Cell? = nil, noSlide: Bool = false) -> Int {
+        let held: Cell? = rules.isRight(fig.c) ? fig : nil, hers = her.flatMap { rules.isRight($0.c) ? $0 : nil }
+        let k = RollKey(g: g, face: face, held: held, her: hers, noSlide: noSlide)
         if let m = rollMemo[k] { return m }
-        var b = table[g]; b.face = face
+        var b = table[g]; b.face = face; b.her = hers
         let ev = rules.roll(&b, fig: held, noSlide: noSlide)
         if ev.isEmpty { rollMemo[k] = g; return g }
-        b.face = 0
-        let idx: Int
-        if let i = sig[b.grid] { idx = i } else { idx = table.count; table.append(b); sig[b.grid] = idx }
+        b.face = 0; b.her = table[g].her
+        let idx = store(b)
         rollMemo[k] = idx
         return idx
     }
@@ -140,9 +139,15 @@ public struct Solver: Sendable {
         public var herStill = false
         /// Vol. 5 ch. 18: a step that would land her on the other page is a wait (check.js `still: 'swap'`, the needsSwap model).
         public var herKeepsPage = false
-        public init(noFro: Bool = false, openPass: Bool = false, noFlap: Bool = false, noShelter: Bool = false, noSlide: Bool = false, herStill: Bool = false, herKeepsPage: Bool = false) {
+        /// Vol. 5 ch. 18: the hinge moves only you: no shadow carries her or lets her fall, no stone crushes her (check.js
+        /// `noHerRide`, the needsHerRide model). She still stops a loose stone, and the ice still melts under her.
+        public var noHerRide = false
+        /// Vol. 5 ch. 18: the cranes carry only you (check.js `noHerFly`, the needsHerFly model).
+        public var noHerFly = false
+        public init(noFro: Bool = false, openPass: Bool = false, noFlap: Bool = false, noShelter: Bool = false, noSlide: Bool = false, herStill: Bool = false, herKeepsPage: Bool = false,
+                    noHerRide: Bool = false, noHerFly: Bool = false) {
             self.noFro = noFro; self.openPass = openPass; self.noFlap = noFlap; self.noShelter = noShelter; self.noSlide = noSlide
-            self.herStill = herStill; self.herKeepsPage = herKeepsPage
+            self.herStill = herStill; self.herKeepsPage = herKeepsPage; self.noHerRide = noHerRide; self.noHerFly = noHerFly
         }
     }
 
@@ -218,14 +223,14 @@ public struct Solver: Sendable {
             // ch. 12: the third page is refused where it would come down, not where it starts: you ride (or fall) until then
             if s.face == 2 && a >= fm && rules.flapBlock(b, cur) != nil { return .refused }
             if (rolls && rules.passes(a0, a)) || (forced && a0 == s.a) {
-                let ng = B.roll(g, s.face, cur, noSlide: opts.noSlide)
+                let ng = B.roll(g, s.face, cur, her: her, noSlide: opts.noSlide)
                 if ng != g { g = ng; b = B.world(FoldState(c: cur.c, r: cur.r, a: a, face: s.face, g: g, her: her)) }
                 src = nil; herSrc = nil
             }
             guard let to = rules.hinged(b, cur, &src, wasShut: wasShut, before: rules.shadows(b, a0), now: rules.shadows(b, a), a) else { return .dead }
             var slid = to != cur
             cur = to
-            if let she = her {   // vol. 5: then she; either death is the level's
+            if let she = her, !opts.noHerRide {   // vol. 5: then she; either death is the level's
                 guard let to = rules.hinged(b, she, &herSrc, wasShut: wasShut, before: rules.shadows(b, a0), now: rules.shadows(b, a), a) else { return .dead }
                 if to != she { slid = true; her = to; b.her = to }
             }
@@ -236,7 +241,7 @@ public struct Solver: Sendable {
         }
         let ridden = rides(b, cur, src, a1), herRidden = her.flatMap { rides(b, $0, herSrc, a1) }
         // the press is the shutting: a shut book that moves does not press again. ch. 10: the crane you stand on carries you across, and hers her
-        if a1 >= fm && !wasShut { cur = B.carry(g, s.face, cur); her = her.map { B.carry(g, s.face, $0) }; g = B.press(g, s.face) }
+        if a1 >= fm && !wasShut { cur = B.carry(g, s.face, cur); if !opts.noHerFly { her = her.map { B.carry(g, s.face, $0) } }; g = B.press(g, s.face) }
         // vol. 4 ch. 13 「冰」: the page came to REST. In the lamp window the lit page's unshadowed ice melts — under your feet,
         // you fall; laid flat, the water freezes back. (A close froze it in the press.) Not in the third page's own view (FoldGame.rest).
         if B.ice && s.face != 2 {
@@ -273,15 +278,15 @@ public struct Solver: Sendable {
     func startOf(_ B: GridChain) -> FoldState { FoldState(c: B.base.start.c, r: B.base.start.r, a: 0, face: 0, g: 0, her: B.base.her) }
 
     /// Turning the closed book over (check.js flipOf): `.notAllowed` (open, on the leaf, no third page), `.crushed` (a
-    /// stone on the new facing page over the figure), or the state after it.
+    /// stone on the new facing page over the figure, or over her), or the state after it.
     enum Flip { case notAllowed, crushed, to(FoldState) }
     func flipOf(_ B: GridChain, _ s: FoldState) -> Flip {
         let w = B.world(s), here = Cell(s.c, s.r)
         if rules.flipBlock(w, here, s.a) != nil { return .notAllowed }
         var turned = w; turned.face ^= 1
-        if rules.crushed(turned, here, s.a) { return .crushed }
-        let to = B.carry(s.g, s.face ^ 1, here)   // a crane under your feet flies to the page you turned to, with you
-        return .to(FoldState(c: to.c, r: to.r, a: s.a, face: s.face ^ 1, g: B.press(s.g, s.face ^ 1)))
+        if rules.crushed(turned, here, s.a) || s.her.map({ rules.crushed(turned, $0, s.a) }) == true { return .crushed }
+        let to = B.carry(s.g, s.face ^ 1, here)   // a crane under your feet flies to the page you turned to, with you; hers with her
+        return .to(FoldState(c: to.c, r: to.r, a: s.a, face: s.face ^ 1, g: B.press(s.g, s.face ^ 1), her: s.her.map { B.carry(s.g, s.face ^ 1, $0) }))
     }
     func step(_ s: FoldState) -> Step { Step(posture: rules.posture(s.a), angle: s.a, cell: Cell(s.c, s.r), st: s.st, face: s.face, her: s.her, g: s.g) }
 
@@ -399,14 +404,16 @@ public struct Solver: Sendable {
 
     /// Can the goal still be reached from here (the game's dead-end check, design-review-v2c1 §3)? `closedOnce`: the
     /// first close has happened (the board in play is the stamped one). `riding`: whose shadow carries the figure now, if any.
-    public func canStillWin(_ level: Level, from cell: Cell, angle: Double, closedOnce: Bool, riding src: Int? = nil) -> Bool {
+    /// `her`, `herRiding`: the same for her, on a level where she answers (without `her` she stands where she began).
+    public func canStillWin(_ level: Level, from cell: Cell, angle: Double, closedOnce: Bool, riding src: Int? = nil, her: Cell? = nil, herRiding: Int? = nil) -> Bool {
         guard let B = chain(level) else { return false }
-        return solve(level, angles: Solver.angles, from: FoldState(c: cell.c, r: cell.r, a: angle, face: 0, g: closedOnce ? B.press(0, 0) : 0, src: src), chain: B) != nil
+        return solve(level, angles: Solver.angles, from: FoldState(c: cell.c, r: cell.r, a: angle, face: 0, g: closedOnce ? B.press(0, 0) : 0, src: src, her: her ?? B.base.her, herSrc: herRiding), chain: B) != nil
     }
 
     /// The same, from a live board (vol. 2 ch. 6: after turns the grid is not just "stamped once"). The chain is seeded
-    /// with the board as it is now; `closedOnce` keeps g > 0 semantics (a pressed board) for the metrics' sake.
-    public func canStillWin(_ level: Level, board: Board, from cell: Cell, angle: Double, riding src: Int? = nil) -> Bool {
+    /// with the board as it is now; `closedOnce` keeps g > 0 semantics (a pressed board) for the metrics' sake. She
+    /// stands where `board` has her.
+    public func canStillWin(_ level: Level, board: Board, from cell: Cell, angle: Double, riding src: Int? = nil, herRiding: Int? = nil) -> Bool {
         var b = board; var face = b.face, cell = cell, angle = angle
         // trifold: the third page's view laid flat or folded is the book's flat state (the solver's canonical face 0 / 3)
         if b.trifold && face == 2 && (angle <= 0.5 || angle >= rules.config.foldMin) {
@@ -415,7 +422,7 @@ public struct Solver: Sendable {
         }
         b.face = 0
         let B = GridChain(b, rules)
-        return solve(level, angles: Solver.angles, from: FoldState(c: cell.c, r: cell.r, a: angle, face: face, g: 0, src: src), chain: B) != nil
+        return solve(level, angles: Solver.angles, from: FoldState(c: cell.c, r: cell.r, a: angle, face: face, g: 0, src: src, her: b.her, herSrc: herRiding), chain: B) != nil
     }
 
     /// Does a route found under another player's model (its steps) survive on the real board (check.js `survives`)? Hinge
@@ -506,6 +513,9 @@ public struct Solver: Sendable {
             let path = full?.steps ?? []
             e.waits = zip(path, path.dropFirst()).filter { $0.angle == $1.angle && $0.face == $1.face && $0.cell != $1.cell && $0.her == $1.her }.count
             e.needsWait = e.waits! >= 1
+            // ch. 18 「渡」
+            if (level.lamp ?? "").contains("L") || all.contains("r") { e.needsHerRide = misled(solve(level, options: Options(noHerRide: true))) }
+            if all.contains("h") { e.needsHerFly = misled(solve(level, options: Options(noHerFly: true))) }
             e.needsSwap = misled(solve(level, options: Options(herKeepsPage: true)))
         }
         if all.contains("m") {   // vol. 4 ch. 15 「镜」: the mirror read as a plain stone (its shadow lands and stops)

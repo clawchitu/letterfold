@@ -1231,6 +1231,36 @@
         }
       }
     },
+    "ch.18.line": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "别走，折。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do not walk. Fold."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歩かない。折る。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "걷지 말고, 접어."
+          }
+        }
+      }
+    },
     "ch.2": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -2247,6 +2277,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "17장 · 응답"
+          }
+        }
+      }
+    },
+    "chHead.18": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十八 · 渡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "18 · Ferry"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十八 · 渡"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "18장 · 건너"
           }
         }
       }
@@ -5371,6 +5431,36 @@
         }
       }
     },
+    "herBrake": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松石停在了她跟前"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The loose stone stopped in front of her"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "転石は彼女の前で止まった"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "구르는 돌이 그녀 앞에서 멈췄어요"
+          }
+        }
+      }
+    },
     "herCrushed": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -5577,6 +5667,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "그림자가 그녀를 {col}열까지 실어 갔어요"
+          }
+        }
+      }
+    },
+    "herSwapped": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她在你这岸了——你在她那岸"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "She is on your bank now — and you on hers"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女はきみの岸に——きみは彼女の岸に"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 네 강가에—너는 그녀의 강가에"
           }
         }
       }
@@ -9147,6 +9267,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "왼쪽 강가에서 온 편지"
+          }
+        }
+      }
+    },
+    "letter.18.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你不走了，你折。\n灯在你那岸，影子落在我这页——\n你一斜，我就滑。\n鹤载的也可以是我。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You stopped walking. You fold.\nThe lamp is on your bank, the shadow falls on my page —\nyou tilt, I slide.\nThe crane can carry me too."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "きみは歩くのをやめた。折る。\n灯はきみの岸に、影はわたしのページに落ちる——\nきみが傾ければ、わたしが滑る。\n鶴が運ぶのは、わたしでもいい。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "너는 걷지 않고, 접어.\n등불은 네 강가에, 그림자는 내 페이지에 떨어져—\n네가 기울이면, 내가 미끄러져.\n학이 실어 가는 게 나여도 돼."
+          }
+        }
+      }
+    },
+    "letter.18.end": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一章，一滴蜡。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next chapter: a drop of wax."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の章は、蝋をひとしずく。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 장은, 밀랍 한 방울."
+          }
+        }
+      }
+    },
+    "letter.18.sign": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——右岸"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— the Right Bank"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——右岸より"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— 오른쪽 강가에서"
+          }
+        }
+      }
+    },
+    "letter.18.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右岸来信"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Letter from the Right Bank"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右岸からの手紙"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오른쪽 강가에서 온 편지"
           }
         }
       }
@@ -13531,6 +13771,36 @@
         }
       }
     },
+    "paper.ch18": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "渡笺。灯挪到了你这岸；她那页的字被影子盖了一行。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferry paper. The lamp has moved to your bank; a shadow covers one line of the writing on her page."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "渡しの便箋。灯はきみの岸へ移った。彼女のページの字の一行に影がかかっている。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나루 편지지. 등불이 네 강가로 옮겨 왔다. 그녀의 페이지 글씨 한 줄에 그림자가 덮였다."
+          }
+        }
+      }
+    },
     "paper.ch2": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -16347,6 +16617,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "문과 열쇠"
+          }
+        }
+      }
+    },
+    "slip.ferry.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "折只动一个人。灯在你这岸时，影子落在她那页：她站在影子上，你一斜，她就滑——你不动。鹤载的也可以是她：一压，她到你这页；同一页上镜像步是面对面，每步近两格，同一格就是相遇。她那页的松石滚到她跟前就停：她是刹车，石头是她下一步的墙。只有一面是纸的叠，换的是走过它的人。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A fold moves one of you. With the lamp on your bank the shadows fall on her page: she stands on one, you tilt, she slides — you stay. The crane can carry her too: one press and she is on your page; on one page the mirror step is face to face, two squares closer each step, and the same square is a meeting. A loose stone on her page rolls up to her and stops: she is its brake, and it is the wall of her next step. A stack with paper on one side only switches whoever walks it."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "折りはひとりだけを動かす。灯がきみの岸にあるとき、影は彼女のページに落ちる：彼女が影の上に立ち、きみが傾ければ彼女が滑る——きみは動かない。鶴が運ぶのは彼女でもいい：一度押せば、彼女はきみのページに。同じページの上では鏡の一歩は向かい合い、一歩ごとに二マス近づき、同じマスが出会い。彼女のページの転石は彼女の前まで転がって止まる：彼女がブレーキ、石は彼女の次の一歩の壁。片面だけが紙の重なりは、そこを歩いた人を入れ替える。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "접기는 한 사람만 움직여요. 등불이 네 강가에 있으면 그림자는 그녀의 페이지에 떨어져요: 그녀가 그림자 위에 서고, 네가 기울이면 그녀가 미끄러져요—너는 그대로. 학이 실어 가는 게 그녀여도 돼요: 한 번 누르면 그녀는 네 페이지에. 같은 페이지에선 거울 걸음이 마주 보기라 걸음마다 두 칸씩 가까워지고, 같은 칸이 곧 만남이에요. 그녀 페이지의 구르는 돌은 그녀 앞까지 굴러와 멈춰요: 그녀가 브레이크, 돌은 그녀 다음 걸음의 벽. 한쪽만 종이인 겹은, 그 겹을 걸은 사람을 바꿔 놓아요."
+          }
+        }
+      }
+    },
+    "slip.ferry.pic": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图：你斜起书，她脚下的影子滑了一格，她跟着滑；你还站在原地。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture: you tilt the book, the shadow under her slides one square and she slides with it; you have not moved."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "図：きみが本を傾けると、彼女の足もとの影が一マス滑り、彼女も滑る。きみはそのまま。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그림: 네가 책을 기울이면 그녀 발밑 그림자가 한 칸 미끄러지고 그녀도 따라가요. 너는 그 자리 그대로."
+          }
+        }
+      }
+    },
+    "slip.ferry.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "渡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferry"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "渡"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "건너"
           }
         }
       }
