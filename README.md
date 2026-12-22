@@ -95,7 +95,7 @@ App/UITests/                XCUITest：书封 → 地图 → 关卡；真拖页�
 tools/                      sync-from-proto.sh、make-strings.js（原生专用文案在 NATIVE 表里）、make-icon.swift
 ```
 
-**单一来源**：关卡和文案只在网页原型里改。同步时 `tools/level-extras.js` 给 `levels.json` 补上 `optional`（暗信）、`len`（最短解长）和原型求解器的最短解 `solution`；`UIPlanTests` 把最短解变成 XCUITest 通关计划 `App/UITests/PlaythroughPlan.swift`（改了关卡后 `LF_WRITE_PLAN=1 swift test --filter UIPlanTests` 重新生成）。改完跑 `tools/sync-from-proto.sh <fold-proto 路径>`（调用 fold-proto 的 `tools/export.js`）。`tools/proto.lock` 记着从哪个提交、同步到第几章，路径上的提交对不上就拒绝；`LF_UPDATE_LOCK=1` 换提交，`LF_MAX_CHAPTER=17` 多放一章进来。它会更新 `levels.json` 和三个 `.xcstrings`；原生专用的文案（书封、地图、设置、读屏）写在 `tools/make-strings.js` 的 `NATIVE` 表里，同一个脚本生成。
+**单一来源**：关卡和文案只在网页原型里改。同步时 `tools/level-extras.js` 给 `levels.json` 补上 `optional`（暗信）、`len`（最短解长）和原型求解器的最短解 `solution`；`UIPlanTests` 把最短解变成 XCUITest 通关计划 `App/UITests/PlaythroughPlan.swift`（改了关卡后 `LF_WRITE_PLAN=1 swift test --filter UIPlanTests` 重新生成）。改完跑 `tools/sync-from-proto.sh <fold-proto 路径>`（调用 fold-proto 的 `tools/export.js`）。`tools/proto.lock` 记着从哪个提交、同步到第几章，路径上的提交对不上就拒绝；`LF_UPDATE_LOCK=1` 换提交，`LF_MAX_CHAPTER=17` 多放一章进来。它会更新 `levels.json`、三个 `.xcstrings` 和引擎夹具 `Fixtures/traces/`（整本书的，`TraceReplayTests` 在 `FoldGame` 里逐步重放到 `lastChapter` 那一章，格式见 fold-proto `docs/trace-format.md`）；`tools/check-generated.sh <fold-proto 路径>` 核对这些文件就是锁定的提交生成的；原生专用的文案（书封、地图、设置、读屏）写在 `tools/make-strings.js` 的 `NATIVE` 表里，同一个脚本生成。
 
 ## M1 做了什么
 
