@@ -13742,31 +13742,31 @@
       }
     },
     "paper.ch17": {
-      "comment": "UI. From fold-proto i18n.js.",
+      "comment": "UI. Native app only.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "回信笺。她那页写过字——极淡的竖行，读不出来。"
+            "value": "回信笺。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reply paper. Her page has been written on — faint vertical lines, not to be read."
+            "value": "Reply paper."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "返信の便箋。彼女のページには字が書いてある——薄い縦の行、読めはしない。"
+            "value": "返信の便箋。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "답장 편지지. 그녀의 페이지에는 글씨가 쓰여 있다—옅은 세로줄, 읽히지는 않는다."
+            "value": "답장 편지지."
           }
         }
       }

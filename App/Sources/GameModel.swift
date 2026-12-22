@@ -489,6 +489,7 @@ final class GameModel {
     @ObservationIgnored private var dragFrom = 0.0
     /// Where the page was still turning to when the finger took hold of it.
     @ObservationIgnored private var dragGoing: Double?
+    @ObservationIgnored private var dragDown = 0.0
     // 2-1's teaching moment (design-review-2 §2.4)
     @ObservationIgnored private var teachTask: Task<Void, Never>?
     @ObservationIgnored private var teachCount = 0
@@ -1672,16 +1673,19 @@ final class GameModel {
         }
     }
 
-    /// A finger that caught a turning page and moved it by less than this (degrees) did not take it anywhere. The pan only begins after
-    /// 10 pt, which is already up to 8° of a leaning page.
-    static let brush = 12.0
+    /// A finger on a turning page catches it, and it stays where it is let go: that is how you save the figure from a stone. Only a brush
+    /// lets the turn go on: off the glass again within `brushTime` s, the page moved by less than `brush` degrees (the pan only begins
+    /// after 10 pt, which is already up to 8° of a leaning page).
+    static let brush = 12.0, brushTime = 0.15
 
-    func dragBegan() {
+    /// `down`: when the finger touched the glass (`CACurrentMediaTime`).
+    func dragBegan(down: Double = 0) {
         if isCard && (reopening || won) { if aha { finishAhaNow() }; return }   // a solved card stays open
         tuckSlip()
         if aha { finishAhaNow() }
         finishFlipNow()   // the turn lands before the finger takes the page (its undo snapshot must be the turned book)
-        dragGoing = isCard ? nil : motionTarget   // the turn this finger cuts short: undo, or letting go without moving it, still gets there
+        dragGoing = isCard ? nil : motionTarget   // the turn this finger cuts short: undo, or a brush, still gets there
+        dragDown = down
         stopMotion(); stopWalk(); stopGhost(); hasFolded = true
         freezeCamera(); probeAngle = 0
         cancelIceRest()
@@ -1718,7 +1722,7 @@ final class GameModel {
         let projected = angle + (chapter.id >= 3 && still ? 0 : velocity) * 0.12
         var target = restTarget(projected)
         // a brush that caught a turning page and did not take it anywhere: the page goes on to where it was going
-        if let going = dragGoing, abs(angle - dragFrom) < Self.brush, abs(projected - dragFrom) < 2 * Self.brush, !game.changedSinceUndo {
+        if let going = dragGoing, CACurrentMediaTime() - dragDown < Self.brushTime, abs(angle - dragFrom) < Self.brush, abs(projected - dragFrom) < 2 * Self.brush, !game.changedSinceUndo {
             game.dropUndo(); canUndo = game.canUndo
             target = going
         } else if abs(target - dragFrom) < 0.5 && abs(angle - dragFrom) < 0.5 && !game.changedSinceUndo { game.dropUndo(); canUndo = game.canUndo }
@@ -1884,7 +1888,7 @@ final class GameModel {
             self.announce(([L10n.t("arrived", ["pos": self.spot(self.game.char)])] + self.herWalkWords()).joined(separator: L10n.t("semi")))
         }
     }
-    func stopWalk() { walkTask?.cancel(); walkTask = nil; walking = false }
+    func stopWalk() { if walking { herWalkCut() }; walkTask?.cancel(); walkTask = nil; walking = false }
     private func stopAll() {
         autoCreaseTask?.cancel(); autoCreaseTask = nil
         cancelFlip()   // undo / restart / a new level: the turn being undone is not landed or announced
@@ -2119,9 +2123,10 @@ final class GameModel {
     /// A turn cut short by this move (`goingTo`) is finished by its undo: the page was only passing through.
     func pushUndo() { deathTold = false; game.pushUndo(goingTo: isCard ? nil : motionTarget); canUndo = game.canUndo }
 
-    /// The position just taken back was one the page was passing through: let it go on to where it was going.
+    /// The position just taken back was one the page was passing through: let it go on to where it was going. Not into a death (an undo has
+    /// gone further back then; a called-off drag stays where the finger came down).
     private func finishTurnTakenBack() -> Bool {
-        guard let to = game.goingTo, to != angle else { return false }
+        guard let to = game.goingTo, to != angle, !game.turningKills else { return false }
         saidAngle = Int(to.rounded())
         move(to: to, to >= 180 ? .closeSnap : .release)
         return true
@@ -2501,7 +2506,7 @@ final class GameModel {
 
     func finishAha() {
         aha = false; quiet = false
-        let hers = (herFoldWords() + herWalkWords()).map { $0 + L10n.t("stop") }.joined()   // her last move, before the news it brought
+        let hers = (herWalkWords() + herFoldWords()).map { $0 + L10n.t("stop") }.joined()   // her last move, before the news it brought
         pending = Pending(); saidAngle = Int(angle.rounded())
         if isCard && index == pack.levels.count - 1 { cardDone = true; return }   // the closing picture says the rest
         withAnimation(.easeOut(duration: 0.3)) { showNext = true }
@@ -2564,9 +2569,10 @@ final class GameModel {
         if isCard, posture == .closed, !pending.fell.isEmpty { return }
         settleTask?.cancel(); settleTask = nil
         let a = Int(angle.rounded())
-        let p = pending, hers = p.fell.isEmpty ? herFoldWords() : []
+        let p = pending, walked = p.fell.isEmpty ? herWalkWords() : []   // of a walk this fold cut short: before what the fold did
+        let hers = p.fell.isEmpty ? herFoldWords() : []
         pending = Pending(hadShade: !shade.isEmpty)
-        if a == saidAngle && hers.isEmpty && !p.mode && !p.connected && !p.shade && !p.lit && !p.dead && p.stamps.isEmpty && p.fell.isEmpty && p.carryFrom == nil && p.gate == nil && p.ice == nil { return }
+        if a == saidAngle && hers.isEmpty && walked.isEmpty && !p.mode && !p.connected && !p.shade && !p.lit && !p.dead && p.stamps.isEmpty && p.fell.isEmpty && p.carryFrom == nil && p.gate == nil && p.ice == nil { return }
         saidAngle = a
         var parts: [String] = []
         switch posture {
