@@ -9,7 +9,7 @@ if (!files.length) throw new Error(`no .xcstrings in ${dir}`);
 // every text under a localization, plural and device variations included
 const texts = (node) => (node && typeof node === 'object' ? Object.entries(node).flatMap(([k, v]) => (k === 'stringUnit' ? [v.value || ''] : texts(v))) : []);
 // NFKC turns full-width ＴＯＤＯ into TODO; in other cases it must be a word of its own (mastodon is not a marker)
-const marked = (text) => /TODO|待译/.test(text.normalize('NFKC')) || /\btodo\b/i.test(text.normalize('NFKC'));
+const marked = (text) => /TODO|待[译譯]/.test(text.normalize('NFKC')) || /\btodo\b/i.test(text.normalize('NFKC'));
 let bad = 0;
 const report = (line) => { bad++; console.error(line); };
 for (const file of files) {

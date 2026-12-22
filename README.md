@@ -63,7 +63,7 @@ tools/check-generated.sh ~/code/fold-proto
 
 - 必须过，在 Linux 上跑：`lint`（资源检查，并核对生成的关卡、文案和夹具与 `tools/proto.lock` 锁定的原型提交一致）和 `core`（FoldCore 单元测试；4 个要用 AVFoundation 的音乐测试跑不了，日志末尾会点名）。
 - 只供参考，要用 GitHub 的 Mac，经常排不到机器：`app`（工程文件检查、模拟器构建、5 个冒烟用例）的结论看 `app result`，写着 No conclusion 就是没有结论，先看 `app` 的日志；`core on macOS`（同一套单元测试加音乐）只在改到 Music、推到 main 或手动时跑。
-- 手动触发（Actions 页面的 Run workflow）一次只跑选中的一项，全部 UI 测试（`full-ui`）只能这样跑。工作流文件进了 main 之后才有这个按钮。
+- 手动触发（Actions 页面的 Run workflow）会跑 `lint`、`core` 和选中的一项，全部 UI 测试（`full-ui`）只能这样跑。
 
 启动参数（截图和调试用）：`-screen cover|map|level|letter|settings`、`-startLevel 5`（从 1 开始）、`-startAngle 130`、`-walkTo 6,2`（先走到某格，必要时先合上）、`-aha YES`（直接播「啊哈」）、`-autoplay YES`、`-resetProgress YES`、`-buttonControl YES`、`-highContrast YES`、`-largeGrid YES`、`-reduceMotion YES`、`-soundMode YES`、`-levelMap "行|行|…"`（UI 测试：把 -startLevel 那关换成别的棋盘，规则回归测试用 0.1 (13) 的旧图，见 `App/UITests/Boards13.swift`）、`-AppleLanguages "(ja)"`。
 

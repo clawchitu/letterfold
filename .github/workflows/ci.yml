@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       run:
-        description: What to run (only this starts)
+        description: What to run besides lint and core
         type: choice
         options: [linux, core-macos, app, full-ui]
 
