@@ -83,6 +83,18 @@ final class Chapter20Tests: XCTestCase {
         XCTAssertTrue(g.undo()); XCTAssertEqual(g.her, Cell(7, 1)); XCTAssertEqual(g.angle, 0)
     }
 
+    /// The press moves her: the crane she stands on flies with her, onto the page below. Read again on the pressed leaf, she is not under its
+    /// paper, and the fold is not refused after the fact.
+    func testCarriedByThePressSheIsReadAgain() throws {
+        let g = try FoldGame(level: level("........h...", ".S......G..."))
+        walk(g, (1, 0)); XCTAssertEqual(g.her, Cell(8, 0), "on the crane")
+        g.switchCrease()
+        let ev = g.setAngle(180)
+        XCTAssertTrue(ev.contains { if case .herCarried = $0 { return true }; return false })
+        XCTAssertFalse(ev.contains { if case .flapRefused = $0 { return true }; return false })
+        XCTAssertEqual(g.angle, 180); XCTAssertEqual(g.her, Cell(4, 0))
+    }
+
     /// On the folded leaf she still goes the mirror of your way in view; on the letter's own columns that is the way you go.
     func testSheAnswersOnTheFoldedLeaf() throws {
         let g = try FoldGame(level: level("..S.......G.", "............"))
@@ -133,5 +145,15 @@ final class Chapter20Tests: XCTestCase {
         XCTAssertTrue(solver.canStillWin(lv, board: g.board, from: g.char, angle: 0))
         g.setAngle(180)
         XCTAssertTrue(solver.canStillWin(lv, board: g.board, from: g.char, angle: 180))
+    }
+
+    /// And reads her where she is. You cannot move and she never gets into your stack, so there is no way; her column in the third page's view,
+    /// taken for one of the book's, would be the very square over you.
+    func testSolverReadsHerInTheThirdPagesView() throws {
+        let lv = level("..xS....G...", "...x........"), g = try FoldGame(level: lv), solver = Solver()
+        g.switchCrease(); XCTAssertEqual(g.her, Cell(4, 0))
+        XCTAssertFalse(solver.canStillWin(lv, board: g.board, from: g.char, angle: 0))
+        g.setAngle(180); XCTAssertEqual(g.angle, 180)
+        XCTAssertFalse(solver.canStillWin(lv, board: g.board, from: g.char, angle: 180))
     }
 }
