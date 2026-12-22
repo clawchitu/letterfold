@@ -10,7 +10,10 @@ struct CardDebug: ViewModifier {
         let p = s.split(separator: "x").compactMap { Double($0) }
         return p.count == 2 ? CGSize(width: p[0], height: p[1]) : nil
     }
-    init() { Self.prepare }
+    init() {
+        Self.prepare
+        if let stage, DuoScreen.hingeX(in: stage) != nil { DuoScreen.forced = stage }   // its crease on the hinge line
+    }
     /// Once per launch, before anything reads the card's save (so `-fold.xmas.solved "(xmas.1)"` still counts after a reset).
     private static let prepare: Void = {
         let d = UserDefaults.standard

@@ -7,10 +7,14 @@ final class XmasUITests: XCTestCase {
     private var app: XCUIApplication!
     private var board: FoldDriver { FoldDriver(app: app, vertical: true) }
 
+    private let inner = ProcessInfo.processInfo.environment["LF_INNER"] == "1"
+    private func shut() { board.dragX(inner ? 0.72 : 0.86, inner ? 0.03 : 0.2) }
     private func launch(_ args: [String], reset: Bool = true) {
         app = XCUIApplication()
         app.launchArguments = (reset ? ["-resetProgress", "YES", "-resetCard", "YES"] : []) + ["-today", "2026-12-24", "-noOpener", "YES", "-noSlips", "YES",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-set.music", "NO", "-probe", "YES"] + args
+        // TEST_RUNNER_LF_INNER=1: the Duo's inner display (its crease on the hinge), played in the outer window (DuoUITests)
+        if inner { app.launchArguments += ["-duoInnerSim", "YES"] }
         app.launch()
     }
     private func keep(_ name: String) {
@@ -32,7 +36,7 @@ final class XmasUITests: XCTestCase {
             switch a {
             case let .walk(c, r, n): XCTAssertTrue(tile(c, r).waitForExistence(timeout: 4), "\(id) \(c),\(r)"); tile(c, r).tap(); usleep(useconds_t(300_000 + 260_000 * n))
             case .close:
-                if byButton { fold.tap() } else { board.dragX(0.86, 0.2) }
+                if byButton { fold.tap() } else { shut() }
                 wait("\(id) shut") { board.phys() == 0 }
             case .open:
                 if byButton { fold.tap() } else { board.dragX(0.3, 0.95) }
@@ -54,7 +58,7 @@ final class XmasUITests: XCTestCase {
             XCTAssertTrue(app.descendants(matching: .any)["level.name"].waitForExistence(timeout: 6))
             wait("level \(i + 1)") { app.descendants(matching: .any)["level.name"].label.contains("Page \(i + 1) of 4") }
             usleep(900_000)
-            XCTAssertGreaterThanOrEqual(tile(3, 1).frame.width, 44)
+            if !inner { XCTAssertGreaterThanOrEqual(tile(3, 1).frame.width, 44) }   // (the outer window is too narrow for the inner layout)
             try play(lv.id)
             if i < 3 {
                 XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8), "\(lv.id) won")
@@ -88,7 +92,7 @@ final class XmasUITests: XCTestCase {
         launch(["-screen", "card", "-cardLevel", "3"])
         XCTAssertTrue(fold.waitForExistence(timeout: 15)); sleep(1)
         let snow = tile(1, 2).label, bare = tile(1, 1).label
-        board.dragX(0.86, 0.2)
+        shut()
         keep("xmas-crushed")
         wait("opens by itself") { board.phys() == 180 }
         wait("crushed: \(probe("said"))") { probe("said").contains("stone came down") }

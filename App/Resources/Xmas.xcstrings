@@ -2251,6 +2251,36 @@
         }
       }
     },
+    "xmas.stoneShadow": {
+      "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合上会压到{col}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "closing lands it on {col}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じると{col}に重なる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫으면 {col} 위에 놓여요"
+          }
+        }
+      }
+    },
     "xmas.sub": {
       "comment": "The Christmas card, from the web card's i18n.js (sub). ja/ko: TODO-native-check.",
       "extractionState": "manual",

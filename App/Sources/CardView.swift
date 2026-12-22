@@ -80,7 +80,7 @@ private struct CardButton: View {
     var body: some View {
         Button(action: action) {
             Text(title).font(FontBook.shared.songti(.bold, 19, relativeTo: .headline)).foregroundStyle(CardInk.buttonText)
-                .multilineTextAlignment(.center)
+                .lineLimit(1).minimumScaleFactor(0.5)
                 .padding(.horizontal, 28).padding(.vertical, 10)
                 .frame(minWidth: width, minHeight: 50)
                 .background(RoundedRectangle(cornerRadius: 25).fill(CardInk.button))
@@ -225,10 +225,11 @@ private struct CardLevel: View {
                 Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)   // balances the two on the right
                 Spacer(minLength: 4)
                 HStack(alignment: .firstTextBaseline, spacing: 9) {
-                    Text(model.levelText.name).font(FontBook.shared.songti(.semibold, 19, relativeTo: .headline)).foregroundStyle(Tok.ink900)
+                    Text(model.levelText.name).font(FontBook.shared.songti(.semibold, 19, relativeTo: .headline)).foregroundStyle(Tok.ink900).layoutPriority(1)
                     Text(verbatim: "\(model.index + 1) / \(model.pack.levels.count)").font(.footnote.monospacedDigit()).foregroundStyle(Tok.ink700)
                 }
                 .lineLimit(1).minimumScaleFactor(0.5)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(L10n.t("xmas.count", ["n": model.index + 1]) + L10n.t("sep") + model.levelText.name)
                 .accessibilityAddTraits(.isHeader)
@@ -245,7 +246,7 @@ private struct CardLevel: View {
                 .foregroundStyle(settings.contrastHigh ? .white : Color(hex: 0xD2DFF4))
                 .multilineTextAlignment(.center).lineSpacing(3)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)   // the board needs the room; the line is read out in full
-                .padding(.horizontal, 24)
+                .padding(.horizontal, 24).padding(.bottom, DuoScreen.hingeX == nil ? 0 : 8)   // the low inner display: the card would touch it
         }
     }
 
@@ -276,6 +277,7 @@ private struct CardLevel: View {
             .padding(.horizontal, 16).padding(.vertical, 9)
             .background(RoundedRectangle(cornerRadius: 12).fill(fill))
             .overlay { if settings.contrastHigh && fill == Night.bubble { RoundedRectangle(cornerRadius: 12).strokeBorder(.white, lineWidth: 1.5) } }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)   // clear of the card above it
             .padding(.horizontal, 20).padding(.bottom, 6)
             .allowsHitTesting(false)
     }
@@ -304,8 +306,8 @@ private struct CardLevel: View {
     }
     private func quiet(_ title: String, id: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.callout).foregroundStyle(Tok.ink900).lineLimit(1).minimumScaleFactor(0.6)
-                .frame(minWidth: 72, minHeight: 50)
+            Text(title).font(.callout).foregroundStyle(Tok.ink900).lineLimit(1).minimumScaleFactor(0.5)
+                .padding(.horizontal, 10).frame(minWidth: 72, minHeight: 50)
                 .background(RoundedRectangle(cornerRadius: 25).strokeBorder(settings.contrastHigh ? .white : Night.edge, lineWidth: 1.5))
                 .contentShape(RoundedRectangle(cornerRadius: 25))
         }

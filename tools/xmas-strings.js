@@ -27,6 +27,7 @@ module.exports = {
     'reach.more': ['多了几格能走，还走不到她', 'more squares are within reach, but not her yet', '歩けるマスが増えた。彼女にはまだ届かない', '갈 수 있는 칸이 늘었지만 아직 그녀에게는 못 가요'],
     'guide.walkTo': ['走到{pos}', 'Walk to {pos}', '{pos}まで歩く', '{pos}까지 걸어가요'],
     'guide.off': ['离开了这条路。撤销，或重来，再跟着走。', 'Off the way: undo, or start over, to follow it again', 'この道から外れた。元に戻すか、やり直す', '길에서 벗어났어요. 되돌리거나 다시 시작해요'],
+    'stoneShadow': ['合上会压到{col}', 'closing lands it on {col}', '閉じると{col}に重なる', '닫으면 {col} 위에 놓여요'],
     'restarted': ['重来了。你在{pos}，撤销可以回到刚才', 'Started over. You are at {pos}; undo to go back', 'やり直した。今は{pos}。元に戻すこともできる', '다시 시작했어요. 지금 {pos}, 되돌릴 수 있어요'],
     'undone': ['已撤销。你在{pos}', 'Undone. You are at {pos}', '元に戻した。{pos}にいる', '되돌렸어요. 지금 {pos}'],
     'fold.page': ['卡片的开合', 'The card’s fold', 'カードの開閉', '카드 여닫기'],
