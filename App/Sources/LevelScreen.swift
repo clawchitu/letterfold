@@ -285,7 +285,7 @@ private struct FooterButtons: View {
             }
         }
         .padding(6)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color(hex: 0xF4F0E8)).shadow(color: .black.opacity(0.08), radius: 6, y: 2))
+        .background(RoundedRectangle(cornerRadius: 14).fill(Tok.footer).shadow(color: .black.opacity(0.08), radius: 6, y: 2))
         .padding(.horizontal, 12)
         .accessibilityElement(children: .contain)
         .accessibilitySortPriority(20_000)
@@ -304,10 +304,10 @@ private struct CreaseButton: View {
                 Text("⫽").font(.system(size: 17, weight: .semibold))
                 Text(L10n.t("pre.third")).font(FontBook.shared.songti(.bold, 20, relativeTo: .title3)).lineLimit(1).minimumScaleFactor(0.7)
             }
-            .foregroundStyle(on ? (hc ? Color.white : Tok.paperNew) : Tok.ink900)
+            .foregroundStyle(on ? (hc ? Tok.hcPaper : Tok.paperNew) : Tok.ink900)
             .padding(.horizontal, 26)
             .frame(minHeight: 48)
-            .background(Capsule().fill(on ? (hc ? Color.black : Tok.ink900) : Color(hex: 0xF4F0E8)).shadow(color: .black.opacity(hc ? 0 : 0.10), radius: 5, y: 2))
+            .background(Capsule().fill(on ? (hc ? Tok.hcInk : Tok.ink900) : Tok.footer).shadow(color: .black.opacity(hc ? 0 : 0.10), radius: 5, y: 2))
             .overlay(Capsule().stroke(Tok.ink900.opacity(hc ? 1 : 0.55), lineWidth: hc ? 2 : 1))
             .contentShape(Capsule())
         }
@@ -332,7 +332,7 @@ private struct FlipButton: View {
             .foregroundStyle(Tok.ink900)
             .padding(.horizontal, 26)
             .frame(minHeight: 48)
-            .background(Capsule().fill(Color(hex: 0xF4F0E8)).shadow(color: .black.opacity(0.10), radius: 5, y: 2))
+            .background(Capsule().fill(Tok.footer).shadow(color: .black.opacity(0.10), radius: 5, y: 2))
             .overlay(Capsule().stroke(Tok.ink900.opacity(0.55), lineWidth: 1))
             .contentShape(Capsule())
         }
@@ -441,7 +441,7 @@ private struct WalkPanel: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color(hex: 0xFCFBF8)).shadow(color: .black.opacity(0.15), radius: 12, y: 4))
+        .background(RoundedRectangle(cornerRadius: 14).fill(Tok.panel).shadow(color: .black.opacity(0.15), radius: 12, y: 4))
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape) { open = false }
@@ -451,7 +451,7 @@ private struct WalkPanel: View {
         Button { model.step(d) } label: {
             Image(systemName: symbol).font(.system(size: 17, weight: .semibold)).foregroundStyle(Tok.ink900)
                 .frame(width: 52, height: 48)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0xF1EDE5)))
+                .background(RoundedRectangle(cornerRadius: 10).fill(Tok.keycap))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(L10n.t(key))
@@ -462,7 +462,7 @@ private struct WalkPanel: View {
         Button(action: action) {
             Text(title).font(.subheadline).foregroundStyle(Tok.ink900).lineLimit(1).minimumScaleFactor(0.7)
                 .frame(minWidth: 80, minHeight: 44)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0xF1EDE5)))
+                .background(RoundedRectangle(cornerRadius: 10).fill(Tok.keycap))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(L10n.spokenText(label))   // 听一行: 行 read háng (IPA hint)
@@ -606,7 +606,7 @@ private struct LampBook: View {
                     .overlay(hc ? nil : RadialGradient(colors: [Tok.lamp.opacity(0.75), .clear], center: UnitPoint(x: 0.5, y: 0.2), startRadius: 0, endRadius: w * 0.5)
                         .mask(Path { p in p.addLines([CGPoint(x: w * 0.04, y: h * 0.40), CGPoint(x: w * 0.96, y: h * 0.40), CGPoint(x: w * 0.86, y: h * 0.06), CGPoint(x: w * 0.14, y: h * 0.06)]); p.closeSubpath() }))
                     .overlay(Path { p in p.addLines([CGPoint(x: w * 0.04, y: h * 0.40), CGPoint(x: w * 0.96, y: h * 0.40), CGPoint(x: w * 0.86, y: h * 0.06), CGPoint(x: w * 0.14, y: h * 0.06)]); p.closeSubpath() }
-                        .stroke(hc ? Color.black : Tok.edgeLower.opacity(0.5), lineWidth: hc ? 1.5 : 0.75))
+                        .stroke(hc ? Tok.hcInk : Tok.edgeLower.opacity(0.5), lineWidth: hc ? 1.5 : 0.75))
                 StoneSilhouette(size: t).position(x: w * 0.5, y: h * 0.30)
             }
         }
@@ -620,12 +620,12 @@ private struct WornBook: View {
         GeometryReader { g in
             let w = g.size.width, h = g.size.height
             VStack(spacing: 0) {
-                Rectangle().fill(hc ? Color.white : PaperState.chapter4.color.mix(with: .white, by: 0.08))
-                Rectangle().fill(hc ? Color.white : PaperState.chapter4.color.mix(with: Color(hex: 0x8A7A62), by: 0.05))
+                Rectangle().fill(hc ? Tok.hcPaper : PaperState.chapter4.color.mix(with: .white, by: 0.08))
+                Rectangle().fill(hc ? Tok.hcPaper : PaperState.chapter4.color.mix(with: Color(hex: 0x8A7A62), by: 0.05))
             }
-            .overlay(Rectangle().strokeBorder(hc ? Color.black : Tok.edgeLower.opacity(0.35), lineWidth: hc ? 1.5 : 0.75))
+            .overlay(Rectangle().strokeBorder(hc ? Tok.hcInk : Tok.edgeLower.opacity(0.35), lineWidth: hc ? 1.5 : 0.75))
             .overlay {
-                if hc { Rectangle().stroke(.black, style: StrokeStyle(lineWidth: 1, dash: [4, 3])).frame(height: 1) }
+                if hc { Rectangle().stroke(Tok.hcInk, style: StrokeStyle(lineWidth: 1, dash: [4, 3])).frame(height: 1) }
                 else { Rectangle().fill(.white.opacity(0.95)).frame(height: 3).blur(radius: 0.8) }
             }
             .frame(width: w, height: h)
@@ -645,7 +645,7 @@ private struct LetterBook: View {
             VStack(spacing: 0) {
                 ForEach(0..<2, id: \.self) { half in
                     ZStack(alignment: .topLeading) {
-                        Rectangle().fill(hc ? Color.white : Tok.paperLetter.mix(with: half == 0 ? .white : Color(hex: 0x8A7A62), by: half == 0 ? 0.3 : 0.04))
+                        Rectangle().fill(hc ? Tok.hcPaper : Tok.paperLetter.mix(with: half == 0 ? .white : Color(hex: 0x8A7A62), by: half == 0 ? 0.3 : 0.04))
                         if !hc { RuledGrid(tile: t - 2, gap: 2, pad: 6, across: cols, down: rows, opacity: 0.22) }
                         if half == 1 {
                             GlueMark(size: t * 1.05).position(x: 6 + (Double(cols) - 0.5) * t, y: 6 + (Double(rows) - 0.5) * t)
@@ -654,8 +654,8 @@ private struct LetterBook: View {
                     .frame(height: h / 2)
                 }
             }
-            .overlay(Rectangle().strokeBorder(hc ? Color.black : Tok.edgeLower.opacity(0.35), lineWidth: hc ? 1.5 : 0.75))
-            .overlay { Rectangle().fill(hc ? Color.black : Tok.ink900.opacity(0.18)).frame(height: hc ? 1.5 : 0.8) }
+            .overlay(Rectangle().strokeBorder(hc ? Tok.hcInk : Tok.edgeLower.opacity(0.35), lineWidth: hc ? 1.5 : 0.75))
+            .overlay { Rectangle().fill(hc ? Tok.hcInk : Tok.ink900.opacity(0.18)).frame(height: hc ? 1.5 : 0.8) }
             .frame(width: w, height: h)
             .shadow(color: .black.opacity(hc ? 0 : 0.14), radius: 6, y: 4)
         }

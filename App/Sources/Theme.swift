@@ -9,8 +9,9 @@ extension Color {
     }
 }
 
-/// Colour tokens, design-spec §1. One accent family (vermilion); full cinnabar is reserved for the finale.
-enum Tok {
+/// Colour tokens, design-spec §1: the book's own values, read through `Tok`. These never change.
+/// One accent family (vermilion); full cinnabar is reserved for the finale.
+enum Day {
     static let paperNew = Color(hex: 0xF7F4EE)
     static let paperBack = Color(hex: 0xF1ECE3)       // the back of the sheet (frame v2-4)
     static let ink900 = Color(hex: 0x1F1B17)
@@ -50,6 +51,97 @@ enum Tok {
     // skin.line = ink700, lamp = lamp (both exist). No dressFaint, no dressHC, no 0xF0A23C.
 }
 
+/// The Christmas card's palette (docs/xmas-1.1.1.md): night-blue paper like a cyanotype, white snow, one warm lamp, two
+/// paper figures, the red thread. Contrast on the paper / on a square: ink 11.2 / 7.7, the squares' edge 5.2, a stone ≥ 4.7
+/// / 3.2, the figures 9.9 / 6.8, the thread 4.3 (3.0 on a square, 2.8 on snow with a night-blue edge under it).
+enum Night {
+    static let paper = Color(hex: 0x17335F)
+    static let paperBack = Color(hex: 0x1D3C6C)
+    static let table = Color(hex: 0x0E2347)
+    static let tile = Color(hex: 0x2B4C80)
+    static let ink = Color(hex: 0xEEF3FC)
+    static let ink700 = Color(hex: 0xC9D6EC)
+    static let ink600 = Color(hex: 0xAFC0DE)
+    static let snow = Color(hex: 0xF6FAFF)
+    static let snowShade = Color(hex: 0xB9CBE8)
+    static let figure = Color(hex: 0xF7E3BC)
+    static let lamp = Color(hex: 0xFFD08A)
+    static let thread = Color(hex: 0xF2705C)
+    static let threadDark = Color(hex: 0xB8402F)
+    static let edge = Color(hex: 0x8FA8D3)
+    static let panel = Color(hex: 0x234372)
+    // high contrast: white on near-black blue
+    static let hcPaper = Color(hex: 0x050D1C)
+    static let hcGround = Color(hex: 0x0B1A35)
+    static let hcLine = Color(hex: 0xFF8F7D)
+}
+
+/// Which palette `Tok` answers with. Only `Router` turns the night on and off, under an opaque sheet, so a screen of the
+/// book is never drawn with it.
+enum Palette {
+    static var night = false
+}
+
+/// The tokens the views read: the book's (`Day`) everywhere, the card's (`Night`) while the card is open.
+enum Tok {
+    private static func at(_ day: Color, _ night: @autoclosure () -> Color, hc: Color? = nil) -> Color {
+        guard Palette.night else { return day }
+        if let hc, AppSettings.shared.contrastHigh { return hc }
+        return night()
+    }
+    static var paperNew: Color { at(Day.paperNew, Night.paper, hc: Night.hcPaper) }
+    static var paperBack: Color { at(Day.paperBack, Night.paperBack) }
+    static var ink900: Color { at(Day.ink900, Night.ink, hc: .white) }
+    static var ink700: Color { at(Day.ink700, Night.ink700, hc: .white) }
+    static var ink600: Color { at(Day.ink600, Night.ink600, hc: .white) }
+    static var figure: Color { at(Day.figure, Night.figure, hc: .white) }
+    static var thread: Color { at(Day.thread, Night.thread) }
+    static var threadAged: Color { at(Day.threadAged, Night.thread) }
+    static var shade: Color { at(Day.shade, Color(hex: 0x0A1730)) }
+    static var lamp: Color { at(Day.lamp, Night.lamp) }
+    static var lockEdge: Color { at(Day.lockEdge, Night.lamp) }
+    static var rimLight: Color { at(Day.rimLight, Night.ink) }
+    static var threadDark: Color { at(Day.threadDark, Night.threadDark) }
+    static var sealMuted: Color { at(Day.sealMuted, Night.thread) }
+    static var hcLine: Color { at(Day.hcLine, Night.hcLine) }
+    static var cinnabar: Color { at(Day.cinnabar, Night.thread) }
+    static var hcGround: Color { at(Day.hcGround, Night.hcGround) }
+    static var table: Color { at(Day.table, Night.table) }
+    static var edgeLower: Color { at(Day.edgeLower, Color(hex: 0x9DB3DA)) }
+    static var edgeUpper: Color { at(Day.edgeUpper, Color(hex: 0xB9C7DE)) }
+    static var tileMirror: Color { at(Day.tileMirror, Color(hex: 0x33507A)) }
+    static var paperLetter: Color { at(Day.paperLetter, Night.paper) }
+    static var ruleLetter: Color { at(Day.ruleLetter, Night.ink600) }
+    static var glue: Color { at(Day.glue, Day.glue) }
+    static var glueLine: Color { at(Day.glueLine, Night.lamp) }
+    static var tileEdge: Color { at(Day.tileEdge, Night.edge) }
+    static var stoneTop: Color { at(Day.stoneTop, Color(hex: 0xAEBEDB)) }
+    static var stoneBottom: Color { at(Day.stoneBottom, Color(hex: 0x8C9FC4)) }
+    static var stoneOutline: Color { at(Day.stoneOutline, Color(hex: 0xE2EAF8)) }
+    static var doorFrame: Color { at(Day.doorFrame, Night.table) }
+    static var dressInk: Color { at(Day.dressInk, Night.ink600) }
+
+    // what the drawings used to spell out inline: the same values by day
+    /// High contrast's black (lines, hatching) and white (faces).
+    static var hcInk: Color { at(.black, .white) }
+    static var hcPaper: Color { at(.white, Night.hcPaper) }
+    /// The screen behind the book.
+    static var desk: Color { at(Color(hex: 0xEFEBE3), Night.table) }
+    /// The button footer, the 「走」 panel and its keys.
+    static var footer: Color { at(Color(hex: 0xF4F0E8), Night.panel, hc: Night.hcGround) }
+    static var panel: Color { at(Color(hex: 0xFCFBF8), Night.panel, hc: Night.hcGround) }
+    static var keycap: Color { at(Color(hex: 0xF1EDE5), Color(hex: 0x33568F), hc: Color(hex: 0x1C3157)) }
+    static var dimpleIn: Color { at(Color(hex: 0xD9D0C1), Color(hex: 0x1B3761)) }
+    static var dimpleOut: Color { at(Color(hex: 0xE9E3D8), Color(hex: 0x244577)) }
+    /// A square's cast shadow.
+    static var castShade: Color { at(Color(hex: 0x5A4A36), Color(hex: 0x050D1C)) }
+    /// White light raking over the paper: dark paper throws back a fifth of it.
+    static func sheen(_ o: Double) -> Color { .white.opacity(Palette.night ? o * 0.2 : o) }
+    static var creaseLight: Color { at(.white.opacity(0.95), Night.ink600.opacity(0.8)) }
+    /// How much of the fibre texture shows (it was drawn for light paper).
+    static func fibre(_ o: Double) -> Double { Palette.night ? o * 0.22 : o }
+}
+
 /// The only per-chapter variables (design-spec §0.1, §3): paper colour, translucency, ink saturation, backlight.
 struct PaperState: Equatable {
     var color: Color
@@ -75,24 +167,28 @@ struct PaperState: Equatable {
     /// Loose stones are balls drawn upright over the lifted page and roll on the angle (卷三 card; 卷四 vellum, where they slide).
     var balls = false
     var ballsUpright: Bool { card || balls }
+    /// The Christmas card's night-blue paper.
+    var night = false
 
-    static let chapter1 = PaperState(color: Tok.paperNew, translucency: 0.05, inkSaturation: 0.82, backlit: false, thread: Tok.thread)
-    static let chapter2 = PaperState(color: Color(hex: 0xF3EDE2), translucency: 0.15, inkSaturation: 0.78, backlit: false, thread: Tok.thread, skin: .stand, margin: [.railing])
-    static let chapter3 = PaperState(color: Color(hex: 0xF1E9D8), translucency: 0.60, inkSaturation: 0.70, backlit: true, thread: Tok.threadAged, skin: .shadow, margin: [.lantern])
+    static let chapter1 = PaperState(color: Day.paperNew, translucency: 0.05, inkSaturation: 0.82, backlit: false, thread: Day.thread)
+    static let chapter2 = PaperState(color: Color(hex: 0xF3EDE2), translucency: 0.15, inkSaturation: 0.78, backlit: false, thread: Day.thread, skin: .stand, margin: [.railing])
+    static let chapter3 = PaperState(color: Color(hex: 0xF1E9D8), translucency: 0.60, inkSaturation: 0.70, backlit: true, thread: Day.threadAged, skin: .shadow, margin: [.lantern])
     /// paper.worn: old paper, thick, lit only while it leans (design-ch4 §4)
-    static let chapter4 = PaperState(color: Color(hex: 0xEFE6D2), translucency: 0.10, inkSaturation: 0.88, backlit: true, thread: Tok.threadAged, backlight: 0.45, skin: .shore, margin: [.reeds, .boat])
+    static let chapter4 = PaperState(color: Color(hex: 0xEFE6D2), translucency: 0.10, inkSaturation: 0.88, backlit: true, thread: Day.threadAged, backlight: 0.45, skin: .shore, margin: [.reeds, .boat])
     /// paper.aged, the finale 4-6
-    static let aged = PaperState(color: Color(hex: 0xEBE0C7), translucency: 0.10, inkSaturation: 0.95, backlit: true, thread: Tok.threadAged, backlight: 0.45, creaseWhite: 1, skin: .shore, margin: [.reeds, .boat])
+    static let aged = PaperState(color: Color(hex: 0xEBE0C7), translucency: 0.10, inkSaturation: 0.95, backlit: true, thread: Day.threadAged, backlight: 0.45, creaseWhite: 1, skin: .shore, margin: [.reeds, .boat])
     /// paper.letter, vol. 2 「翻页」 (design-v2c1 §2): cooler and whiter, a printed grid; translucency 0.14, ink 100 %,
     /// lit only while it leans (0.45, as chapter 4)
-    static let letter = PaperState(color: Tok.paperLetter, translucency: 0.14, inkSaturation: 0.86, backlit: true, thread: Tok.threadAged,
+    static let letter = PaperState(color: Day.paperLetter, translucency: 0.14, inkSaturation: 0.86, backlit: true, thread: Day.threadAged,
                                    backlight: 0.45, ruled: true, skin: .letter)
+    /// The Christmas card: flat night-blue paper, the plain objects of chapter 1; no lamp behind it, so it never lights up.
+    static let xmas = PaperState(color: Night.paper, translucency: 0.12, inkSaturation: 0.86, backlit: false, thread: Night.thread, night: true)
     /// The lamp's strength relative to chapter 3's rice paper.
     var lampScale: Double { backlight / 0.60 }
 
     /// One step darker than the paper: the face of a walkable tile, ≈ 1.3:1 (design-skins §1.2: 25 %, was 7.5 %).
     /// The 1 pt `Tok.tileEdge` border carries the ≥ 3:1.
-    var tileFace: Color { color.mix(with: Color(hex: 0x8A7A62), by: 0.25) }
+    var tileFace: Color { night ? Night.tile : color.mix(with: Color(hex: 0x8A7A62), by: 0.25) }
     var ink: Color { Tok.ink900.opacity(inkSaturation + 0.12) }
 }
 
