@@ -16,7 +16,8 @@ struct Volume: Identifiable {
         Volume(id: 2, firstChapter: 5),    // 卷二《翻页》
         Volume(id: 3, firstChapter: 9),    // 卷三《倾》
         Volume(id: 4, firstChapter: 13),   // 卷四《冰》 (fold-proto design-vol4.md)
-    ]
+        Volume(id: 5, firstChapter: 17),   // 卷五《回信》 (fold-proto design-vol5.md)
+    ].filter { $0.firstChapter <= Chapter.lastShown }
     static func of(chapter id: Int) -> Volume { all.last { $0.firstChapter <= id } ?? all[0] }
     static var newest: Int { all.last!.id }
     /// Open by the calendar (the chapter order still applies on top).
@@ -39,7 +40,7 @@ struct Chapter: Identifiable {
     var darkIDs: [String] = []
     /// The dashed card after 卷二's finale: 「卷三 · 待续」, the next book, not yet written (0.1 (20); unused since 0.1 (21)).
     var nextBook = false
-    /// 卷一《两岸》 = chapters 1–4, 卷二《翻页》 = 5–8, 卷三《倾》 = 9–12, 卷四《冰》 = 13 on (roadmap §1, fold-proto design-vol4.md).
+    /// 卷一《两岸》 = chapters 1–4, 卷二《翻页》 = 5–8, 卷三《倾》 = 9–12, 卷四《冰》 = 13–16, 卷五《回信》 = 17 on.
     var volume: Int { Volume.of(chapter: id).id }
     /// The chapter's number inside its volume (the map cards).
     var inVolume: Int { id - Volume.of(chapter: id).firstChapter + 1 }
@@ -67,7 +68,27 @@ struct Chapter: Identifiable {
     var sealGlyph: String { ["达", "通", "影", "成", "胶", "翻", "晕", "灯", "落", "载", "返", "叠", "荫", "沉", "映", "春", "等", "随", "缄", "答"][min(19, id - 1)] }
     static func volumeChapters(_ v: Int) -> [Chapter] { all.filter { $0.volume == v } }
 
-    static let all: [Chapter] = [
+    /// The last chapter the app shows. levels.json may hold more, synced before their screens are drawn: `book` leaves those out, so the
+    /// map, the counts, 「下一封」, the slips and -startLevel never meet them. Raise it when a chapter is ready to be played.
+    static let lastShown: Int = {
+        #if DEBUG
+        // -lastChapter <n> (UI tests): the app as it is while the chapters after n are not ready
+        let n = UserDefaults.standard.integer(forKey: "lastChapter")
+        if n >= tables.count && n < lastReady { return n }
+        #endif
+        return lastReady
+    }()
+    static let lastReady = 17
+
+    /// The levels the app plays.
+    static let book: LevelPack = try! LevelPack.bundled().through(chapter: lastShown)
+
+    /// 1–16 by hand, below; from 17 on as levels.json has them.
+    static let all: [Chapter] = tables + book.chapters(from: tables.count + 1).map {
+        Chapter(id: $0.id, levelIDs: $0.main, unlocked: true, soon: false, darkIDs: $0.dark)
+    }
+
+    static let tables: [Chapter] = [
         Chapter(id: 1, levelIDs: ["bridge", "facing", "back", "key", "ink"], unlocked: true, soon: false),
         // not in this preview build yet: shown as coming soon, never as a sealed chapter that looks openable
         // chapter 2 ships 8 levels (design-difficulty.md §3); it opens once chapter 1's letter is delivered (isUnlocked)
@@ -542,11 +563,7 @@ final class GameModel {
     static func launch() -> GameModel {
         let d = UserDefaults.standard
         if d.bool(forKey: "resetProgress") { SavedProgress.resetAll(d); for k in [ruleBlockedKey, ruleUnderKey, layerRuleKey, shadowPaperKey] { d.removeObject(forKey: k) }; for k in 2...Chapter.all.count { d.removeObject(forKey: "opener.\(k)"); d.removeObject(forKey: "letter.\(k).read") }; d.removeObject(forKey: "letter.1.read") }
-        var pack = try! LevelPack.bundled()
-        // levels.json may be a chapter ahead of the app (ch. 17 until step D1 of docs/plan-1.2.md): what no chapter lists is not in the
-        // pack at all, so nothing can turn to it, count it or start on it
-        let listed = Set(Chapter.all.flatMap { $0.levelIDs + $0.darkIDs })
-        pack.levels.removeAll { !listed.contains($0.id) }
+        var pack = Chapter.book
         let start = d.integer(forKey: "startLevel")
         // -levelMap "row|row|…" (UI tests only; gaps written "_", as a value starting with "-" would read as a flag): play the -startLevel level on another board, so a rule's regression test
         // keeps the board it was written on when the level is redrawn (0.1 (14): the 0.1 (13) boards, App/UITests/Boards13.swift)
@@ -650,6 +667,7 @@ final class GameModel {
     var paper: PaperState {
         if isCard { return .xmas }
         guard chapter.id >= 4 else { return [PaperState.chapter1, .chapter2, .chapter3][min(2, max(0, chapter.id - 1))] }
+        if chapter.volume == 5 { return .reply }
         if chapter.volume == 4 { return chapter.id == 16 ? .spring : .vellum }   // ch. 16: the frost grain has faded
         if chapter.volume == 3 { return .card }
         if chapter.volume == 2 { return .letter }
