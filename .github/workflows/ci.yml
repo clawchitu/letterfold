@@ -15,10 +15,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The image's default Xcode moves with time; the project is built with this one.
-  DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
   DESTINATION: platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0
 
+# Required: lint and core. The app jobs need an xcode-27 machine (iOS 27 SDK); GitHub often has none free, and a
+# booted simulator can overload the ones it has (actions/runner-images#15553), so they inform and do not gate.
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -29,7 +29,7 @@ jobs:
         run: python3 .github/scripts/lint_resources.py
 
   core:
-    runs-on: xcode-27        # standard size, free for public repos; the -xlarge labels are billed
+    runs-on: macos-26        # its default Xcode is enough: FoldCore needs no iOS 27 SDK
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
@@ -37,8 +37,16 @@ jobs:
         run: .github/scripts/core_tests.sh
 
   app:
-    runs-on: xcode-27
+    name: app (informational)
+    runs-on: xcode-27        # standard size, free for public repos; the -xlarge labels are billed
     timeout-minutes: 45
+    continue-on-error: true  # "app result" below says what a red cross here means
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer   # the image's default moves with time
+    outputs:
+      project: ${{ steps.project.outcome }}
+      build: ${{ steps.build.outcome }}
+      smoke: ${{ steps.smoke.outcome }}
     steps:
       - uses: actions/checkout@v7
       # Pinned: other XcodeGen versions write a different project file (2.49.1 already does).
@@ -52,6 +60,7 @@ jobs:
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
       - name: The committed project matches project.yml
+        id: project
         run: |
           xcodegen generate
           if [ -n "$(git status --porcelain -- Letterfold.xcodeproj App/Info.plist)" ]; then
@@ -60,14 +69,13 @@ jobs:
             exit 1
           fi
       - name: Build (Debug, simulator)
+        id: build
         run: |
           set -o pipefail
           xcodebuild build-for-testing -project Letterfold.xcodeproj -scheme Letterfold -configuration Debug \
             -destination "$DESTINATION" -derivedDataPath build | xcbeautify --renderer github-actions
-      - name: Boot the simulator
-        timeout-minutes: 15
-        run: .github/scripts/boot_simulator.sh
       - name: UI smoke tests
+        id: smoke
         timeout-minutes: 20      # a step limit, unlike the job's, still leaves the upload below to run
         env:
           TESTS: >-
@@ -80,7 +88,7 @@ jobs:
           set -o pipefail
           only=(); for t in $TESTS; do only+=("-only-testing:LetterfoldUITests/$t"); done
           xcodebuild test-without-building -project Letterfold.xcodeproj -scheme Letterfold \
-            -destination "id=$UDID" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/smoke.xcresult" \
+            -destination "$DESTINATION" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/smoke.xcresult" \
             -parallel-testing-enabled NO "${only[@]}" | xcbeautify --renderer github-actions
           # xcodebuild passes over a name that matches no test, so a renamed test would drop out unnoticed
           passed=$(xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/smoke.xcresult" | jq .passedTests)
@@ -97,9 +105,29 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # Every UI test: long, so not on pull requests. In parts, so that one lost runner does not cost the whole suite.
+  # Red only when the project check, the build or a smoke test failed; without a machine it says "not run".
+  app-result:
+    name: app result
+    needs: app
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PROJECT: ${{ needs.app.outputs.project }}
+      BUILD: ${{ needs.app.outputs.build }}
+      SMOKE: ${{ needs.app.outputs.smoke }}
+    steps:
+      - run: |
+          echo "project: ${PROJECT:-not run}, build: ${BUILD:-not run}, smoke tests: ${SMOKE:-not run}" | tee -a "$GITHUB_STEP_SUMMARY"
+          case " $PROJECT $BUILD $SMOKE " in
+            *" failure "*) echo "::error::The app job ran and failed; see its log."; exit 1 ;;
+            " success success success ") echo "Everything passed." ;;
+            *) echo "::warning::No result: GitHub gave the app job no xcode-27 machine, or lost it. This is not a test failure; run the UI tests locally." ;;
+          esac
+
+  # Every UI test, started by hand. In parts, so that one lost runner does not cost the whole suite.
   full-ui:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     name: full-ui (${{ matrix.part }})
     runs-on: xcode-27
     timeout-minutes: 120
@@ -108,6 +136,7 @@ jobs:
       matrix:
         part: [playthrough, early, late, rest]   # rest = every class the other parts do not name
     env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
       playthrough: PlaythroughUITests PlanLevelUITests
       early: >-
         Chapter3UITests Chapter4UITests Chapter5UITests Chapter6UITests
@@ -122,9 +151,6 @@ jobs:
           set -o pipefail
           xcodebuild build-for-testing -project Letterfold.xcodeproj -scheme Letterfold -configuration Debug \
             -destination "$DESTINATION" -derivedDataPath build | xcbeautify --renderer github-actions
-      - name: Boot the simulator
-        timeout-minutes: 15
-        run: .github/scripts/boot_simulator.sh
       - name: UI tests
         timeout-minutes: 90
         env:
@@ -139,7 +165,7 @@ jobs:
             for c in ${!PART}; do pick+=("-only-testing:LetterfoldUITests/$c"); done
           fi
           xcodebuild test-without-building -project Letterfold.xcodeproj -scheme Letterfold \
-            -destination "id=$UDID" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/full-ui.xcresult" \
+            -destination "$DESTINATION" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/full-ui.xcresult" \
             -parallel-testing-enabled NO "${pick[@]}" | xcbeautify --renderer github-actions
       - name: Upload the result bundle
         if: failure()
