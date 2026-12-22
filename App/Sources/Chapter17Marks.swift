@@ -21,7 +21,7 @@ struct HerFigure: View {
 
     var body: some View {
         let still = AppSettings.shared.motionReduced
-        Recipient(frame: pose.frame, droop: pose.waiting ? 8 : 0, lampLit: model.herLampLit, flare: model.herLampFlare, rim: rim)
+        Recipient(frame: pose.frame, droop: pose.waiting ? 8 : 0, lampLit: model.herLampLit, flare: model.herLampFlare, rim: rim, poleEdge: true)
             .animation(still ? nil : .easeInOut(duration: 0.2), value: pose.waiting)
             .scaleEffect(x: pose.right ? -1 : 1)
             .frame(width: tile * 0.62, height: tile * 0.84)

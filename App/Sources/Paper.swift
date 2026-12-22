@@ -753,6 +753,8 @@ struct Recipient: View {
     var flare = false
     /// A paper-coloured rim, for standing on a shadow or on ink (as `Puppet`).
     var rim = false
+    /// High contrast: a white edge on the pole too, for walking over dark squares (vol. 5; where she stands still it is drawn as it was).
+    var poleEdge = false
     @Environment(\.highContrast) private var hc
     var body: some View {
         ZStack {
@@ -768,7 +770,7 @@ struct Recipient: View {
 
     private var lamp: some View {
         ZStack {
-            if hc { RecipientPole().stroke(Tok.hcPaper, style: StrokeStyle(lineWidth: 4, lineCap: .round)) }
+            if hc && poleEdge { RecipientPole().stroke(Tok.hcPaper, style: StrokeStyle(lineWidth: 4, lineCap: .round)) }
             RecipientPole().stroke(Tok.figure, style: StrokeStyle(lineWidth: 2, lineCap: .round))
             GeometryReader { g in
                 let w = g.size.width, h = g.size.height
