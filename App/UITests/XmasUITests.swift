@@ -8,7 +8,7 @@ final class XmasUITests: XCTestCase {
     private var board: FoldDriver { FoldDriver(app: app, vertical: true) }
 
     private let inner = ProcessInfo.processInfo.environment["LF_INNER"] == "1"
-    private func shut() { board.dragX(inner ? 0.72 : 0.86, inner ? 0.03 : 0.2) }
+    private func shut() { let at = { (c: Int) in Double(self.tile(c, 1).frame.midX / self.app.frame.width) }; board.dragX(at(6), at(0)) }
     private func launch(_ args: [String], reset: Bool = true) {
         app = XCUIApplication()
         app.launchArguments = (reset ? ["-resetProgress", "YES", "-resetCard", "YES"] : []) + ["-today", "2026-12-24", "-noOpener", "YES", "-noSlips", "YES",
