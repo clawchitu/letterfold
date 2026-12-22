@@ -135,7 +135,8 @@ final class Chapter17UITests: PlaythroughUITests {
     private func until(_ key: String, _ want: String) {
         let end = Date().addingTimeInterval(5)
         while Date() < end { if f.probe(key).contains(want) { return }; usleep(60_000) }
-        XCTFail("\(key): \(f.probe(key)), not \(want)")
+        shot("fail-\(key)")
+        XCTFail("\(key): \(f.probe(key)), not \(want); said \(f.probe("said"))")
     }
 
     /// The side-on turn (the Duo's inner display): shut17 steps on the lifted page while it leans, over17 under it.
@@ -183,6 +184,7 @@ final class Chapter17UITests: PlaythroughUITests {
         Thread.sleep(forTimeInterval: 1)
         let back = app.buttons["guide.back"]
         f.walk(5, 0); f.walk(6, 0)
+        app.buttons["hint"].tap(); until("toast", "她只在等的时候落后")   // the level's opening hint first, as everywhere
         app.buttons["hint"].tap()
         until("toast", "沿虚线走到圈里"); XCTAssertFalse(back.exists)
         shot("ride17-guide")
@@ -200,5 +202,14 @@ final class Chapter17UITests: PlaythroughUITests {
         XCTAssertTrue(back.waitForNonExistence(timeout: 3))
         app.buttons["hint"].tap()
         until("toast", "沿虚线走到圈里"); XCTAssertFalse(back.exists)
+    }
+
+    /// Lost before the first 「?」: it says so at once, not the opening hint.
+    func testTheFirstHintWhereNothingHelpsLeadsBack() {
+        launch(98, ["-hintAfter", "1"])
+        f.walk(5, 0); f.walk(6, 0); f.walk(6, 1)
+        app.buttons["hint"].tap()
+        XCTAssertTrue(app.buttons["guide.back"].waitForExistence(timeout: 5)); until("said", "从这里走不通了")
+        app.buttons["guide.back"].tap(); expect("me", 6, 0, "one back")
     }
 }

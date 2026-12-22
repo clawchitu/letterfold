@@ -1027,7 +1027,10 @@ final class GameModel {
         tuckSlip()
         defer { hintRung += 1 }
         if isCard { cardHint(); return }
-        if hintRung == 0, let first = L10n.levelHint1(level.id) { show(first); return }
+        if hintRung == 0, let first = L10n.levelHint1(level.id) {
+            if level.isReply { liveHint(first: first) } else { show(first) }
+            return
+        }
         if let k = guideAt {
             // the step again (caption, fingertip); pressed again on it, the next step
             if guideReplayed && k + 1 < guideSteps.count { setGuide(k + 1, off: false) } else { guideReplayed = true; showGuideStep() }
@@ -1042,8 +1045,9 @@ final class GameModel {
 
     /// She answers: the next single thing to do from where the two of you are now, or, with no way left, the way back. Nothing in the
     /// position is still moving when it is solved, and an answer that comes after it has changed is dropped. `follow`: a step begun but
-    /// not finished as it was drawn (a shadow has carried someone part of the way): shown again from here, without being asked.
-    private func liveHint(follow: Bool = false) {
+    /// not finished as it was drawn (a shadow has carried someone part of the way): shown again from here, without being asked. `first`: the
+    /// level's opening hint, said instead of a step; but not where no hint helps any more.
+    private func liveHint(follow: Bool = false, first: String? = nil) {
         liveTask?.cancel()
         guard !won else { return }
         liveTask = Task { [weak self] in
@@ -1064,6 +1068,7 @@ final class GameModel {
                 self.announce(L10n.t("guide.back"), delay: 0.05)
                 return
             }
+            if let first { self.show(first); return }
             self.clearGuide()
             self.liveRoute = route
             self.guideSteps = Guide.steps(route, trifold: self.level.isTrifold, oneByOne: true)
