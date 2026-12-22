@@ -1460,9 +1460,12 @@ final class GameModel {
         loss = l; lossShown = 0
         lossTask?.cancel()
         lossTask = Task { [weak self] in
-            if l.crushed {
-                withAnimation(rm ? nil : .easeIn(duration: 0.09)) { self?.angle = 180 }
-                try? await Task.sleep(for: .milliseconds(rm ? 0 : 90))
+            // frame by frame, as the page always turns: a `withAnimation` would fade from the leaning book to the shut one
+            let from = self?.angle ?? 180, t0 = CACurrentMediaTime()
+            while l.crushed, !Task.isCancelled, let self, self.angle < 180 {
+                let u = rm ? 1 : min(1, (CACurrentMediaTime() - t0) / 0.09)
+                self.angle = from + (180 - from) * u * u
+                if u < 1 { try? await Task.sleep(for: .milliseconds(8)) }
             }
             guard let self, !Task.isCancelled else { return }
             if l.crushed { self.haptics.crush(); self.sound.slap(CloseFeel(speed: self.closingSpeed)) } else { self.haptics.fall() }
