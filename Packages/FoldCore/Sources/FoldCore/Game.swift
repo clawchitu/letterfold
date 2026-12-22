@@ -114,23 +114,39 @@ public final class FoldGame {
         /// Whose shadow she rode: undo is not a step, and must not pick the stone again (N1).
         var rideSrc: Int? = nil
         var herRideSrc: Int? = nil
-        /// Only on a restart's snapshot: the 折数 and resting angle before it, which undoing the restart brings back
-        /// (Codex review 18 #2).
+        /// Only on the snapshot of a restart, or of a move that ended in one (a death where she answers): the 折数 and resting angle before
+        /// it, which undoing it brings back (Codex review 18 #2).
         var tally: FoldTally? = nil
         /// Taken while the page was still turning: the angle it was on its way to.
         var goingTo: Double? = nil
-        /// Only where the move ended in a death that laid the book flat (vol. 5): the angle it rested at before. The death made the flat book
-        /// the resting one; taken back, laying it flat costs its fold again. The count stays: an undo gives no fold back.
-        var restAngle: Double? = nil
+        /// The page stood where no fold had brought it to rest (caught on its way), and none was counted for it yet: the angle it last rested at.
+        /// nil: this position is paid for.
+        var owedFrom: Double? = nil
+        /// The stop it had set out from then.
+        var stop: FoldTally.Stop? = nil
     }
     private var undoStack: [Snapshot] = []
     public var canUndo: Bool { !undoStack.isEmpty }
     /// After `undo()` or `takeBack()`: the position given back is one the page was only passing through, on its way to this angle.
     /// The app turns it the rest of the way, so no undo leaves a page at an angle nobody chose. nil: it was at rest.
     public private(set) var goingTo: Double?
-    /// 折数 so far (the app notes rests and turns). A restart zeroes it and undoing the restart restores it (count and
+    /// 折数 so far (the app notes rests and turns). A restart, and a death where she answers, zeroes it and undoing that restores it (count and
     /// resting angle); other undos leave it (a fold that was made and taken back was still made).
     public var tally = FoldTally()
+    /// The angle given back by an undo, if its fold is in the count: other undos leave `tally.restAngle` where the undone move had it.
+    private var paidAngle: Double?
+    /// The page is somewhere no fold in the count brought it: on its way, or caught there and left (`FoldTally.stop`).
+    private var owesFold: Bool { paidAngle != angle && (tally.stop != nil || FoldTally.cost(from: tally.restAngle, to: angle) > 0) }
+    /// A place where something was done is a rest, noted or not: a step, ice melting, the other crease, the book turned over.
+    private func payFold() {
+        guard owesFold else { return }
+        tally.rest(at: angle)
+        // the saves made since it stopped here are of the same stop: taken back, it is not paid twice
+        for i in undoStack.indices.reversed() {
+            guard undoStack[i].owedFrom != nil, undoStack[i].angle == angle, undoStack[i].board.face == board.face else { break }
+            undoStack[i].owedFrom = nil
+        }
+    }
     /// The page has rested at the angle it is at, and what that melts or freezes is done (`restDue`).
     private var rested = true
     /// A trifold death laid the book flat inside the current setAngle (the sweep stops there).
@@ -210,7 +226,7 @@ public final class FoldGame {
 
     private func apply(_ a: Double, _ events: inout [GameEvent]) {
         let before = angle
-        angle = a; rested = false
+        angle = a; rested = false; paidAngle = nil
         // won: the aha / finale shuts the book on the winning square; nothing moves, falls or is crushed any more
         // (Codex review 12: 5-7 is won leaning at (0,0) under the stone at (7,0), and the finale's close sent her home)
         if won { shade = rules.shadows(board, a); posture = rules.posture(a); return }
@@ -286,11 +302,15 @@ public final class FoldGame {
             char = board.start; trail = [board.start]; lastCloseStep = 0; rideSrc = nil
             return
         }
+        if !level.isReply { tally.leave(for: angle) }
         board = try! Board(level: level, columnsPerPage: config.columnsPerPage)
         char = board.start; trail = [board.start]; lastCloseStep = 0; rideSrc = nil; herRideSrc = nil
         angle = 0; posture = rules.posture(0); shade = rules.shadows(board, 0)
-        if level.isReply, let last = undoStack.indices.last, undoStack[last].restAngle == nil { undoStack[last].restAngle = tally.restAngle }
-        closedOnce = false; stuck = false; laidFlatNow = true; tally.rebase(0)
+        closedOnce = false; stuck = false; laidFlatNow = true
+        if level.isReply {   // the same as `restart`, the count too; one save may hold several deaths, and is from before the first
+            if let last = undoStack.indices.last, undoStack[last].tally == nil { undoStack[last].tally = tally }
+            tally = FoldTally(restAngle: 0)
+        } else { tally.rebase(0) }
         events.append(.laidFlat)
     }
 
@@ -401,6 +421,7 @@ public final class FoldGame {
             let cells = rules.melt(&board, angle)
             // main.js rest / check.js sweep: standing on water at a lamp-window rest drowns, new melt or not (Codex P2)
             guard !cells.isEmpty || onWater(char) || onWater(board.her) else { return [] }
+            payFold()
             if !cells.isEmpty { events.append(.melted(cells)) }
             shade = rules.shadows(board, angle)
             if onWater(char) {
@@ -415,6 +436,7 @@ public final class FoldGame {
         } else if angle == 0 {
             let cells = rules.freeze(&board)
             guard !cells.isEmpty else { return [] }
+            payFold()
             events.append(.froze(cells))
             shade = rules.shadows(board, angle)
         } else { return [] }
@@ -453,6 +475,7 @@ public final class FoldGame {
     @discardableResult
     public func switchCrease() -> [GameEvent] {
         guard !won, creaseBlock == nil else { return [.blocked] }
+        payFold()
         let old = board, toFace: Int
         if board.face != 2 {
             let folded = board.face == 3
@@ -492,6 +515,7 @@ public final class FoldGame {
     @discardableResult
     public func flip() -> [GameEvent] {
         guard !won, flipBlock == nil else { return [.blocked] }
+        payFold()
         let before = reachable, goalBefore = goalInReach
         var turned = board; turned.face ^= 1
         let hers = board.her.flatMap { her in rules.crushCause(turned, her, config.foldMin).map { GameEvent.herFell($0 == .glue ? .glue : .stone, at: her) } }   // judged with you, before the press
@@ -529,6 +553,7 @@ public final class FoldGame {
             if !won, walkBlock == nil, let hers = rules.together(board, char, n, posture, shade) { return [.refusedTogether(yours: n, hers: hers)] }
             return [.blocked]
         }
+        payFold()
         let answer = rules.echo(board, from: char, to: n, posture, shade)
         let block = answer == nil ? rules.echoBlock(board, from: char, to: n, posture, shade) : nil
         char = n
@@ -586,7 +611,8 @@ public final class FoldGame {
     /// `goingTo`: where the page is still turning to, if it is (a finger or a button that cuts a turn short).
     public func pushUndo(goingTo: Double? = nil) {
         undoStack.append(Snapshot(board: board, char: char, angle: angle, trail: trail, closedOnce: closedOnce, stuck: stuck,
-                                  lastCloseStep: lastCloseStep, pressed: pressed, rested: rested, rideSrc: rideSrc, herRideSrc: herRideSrc, goingTo: goingTo))
+                                  lastCloseStep: lastCloseStep, pressed: pressed, rested: rested, rideSrc: rideSrc, herRideSrc: herRideSrc,
+                                  goingTo: goingTo, owedFrom: owesFold ? tally.restAngle : nil, stop: tally.stop))
         if undoStack.count > 200 { undoStack.removeFirst() }
     }
 
@@ -594,7 +620,7 @@ public final class FoldGame {
     /// hinge came back to where it was: the snapshot must stay (Codex review 11).
     public var changedSinceUndo: Bool {
         guard let s = undoStack.last else { return false }
-        return s.board != board || s.char != char || s.trail != trail || s.closedOnce != closedOnce || s.stuck != stuck
+        return s.board != board || s.char != char || s.trail != trail || s.closedOnce != closedOnce || s.stuck != stuck || s.tally != nil   // a death from the start: only the count began again
     }
 
     /// Forget the last pushUndo (a drag that ended where it started).
@@ -627,10 +653,10 @@ public final class FoldGame {
         board = s.board; char = s.char; angle = s.angle; trail = s.trail; closedOnce = s.closedOnce; stuck = s.stuck
         lastCloseStep = s.lastCloseStep; pressed = s.pressed; rested = s.rested; goingTo = s.goingTo
         if let t = s.tally { tally = t }
-        else if let a = s.restAngle { tally.rebase(a) }
         // ch. 12: a crease switch rebased the rest angle into the other hinge's degrees — undoing it must rest at the
         // restored hinge's angle again, or the next move of that hinge is not counted (Codex review 26)
-        else if board.trifold { tally.rebase(angle) }
+        else if board.trifold { tally.rebase(s.owedFrom ?? angle) }
+        if let from = s.owedFrom { paidAngle = nil; tally.stopped(at: angle, from: from, earlier: s.stop) } else { paidAngle = angle; tally.stop = nil }
         posture = rules.posture(angle); shade = rules.shadows(board, angle); rideSrc = s.rideSrc; herRideSrc = s.herRideSrc; won = false
         return true
     }
@@ -668,7 +694,7 @@ public final class FoldGame {
     func place(_ board: Board, _ figure: Cell, angle: Double, riding src: Int? = nil, herRiding herSrc: Int? = nil) {
         self.board = board; char = figure; trail = [figure]; lastCloseStep = 0; self.angle = angle
         posture = rules.posture(angle); shade = rules.shadows(board, angle); rideSrc = src; herRideSrc = herSrc
-        won = false; closedOnce = false; stuck = true; rested = true; undoStack = []
+        won = false; closedOnce = false; stuck = true; rested = true; undoStack = []; tally.stop = nil
     }
 
     public func reset() {
