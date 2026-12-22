@@ -14,7 +14,7 @@ import FoldCore
 extension PaperState {
     /// 皮纸 (design-ch13.md §2, design-vol4.md §3): vellum, cool and pale, the lamp comes through it (0.35).
     static let vellum: PaperState = {
-        var p = PaperState(color: Tok.paperVellum, translucency: 0.35, inkSaturation: 0.86, backlit: true, thread: Tok.threadAged,
+        var p = PaperState(color: Tok.paperVellum, translucency: 0.35, inkSaturation: 0.86, backlit: true, thread: Day.threadAged,
                            backlight: 0.5, skin: .letter)
         p.balls = true        // ch. 14: the loose stone rolls and slides as on 卷三's card (LooseBallsLayer)
         p.iceGrain = true     // 冰纹: the grain of the frozen river in the paper itself (decoration, off in high contrast)

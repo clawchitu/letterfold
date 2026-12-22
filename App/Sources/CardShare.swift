@@ -38,7 +38,7 @@ enum CardShareImage {
                     .frame(width: 312, height: 344)
                     .padding(.top, 24)
                 Spacer(minLength: 0)
-                Text(L10n.tight(L10n.t("xmas.app.line"), size: 22))
+                Text(L10n.tight(L10n.t("xmas.ending"), size: 22))
                     .font(fonts.songti(.semibold, 22, relativeTo: .title2)).foregroundStyle(Night.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: 0)
@@ -108,10 +108,10 @@ private final class CardPicture: NSObject, UIActivityItemSource {
     init(_ image: UIImage) { self.image = image }
     func activityViewControllerPlaceholderItem(_: UIActivityViewController) -> Any { image }
     func activityViewController(_: UIActivityViewController, itemForActivityType _: UIActivity.ActivityType?) -> Any? { image }
-    func activityViewController(_: UIActivityViewController, subjectForActivityType _: UIActivity.ActivityType?) -> String { L10n.t("xmas.app.title") }
+    func activityViewController(_: UIActivityViewController, subjectForActivityType _: UIActivity.ActivityType?) -> String { L10n.t("xmas.title") }
     func activityViewControllerLinkMetadata(_: UIActivityViewController) -> LPLinkMetadata? {
         let m = LPLinkMetadata()
-        m.title = L10n.t("xmas.app.title")
+        m.title = L10n.t("xmas.title")
         m.imageProvider = NSItemProvider(object: image)
         return m
     }

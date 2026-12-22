@@ -224,8 +224,14 @@ public struct LevelPack: Sendable, Codable {
     public static func decode(_ data: Data) throws -> LevelPack { try JSONDecoder().decode(LevelPack.self, from: data) }
 
     /// The levels shipped inside FoldCore.
-    public static func bundled() throws -> LevelPack {
-        guard let url = Bundle.module.url(forResource: "levels", withExtension: "json") else {
+    public static func bundled() throws -> LevelPack { try resource("levels") }
+
+    /// The Christmas card's four levels (docs/xmas-1.1.1.md), written by tools/sync-xmas.sh: a pack of their own, never part
+    /// of the book's 96.
+    public static func xmas() throws -> LevelPack { try resource("xmas") }
+
+    private static func resource(_ name: String) throws -> LevelPack {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "json") else {
             throw CocoaError(.fileNoSuchFile)
         }
         return try decode(Data(contentsOf: url))

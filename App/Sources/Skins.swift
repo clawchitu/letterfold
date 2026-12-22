@@ -99,9 +99,9 @@ struct SkinStone: View {
         let shape = SkinStoneOutline(skin: skin), k = size / 40
         ZStack {
             if hc {
-                shape.fill(.white)
-                Hatch(spacing: 5).stroke(.black, lineWidth: 1.8).clipShape(shape)
-                shape.stroke(.black, style: StrokeStyle(lineWidth: 3, lineJoin: .round))
+                shape.fill(Tok.hcPaper)
+                Hatch(spacing: 5).stroke(Tok.hcInk, lineWidth: 1.8).clipShape(shape)
+                shape.stroke(Tok.hcInk, style: StrokeStyle(lineWidth: 3, lineJoin: .round))
             } else {
                 Ellipse().fill(RadialGradient(colors: [.black.opacity(0.22), .clear], center: .center, startRadius: 0, endRadius: size * 0.3))
                     .frame(width: size * 0.7, height: size * 0.12).offset(y: size * (skin == .letter ? 0.43 : 0.38))
@@ -168,7 +168,7 @@ struct FenceGate: View {
     let size: Double
     @Environment(\.highContrast) private var hc
     var body: some View {
-        let k = size / 40, ink = hc ? Color.black : Tok.doorFrame
+        let k = size / 40, ink = hc ? Tok.hcInk : Tok.doorFrame
         ZStack {
             SquareFrame().stroke(ink, style: frameStyle(open, k, hc))
             if !open {
@@ -186,7 +186,7 @@ struct MoonGate: View {
     let size: Double
     @Environment(\.highContrast) private var hc
     var body: some View {
-        let k = size / 40, ink = hc ? Color.black : Tok.doorFrame
+        let k = size / 40, ink = hc ? Tok.hcInk : Tok.doorFrame
         ZStack {
             RoundFrame().stroke(ink, style: frameStyle(open, k, hc))
             if !open { GateBar().fill(ink).scaleEffect(x: hc ? max(1, 3.5 / (2.2 * k)) : 1) }
@@ -231,13 +231,13 @@ struct Sluice: View {
     let size: Double
     @Environment(\.highContrast) private var hc
     var body: some View {
-        let k = size / 40, ink = hc ? Color.black : Tok.doorFrame
+        let k = size / 40, ink = hc ? Tok.hcInk : Tok.doorFrame
         ZStack {
             SquareFrame().stroke(ink, style: frameStyle(open, k, hc))
             if !open {
                 if hc {
-                    SluiceBoard().fill(.black)
-                    HalfTally(flatLeft: false, center: (21.5, 25)).fill(.white)
+                    SluiceBoard().fill(Tok.hcInk)
+                    HalfTally(flatLeft: false, center: (21.5, 25)).fill(Tok.hcPaper)
                 } else {
                     SluiceBoard().fill(Color(hex: 0xFBF9F4))
                     SluiceBoard().stroke(ink, lineWidth: 1.4 * k)
@@ -279,7 +279,7 @@ struct SkinKeyDrawing: View {
             let r = CGRect(origin: .zero, size: g.size)
             let box: (CGFloat, CGFloat) = kind == .token ? (24, 15) : (28, 15)
             let u = Units(r, w: box.0, h: box.1)
-            let ringC = hc ? Color.black : ring, line = hc ? Color.black : Tok.ink700
+            let ringC = hc ? Tok.hcInk : ring, line = hc ? Tok.hcInk : Tok.ink700
             ZStack {
                 switch kind {
                 case .bamboo:
@@ -312,10 +312,10 @@ struct LanternGoal: View {
     let size: Double
     @Environment(\.highContrast) private var hc
     var body: some View {
-        let k = size / 40, ink = hc ? Color.black : Tok.figure
+        let k = size / 40, ink = hc ? Tok.hcInk : Tok.figure
         ZStack {
             LanternParts(part: .handle).stroke(ink, style: StrokeStyle(lineWidth: 1.4 * k, lineCap: .round))
-            LanternParts(part: .body).fill(hc ? Color.white : Tok.lamp.opacity(0.20))
+            LanternParts(part: .body).fill(hc ? Tok.hcPaper : Tok.lamp.opacity(0.20))
             if !hc { LanternParts(part: .ribs).stroke(ink.opacity(0.45), lineWidth: max(0.8, 0.9 * k)) }
             LanternParts(part: .body).stroke(ink, lineWidth: 2.2 * k)
             LanternParts(part: .caps).fill(ink)
@@ -351,12 +351,12 @@ struct EnvelopeGoal: View {
     var opened = false
     @Environment(\.highContrast) private var hc
     var body: some View {
-        let k = size / 40, ink = hc ? Color.black : Tok.ink700
+        let k = size / 40, ink = hc ? Tok.hcInk : Tok.ink700
         ZStack {
-            EnvelopeParts(part: .body).fill(hc ? Color.white : Color(hex: 0xFBF9F4))
+            EnvelopeParts(part: .body).fill(hc ? Tok.hcPaper : Color(hex: 0xFBF9F4))
             if back {
                 EnvelopeParts(part: .seams).stroke(ink, style: StrokeStyle(lineWidth: max(1, 1.0 * k), lineCap: .round))
-                EnvelopeParts(part: .flap).fill(hc ? Color.black : Tok.paperBack.mix(with: Color(hex: 0x8A7A62), by: 0.18))
+                EnvelopeParts(part: .flap).fill(hc ? Tok.hcInk : Tok.paperBack.mix(with: Color(hex: 0x8A7A62), by: 0.18))
                 EnvelopeParts(part: .flap).stroke(ink, style: StrokeStyle(lineWidth: 1.4 * k, lineJoin: .round))
             } else if opened {
                 OpenedFlap().stroke(ink, style: StrokeStyle(lineWidth: (hc ? 2.5 : 2.2) * k, lineCap: .round, lineJoin: .round))

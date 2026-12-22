@@ -116,7 +116,7 @@ struct CardPocketButton: View {
         Button(action: action) { Color.clear.contentShape(Rectangle()) }
             .buttonStyle(Lift(out: $out))
             .accessibilityLabel(L10n.t("xmas.app.label"))
-            .accessibilityShowsLargeContentViewer { CardFace().frame(width: 64, height: 94); Text(L10n.t("xmas.app.title")) }
+            .accessibilityShowsLargeContentViewer { CardFace().frame(width: 64, height: 94); Text(L10n.t("xmas.title")) }
             .accessibilityIdentifier("cover.card")
     }
 
@@ -139,7 +139,7 @@ struct MapCard: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(L10n.t("xmas.app.title")).font(fonts.songti(.semibold, 17, relativeTo: .headline)).foregroundStyle(Night.ink)
+                Text(L10n.t("xmas.title")).font(fonts.songti(.semibold, 17, relativeTo: .headline)).foregroundStyle(Night.ink)
                 Text(L10n.t("xmas.app.kind")).font(.caption).foregroundStyle(Night.ink700)
             }
             .fixedSize(horizontal: false, vertical: true)
