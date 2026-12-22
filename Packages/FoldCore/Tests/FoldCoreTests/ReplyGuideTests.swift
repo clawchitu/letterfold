@@ -34,6 +34,13 @@ final class ReplyGuideTests: XCTestCase {
                 func turn(_ to: Double) { while abs(to - g.angle) > 1 { g.setAngle(g.angle + (to > g.angle ? 1 : -1)) }; g.setAngle(to) }
                 for i in 1..<sol.count {
                     let was = sol[i - 1], now = sol[i]
+                    if was[4] != now[4] {   // ch. 20: the other crease of the trifold; the page in hand is first laid out or folded all the way
+                        if g.face != 2 { g.switchCrease() }
+                        turn(now[4] == 2 ? Double(now[2]) : now[4] == 3 ? 180 : 0)
+                        if now[4] != 2 { g.switchCrease(); turn(Double(now[2])) }
+                        if g.face != now[4] { return false }
+                        continue
+                    }
                     if was[2] == now[2] { if g.step(to: Cell(now[0], now[1])) == [.blocked] { return false }; if g.won { return true }; continue }
                     turn(Double(now[2]) + (i == k ? off : 0))
                     if now[2] > 90, Double(now[2]) < c.foldMin, let w = g.rules.lockWindows(g.board, from: g.char).first(where: { g.angle >= $0.lo - 0.5 && g.angle <= $0.hi + 0.5 }) {
@@ -52,7 +59,7 @@ final class ReplyGuideTests: XCTestCase {
                 XCTAssertGreaterThanOrEqual(held.count, 3, "\(lv.id): page at \(180 - sol[i][2])° is too fine for a finger (\(held))")
             }
         }
-        XCTAssertEqual(leans, 16, "7 in chapter 17, 9 in chapter 18")
+        XCTAssertEqual(leans, 31, "7 in chapter 17, 9 in chapter 18, 12 in chapter 19, 3 in chapter 20")
     }
 
     /// A move made while the page was still turning: undo gives the position back and says where the page was going.

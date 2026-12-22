@@ -21,10 +21,13 @@ struct HerFigure: View {
 
     var body: some View {
         let still = AppSettings.shared.motionReduced
-        Recipient(frame: pose.frame, droop: pose.waiting ? 8 : 0, lampLit: model.herLampLit, flare: model.herLampFlare, rim: rim, poleEdge: true)
-            .animation(still ? nil : .easeInOut(duration: 0.2), value: pose.waiting)
+        // a wait: she checks herself, a little back on her heels, and the lamp swings and hangs low
+        Recipient(frame: pose.frame, droop: pose.waiting ? 18 : 0, lampLit: model.herLampLit, flare: model.herLampFlare, rim: rim, poleEdge: true)
+            .rotationEffect(.degrees(pose.waiting ? 4 : 0), anchor: .bottom)
+            .animation(still ? nil : .spring(response: 0.32, dampingFraction: 0.35), value: pose.waiting)
             .scaleEffect(x: pose.right ? -1 : 1)
             .frame(width: tile * 0.62, height: tile * 0.84)
+            .modifier(LostFigure(loss: model.loss?.yours == false ? model.loss : nil, shown: model.lossShown))
             .modifier(FigureProbe(id: "figure.her"))
     }
 }
@@ -66,7 +69,8 @@ extension GameModel {
 }
 
 /// The lifted page's squares seen from behind, in fixed-page coordinates like `CanopyStones`: the shut stack's dashed outline for a
-/// square of the top page. Only outlines, since the squares and the shadows under the sheet have to stay readable.
+/// square of the top page. Only outlines, since the squares and the shadows under the sheet have to stay readable; but whoever stands
+/// up there has her square whole, or she would seem to stand on the stone that lies beneath it.
 struct LiftedSquares: View {
     let model: GameModel
     let geo: BookGeometry
@@ -77,8 +81,9 @@ struct LiftedSquares: View {
         let cells = (0..<model.board.h).flatMap { r in (n..<2 * n).map { Cell($0, r) } }.filter(model.liftedSquareShown)
         ZStack(alignment: .topLeading) {
             ForEach(cells, id: \.self) { c in
-                RoundedRectangle(cornerRadius: 3, style: .continuous).inset(by: hc ? 3 : 2)
-                    .stroke(hc ? Tok.hcInk : Tok.edgeUpper, style: StrokeStyle(lineWidth: hc ? 3 : 2, dash: hc ? [7, 4] : [5, 4]))
+                let stood = c == model.figureCell || c == model.her, square = RoundedRectangle(cornerRadius: 3, style: .continuous).inset(by: hc ? 3 : 2)
+                square.fill(stood ? (hc ? Tok.hcPaper : Tok.paperNew.opacity(0.8)) : .clear)
+                    .overlay { square.stroke(hc ? Tok.hcInk : Tok.edgeUpper, style: StrokeStyle(lineWidth: hc ? 3 : 2, dash: stood ? [] : hc ? [7, 4] : [5, 4])) }
                     .frame(width: geo.tile, height: geo.tile)
                     .modifier(Shake(trigger: model.shake[c] ?? 0))
                     .position(geo.center(Cell(model.rules.mirror(c.c), c.r)))
