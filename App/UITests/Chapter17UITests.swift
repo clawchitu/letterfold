@@ -47,7 +47,7 @@ final class Chapter17UITests: ReplyUITests {
         launch(100)
         run("over17", Array(Self.levels[3].acts.prefix(8)))
         let leaning = f.phys()
-        shut()
+        shutBook()
         expect("me", 4, 3, "home"); expect("her", 1, 0, "home")
         let said = f.probe("said")
         XCTAssertTrue(said.contains("压住了你") || said.contains("掉了下去"), said)
@@ -56,7 +56,7 @@ final class Chapter17UITests: ReplyUITests {
         app.terminate()
 
         launch(98, ["-hingeSlow", "4"])   // the death stays on screen four times as long: time for a picture
-        shut()
+        shutBook()
         until("loss", "1"); XCTAssertTrue(f.probe("toast").contains("石头压住了她"), f.probe("toast")); XCTAssertEqual(f.phys(), 0)
         shot("ride17-her-death")
         until("said", "石头压住了她"); expect("me", 4, 0, "home"); expect("her", 0, 3, "home"); XCTAssertEqual(f.phys(), 180)
