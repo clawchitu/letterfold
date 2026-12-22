@@ -41,8 +41,10 @@ public enum GameEvent: Sendable, Equatable {
     /// Vol. 3 ch. 12: the book closed with the third page lying open and the figure on it (logic.js offBook, crushCause
     /// 'off'). Sent just before its `.fell`.
     case offBook
-    /// Vol. 3 ch. 12: a trifold starts again laid out flat after a death (main.js fall: F.restart, angle 0) — grids as they
-    /// began, face 0, the figure on the start, the book flat. Sent after `.fell`; the hinge motion that caused it is over.
+    /// The level starts again laid out flat after a death: a trifold (vol. 3 ch. 12, main.js fall: F.restart, angle 0), and every level where
+    /// she answers (vol. 5), whichever of you died — grids as they began, face 0, both of you at the start, the book flat. Sent right
+    /// after `.fell`, `.herFell` or `.flipCrushed`; the hinge motion that caused it is over, nothing is pressed. On a level with her it is the last
+    /// event: the ways of the new board are not news. (Ch. 12 may still send `.connected` or `.lost` after it, as it always has.)
     case laidFlat
     /// Vol. 4 ch. 13 「冰」: the page came to rest in the lamp window and these ice squares (visible cells) melted into water.
     case melted([Cell])
@@ -66,9 +68,8 @@ public enum GameEvent: Sendable, Equatable {
     case herSlid(to: Cell)
     /// The crane she stood on flew with her (`.carried`).
     case herCarried(to: Cell)
-    /// She fell, was crushed or drowned: both of you are back at the start, as after `.fell`. A death is one of the two events, never
-    /// both: yours is judged first. The page goes on to where it was going, so one gesture can send several of them, as it can of `.fell`:
-    /// each pass over a start square that is no safe place is another death. Say it once per gesture.
+    /// She fell, was crushed or drowned: the level starts again, as after your own `.fell` on a level with her (`.laidFlat` follows). A death
+    /// is one of the two events, never both: yours is judged first. It ends the move, so a gesture sends at most one.
     case herFell(Rules.HerCause)
 }
 
@@ -114,6 +115,9 @@ public final class FoldGame {
         /// Only on a restart's snapshot: the 折数 and resting angle before it, which undoing the restart brings back
         /// (Codex review 18 #2).
         var tally: FoldTally? = nil
+        /// Only where the move ended in a death that laid the book flat (vol. 5): the angle it rested at before. The death made the flat book
+        /// the resting one; taken back, laying it flat costs its fold again. The count stays: an undo gives no fold back.
+        var restAngle: Double? = nil
     }
     private var undoStack: [Snapshot] = []
     public var canUndo: Bool { !undoStack.isEmpty }
@@ -124,6 +128,8 @@ public final class FoldGame {
     private var rested = true
     /// A trifold death laid the book flat inside the current setAngle (the sweep stops there).
     private var laidFlatNow = false
+    /// The level she answers on began again in this move: nothing more is said about it.
+    private var startedOver: Bool { laidFlatNow && level.isReply }
 
     /// The hinge is simulated in steps of at most this many degrees, so riding a shadow does not depend on frame rate.
     public static let subStep = 5.0
@@ -177,7 +183,7 @@ public final class FoldGame {
             }
             apply(next, &events)
         }
-        if !won {
+        if !won && !startedOver {
             let now = reachable
             if !now.subtracting(before).isEmpty { events.append(.connected) }
             if goalInReach && !goalBefore { events.append(.goalInReach) }
@@ -228,16 +234,8 @@ public final class FoldGame {
             dead = true
         }
         if dead {
-            sendHome()
-            if board.trifold {
-                // ch. 12: a trifold starts again laid out flat (the start may be under the folded third page, or in
-                // another view): the level as it began, the book flat (main.js fall → F.restart, angle 0)
-                board = try! Board(level: level, columnsPerPage: config.columnsPerPage)
-                char = board.start; trail = [board.start]; angle = 0; posture = rules.posture(0); shade = rules.shadows(board, 0)
-                closedOnce = false; stuck = false; laidFlatNow = true; tally.rebase(0)
-                events.append(.laidFlat)
-                return
-            }
+            sendHome(&events)
+            if laidFlatNow { return }
         } else if slid {
             // a ride that lands on her square delivers it, as the solver already counts it (Codex review 20 #4). Asked once both of
             // you have been carried: under two lamps you may trade places
@@ -265,9 +263,22 @@ public final class FoldGame {
         }
     }
 
-    /// A death: both of you start again (logic.js restart, without the board).
-    private func sendHome() {
-        char = board.start; board.her = board.herHome; trail = [board.start]; lastCloseStep = 0; rideSrc = nil; herRideSrc = nil
+    /// A death. On volumes 1–4 the figure goes back to the start, and the board and the book stay as they are (logic.js restart, without
+    /// the board). Where the level starts again as it began, the book flat, the move that killed ends here (`.laidFlat`):
+    /// - a trifold (ch. 12): the start may be under the folded third page, or in another view (main.js fall → F.restart, angle 0);
+    /// - a level where she answers (vol. 5, design-ch17.md: either of you dead, the whole level again). The board must not keep what the
+    ///   fatal press did: letting her be crushed would seal the wax for nothing.
+    private func sendHome(_ events: inout [GameEvent]) {
+        guard board.trifold || level.isReply else {
+            char = board.start; trail = [board.start]; lastCloseStep = 0; rideSrc = nil
+            return
+        }
+        board = try! Board(level: level, columnsPerPage: config.columnsPerPage)
+        char = board.start; trail = [board.start]; lastCloseStep = 0; rideSrc = nil; herRideSrc = nil
+        angle = 0; posture = rules.posture(0); shade = rules.shadows(board, 0)
+        if level.isReply, let last = undoStack.indices.last, undoStack[last].restAngle == nil { undoStack[last].restAngle = tally.restAngle }
+        closedOnce = false; stuck = false; laidFlatNow = true; tally.rebase(0)
+        events.append(.laidFlat)
     }
 
     /// The card is only ever open or shut (no lamp, no loose stones): main.js setAngle and press.
@@ -345,12 +356,12 @@ public final class FoldGame {
     /// The page came to REST (main.js `rest`, on 'settle': the finger let go and the page settled, a button landed, a
     /// VoiceOver adjustment arrived — every input the same beat; a folding phone's hinge is not an input). Leaning in the
     /// lamp window, the lit page's unshadowed ice melts (under her feet: she falls, back to the start, the book where it
-    /// is); laid flat, the water freezes back. Moving melts nothing — only the rest does. Part of the move that brought the
+    /// is; on a trifold or in vol. 5 the level starts again, `.laidFlat`); laid flat, the water freezes back. Moving melts nothing — only the rest does. Part of the move that brought the
     /// page here: the app's undo snapshot for that move covers it.
     @discardableResult
     public func rest() -> [GameEvent] {
         guard !won, !(board.trifold && board.face == 2) else { return [] }
-        rested = true
+        rested = true; laidFlatNow = false
         var events: [GameEvent] = []
         let before = reachable, goalBefore = goalInReach
         if rules.lit(angle) {
@@ -362,11 +373,12 @@ public final class FoldGame {
             if onWater(char) {
                 events.append(.drowned)
                 events.append(.fell(crushed: false))
-                sendHome()
+                sendHome(&events)
             } else if onWater(board.her) {
                 events.append(.herFell(.melt))
-                sendHome()
+                sendHome(&events)
             }
+            if startedOver { return events }
         } else if angle == 0 {
             let cells = rules.freeze(&board)
             guard !cells.isEmpty else { return [] }
@@ -440,7 +452,7 @@ public final class FoldGame {
     /// the left page, in a three-page book — read `flipBlock` for the reason. The press stamps like a close; a stone on
     /// the new facing page over the figure (or over her: `.herFell`) restarts the level: grids and face as they began, the figure on the start
     /// (else on 6-3, whose start lies under a third-page stone, the next opening crushes her again). The book stays
-    /// shut and undo still steps back to before the turn. Call pushUndo first.
+    /// shut (vol. 5: it lies flat, `.laidFlat`) and undo still steps back to before the turn. Call pushUndo first.
     @discardableResult
     public func flip() -> [GameEvent] {
         guard !won, flipBlock == nil else { return [.blocked] }
@@ -451,6 +463,7 @@ public final class FoldGame {
         var events: [GameEvent] = [.flipped(face: board.face)]
         if crush != nil || hers != nil {
             events.append(crush.map { .flipCrushed($0) } ?? .herFell(hers == .glue ? .glue : .stone))
+            if level.isReply { sendHome(&events); return events }
             board = try! Board(level: level, columnsPerPage: config.columnsPerPage)
             char = board.start; trail = [board.start]; lastCloseStep = 0; closedOnce = false; stuck = false
         } else {
@@ -570,6 +583,7 @@ public final class FoldGame {
         board = s.board; char = s.char; angle = s.angle; trail = s.trail; closedOnce = s.closedOnce; stuck = s.stuck
         lastCloseStep = s.lastCloseStep; pressed = s.pressed; rested = s.rested
         if let t = s.tally { tally = t }
+        else if let a = s.restAngle { tally.rebase(a) }
         // ch. 12: a crease switch rebased the rest angle into the other hinge's degrees — undoing it must rest at the
         // restored hinge's angle again, or the next move of that hinge is not counted (Codex review 26)
         else if board.trifold { tally.rebase(angle) }

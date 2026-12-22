@@ -29,12 +29,12 @@ final class TraceReplayTests: XCTestCase {
     /// docs/trace-format.md §4.
     func testTheHash() { XCTAssertEqual(TraceDriver.fnv("S..G"), 174202171) }
 
-    /// Every level the app ships is in the fixtures, as it ships, with its three kinds of trajectory.
+    /// Every level the app ships is in the fixtures, as it ships, with its three kinds of trajectory (the special cases have names of their own: `neg:`, `undo:`, `case:`, `walk`).
     func testEveryShippedLevelIsReplayed() throws {
         let byID = Dictionary(grouping: try (1...5).flatMap { try file($0).trajectories }, by: levelID)
         for lv in try LevelPack.bundled().levels {
             let own = byID[lv.id, default: []].filter { $0.level.map == lv.map }
-            XCTAssertEqual(own.map { $0.name.drop { $0 != "#" }.dropFirst() }.filter { !$0.hasPrefix("neg:") && !$0.hasPrefix("undo:") }, ["best", "s15"] + (0..<(lv.isReply ? 8 : 3)).map { "rnd\($0)" }, lv.id)
+            XCTAssertEqual(own.map { $0.name.drop { $0 != "#" }.dropFirst() }.filter { $0 == "best" || $0 == "s15" || $0.hasPrefix("rnd") }, ["best", "s15"] + (0..<(lv.isReply ? 8 : 3)).map { "rnd\($0)" }, lv.id)
             for t in own { XCTAssertEqual([t.level.lamp ?? "R", "\(t.level.isTrifold)", "\(t.level.thaw == true)", "\(t.level.isReply)"], [lv.lamp ?? "R", "\(lv.isTrifold)", "\(lv.thaw == true)", "\(lv.isReply)"], lv.id) }
         }
     }

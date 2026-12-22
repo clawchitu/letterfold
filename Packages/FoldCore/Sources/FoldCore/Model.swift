@@ -312,8 +312,6 @@ public struct Board: Sendable, Equatable {
     /// Vol. 5 ch. 17 (logic.js `s.her`): the visible square she stands on, on a level where she answers (`Level.reply`); nil on every
     /// other. She is part of the board, so whatever keeps a board (undo, a restart) keeps her.
     public var her: Cell?
-    /// Where she starts: the `G` of a reply level.
-    public let herHome: Cell?
     let n: Int
 
     public init(level: Level, columnsPerPage n: Int = 4) throws {
@@ -335,8 +333,7 @@ public struct Board: Sendable, Equatable {
         self.n = n
         lamp = level.lamp ?? "R"
         thaw = level.thaw == true
-        herHome = level.isReply ? goal : nil
-        her = herHome
+        her = level.isReply ? goal : nil
         pages = width / n
         h = grid.count
     }

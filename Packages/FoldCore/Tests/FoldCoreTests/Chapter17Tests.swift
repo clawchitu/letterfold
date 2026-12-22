@@ -62,7 +62,7 @@ final class Chapter17Tests: XCTestCase {
         XCTAssertEqual(g.her, Cell(2, 1))
     }
 
-    func testEitherDeathSendsBothHome() throws {
+    func testEitherDeathStartsTheLevelAgain() throws {
         let you = try game(".S.....x", "......G.")
         you.step(to: Cell(0, 0))
         XCTAssertEqual(you.her, Cell(7, 1))
@@ -81,10 +81,31 @@ final class Chapter17Tests: XCTestCase {
             XCTAssertTrue(events.contains(.herFell(cause)), "\(cause): \(events)")
             XCTAssertFalse(events.contains { if case .fell = $0 { return true }; return false }, "\(cause): you did not fall")
             XCTAssertEqual([g.char, g.her], [Cell(0, 0), home], "\(cause)")
-            XCTAssertEqual(g.angle, angle, "the page goes on to where it was going")
+            XCTAssertEqual(events.firstIndex(of: .laidFlat), events.firstIndex(of: .herFell(cause)).map { $0 + 1 }, "\(cause): the move ends there")
+            XCTAssertEqual(events.last, .laidFlat, "\(cause)")
+            XCTAssertEqual(g.angle, 0, "\(cause): the book lies flat"); XCTAssertEqual(g.posture, .open)
+            XCTAssertEqual(g.board.grid, try Board(level: g.level).grid, "\(cause): the board as it began")
+            XCTAssertFalse(g.closedOnce)
             XCTAssertEqual(g.trail, [Cell(0, 0)])
             XCTAssertTrue(g.undo())
             XCTAssertEqual([g.char, g.her], [before.0, before.1])
+        }
+    }
+
+    /// What earlier presses did is gone too, whoever dies; the undo brings it back. The same board without her keeps its print.
+    func testADeathTakesThePrintsBack() throws {
+        let map = [".S.i-..x", "......G."]
+        for reply in [true, false] {
+            let g = try FoldGame(level: Level(id: "t", map: map, reply: reply)), fresh = g.board.grid
+            g.setAngle(180); g.setAngle(0)
+            let printed = g.board.grid
+            XCTAssertNotEqual(printed, fresh)
+            g.step(to: Cell(0, 0)); g.pushUndo()
+            let ev = g.setAngle(180)
+            XCTAssertTrue(ev.contains(.fell(crushed: true)))
+            XCTAssertEqual(ev.contains(.laidFlat), reply)
+            XCTAssertEqual(g.board.grid, reply ? fresh : printed); XCTAssertEqual(g.angle, reply ? 0 : 180); XCTAssertEqual(g.closedOnce, !reply)
+            g.undo(); XCTAssertEqual(g.board.grid, printed); XCTAssertEqual(g.char, Cell(0, 0))
         }
     }
 

@@ -2911,6 +2911,66 @@
         }
       }
     },
+    "covered": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "抬起的页盖住了那一格。用下面的方向键走过去"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The lifted page covers that square. Walk there with the direction buttons below"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "持ち上がったページがそのマスを隠している。下の方向ボタンで歩いて"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "들린 페이지가 그 칸을 가리고 있어요. 아래 방향 버튼으로 걸어가요"
+          }
+        }
+      }
+    },
+    "coveredKeys": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "抬起的页盖住了那一格。在「无障碍」里打开「大按钮」，用方向键走过去"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The lifted page covers that square. Turn on Big buttons under Accessibility and walk there with the direction buttons"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "持ち上がったページがそのマスを隠している。「アクセシビリティ」で「大きなボタン」をオンにして、方向ボタンで歩いて"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "들린 페이지가 그 칸을 가리고 있어요. 접근성에서 큰 버튼을 켜고 방향 버튼으로 걸어가요"
+          }
+        }
+      }
+    },
     "covers": {
       "comment": "VoiceOver / announcement. From fold-proto i18n.js. Placeholders: {col}",
       "extractionState": "manual",
@@ -4208,25 +4268,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "折叠角度"
+            "value": "页角"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fold angle"
+            "value": "Page angle"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "折りの角度"
+            "value": "ページの角度"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "접는 각도"
+            "value": "페이지 각도"
           }
         }
       }
@@ -6087,6 +6147,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "곧 사용 가능"
+          }
+        }
+      }
+    },
+    "hintClose": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起提示"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put the hint away"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヒントを閉じる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "힌트 접기"
+          }
+        }
+      }
+    },
+    "hintClosed": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提示收起了"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hint put away"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヒントを閉じた"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "힌트를 접었어요"
           }
         }
       }
