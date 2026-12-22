@@ -28,18 +28,13 @@ jobs:
       - name: levels.json and string catalogs
         run: python3 .github/scripts/lint_resources.py
 
-  # Release, because the solver is far too slow unoptimised. -enable-testing keeps @testable imports working.
   core:
     runs-on: xcode-27        # standard size, free for public repos; the -xlarge labels are billed
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
-      - name: Build
-        working-directory: Packages/FoldCore
-        run: swift build --build-tests -c release -Xswiftc -enable-testing
-      - name: Test
-        working-directory: Packages/FoldCore
-        run: swift test --skip-build -c release -Xswiftc -enable-testing
+      - name: FoldCore unit tests
+        run: .github/scripts/core_tests.sh
 
   app:
     runs-on: xcode-27
@@ -70,17 +65,25 @@ jobs:
           xcodebuild build-for-testing -project Letterfold.xcodeproj -scheme Letterfold -configuration Debug \
             -destination "$DESTINATION" -derivedDataPath build | xcbeautify --renderer github-actions
       - name: UI smoke tests
+        env:
+          TESTS: >-
+            LetterfoldUITests/testCoverMapAndLevel
+            LetterfoldUITests/testDragTheBookShutAndWin
+            LetterfoldUITests/testJapanese
+            MapUITests/testMapOpensOnVolumeTwoAtChapterSeven
+            HintSkipUITests/testSkipOnlyAfterTheFullSolutionThenContentsShowsIt
         run: |
           set -o pipefail
+          only=(); for t in $TESTS; do only+=("-only-testing:LetterfoldUITests/$t"); done
           xcodebuild test-without-building -project Letterfold.xcodeproj -scheme Letterfold \
             -destination "$DESTINATION" -derivedDataPath build -resultBundlePath "$RUNNER_TEMP/smoke.xcresult" \
-            -parallel-testing-enabled NO \
-            -only-testing:LetterfoldUITests/LetterfoldUITests/testCoverMapAndLevel \
-            -only-testing:LetterfoldUITests/LetterfoldUITests/testDragTheBookShutAndWin \
-            -only-testing:LetterfoldUITests/LetterfoldUITests/testJapanese \
-            -only-testing:LetterfoldUITests/MapUITests/testMapOpensOnVolumeTwoAtChapterSeven \
-            -only-testing:LetterfoldUITests/ContentsUITests/testSkipOnlyAfterTheFullSolutionThenContentsShowsIt \
-            | xcbeautify --renderer github-actions
+            -parallel-testing-enabled NO "${only[@]}" | xcbeautify --renderer github-actions
+          # xcodebuild passes over a name that matches no test, so a renamed test would drop out unnoticed
+          passed=$(xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/smoke.xcresult" | jq .passedTests)
+          if [ "$passed" != "${#only[@]}" ]; then
+            echo "::error::$passed of ${#only[@]} smoke tests ran and passed; check the names in TESTS"
+            exit 1
+          fi
       - name: Upload the result bundle
         if: failure()
         uses: actions/upload-artifact@v7
