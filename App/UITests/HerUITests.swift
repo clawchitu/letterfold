@@ -114,8 +114,13 @@ final class HerUITests: XCTestCase {
 
     /// A walk cut short by a fold: what she did on it is said with the fold, not kept for the next walk.
     func testAWalkCutShortIsStillTold() {
-        launch("........|.S.....G|........")
-        f.tile(3, 1).tap(); app.buttons["fold.close"].tap()
-        wait("said", "合上"); wait("said", "她走到")
+        // a long way round, so the walk is still going when the button is pressed
+        launch("S.......|_______.|........|._______|.......G")
+        f.tile(0, 2).tap(); app.buttons["fold.close"].tap()
+        wait("angle", "0", exact: true); wait("said", "合上")
+        XCTAssertNotEqual(f.probe("me"), "0,2", "still on the way when the page shut")
+        let said = f.probe("said")
+        guard let her = said.range(of: "她走到"), let shut = said.range(of: "合上") else { return XCTFail(said) }
+        XCTAssertLessThan(her.lowerBound, shut.lowerBound, "the walk first, then the fold: \(said)")
     }
 }
