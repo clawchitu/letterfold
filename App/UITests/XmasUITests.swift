@@ -68,7 +68,7 @@ final class XmasUITests: XCTestCase {
         }
         XCTAssertTrue(app.descendants(matching: .any)["card.ending"].waitForExistence(timeout: 10))
         XCTAssertEqual(app.descendants(matching: .any)["card.ending"].label, "The other half is on your side.")
-        sleep(1); keep("xmas-ending-drawing"); sleep(4); keep("xmas-ending")
+        sleep(1); keep("xmas-ending-drawing"); sleep(5); keep("xmas-ending")
         XCTAssertTrue(app.buttons["card.send"].isHittable)
         app.buttons["card.back"].tap()
         XCTAssertTrue(card.waitForExistence(timeout: 8)); sleep(1); card.tap()

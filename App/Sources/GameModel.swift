@@ -409,6 +409,7 @@ final class GameModel {
     @ObservationIgnored private var settleTask: Task<Void, Never>?
     @ObservationIgnored private var ahaTask: Task<Void, Never>?
     @ObservationIgnored private var stuckTask: Task<Void, Never>?
+    @ObservationIgnored private var cardHintTask: Task<Void, Never>?
     @ObservationIgnored private var hintFadeTask: Task<Void, Never>?
     @ObservationIgnored private var ghostTask: Task<Void, Never>?
     /// Resumes whoever waits for the current hinge motion (the aha), on arrival *and* on cancellation.
@@ -687,6 +688,7 @@ final class GameModel {
         MusicDirector.shared.setChapter(isCard ? 7 : chapter.id)   // the chapter's timbre, crossfading over 2 s (the card: wet ink's)
         announce(intro, delay: 0.6)
         armStuck()
+        if isCard { wakeCardHint() }
         // a first-timer on 1-1 who has not touched the page yet is shown how: a fingertip draws the top page down
         if index == 0 && (isCard || !done.contains(0)) { startGhost(after: isCard ? 0.9 : 3.5) }
         // 2-1: no text; the ghost hand stands the page after 8 s without a fold (or after a failed close, in tap())
@@ -853,6 +855,15 @@ final class GameModel {
             }
             self.hint()
             self.armStuck()
+        }
+    }
+    /// The card's 「?」 wakes well before the hint comes by itself, 15 s into the level: whoever is stuck looks for it first.
+    private func wakeCardHint() {
+        cardHintTask?.cancel()
+        cardHintTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(min(15, Self.cardStuckDelay)))
+            guard !Task.isCancelled, let self, !self.won else { return }
+            self.hintAvailable = true
         }
     }
     /// One minute (-hintAfter <s> for UI tests).
@@ -1792,7 +1803,7 @@ final class GameModel {
     private func stopAll() {
         autoCreaseTask?.cancel(); autoCreaseTask = nil
         cancelFlip()   // undo / restart / a new level: the turn being undone is not landed or announced
-        stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel()
+        stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel(); cardHintTask?.cancel()
         clearCrush(); stopRideFeel()
         cancelIceRest()
         reopening = false
@@ -2205,7 +2216,7 @@ final class GameModel {
         if isCard {
             CardProgress.shared.win(level.id, levels: pack.levels.map(\.id), path: trail)
             done.insert(index)
-            stuckTask?.cancel(); clearGuide(); foldGlow = false
+            stuckTask?.cancel(); cardHintTask?.cancel(); clearGuide(); foldGlow = false
             withAnimation(.easeOut(duration: 0.2)) { toast = nil }
             startCardAha()
             return
