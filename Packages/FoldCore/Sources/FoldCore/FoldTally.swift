@@ -14,16 +14,34 @@ public struct FoldTally: Sendable, Equatable {
     /// The fold angle the book last came to rest at.
     public private(set) var restAngle: Double
 
+    /// A place where the page was caught on its way and left (a drag called off, an undo), not counted yet: `from` where it last rested.
+    /// Turned on the same way it is one fold with what brought it there; turned back, it was a fold of its own.
+    struct Stop: Sendable, Equatable { var from, at: Double }
+    var stop: Stop?
+
     public init(restAngle: Double = 0) { self.restAngle = restAngle }
 
     /// The hinge has come to rest at `angle` (only committed rests, never frames of a sweep).
     public mutating func rest(at angle: Double) {
+        leave(for: angle)
         let c = Self.cost(from: restAngle, to: angle)
         if c > 0 { count += c; restAngle = angle }
     }
     /// Vol. 3 ch. 12: the other crease was taken — the hinge in view now rests at `angle` (the third page's 0 / 180, or the
     /// book's 0). Not a move: costs nothing (check.js prices the crease's moves, never the switch).
-    public mutating func rebase(_ angle: Double) { restAngle = angle }
+    public mutating func rebase(_ angle: Double) { restAngle = angle; stop = nil }
+    /// Gone from the stop to `angle`: counted if that was back the way it came.
+    mutating func leave(for angle: Double) {
+        if let s = stop, Self.cost(from: s.at, to: angle) > 0, (angle - s.at) * (s.at - s.from) < 0 { count += 1; restAngle = s.at }
+        stop = nil
+    }
+    /// Left at `angle`, on its way from `from`; `earlier`: the stop it had set out from, if it was one.
+    mutating func stopped(at angle: Double, from: Double, earlier: Stop?) {
+        stop = earlier
+        let n = count
+        leave(for: angle)
+        stop = Stop(from: count > n ? restAngle : earlier?.from ?? from, at: angle)
+    }
     /// The closed book was turned over.
     public mutating func turn() { count += Self.turnCost }
 }
