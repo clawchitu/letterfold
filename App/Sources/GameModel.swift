@@ -200,17 +200,28 @@ final class GameModel {
     /// flattening where the stone came down (`squash` 0 → 1), then it reappears at the start. Reduce motion: no squash.
     private(set) var crushAt: Cell?
     private(set) var squash: Double = 0
+    /// Vol. 5: either of you was just lost. FoldCore has begun the level again, but the board, the two of you and the page stay drawn as they
+    /// were until the death has been seen (`mourn`); `lossShown` 0 → 1 is the figure going.
+    private(set) var loss: Loss?
+    private(set) var lossShown = 0.0
+    @ObservationIgnored private var lossTask: Task<Void, Never>?
+    /// What was asked for meanwhile: done once the page lies flat.
+    @ObservationIgnored private var held: [(GameModel) -> Void] = []
+    @ObservationIgnored private var heldTask: Task<Void, Never>?
+    /// While those are done, a refusal does not take the place of the caption that says why the level began again.
+    @ObservationIgnored private var keepToast = false
     /// What she did that has not been said yet, the page she was last seen on, her waits on this entry (Her.swift).
     @ObservationIgnored var herNews = HerNews()
     @ObservationIgnored var herOnRight = false
     @ObservationIgnored var herWaitCount = 0
+    /// She has waited on this walk already: one tap is one caption, however often she waits on the way.
+    @ObservationIgnored var herWaitedOnWalk = false
     /// Her lamp: out for a moment at either death; flaring as you meet.
     var herLampLit = true
     var herLampFlare = false
     /// How she stands: which way she faces, walking, waiting (Her.swift).
     var herPose = HerPose()
     @ObservationIgnored var herPoseTask: Task<Void, Never>?
-    @ObservationIgnored var herLampTask: Task<Void, Never>?
     /// Ch. 9: the stones the last crossing rolled, flying through the rest of the 75°–105° window (Chapter9Marks.swift).
     var rollFlight: RollFlight?
     /// Ch. 9: a filled gap's one-off ring, from when the ball finished sinking.
@@ -939,7 +950,7 @@ final class GameModel {
 
     /// 「重新开始」 is offered: the player has made a move (the book, the figure or the grids are not as the level
     /// began) and the level is not won.
-    var canRestart: Bool { !won && !aha && (angle != 0 || trail.count > 1 || char != original.start || board != original) }
+    var canRestart: Bool { !won && !aha && (loss != nil || angle != 0 || trail.count > 1 || char != original.start || board != original) }
 
     /// 「重新开始」 (0.1 (17), Haoqiang 10/25): the level as it began — grids and face, the figure on the start, the book
     /// flat — with everything in flight stopped (a turn, a walk, a spring, a crush, glue, toasts). Undoable rather than
@@ -949,6 +960,12 @@ final class GameModel {
         tuckSlip()
         if aha { finishAhaNow(); return }
         guard canRestart else { return }
+        if loss != nil {   // it is beginning again already: only cut the rest of the death short
+            stopAll()
+            layFlat(settling: false)
+            announce(L10n.t("restarted", ["pos": pos(game.char)]) + (herAt.map { L10n.t("semi") + $0 } ?? ""))
+            return
+        }
         let going = isCard ? nil : motionTarget
         stopAll()
         game.restart(goingTo: going)
@@ -995,6 +1012,7 @@ final class GameModel {
 
     /// The web's hints talk about the right and left pages; on a portrait phone those are the top and bottom pages.
     func hint() {
+        if hold({ $0.hint() }) { return }
         // a level that introduces an object: rung 0 pulls its slip out again (design-onboarding §2.2, §7.4)
         if !slipHintUsed, !slipOut, !won, !slipForHint.isEmpty {
             slipHintUsed = true
@@ -1133,7 +1151,7 @@ final class GameModel {
     /// Follow her (called after every change at rest): a step done takes the guide away until 「?」; off the route it fades, and
     /// finding her place again (undo, restart) brings it back at the right step.
     func refreshGuide() {
-        guard let k = guideAt, k < guideSteps.count, let sol = solution, !won, !aha, !dragging, motionTarget == nil else { return }
+        guard loss == nil, let k = guideAt, k < guideSteps.count, let sol = solution, !won, !aha, !dragging, motionTarget == nil else { return }
         let st = guideSteps[k], start = Guide.State(sol[st.from]), end = Guide.State(sol[st.to])
         let shutNow = angle >= config.foldMin
         var done = false, on = true
@@ -1258,16 +1276,18 @@ final class GameModel {
         }
         let before = angle, figure = char, herBefore = her
         let events = game.setAngle(a)
-        angle = game.angle
+        let lost = level.isReply && events.contains(.laidFlat)   // vol. 5: the death is seen first (`mourn`), as the page was when it came
+        angle = lost ? a : game.angle
         if angle < config.foldMin - 10 { flapRefusedSaid = false }
         // a hold is noted before this update's roll is handled; the flight is settled after handle() installs any new flight, so an
         // update that skips the whole window never leaves a stale flight to come back on re-entry (Codex review 21 #2)
         if paper.ballsUpright && rules.passes(before, angle) && rollFlight == nil { noteHeldIfAny() }
-        sync()
+        if lost { posture = rules.posture(a); shade = rules.shadows(board, a); canUndo = game.canUndo } else { sync() }
         if posture == .closed { tuckSlip() }   // the book shut (a hand on the hinge): the slip goes back (§2.2 ④)
         if paper.backlit { setLamp(posture == .closed ? 0 : 1, now: false) }   // reduce motion keeps the timed fade too
         if !quiet {
             handle(events, from: wasPosture, at: figure, her: herBefore)
+            if lost { return }
             rideFeel()
             // design-ch3 §5: the page is held up to the lamp once it leans past 89° (physical)
             if paper.backlit && before < 91 && angle >= 91 && angle < config.foldMin { pending.lit = true }
@@ -1427,6 +1447,65 @@ final class GameModel {
         }
     }
 
+    // MARK: a death where she answers (vol. 5)
+
+    struct Loss: Equatable { var yours: Bool, crushed: Bool }
+    /// How long it stays before the page is laid flat, from the moment the stone lands or the figure starts to fall.
+    private static let lossHold = 0.85
+
+    /// Under a stone the page goes the rest of the way down and the figure is flattened with the slap; else the figure sinks out of sight.
+    /// With the reason on screen that stays a moment, then the level lies as it began. Reduce Motion: the same, without the movement.
+    private func mourn(_ l: Loss) {
+        let rm = settings.motionReduced
+        loss = l; lossShown = 0
+        lossTask?.cancel()
+        lossTask = Task { [weak self] in
+            if l.crushed {
+                withAnimation(rm ? nil : .easeIn(duration: 0.09)) { self?.angle = 180 }
+                try? await Task.sleep(for: .milliseconds(rm ? 0 : 90))
+            }
+            guard let self, !Task.isCancelled else { return }
+            if l.crushed { self.haptics.crush(); self.sound.slap(CloseFeel(speed: self.closingSpeed)) } else { self.haptics.fall() }
+            withAnimation(rm ? nil : .timingCurve(0.5, 0, 0.75, 0.4, duration: 0.26)) { self.lossShown = 1 }
+            try? await Task.sleep(for: .seconds(Self.lossHold * Self.hingeSlow))
+            guard !Task.isCancelled else { return }
+            self.layFlat()
+            self.doHeld()
+        }
+    }
+
+    /// The death has been seen: the page opens, and the two of you go back over it, as 「重新开始」 does.
+    private func layFlat(settling: Bool = true) {
+        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue()
+        withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .easeInOut(duration: 0.3)) {
+            loss = nil; lossShown = 0; angle = game.angle; sync()
+        }
+        if paper.backlit { setLamp(1, now: false) }
+        clearHer()
+        forgetMotion()
+        aimCamera(at: angle)
+        if settling { settle() } else { pending = Pending(); saidAngle = Int(angle.rounded()) }
+    }
+
+    /// A move asked for while a death is still on screen waits for the level to lie flat again: the death is seen, and the tap is not lost.
+    private func hold(_ move: @escaping (GameModel) -> Void) -> Bool {
+        guard loss != nil else { return false }
+        held.append(move)
+        return true
+    }
+    private func doHeld() {
+        let moves = held
+        held = []
+        guard !moves.isEmpty else { return }
+        heldTask = Task { [weak self] in
+            for m in moves {
+                guard let self, !Task.isCancelled else { return }
+                self.keepToast = true; m(self); self.keepToast = false
+                while !Task.isCancelled, self.walking || self.motionTarget != nil { try? await Task.sleep(for: .milliseconds(16)) }
+            }
+        }
+    }
+
     private func clearCrush() { crushTask?.cancel(); crushTask = nil; crushWaiting = false; crushAt = nil; squash = 0 }
 
     /// Chapters 1–2 detent at 0 / 90 / 130 / 180. Chapters 3–4 lean freely: 91°–154° (fold) has no detent (spec §5).
@@ -1557,6 +1636,7 @@ final class GameModel {
     private func freezeCamera() { cameraTask?.cancel(); cameraTask = nil }
 
     private func arrived(at target: Double) {
+        if loss != nil { return }   // the page gets no further: it is laid flat once the death has been seen
         if target >= 180 && angle >= config.foldMin { contact() }   // ch. 12: a refused third page stopped short of the slap
         else if detents.contains(target) { haptics.snap() }
         if !aha { settle() }
@@ -1605,6 +1685,8 @@ final class GameModel {
         tuckSlip()
         if aha { finishAhaNow(); return }
         finishFlipNow()
+        // the page opens by itself after a death, and one that has just shut on you is not shut again
+        if hold({ if a > 0 && a < $0.config.foldMin { $0.foldTo(a) } }) { return }
         if Int(a.rounded()) == Int(angle.rounded()) { settle(); scheduleIceRest(); return }
         stopWalk(); stopGhost(); hasFolded = true
         pushUndo()
@@ -1674,6 +1756,7 @@ final class GameModel {
     /// `down`: when the finger touched the glass (`CACurrentMediaTime`).
     func dragBegan(down: Double = 0) {
         if isCard && (reopening || won) { if aha { finishAhaNow() }; return }   // a solved card stays open
+        if loss != nil { return }   // the view takes hold once the page lies flat (`panChanged`)
         tuckSlip()
         if aha { finishAhaNow() }
         finishFlipNow()   // the turn lands before the finger takes the page (its undo snapshot must be the turned book)
@@ -1696,6 +1779,7 @@ final class GameModel {
         rubber = excess == 0 ? 0 : (excess > 0 ? 1 : -1) * 10 * (1 - exp(-abs(excess) / 25))
         let before = angle
         if clamped != angle { setAngle(clamped) }
+        if loss != nil { return }
         // detents: a snap point under the finger clicks harder than the 15° ratchet; 180 is the slap itself
         let crossed = detents.contains { p in p < 180 && ((before < p && angle >= p) || (before > p && angle <= p)) }
         if crossed { haptics.snap() }
@@ -1763,6 +1847,7 @@ final class GameModel {
         if won || reopening { return }
         stopWalk()
         finishMotionNow()
+        if hold({ $0.tap(cell) }) { return }
         playTile(cell)
         if let key = flapWalkBlock { haptics.nope(); show(L10n.t(key)); return }
         // the guide's walk ends on one page of this shut stack: go there, on that page (the shortest route may end on
@@ -1844,6 +1929,7 @@ final class GameModel {
         if won || reopening { return }
         stopWalk()
         finishMotionNow()
+        if hold({ $0.step(d) }) { return }
         if let key = flapWalkBlock { haptics.nope(); show(L10n.t(key)); return }
         let page = posture == .closed ? Spread.Page.fixed : spread.page(of: char.c)
         let (dc, dr) = spread.delta(d, on: page)
@@ -1861,7 +1947,7 @@ final class GameModel {
     }
 
     private func walk(_ path: [Cell]) {
-        walking = true
+        walking = true; herWaitedOnWalk = false
         walkTask = Task { [weak self] in
             for (i, n) in path.enumerated() {
                 if i > 0 { try? await Task.sleep(for: .milliseconds(240)) }
@@ -1886,6 +1972,7 @@ final class GameModel {
         cancelFlip()   // undo / restart / a new level: the turn being undone is not landed or announced
         stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel(); cardHintTask?.cancel()
         clearCrush(); stopRideFeel()
+        lossTask?.cancel(); heldTask?.cancel(); held = []; loss = nil; lossShown = 0   // every caller draws the game's own state next
         cancelIceRest()
         reopening = false
     }
@@ -1908,6 +1995,7 @@ final class GameModel {
         if won || flipping { return }
         stopWalk()
         finishMotionNow()
+        if hold({ $0.flipBook() }) { return }
         if let why = game.flipBlock {
             haptics.nope()
             if settings.soundMode { sound.hollow() }
@@ -2063,6 +2151,7 @@ final class GameModel {
         guard isTrifold, !won else { return }
         stopWalk()
         if !auto { finishMotionNow() }
+        if hold({ $0.switchCrease() }) { return }
         if let why = game.creaseBlock {
             if auto { return }
             haptics.nope()
@@ -2141,7 +2230,7 @@ final class GameModel {
         if won { return }
         stopAll()
         if isCard { rearmCard() }
-        guard game.undo() else { announce(L10n.t("nothingToUndo")); haptics.nope(); return }
+        guard game.undo() else { angle = game.angle; sync(); announce(L10n.t("nothingToUndo")); haptics.nope(); return }
         clearGlue()
         rollFlight = nil; slides = [:]; sinks = [:]   // the board the roll fell on is gone (Codex review 21 #1)
         haptics.undo()
@@ -2179,7 +2268,7 @@ final class GameModel {
     /// `her`: the same for her (vol. 5).
     private func handle(_ events: [GameEvent], from: Posture, at figure: Cell? = nil, her herBefore: Cell? = nil) {
         var here = figure ?? char, hers = herBefore ?? her
-        var crushedNow = false   // vol. 5: how the death that `.laidFlat` follows came
+        var gone: Loss?   // vol. 5: who, for the `.laidFlat` that follows
         var pulled: [(Cell, Cell)] = []
         defer { if !pulled.isEmpty { startGlue(pulled) } }
         // ch. 10: the crane moves last — after the ink, the doors and the glue of the same press (T_c 560, else 340)
@@ -2239,7 +2328,7 @@ final class GameModel {
             case .fell(let crushed):
                 // crushed: the closing goes on to the slap (stopping it left the book at ~155°, Codex review 5)
                 stopWalk(); stopRideFeel()
-                if level.isReply { crushedNow = crushed; if !crushed { haptics.fall() } }   // `.laidFlat` is next, and stops the page
+                if level.isReply { gone = Loss(yours: true, crushed: crushed) }   // `.laidFlat` is next, and stops the page
                 else if crushed { beginCrush(at: here) } else { stopMotion(); haptics.fall() }
                 herSentHome()
                 // say why (fold-proto e613f80): the glue pulled the stone below onto you, a stone came down on you, or
@@ -2305,7 +2394,7 @@ final class GameModel {
                 herFlew(to: to)
             case .herFell(let cause, at: _):   // as your own `.fell`: the level begins again right after it (`.laidFlat`)
                 stopWalk(); stopRideFeel()
-                if cause == .stone || cause == .glue { crushedNow = true } else { haptics.fall() }
+                gone = Loss(yours: false, crushed: cause == .stone || cause == .glue)
                 herSentHome()
                 let text = L10n.t(Self.herFellKey(cause))
                 show(text, speak: false)
@@ -2314,13 +2403,12 @@ final class GameModel {
             case .laidFlat:
                 // ch. 12 and vol. 5: the level starts again laid out flat (main.js fall): the hinge motion that killed is over,
                 // and a finger still on the page no longer holds it
-                clearCrush()
-                if crushedNow || !level.isReply { haptics.crush() }
                 stopMotion(); rubber = 0
                 if dragging { dragging = false; angleHint = false }
+                if let gone { char = here; her = hers; mourn(gone); break }   // vol. 5
+                clearCrush(); haptics.crush()
                 rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]
-                // vol. 5: seen, as 「重新开始」 is: the page opens, and the two of you go back over it
-                withAnimation(!level.isReply ? nil : settings.motionReduced ? .linear(duration: 0.2) : .easeInOut(duration: 0.3)) { angle = game.angle; sync() }
+                angle = game.angle; sync()
                 aimCamera(at: angle)
                 settleSoon()
             }
@@ -2566,6 +2654,7 @@ final class GameModel {
     // MARK: settle (one announcement when the hinge comes to rest, like the web's aria-live flush)
 
     func settle() {
+        if loss != nil { return }   // said once the page lies flat (`layFlat`)
         noteRest()
         // the card opens again by itself after a crush: said once it lies open, or its 「打开」 would cut the reason short
         if isCard, posture == .closed, !pending.fell.isEmpty { return }
@@ -2865,6 +2954,7 @@ final class GameModel {
     /// 「我在哪」
     func whereAmI() {
         tuckSlip()
+        if hold({ $0.whereAmI() }) { return }
         let ways = Spread.Direction.allCases.filter { d in
             let page = posture == .closed ? Spread.Page.fixed : spread.page(of: char.c)
             let (dc, dr) = spread.delta(d, on: page)
@@ -2887,8 +2977,9 @@ final class GameModel {
     // MARK: messages
 
     func show(_ text: String, speak: Bool = true) {
-        withAnimation(.easeOut(duration: 0.2)) { toast = text }
         if speak { announce(text) }
+        if keepToast && toast != nil { return }
+        withAnimation(.easeOut(duration: 0.2)) { toast = text }
         toastTask?.cancel()
         toastTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(4.2))

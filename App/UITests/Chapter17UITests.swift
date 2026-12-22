@@ -121,10 +121,11 @@ final class Chapter17UITests: PlaythroughUITests {
         XCTAssertEqual(f.phys(), leaning, accuracy: 1); expect("me", 1, 3, "undone"); expect("her", 1, 0, "undone")
         app.terminate()
 
-        launch(98)
+        launch(98, ["-hingeSlow", "4"])   // the death stays on screen four times as long: time for a picture
         shut()
-        until("said", "石头压住了她"); expect("me", 4, 0, "home"); expect("her", 0, 3, "home")
+        until("loss", "1"); XCTAssertTrue(f.probe("toast").contains("石头压住了她"), f.probe("toast")); XCTAssertEqual(f.phys(), 0)
         shot("ride17-her-death")
+        until("said", "石头压住了她"); expect("me", 4, 0, "home"); expect("her", 0, 3, "home"); XCTAssertEqual(f.phys(), 180)
         app.buttons["undo"].tap(); Thread.sleep(forTimeInterval: 1.5)
         XCTAssertEqual(f.phys(), 180)
         f.walk(5, 0, wait: 0.6); f.walk(6, 0, wait: 0.6); f.walk(5, 0, wait: 0.6); expect("her", 1, 3, "ride17")
