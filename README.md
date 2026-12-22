@@ -51,15 +51,17 @@ xcodebuild test-without-building -project Letterfold.xcodeproj -scheme Letterfol
 # 改到 project.yml 或增删文件：重新生成后 git diff 应为空（XcodeGen 固定用 2.46.0，别的版本生成的工程不一样，不要手改工程文件）
 xcodegen generate && git diff --stat
 
-# 改到文案或关卡：和 CI 的 lint 相同（有 tools/lint-strings.js 时再跑 node tools/lint-strings.js）
+# 改到文案或关卡：和 CI 的 lint 相同；最后一条要一份有 tools/proto.lock 那个提交的 fold-proto
 python3 .github/scripts/lint_resources.py
+node tools/lint-strings.js
+tools/check-generated.sh ~/code/fold-proto
 ```
 
 用例名写错时 `xcodebuild` 不报错，只是不跑，所以要核对跑了几个。
 
 **CI**（`.github/workflows/ci.yml`）：
 
-- 必须过，在 Linux 上跑：`lint`（资源检查）和 `core`（FoldCore 单元测试；4 个要用 AVFoundation 的音乐测试跑不了，日志末尾会点名）。
+- 必须过，在 Linux 上跑：`lint`（资源检查，并核对生成的关卡、文案和夹具与 `tools/proto.lock` 锁定的原型提交一致）和 `core`（FoldCore 单元测试；4 个要用 AVFoundation 的音乐测试跑不了，日志末尾会点名）。
 - 只供参考，要用 GitHub 的 Mac，经常排不到机器：`app`（工程文件检查、模拟器构建、5 个冒烟用例）的结论看 `app result`，写着 No conclusion 就是没有结论，先看 `app` 的日志；`core on macOS`（同一套单元测试加音乐）只在改到 Music、推到 main 或手动时跑。
 - 手动触发（Actions 页面的 Run workflow）一次只跑选中的一项，全部 UI 测试（`full-ui`）只能这样跑。工作流文件进了 main 之后才有这个按钮。
 
