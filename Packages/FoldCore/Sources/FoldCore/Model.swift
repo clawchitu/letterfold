@@ -176,6 +176,10 @@ public struct Level: Sendable, Codable, Identifiable, Equatable {
     public var trifold: Bool?
     /// Vol. 4 ch. 16 「融」 (levels.js `thaw`, design-vol4.md §1): spring — melted water never freezes back.
     public var thaw: Bool?
+    /// The Christmas card (xmas.json): a faint outline where a stone will come down, and how wide the ending's tree is on
+    /// each row, in squares from the crease.
+    public var mark: Bool?
+    public var tree: [Int]?
     public var isOptional: Bool { optional == true }
     public var isTrifold: Bool { trifold == true }
     public init(id: String, map: [String], expect: Expectation? = nil, tier: String? = nil, needs: [String]? = nil, lamp: String? = nil, trifold: Bool? = nil, thaw: Bool? = nil) {
@@ -224,8 +228,14 @@ public struct LevelPack: Sendable, Codable {
     public static func decode(_ data: Data) throws -> LevelPack { try JSONDecoder().decode(LevelPack.self, from: data) }
 
     /// The levels shipped inside FoldCore.
-    public static func bundled() throws -> LevelPack {
-        guard let url = Bundle.module.url(forResource: "levels", withExtension: "json") else {
+    public static func bundled() throws -> LevelPack { try resource("levels") }
+
+    /// The Christmas card's four levels (docs/xmas-1.1.1.md), written by tools/sync-xmas.sh: a pack of their own, never part
+    /// of the book's 96.
+    public static func xmas() throws -> LevelPack { try resource("xmas") }
+
+    private static func resource(_ name: String) throws -> LevelPack {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "json") else {
             throw CocoaError(.fileNoSuchFile)
         }
         return try decode(Data(contentsOf: url))
