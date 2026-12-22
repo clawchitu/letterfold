@@ -1,0 +1,134 @@
+import XCTest
+@testable import FoldCore
+
+/// Vol. 5 ch. 17 「应」 (fold-proto design-ch17.md §1): she answers each step you complete. Small boards, a rule each; the chapter's
+/// own levels are in TraceReplayTests.
+final class Chapter17Tests: XCTestCase {
+    private func game(_ map: String..., lamp: String? = nil, reply: Bool = true) throws -> FoldGame {
+        try FoldGame(level: Level(id: "t", map: map, lamp: lamp, reply: reply))
+    }
+
+    func testEchoMirrorsOpenAndStacksShut() throws {
+        let g = try game(".S.....G", "........", ".....-..")
+        XCTAssertEqual(g.her, Cell(7, 0))
+        XCTAssertEqual(g.step(to: Cell(2, 0)), [.stepped(to: Cell(2, 0)), .herStepped(to: Cell(6, 0))], "across the crease, mirrored")
+        XCTAssertEqual(g.step(to: Cell(2, 1)), [.stepped(to: Cell(2, 1)), .herStepped(to: Cell(6, 1))], "up and down, the same way")
+        g.setAngle(180)
+        XCTAssertFalse(g.won, "one stack apart, as at the start")
+        XCTAssertEqual(g.step(to: Cell(3, 1)), [.stepped(to: Cell(3, 1)), .herStepped(to: Cell(5, 1))], "shut: the same step along the stacks")
+        XCTAssertEqual(g.step(to: Cell(3, 2)), [.stepped(to: Cell(3, 2)), .herStepped(to: Cell(2, 2))], "her page has a hole there: she lands on yours, as you would")
+    }
+
+    func testSheWaitsAtEdgeCreaseGapStoneDoor() throws {
+        for (why, hers, dc) in [("edge", ".......G", -1), ("crease", "....G...", 1), ("gap", "....-G..", 1), ("stone", "....xG..", 1), ("door", "....DG..", 1), ("a gate lying down", "....AG..", 1)] {
+            let g = try game(".S......", hers), at = g.her
+            XCTAssertEqual(g.step(to: Cell(1 + dc, 0)), [.stepped(to: Cell(1 + dc, 0)), .herWaited], why)
+            XCTAssertEqual(g.her, at, why)
+        }
+        // shut: no stack beyond the edge, none under a stone
+        let edge = try game(".S......", ".......G"); edge.setAngle(180)
+        XCTAssertEqual(edge.step(to: Cell(0, 0)).last, .herWaited)
+        let stone = try game(".S......", "..x...G."); stone.setAngle(180)
+        XCTAssertEqual(stone.step(to: Cell(2, 0)).last, .herWaited)
+    }
+
+    /// Only a step that happened is answered: you cannot drive her by walking into a wall.
+    func testBumpDoesNotMoveHer() throws {
+        let g = try game("xS....G.")
+        XCTAssertEqual(g.step(to: Cell(0, 0)), [.blocked])
+        XCTAssertEqual(g.her, Cell(6, 0))
+    }
+
+    /// A shadow is ground for her too: it carries her as the page leans, and lets her fall when it goes.
+    func testTheShadowCarriesHer() throws {
+        let g = try game(".S......", "-G--...x")
+        g.setAngle(120)
+        XCTAssertEqual(g.step(to: Cell(0, 0)).last, .herStepped(to: Cell(2, 1)))
+        g.pushUndo()
+        XCTAssertTrue(g.setAngle(130).contains(.herSlid(to: Cell(1, 1))))
+        XCTAssertEqual(g.char, Cell(0, 0), "you stand on paper: it carries her alone")
+        XCTAssertTrue(g.undo())
+        XCTAssertEqual(g.her, Cell(2, 1))
+        XCTAssertEqual(g.setAngle(0).filter { if case .herSlid = $0 { return true }; return $0 == .herFell(.fell) }, [.herSlid(to: Cell(3, 1)), .herFell(.fell)])
+        XCTAssertEqual([g.char, g.her], [Cell(1, 0), Cell(1, 1)])
+    }
+
+    func testTheCraneCarriesHer() throws {
+        let g = try game("S.......", ".....hG.")
+        g.step(to: Cell(1, 0))
+        XCTAssertEqual(g.setAngle(180).filter { if case .herCarried = $0 { return true }; return false }, [.herCarried(to: Cell(2, 1))])
+        XCTAssertEqual(g.her, Cell(2, 1))
+    }
+
+    func testEitherDeathSendsBothHome() throws {
+        let you = try game(".S.....x", "......G.")
+        you.step(to: Cell(0, 0))
+        XCTAssertEqual(you.her, Cell(7, 1))
+        let mine = you.setAngle(180)
+        XCTAssertTrue(mine.contains(.fell(crushed: true)))
+        XCTAssertFalse(mine.contains { if case .herFell = $0 { return true }; return false }, "one death, one event")
+        XCTAssertEqual([you.char, you.her], [Cell(1, 0), Cell(6, 1)])
+
+        let hers: [(Rules.HerCause, String, Double)] = [(.stone, ".G.....x", 180), (.glue, "..x..gG.", 180), (.melt, "....~G..", 130)]
+        for (cause, row, angle) in hers {
+            let g = try game("S.......", row, lamp: cause == .melt ? "L" : nil), home = g.her
+            g.step(to: Cell(1, 0))
+            XCTAssertNotEqual(g.her, home)
+            g.pushUndo()
+            let before = (g.char, g.her), events = g.setAngle(angle) + g.rest()
+            XCTAssertTrue(events.contains(.herFell(cause)), "\(cause): \(events)")
+            XCTAssertFalse(events.contains { if case .fell = $0 { return true }; return false }, "\(cause): you did not fall")
+            XCTAssertEqual([g.char, g.her], [Cell(0, 0), home], "\(cause)")
+            XCTAssertEqual(g.angle, angle, "the page goes on to where it was going")
+            XCTAssertEqual(g.trail, [Cell(0, 0)])
+            XCTAssertTrue(g.undo())
+            XCTAssertEqual([g.char, g.her], [before.0, before.1])
+        }
+    }
+
+    func testUndoRestoresHer() throws {
+        let g = try game("........", ".S....G.", "........")
+        g.pushUndo(); g.step(to: Cell(2, 1))
+        g.pushUndo(); g.step(to: Cell(2, 0))
+        XCTAssertEqual(g.her, Cell(5, 0))
+        XCTAssertTrue(g.undo()); XCTAssertEqual([g.char, g.her], [Cell(2, 1), Cell(5, 1)])
+        g.restart(); XCTAssertEqual([g.char, g.her], [Cell(1, 1), Cell(6, 1)])
+        XCTAssertTrue(g.undo()); XCTAssertEqual([g.char, g.her], [Cell(2, 1), Cell(5, 1)], "a restart can be undone, with her")
+        XCTAssertTrue(g.undo()); XCTAssertEqual([g.char, g.her], [Cell(1, 1), Cell(6, 1)])
+        // a drag that comes back to its angle but moved her is worth an undo
+        let h = try game("S.......", "..-G...x")
+        h.setAngle(120); h.step(to: Cell(1, 0)); h.pushUndo()
+        XCTAssertFalse(h.changedSinceUndo)
+        h.setAngle(130); h.setAngle(120)
+        XCTAssertEqual(h.angle, 120); XCTAssertTrue(h.changedSinceUndo)
+    }
+
+    /// Meeting her: one stack in the shut book, or one square; `G` is only where she started.
+    func testMeetingHer() throws {
+        // 17-1: away from her, she waits at the edge, and the shut book has you in one stack
+        let g = try game("........", ".S.....G", "........")
+        XCTAssertEqual(g.step(to: Cell(0, 1)).last, .herWaited)
+        XCTAssertEqual(g.setAngle(180).last, .won)
+
+        let r = g.rules
+        var b = try Board(level: Level(id: "t", map: ["S.....G.", "........"], reply: true))
+        b.her = Cell(6, 1)
+        XCTAssertFalse(r.isWin(b, Cell(6, 0), .open), "her first square, and she has left it")
+        XCTAssertFalse(r.isWin(b, Cell(1, 0), .closed))
+        XCTAssertFalse(r.isWin(b, Cell(1, 1), .open), "one stack, but the book is open")
+        XCTAssertTrue(r.isWin(b, Cell(1, 1), .closed))
+        XCTAssertTrue(r.isWin(b, Cell(6, 1), .open))
+        XCTAssertNil(g.goal, "nothing to walk to: she moves as you do")
+        XCTAssertFalse(g.goalInReach)
+    }
+
+    /// Until C1 the dead-end check does not know where she is, so it is not asked on her levels.
+    func testNoDeadEndIsReported() throws {
+        let map = ["S-....--", "-......-", ".g....G."]
+        for reply in [false, true] {
+            let g = try FoldGame(level: Level(id: "t", map: map, reply: reply))
+            XCTAssertEqual(g.setAngle(180).contains(.deadEnd), !reply)
+            XCTAssertEqual(g.stuck, !reply)
+        }
+    }
+}

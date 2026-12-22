@@ -280,6 +280,28 @@ public struct Rules: Sendable {
         return seen
     }
 
+    // MARK: her answer (vol. 5 ch. 17 「应」, fold-proto design-ch17.md §1, logic.js echo)
+
+    /// You have just stepped from `from` to `to`: the square she answers with, or nil when she waits (or the level has no her). Open
+    /// or standing she takes the mirror of your step on her own page; shut, the same step along the stacks, landing as you would
+    /// (`land`). What is no ground for you is none for her: the crease, the edge, a gap no shadow covers, a stone, a door, water, a
+    /// gate lying down. Her waiting is the only way walking changes the distance between you. A step you were refused is no step:
+    /// she does not answer it.
+    public func echo(_ b: Board, from: Cell, to: Cell, _ p: Posture, _ sh: [Cell: Int]) -> Cell? {
+        guard let her = b.her else { return nil }
+        let r = her.r + to.r - from.r
+        if p == .closed {
+            let q = proj(her.c) + proj(to.c) - proj(from.c)
+            return q >= 0 && q < n && r >= 0 && r < b.h && foldOpen(b, q, r) ? land(b, her.c, q, r) : nil
+        }
+        let ahead = Cell(her.c - (to.c - from.c), r)
+        return openNeighbours(b, her.c, her.r, p, sh).contains(ahead) ? ahead : nil
+    }
+
+    /// What ended the level for her (logic.js herCause): the shadow went from under her, a stone came down on her, the glue she stood
+    /// on pulled one up, the third page swung her out, the ice under her melted.
+    public enum HerCause: String, Sendable { case fell, stone, glue, off, melt }
+
     // MARK: pressing the pages together
 
     public struct Stamp: Sendable, Equatable {
@@ -597,7 +619,11 @@ public struct Rules: Sendable {
 
     /// On the letter, or the shut book has the two of you in one stack. The third page's own crease (face 2) shuts no book: folded over
     /// the letter with you on top, it has not brought you to her (ch. 12, 12-2 hole; issue #7) — that stack is right | third.
+    /// Where she answers (vol. 5) it is meeting her: shut, the same stack; else the same square.
     public func isWin(_ b: Board, _ ch: Cell, _ p: Posture) -> Bool {
+        if let her = b.her {
+            return her.r == ch.r && (p == .closed && !(b.trifold && b.face == 2) ? proj(her.c) == proj(ch.c) : her.c == ch.c)
+        }
         if b[ch] == .goal { return true }
         return p == .closed && !(b.trifold && b.face == 2) && b[mirror(ch.c), ch.r] == .goal
     }

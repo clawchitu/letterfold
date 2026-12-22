@@ -2194,6 +2194,8 @@ final class GameModel {
                 drownedNow = true
             case .froze(let cells):
                 noteFroze(cells)
+            case .herStepped, .herWaited, .herSlid, .herCarried, .herFell:
+                break   // vol. 5: no level the app plays has her yet (docs/plan-1.2.md D1)
             case .laidFlat:
                 // ch. 12: a trifold starts again laid out flat (main.js fall): the hinge motion that killed her is over,
                 // and a finger still on the page no longer holds it

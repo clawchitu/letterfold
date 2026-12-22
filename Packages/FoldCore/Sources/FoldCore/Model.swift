@@ -178,14 +178,18 @@ public struct Level: Sendable, Codable, Identifiable, Equatable {
     public var trifold: Bool?
     /// Vol. 4 ch. 16 「融」 (levels.js `thaw`, design-vol4.md §1): spring — melted water never freezes back.
     public var thaw: Bool?
+    /// Vol. 5 ch. 17 「应」 (levels.js `reply`, fold-proto design-ch17.md §1): she answers your steps. `G` is only where she starts,
+    /// paper like any other; where she is now is `Board.her`.
+    public var reply: Bool?
     /// The Christmas card (xmas.json): a faint outline where a stone will come down, and how wide the ending's tree is on
     /// each row, in squares from the crease.
     public var mark: Bool?
     public var tree: [Int]?
     public var isOptional: Bool { optional == true }
     public var isTrifold: Bool { trifold == true }
-    public init(id: String, map: [String], expect: Expectation? = nil, tier: String? = nil, needs: [String]? = nil, lamp: String? = nil, trifold: Bool? = nil, thaw: Bool? = nil, chapter: Int? = nil) {
-        self.id = id; self.map = map; self.expect = expect; self.tier = tier; self.needs = needs; self.lamp = lamp; self.trifold = trifold; self.thaw = thaw; self.chapter = chapter
+    public var isReply: Bool { reply == true }
+    public init(id: String, map: [String], expect: Expectation? = nil, tier: String? = nil, needs: [String]? = nil, lamp: String? = nil, trifold: Bool? = nil, thaw: Bool? = nil, chapter: Int? = nil, reply: Bool? = nil) {
+        self.id = id; self.map = map; self.expect = expect; self.tier = tier; self.needs = needs; self.lamp = lamp; self.trifold = trifold; self.thaw = thaw; self.chapter = chapter; self.reply = reply
     }
     /// Vol. 4 ch. 13: the level has a river (ice squares), so rests melt and flat freezes (check.js grids().ice).
     public var hasIce: Bool { map.contains { $0.contains("~") } }
@@ -274,10 +278,15 @@ public struct Board: Sendable, Equatable {
     public let lamp: String
     /// Vol. 4 (logic.js `s.thaw`): spring — `Rules.freeze` does nothing.
     public let thaw: Bool
+    /// Vol. 5 ch. 17 (logic.js `s.her`): the visible square she stands on, on a level where she answers (`Level.reply`); nil on every
+    /// other. She is part of the board, so whatever keeps a board (undo, a restart) keeps her.
+    public var her: Cell?
+    /// Where she starts: the `G` of a reply level.
+    public let herHome: Cell?
     let n: Int
 
     public init(level: Level, columnsPerPage n: Int = 4) throws {
-        var start: Cell?
+        var start: Cell?, goal: Cell?
         let width = level.map.first?.count ?? 0
         guard width == 2 * n || width == 3 * n else { throw FoldError.ragged }
         grid = try level.map.enumerated().map { r, row in
@@ -285,6 +294,7 @@ public struct Board: Sendable, Equatable {
             return try row.enumerated().map { c, ch in
                 guard let t = Tile(rawValue: ch) else { throw FoldError.badTile(ch) }
                 if t == .start { start = Cell(c, r) }
+                if t == .goal { goal = Cell(c, r) }
                 return t
             }
         }
@@ -294,6 +304,8 @@ public struct Board: Sendable, Equatable {
         self.n = n
         lamp = level.lamp ?? "R"
         thaw = level.thaw == true
+        herHome = level.isReply ? goal : nil
+        her = herHome
         pages = width / n
         h = grid.count
     }
