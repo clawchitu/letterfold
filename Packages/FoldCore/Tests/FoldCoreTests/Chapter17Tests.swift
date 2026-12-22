@@ -1,6 +1,11 @@
 import XCTest
 @testable import FoldCore
 
+extension [GameEvent] {
+    /// What she died of in these events, if she did.
+    var herDeath: Rules.HerCause? { for case let .herFell(why, _) in self { return why }; return nil }
+}
+
 /// Vol. 5 ch. 17 「应」 (fold-proto design-ch17.md §1): she answers each step you complete. Small boards, a rule each; the chapter's
 /// own levels are in TraceReplayTests.
 final class Chapter17Tests: XCTestCase {
@@ -51,7 +56,7 @@ final class Chapter17Tests: XCTestCase {
         XCTAssertEqual(g.char, Cell(0, 0), "you stand on paper: it carries her alone")
         XCTAssertTrue(g.undo())
         XCTAssertEqual(g.her, Cell(2, 1))
-        XCTAssertEqual(g.setAngle(0).filter { if case .herSlid = $0 { return true }; return $0 == .herFell(.fell) }, [.herSlid(to: Cell(3, 1)), .herFell(.fell)])
+        XCTAssertEqual(g.setAngle(0).filter { if case .herSlid = $0 { return true }; if case .herFell = $0 { return true }; return false }, [.herSlid(to: Cell(3, 1)), .herFell(.fell, at: Cell(3, 1))])
         XCTAssertEqual([g.char, g.her], [Cell(1, 0), Cell(1, 1)])
     }
 
@@ -78,10 +83,10 @@ final class Chapter17Tests: XCTestCase {
             XCTAssertNotEqual(g.her, home)
             g.pushUndo()
             let before = (g.char, g.her), events = g.setAngle(angle) + g.rest()
-            XCTAssertTrue(events.contains(.herFell(cause)), "\(cause): \(events)")
+            XCTAssertTrue(events.herDeath == cause, "\(cause): \(events)")
             XCTAssertFalse(events.contains { if case .fell = $0 { return true }; return false }, "\(cause): you did not fall")
             XCTAssertEqual([g.char, g.her], [Cell(0, 0), home], "\(cause)")
-            XCTAssertEqual(events.firstIndex(of: .laidFlat), events.firstIndex(of: .herFell(cause)).map { $0 + 1 }, "\(cause): the move ends there")
+            XCTAssertEqual(events.firstIndex(of: .laidFlat), events.firstIndex(of: .herFell(cause, at: try XCTUnwrap(before.1))).map { $0 + 1 }, "\(cause): the move ends there")
             XCTAssertEqual(events.last, .laidFlat, "\(cause)")
             XCTAssertEqual(g.angle, 0, "\(cause): the book lies flat"); XCTAssertEqual(g.posture, .open)
             XCTAssertEqual(g.board.grid, try Board(level: g.level).grid, "\(cause): the board as it began")
@@ -134,7 +139,7 @@ final class Chapter17Tests: XCTestCase {
         g.setAngle(130); g.step(to: Cell(2, 1))
         XCTAssertEqual(g.her, Cell(3, 1))
         let ev = g.setAngle(95)
-        XCTAssertTrue(ev.contains(.slid(to: Cell(3, 1)))); XCTAssertTrue(ev.contains(.herFell(.fell)))
+        XCTAssertTrue(ev.contains(.slid(to: Cell(3, 1)))); XCTAssertTrue(ev.herDeath == .fell)
         XCTAssertFalse(g.won); XCTAssertEqual([g.char, g.her], [Cell(2, 0), Cell(3, 0)])
     }
 
@@ -145,7 +150,7 @@ final class Chapter17Tests: XCTestCase {
         g.step(to: Cell(0, 0)); XCTAssertEqual(g.her, Cell(6, 1))
         g.setAngle(140)
         XCTAssertEqual(g.restDue(), .afterPause)
-        XCTAssertTrue(g.rest().contains(.herFell(.melt)))
+        XCTAssertTrue(g.rest().herDeath == .melt)
     }
 
     func testUndoRestoresHer() throws {
@@ -189,7 +194,7 @@ final class Chapter17Tests: XCTestCase {
         XCTAssertTrue(g.undo())
         XCTAssertEqual(g.angle, 0); XCTAssertEqual(g.her, Cell(4, 1))
         g.setAngle(105)
-        XCTAssertTrue(g.rest().contains(.herFell(.melt)))
+        XCTAssertTrue(g.rest().herDeath == .melt)
     }
 
     /// Meeting her: one stack in the shut book, or one square; `G` is only where she started.

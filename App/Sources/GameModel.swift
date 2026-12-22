@@ -1971,10 +1971,20 @@ final class GameModel {
 
     /// No walking in the third page's view while it lies folded, nor off the left page lying aside (main.js onTap).
     var flapWalkBlock: String? {
-        guard onFlap else { return nil }
-        if posture == .closed { return "tri.walkFolded" }
-        if char.c < 0 { return "tri.aside" }
-        return nil
+        switch game.walkBlock {
+        case .folded: "tri.walkFolded"
+        case .aside: "tri.aside"
+        case nil: nil
+        }
+    }
+
+    /// What the third page says when it will not fold down (vol. 5 ch. 20: onto her either).
+    private static func flapKey(_ why: Rules.FlapBlock?) -> String {
+        switch why {
+        case .cover: "tri.covered"
+        case .herStone, .herCover: "no.flapHer"
+        case .stone, nil: "tri.blocked"
+        }
     }
 
     /// 「第三页」 (button, P, VoiceOver action): take hold of the other crease. Refused with the reason as a toast, else
@@ -1995,7 +2005,7 @@ final class GameModel {
             case .notTrifold: return
             case .bookFirst: key = "tri.bookFirst"
             case .flapFirst: key = "tri.flapFirst"
-            case .flap(let b): key = b == .cover ? "tri.covered" : "tri.blocked"
+            case .flap(let b): key = Self.flapKey(b)
             }
             show(L10n.t(key))
             return
@@ -2188,7 +2198,7 @@ final class GameModel {
                 if !flapRefusedSaid {
                     flapRefusedSaid = true
                     haptics.nope(); if settings.soundMode { sound.hollow() }
-                    show(L10n.t(why == .cover ? "tri.covered" : "tri.blocked"))
+                    show(L10n.t(Self.flapKey(why)))
                 }
             case .offBook:
                 offBook = true

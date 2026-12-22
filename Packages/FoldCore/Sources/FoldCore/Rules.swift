@@ -153,13 +153,18 @@ public struct Rules: Sendable {
         let half = Cell(mirror(to.c), to.r)
         if her == to || her == half || from == half { return nil }   // one of you is in already
         guard openNeighbours(b, from.c, from.r, p, sh).contains(to) else { return nil }   // no ground for you: that is the reason
-        let hers = Cell(her.c - across(from, to), her.r + to.r - from.r)
+        let d = answer(from, to, p), hers = Cell(her.c + d.dc, her.r + d.dr)
         return hers == half && openNeighbours(b, her.c, her.r, p, sh).contains(hers) ? hers : nil
     }
-    /// The columns an open step goes: across a sealed pair it is one step towards the crease, however far apart the halves lie.
-    private func across(_ from: Cell, _ to: Cell) -> Int {
+    /// The step she answers yours with, in the columns in view (shut: in stacks), whether or not she can take it. The one place that says which
+    /// way she goes. Shut, the same stack step. Else the mirror of yours; across a sealed pair (ch. 19) yours is one step towards the
+    /// crease, however far apart the halves lie, and so is hers. With the third page folded in (ch. 20) it is the mirror all the same: the
+    /// leaf shows its columns the other way round, so on the letter's own columns she then goes the way you go.
+    private func answer(_ from: Cell, _ to: Cell, _ p: Posture) -> (dc: Int, dr: Int) {
+        let dr = to.r - from.r
+        if p == .closed { return (proj(to.c) - proj(from.c), dr) }
         let dc = to.c - from.c
-        return from.c >= 0 && isRight(from.c) != isRight(to.c) ? dc.signum() : dc
+        return (-(from.c >= 0 && isRight(from.c) != isRight(to.c) ? dc.signum() : dc), dr)
     }
 
     /// Closing drops the right page's stones onto their mirror cells: a character on the left page under one
@@ -346,23 +351,25 @@ public struct Rules: Sendable {
     /// she does not answer it.
     public func echo(_ b: Board, from: Cell, to: Cell, _ p: Posture, _ sh: [Cell: Int]) -> Cell? {
         guard let her = b.her else { return nil }
-        let r = her.r + to.r - from.r
+        let d = answer(from, to, p), r = her.r + d.dr
         if p == .closed {
-            let q = proj(her.c) + proj(to.c) - proj(from.c)
+            let q = proj(her.c) + d.dc
             return q >= 0 && q < n && r >= 0 && r < b.h && foldOpen(b, q, r) ? land(b, her.c, q, r) : nil
         }
-        let ahead = Cell(her.c - across(from, to), r)
+        let ahead = Cell(her.c + d.dc, r)
         return openNeighbours(b, her.c, her.r, p, sh).contains(ahead) ? ahead : nil
     }
 
     /// Where `echo` has no answer: the square she faced and why it is no ground for her. Shut, it is the square on the page she stands
-    /// on; past the page's edge or the shut book's it lies off the board (column -1, say).
+    /// on; past the page's outer edge, the top or the bottom it lies off the board (column -1, say). Shut, the crease is an `.edge` too, and what
+    /// lies past it is a real square, on the other page.
     public func echoBlock(_ b: Board, from: Cell, to: Cell, _ p: Posture, _ sh: [Cell: Int]) -> (facing: Cell, why: Block)? {
         guard let her = b.her else { return nil }
         let shut = p == .closed
         if echo(b, from: from, to: to, p, sh) != nil { return nil }
         var alone = b; alone.her = nil   // she is asked as the one who walks: the wax refuses only your step
-        guard let x = stepBlock(alone, her, shut ? proj(to.c) - proj(from.c) : -across(from, to), to.r - from.r, p, sh) else { return nil }
+        let d = answer(from, to, p)
+        guard let x = stepBlock(alone, her, d.dc, d.dr, p, sh) else { return nil }
         return (Cell(shut && isRight(her.c) ? mirror(x.c) : x.c, x.r), x.why)
     }
 
@@ -650,7 +657,17 @@ public struct Rules: Sendable {
     /// `.stone` you stand on the lifted third page over a right-page stone (glue under your feet is not a block);
     /// `.cover` you stand on the flat right page and the third page's square coming down over you is paper — it would lie
     /// on you (a hole comes down around you; a stone crushes you, as every press does).
-    public enum FlapBlock: String, Sendable { case stone, cover }
+    /// `.herStone`, `.herCover` (vol. 5 ch. 20): the same two for her. The third page never folds down onto her.
+    public enum FlapBlock: String, Sendable {
+        case stone, cover, herStone, herCover
+        /// It is her that it would come down on.
+        public var isHers: Bool { self == .herStone || self == .herCover }
+    }
+    /// The refusal for the two of you, yours first.
+    public func flapRefusal(_ b: Board, _ char: Cell) -> FlapBlock? {
+        flapBlock(b, char) ?? b.her.flatMap { flapBlock(b, $0) }.map { $0 == .cover ? .herCover : .herStone }
+    }
+    /// The same for one figure on its own (`.stone` or `.cover`).
     public func flapBlock(_ b: Board, _ fig: Cell) -> FlapBlock? {
         guard b.trifold, b.face == 2, fig.c >= 0 else { return nil }
         if fig.c < n { return b[mirror(fig.c), fig.r].isFloor ? .cover : nil }
