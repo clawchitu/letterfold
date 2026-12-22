@@ -1,10 +1,10 @@
 import Foundation
 
-/// The link that goes with the card: the web version's address, with the sender's name after the `#`. A browser never
-/// sends the fragment to the server, so the name stays between the two people.
+/// The link that goes with the card: the web version's address with the sender's name as `?by=` (its share.js reads that;
+/// not `from`: WeChat adds one of its own). The app itself sends nothing anywhere: the link goes into the share sheet.
 public enum CardLink {
-    /// The web version's address; nil until it is up: only the picture is shared, and no name is asked for.
-    public static let base: URL? = nil
+    /// The web version's address (nil: only the picture is shared, and no name is asked for).
+    public static let base: URL? = URL(string: "https://xmas.haoqianglyu.com/")
     public static let nameLimit = 20
 
     /// The name as it goes into the link: no control or invisible characters (line breaks, bidi overrides …; the joiners
@@ -18,13 +18,15 @@ public enum CardLink {
         return out.unicodeScalars.contains { !joiners.contains($0) && !$0.properties.isWhitespace } ? out : ""
     }
 
-    /// `base#from=<name>`, the name percent-encoded down to ASCII letters, digits and `-._~`; without a name, `base`.
+    /// `base?by=<name>`, the name percent-encoded down to ASCII letters, digits and `-._~`; without a name, `base`.
     public static func url(from name: String, base: URL? = CardLink.base) -> URL? {
         guard let base else { return nil }
         let n = clean(name)
         guard !n.isEmpty, let v = n.addingPercentEncoding(withAllowedCharacters: unreserved),
               var c = URLComponents(url: base, resolvingAgainstBaseURL: true) else { return base }
-        c.percentEncodedFragment = "from=" + v
+        // a full stop at the very end would be left out of the tappable link (share.js makeLink)
+        c.percentEncodedQuery = "by=" + (v.hasSuffix(".") ? v.dropLast() + "%2E" : v)
+        c.percentEncodedFragment = nil
         return c.url ?? base
     }
 

@@ -77,9 +77,9 @@ final class CardTests: XCTestCase {
     }
 
     private let web = URL(string: "https://example.com/card/?v=1")!
-    /// What the web page reads back: everything after `#from=`, decoded.
+    /// What the web page reads back: the `by` of the query, decoded.
     private func readBack(_ u: URL?) -> String? {
-        guard let s = u?.absoluteString, let r = s.range(of: "#from=") else { return nil }
+        guard let s = u?.absoluteString, let r = s.range(of: "?by=") else { return nil }
         let v = s[r.upperBound...]
         XCTAssertTrue(v.utf8.allSatisfy { $0 < 128 }, s)
         XCTAssertNil(v.rangeOfCharacter(from: CharacterSet(charactersIn: "#&=?/<>\"' +")), s)
@@ -87,9 +87,11 @@ final class CardTests: XCTestCase {
     }
 
     func testLinkCarriesTheName() {
-        XCTAssertNil(CardLink.base, "not up yet")
-        XCTAssertNil(CardLink.url(from: "小布"))
-        XCTAssertEqual(CardLink.url(from: "小布", base: web)?.absoluteString, "https://example.com/card/?v=1#from=%E5%B0%8F%E5%B8%83")
+        XCTAssertEqual(CardLink.url(from: "小布")?.absoluteString, "https://xmas.haoqianglyu.com/?by=%E5%B0%8F%E5%B8%83")
+        XCTAssertEqual(CardLink.url(from: "J.")?.absoluteString, "https://xmas.haoqianglyu.com/?by=J%2E", "a last full stop would fall out of the tappable link")
+        XCTAssertEqual(CardLink.url(from: " ")?.absoluteString, "https://xmas.haoqianglyu.com/")
+        XCTAssertNil(CardLink.url(from: "小布", base: nil))
+        XCTAssertEqual(CardLink.url(from: "小布", base: web)?.absoluteString, "https://example.com/card/?by=%E5%B0%8F%E5%B8%83")
         for n in ["小布", "さくら", "ガギグ", "지민", "👩🏻‍❤️‍💋‍👨🏼", "👨‍👩‍👧‍👦 家", "🇨🇳", "❤️", "José", "Ann Lee", "O'Brien & Co"] {
             XCTAssertEqual(readBack(CardLink.url(from: n, base: web)), n)
         }
@@ -112,6 +114,6 @@ final class CardTests: XCTestCase {
         XCTAssertEqual(CardLink.clean(zalgo), "ok")
         XCTAssertLessThan(CardLink.url(from: String(repeating: "👩🏻‍❤️‍💋‍👨🏼", count: 99), base: web)!.absoluteString.utf8.count, 3000)
         // a base that has a fragment already: ours replaces it
-        XCTAssertEqual(CardLink.url(from: "a", base: URL(string: "https://e.com/#x")!)?.absoluteString, "https://e.com/#from=a")
+        XCTAssertEqual(CardLink.url(from: "a", base: URL(string: "https://e.com/#x")!)?.absoluteString, "https://e.com/?by=a")
     }
 }

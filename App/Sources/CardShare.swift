@@ -2,8 +2,8 @@ import SwiftUI
 import LinkPresentation
 import FoldCore
 
-// 「把这张卡寄给一个人」 (docs/xmas-1.1.1.md): the ending's picture with this player's own ribbon, and once the web version is
-// up, the link with the sender's name after the `#`. The system's share sheet does the sending; nothing goes to a server.
+// 「把这张卡寄给一个人」 (docs/xmas-1.1.1.md): the ending's picture with this player's own ribbon, and with
+// the web card's link, the sender's name in it if they gave one (optional). The system share sheet does the sending; the app itself sends nothing.
 
 extension CardLink {
     /// `base`; DEBUG: `-cardBase <url>` tries the name field and the link before the address exists.
