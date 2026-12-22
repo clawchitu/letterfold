@@ -22,7 +22,7 @@ App/Resources/Levels.xcstrings
 App/Resources/InfoPlist.xcstrings"
 mkdir -p "$TMP/native/Packages/FoldCore/Sources/FoldCore/Resources" "$TMP/native/App/Resources"
 cp -R "$HERE/tools" "$TMP/native/tools"
-# make-strings.js also reads the catalogs that are there: the few texts fold-proto has lost (its LEVEL_KEEP and LEVEL_DUP) live on only
+# make-strings.js also reads the catalogs that are there: the few texts fold-proto has lost (its LEVEL_KEEP) live on only
 # in them. So for the catalogs this checks that a sync changes nothing.
 cp "$HERE"/App/Resources/*.xcstrings "$TMP/native/App/Resources/"
 "$TMP/native/tools/sync-from-proto.sh" "$TMP/proto" > "$TMP/log" 2>&1 || { cat "$TMP/log" >&2; die "the sync failed"; }

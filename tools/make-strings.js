@@ -381,18 +381,6 @@ for (const [key, [zh, en, ja, ko]] of Object.entries(CONTENTS)) {
 fs.writeFileSync(path.join(outDir, 'Localizable.xcstrings'), catalog(ui));
 
 const lv = {};
-// Level copy the prototype has not caught up with yet (reported upstream; drop an entry once fold-proto's i18n.js has it).
-// 2-8 rightBank was redrawn in the 卷一 retune (a4f7938) but kept the old board's line and hint (ink, key, one close).
-const LEVEL_FIX = {
-  rightBank: {
-    zh: ['右岸', '两座桥，一扇没有钥匙的门。', '在下面那座桥立起来，过到右页，沿右页往上，再从上面那座桥回到左页，走到左上角，合上。合着往下一格，你在右页。立起来，再往下一格，合上——这一叠下面是石头，你站在它背上。合着往下一格就是信。', '两次合，两次换页。'],
-    en: ['The Right Bank', 'Two bridges, and a door with no key.', 'Stand the page at the lower bridge and cross to the right page, walk up it and back over the upper bridge to the left page’s top-left corner, and close. Closed, one step down: you are on the right page. Stand the page, one more step down, and close — this stack sits on a stone; you stand on its back. Closed, one step down is the letter.', 'Two closes, two page changes.'],
-    ja: ['右岸', '橋が二つ、鍵のない扉が一つ。', '（TODO ja）下の橋で頁を立てて右頁へ渡り、右頁を上へ、上の橋から左頁へ戻って左上の角まで歩き、閉じる。閉じたまま下へ一枡、きみは右頁。立てて、さらに下へ一枡、閉じる。この重なりの下は石、きみはその背に。閉じたまま下へ一枡で手紙。', '二度閉じ、二度頁をまたぐ。'],
-    ko: ['오른쪽 강가', '다리 둘, 열쇠 없는 문 하나.', '(TODO ko) 아래 다리에서 페이지를 세워 오른쪽 페이지로 건너고, 위로 올라가 위 다리로 왼쪽 페이지에 돌아와 왼쪽 위 모서리까지 가서 닫아요. 닫은 채 아래로 한 칸, 오른쪽 페이지예요. 세우고 아래로 한 칸 더 가서 닫아요. 이 겹 아래는 돌, 당신은 그 등 위에. 닫은 채 아래로 한 칸이 편지예요.', '두 번 닫고, 두 번 페이지를 바꿔요.'],
-  },
-};
-for (const [id, langs] of Object.entries(LEVEL_FIX)) for (const [l, v] of Object.entries(langs)) src.levelTexts[l][id] = v;
-
 // 0.1 (16): ch. 6 「翻」 level copy for ja / ko (fold-proto falls back to en). TODO-native-check.
 const LEVEL_CH6 = {
   ja: {
@@ -430,34 +418,11 @@ for (const [l, table] of Object.entries(LEVEL_V17)) Object.assign(src.levelTexts
 // level, no strings.
 const LEVEL_CH7 = ['wet', 'print', 'ring', 'spoiled', 'pocket', 'through'];
 const LEVEL_CUT = new Set(['turned']);
-// 0.1 (20): ch. 8 「灯位」 likewise (8-5 was cut, design-ch8.md §3.3). fold-proto 0053ff1 reuses the id `lamp` for 8-1
-// (3-6 is `lamp`): in i18n.js's object literals the later entry wins, so `levelTexts.lamp` is 8-1's text and 3-6's is
-// gone. The native app ships 8-1 as `leftLamp` (tools/level-extras.js NATIVE_IDS) and keeps 3-6's text as the catalog
-// already has it.
+// 0.1 (20): ch. 8 「灯位」 likewise (8-5 was cut, design-ch8.md §3.3). 8-1 is `leftLamp`; fold-proto once called it `lamp`, 3-6's id, and
+// has both under their own ids now. 8-1 keeps the text the catalog already has: its ja / ko are older than fold-proto's.
 const LEVEL_CH8 = ['leftLamp', 'lift', 'banks', 'gate', 'taken', 'twolamps'];
-const LEVEL_DUP = { lamp: 'leftLamp' };
+const LEVEL_KEEP = ['leftLamp'];
 const oldLevels = (() => { try { return JSON.parse(fs.readFileSync(path.join(outDir, 'Levels.xcstrings'), 'utf8')).strings; } catch { return {}; } })();
-// Which entry survived differs per table: zh / en keep 8-1's (it comes later), ja / ko keep 3-6's, so 8-1's ja / ko
-// drafts (i18n.js 0053ff1, the `lamp` entries right after `rideBack` there) are copied here.
-const LEVEL_DUP_LOST = {
-  leftLamp: {
-    ja: ['灯', '灯が左へ移った。', '60° まで傾ける：左頁の石の影が右頁の隣の隙間に落ちる。乗って 45° まで閉じる——影が外へ滑り、彼女の枡まで運ぶ。', '影は持ち上げた頁に落ち、閉じるほど外へ滑る。'],
-    ko: ['등불', '등불이 왼쪽으로 옮겨 갔어요.', '60°까지 기울여요: 왼쪽 면 돌의 그림자가 오른쪽 면 옆 틈에 떨어져요. 올라서서 45°까지 닫아요. 그림자가 바깥으로 미끄러져 그녀의 칸까지 데려다줘요.', '그림자는 들어 올린 면에 떨어지고, 닫을수록 바깥으로 미끄러져요.'],
-  },
-};
-for (const [id, nid] of Object.entries(LEVEL_DUP)) {
-  if (!oldLevels[`${id}.name`]) continue;
-  const old = (l) => ['name', 'line', 'hint', 'hint1'].map((part) => oldLevels[`${id}.${part}`]?.localizations[LANG[l]]?.stringUnit.value).filter((v) => v != null);
-  if (Object.keys(LANG).every((l) => (src.levelTexts[l][id] || [])[0] === old(l)[0])) continue;   // the duplicate is gone upstream
-  for (const l of Object.keys(LANG)) {
-    const survived = src.levelTexts[l][id];
-    src.levelTexts[l][nid] = survived && survived[0] !== old(l)[0] ? survived : LEVEL_DUP_LOST[nid][l];
-    src.levelTexts[l][id] = old(l);
-  }
-}
-// The cut 8-5 「石背」 (design-ch8.md §3.3) keeps its draft text in i18n.js under `back`, 1-3's id, and it wins in zh / en:
-// 1-3 keeps the text the catalog already has.
-const LEVEL_KEEP = ['back'];
 const oldText = (id, l) => ['name', 'line', 'hint', 'hint1'].map((part) => oldLevels[`${id}.${part}`]?.localizations[LANG[l]]?.stringUnit.value).filter((v) => v != null);
 for (const id of LEVEL_KEEP) if (oldLevels[`${id}.name`]) for (const l of Object.keys(LANG)) src.levelTexts[l][id] = oldText(id, l);
 // 0.1 (21): ch. 9 「滚」 likewise (design-ch9.md §3)
