@@ -91,6 +91,7 @@ final class Chapter18Tests: XCTestCase {
             let ev = g.flip()
             XCTAssertEqual(ev.contains(.herFell(.stone)), dies)
             XCTAssertEqual(g.her, Cell(1, 1)); XCTAssertEqual(g.board.face, dies ? 0 : 1)
+            XCTAssertEqual(g.angle, dies ? 0 : 180); XCTAssertEqual(ev.contains(.laidFlat), dies)
             let B = GridChain(try Board(level: g.level), rules)
             switch solver.flipOf(B, FoldState(c: 0, r: 0, a: 180, face: 0, g: 0, her: Cell(1, 1))) {
             case .crushed: XCTAssertTrue(dies)
