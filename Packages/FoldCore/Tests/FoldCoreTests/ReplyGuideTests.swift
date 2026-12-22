@@ -30,13 +30,16 @@ final class ReplyGuideTests: XCTestCase {
             let sol = lv.solution!
             func wins(leanAt k: Int, off: Double) throws -> Bool {
                 let g = try FoldGame(level: lv, config: c)
+                // degree by degree, as a hand does
+                func turn(_ to: Double) { while abs(to - g.angle) > 1 { g.setAngle(g.angle + (to > g.angle ? 1 : -1)) }; g.setAngle(to) }
                 for i in 1..<sol.count {
                     let was = sol[i - 1], now = sol[i]
                     if was[2] == now[2] { if g.step(to: Cell(now[0], now[1])) == [.blocked] { return false }; if g.won { return true }; continue }
-                    g.setAngle(Double(now[2]) + (i == k ? off : 0))
+                    turn(Double(now[2]) + (i == k ? off : 0))
                     if now[2] > 90, Double(now[2]) < c.foldMin, let w = g.rules.lockWindows(g.board, from: g.char).first(where: { g.angle >= $0.lo - 0.5 && g.angle <= $0.hi + 0.5 }) {
-                        g.setAngle(w.mid)
+                        turn(w.mid)
                     }
+                    g.rest()   // look18: a page left leaning melts the ice, and only then does the shadow on it carry her
                     if g.won { return true }
                     if g.char != Cell(now[0], now[1]) || g.her != Cell(now[5], now[6]) { return false }
                 }
@@ -49,7 +52,7 @@ final class ReplyGuideTests: XCTestCase {
                 XCTAssertGreaterThanOrEqual(held.count, 3, "\(lv.id): page at \(180 - sol[i][2])° is too fine for a finger (\(held))")
             }
         }
-        XCTAssertEqual(leans, 7)
+        XCTAssertEqual(leans, 16, "7 in chapter 17, 9 in chapter 18")
     }
 
     /// A move made while the page was still turning: undo gives the position back and says where the page was going.
