@@ -181,6 +181,7 @@ private struct CardPages: View {
         return CardFigure(size: geo.cell) { CardDraw.him(in: $0) }
             .scaleEffect(x: 1 + 0.15 * s, y: 1 - 0.85 * s).opacity(1 - 0.6 * s)
             .position(x: p.x + dx, y: p.y + 0.35 * s * geo.cell)
+            .transition(.identity)   // from the page to the stack at once: no second one of him fading beside the card
     }
     /// The last square of the hint's walk.
     private var guide: Cell? { model.guideOff ? nil : model.guideRoute.last }
