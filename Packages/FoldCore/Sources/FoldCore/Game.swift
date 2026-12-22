@@ -87,6 +87,8 @@ public final class FoldGame {
         var lastCloseStep = 0
         var pressed = false
         var rested = true
+        /// Whose shadow she rode: undo is not a step, and must not pick the stone again (N1).
+        var rideSrc: Int? = nil
         /// Only on a restart's snapshot: the 折数 and resting angle before it, which undoing the restart brings back
         /// (Codex review 18 #2).
         var tally: FoldTally? = nil
@@ -464,7 +466,7 @@ public final class FoldGame {
 
     public func pushUndo() {
         undoStack.append(Snapshot(board: board, char: char, angle: angle, trail: trail, closedOnce: closedOnce, stuck: stuck,
-                                  lastCloseStep: lastCloseStep, pressed: pressed, rested: rested))
+                                  lastCloseStep: lastCloseStep, pressed: pressed, rested: rested, rideSrc: rideSrc))
         if undoStack.count > 200 { undoStack.removeFirst() }
     }
 
@@ -487,7 +489,7 @@ public final class FoldGame {
         // ch. 12: a crease switch rebased the rest angle into the other hinge's degrees — undoing it must rest at the
         // restored hinge's angle again, or the next move of that hinge is not counted (Codex review 26)
         else if board.trifold { tally.rebase(angle) }
-        posture = rules.posture(angle); shade = rules.shadows(board, angle); rideSrc = nil; won = false
+        posture = rules.posture(angle); shade = rules.shadows(board, angle); rideSrc = s.rideSrc; won = false
         return true
     }
 
