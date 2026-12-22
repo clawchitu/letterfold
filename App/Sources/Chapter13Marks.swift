@@ -116,7 +116,7 @@ extension GameModel {
         // ch. 16 spring (main.js rest): laid flat with water on the board, nothing freezes — say so
         if events.isEmpty, board.thaw, game.angle == 0, !won, board.grid.contains(where: { $0.contains(.water) }) { noteThawed(); return }
         guard !events.isEmpty else { return }
-        sync()
+        if !(level.isReply && events.contains(.laidFlat)) { sync() }   // vol. 5: a death is seen first
         handleRest(events, from: wasPosture, at: figure, her: herBefore)
     }
 
