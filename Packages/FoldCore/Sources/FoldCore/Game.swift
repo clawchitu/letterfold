@@ -43,7 +43,8 @@ public enum GameEvent: Sendable, Equatable {
     case offBook
     /// The level starts again laid out flat after a death: a trifold (vol. 3 ch. 12, main.js fall: F.restart, angle 0), and every level where
     /// she answers (vol. 5), whichever of you died — grids as they began, face 0, both of you at the start, the book flat. Sent right
-    /// after `.fell`, `.herFell` or `.flipCrushed`; the hinge motion that caused it is over, nothing is pressed.
+    /// after `.fell`, `.herFell` or `.flipCrushed`; the hinge motion that caused it is over, nothing is pressed. On a level with her it is the last
+    /// event: the ways of the new board are not news. (Ch. 12 may still send `.connected` or `.lost` after it, as it always has.)
     case laidFlat
     /// Vol. 4 ch. 13 「冰」: the page came to rest in the lamp window and these ice squares (visible cells) melted into water.
     case melted([Cell])
@@ -125,6 +126,8 @@ public final class FoldGame {
     private var rested = true
     /// A trifold death laid the book flat inside the current setAngle (the sweep stops there).
     private var laidFlatNow = false
+    /// The level she answers on began again in this move: nothing more is said about it.
+    private var startedOver: Bool { laidFlatNow && level.isReply }
 
     /// The hinge is simulated in steps of at most this many degrees, so riding a shadow does not depend on frame rate.
     public static let subStep = 5.0
@@ -178,7 +181,7 @@ public final class FoldGame {
             }
             apply(next, &events)
         }
-        if !won {
+        if !won && !startedOver {
             let now = reachable
             if !now.subtracting(before).isEmpty { events.append(.connected) }
             if goalInReach && !goalBefore { events.append(.goalInReach) }
@@ -356,7 +359,7 @@ public final class FoldGame {
     @discardableResult
     public func rest() -> [GameEvent] {
         guard !won, !(board.trifold && board.face == 2) else { return [] }
-        rested = true
+        rested = true; laidFlatNow = false
         var events: [GameEvent] = []
         let before = reachable, goalBefore = goalInReach
         if rules.lit(angle) {
@@ -373,6 +376,7 @@ public final class FoldGame {
                 events.append(.herFell(.melt))
                 sendHome(&events)
             }
+            if startedOver { return events }
         } else if angle == 0 {
             let cells = rules.freeze(&board)
             guard !cells.isEmpty else { return [] }
@@ -460,10 +464,9 @@ public final class FoldGame {
         var events: [GameEvent] = [.flipped(face: board.face)]
         if crush != nil || hers != nil {
             events.append(crush.map { .flipCrushed($0) } ?? .herFell(hers == .glue ? .glue : .stone))
-            if level.isReply { sendHome(&events) } else {
-                board = try! Board(level: level, columnsPerPage: config.columnsPerPage)
-                char = board.start; trail = [board.start]; lastCloseStep = 0; closedOnce = false; stuck = false
-            }
+            if level.isReply { sendHome(&events); return events }
+            board = try! Board(level: level, columnsPerPage: config.columnsPerPage)
+            char = board.start; trail = [board.start]; lastCloseStep = 0; closedOnce = false; stuck = false
         } else {
             stamps.forEach { events.append(.stamped($0)) }
             closedOnce = true
