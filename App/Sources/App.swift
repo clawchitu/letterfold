@@ -43,7 +43,7 @@ private struct DuoShotHost: View {
                 let size = CGSize(width: 951, height: 669)
                 DuoScreen.forced = size
                 try? await Task.sleep(for: .seconds(2.5))   // the level settles (a -walkTo, the intro)
-                let content = LevelScreen(model: model, router: router)
+                let content = Group { if router.screen == .card { CardView(router: router, model: model.card) } else { LevelScreen(model: model, router: router) } }
                     .environment(\.locale, L10n.locale)
                     .padding(.top, 24).padding(.bottom, 21)
                     .frame(width: size.width, height: size.height)

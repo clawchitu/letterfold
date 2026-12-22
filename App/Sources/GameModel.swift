@@ -2415,6 +2415,8 @@ final class GameModel {
 
     func settle() {
         noteRest()
+        // the card opens again by itself after a crush: said once it lies open, or its 「打开」 would cut the reason short
+        if isCard, posture == .closed, !pending.fell.isEmpty { return }
         settleTask?.cancel(); settleTask = nil
         let a = Int(angle.rounded())
         let p = pending

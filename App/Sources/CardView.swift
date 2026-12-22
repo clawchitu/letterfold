@@ -35,6 +35,9 @@ struct CardView: View {
         .onDisappear { model.putAway() }
         .onChange(of: model.cardDone) { _, done in if done { turn(to: .end) } }
         .accessibilityAction(.escape) { router.closeCard() }
+        #if DEBUG
+        .overlay(alignment: .topLeading) { if UserDefaults.standard.bool(forKey: "probe") { CardProbe(model: model) } }
+        #endif
     }
 
     private var first: Int { model.pack.levels.firstIndex { !CardProgress.shared.solved.contains($0.id) } ?? 0 }
@@ -72,19 +75,53 @@ private struct BackToBook: View {
 private struct CardButton: View {
     let title: String, id: String
     var glow = false
+    var width = 160.0
     let action: () -> Void
     var body: some View {
         Button(action: action) {
             Text(title).font(FontBook.shared.songti(.bold, 19, relativeTo: .headline)).foregroundStyle(CardInk.buttonText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 28).padding(.vertical, 10)
-                .frame(minWidth: 160, minHeight: 50)
+                .frame(minWidth: width, minHeight: 50)
                 .background(RoundedRectangle(cornerRadius: 25).fill(CardInk.button))
                 .overlay { if glow { RoundedRectangle(cornerRadius: 29).stroke(Night.lamp, lineWidth: 4).padding(-4).shadow(color: Night.lamp, radius: 12) } }
                 .contentShape(RoundedRectangle(cornerRadius: 25))
         }
         .buttonStyle(PressFade())
         .accessibilityIdentifier(id)
+    }
+}
+
+/// A few words over as few lines as they need, the lines about the same length: never one word left alone on the last. Chinese and
+/// Japanese break after a mark, not inside a phrase.
+private struct Balanced: View {
+    let text: String, size: Double
+    var body: some View {
+        Even { Text(L10n.tight(Self.joined(text), size: size)).fixedSize(horizontal: false, vertical: true) }
+            .accessibilityElement(children: .ignore).accessibilityLabel(text)
+    }
+    private static func joined(_ s: String) -> String {
+        guard L10n.lang.hasPrefix("zh") || L10n.lang.hasPrefix("ja") else { return s }
+        let marks: Set<Character> = ["，", "、", "。", "：", "；", " "], cs = Array(s)
+        return cs.indices.map { i in i + 1 < cs.count && !marks.contains(cs[i]) ? "\(cs[i])\u{2060}" : String(cs[i]) }.joined()
+    }
+    /// The narrowest width that takes no more lines than the full one.
+    private struct Even: Layout {
+        private func width(_ v: LayoutSubview, _ full: Double) -> Double {
+            let h = v.sizeThatFits(.init(width: full, height: nil)).height
+            var lo = full * 0.4, hi = full
+            guard v.sizeThatFits(.init(width: .infinity, height: nil)).width > full else { return full }
+            while hi - lo > 2 { let m = (lo + hi) / 2; if v.sizeThatFits(.init(width: m, height: nil)).height <= h + 0.5 { hi = m } else { lo = m } }
+            return hi
+        }
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+            guard let v = subviews.first else { return .zero }
+            guard let w = proposal.width, w.isFinite, w > 0 else { return v.sizeThatFits(proposal) }
+            return v.sizeThatFits(.init(width: width(v, w), height: nil))
+        }
+        func placeSubviews(in b: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+            subviews.first?.place(at: b.origin, proposal: .init(width: b.width + 0.5, height: b.height))
+        }
     }
 }
 
@@ -115,7 +152,7 @@ private struct CardCover: View {
                         .accessibilityAddTraits(.isHeader)
                     Text(L10n.t("xmas.sub")).font(.caption).foregroundStyle(Tok.ink700).padding(.top, 6)
                     VStack(alignment: .trailing, spacing: 6) {
-                        ForEach(L10n.t("xmas.poem").split(separator: "\n").map(String.init), id: \.self) { Text(L10n.tight($0, size: 16)) }
+                        ForEach(L10n.t("xmas.poem").split(separator: "\n").map(String.init), id: \.self) { Balanced(text: $0, size: 16) }
                     }
                     .font(FontBook.shared.songti(.regular, 16, relativeTo: .body)).foregroundStyle(hc ? .white : Color(hex: 0xDFE9FA))
                     .lineSpacing(5).padding(.top, 18)
@@ -125,7 +162,7 @@ private struct CardCover: View {
                 .padding(.horizontal, 26).padding(.top, 30).padding(.bottom, 12)
             }
             .scrollBounceBehavior(.basedOnSize)
-            CardButton(title: L10n.t("xmas.open"), id: "card.open", action: open)
+            CardButton(title: L10n.t("xmas.open"), id: "card.open", width: 112, action: open)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.trailing, 24).padding(.bottom, 24).padding(.top, 8)
         }
@@ -204,11 +241,10 @@ private struct CardLevel: View {
                     .accessibilityLabel(L10n.t("hint")).accessibilityValue(model.hintAvailable ? "" : L10n.t("hint.soon")).accessibilityIdentifier("hint")
             }
             .padding(.horizontal, 8).frame(minHeight: 48)
-            Text(L10n.tight(model.levelText.line, size: 16)).font(FontBook.shared.songti(.regular, 16, relativeTo: .subheadline))
+            Balanced(text: model.levelText.line, size: 16).font(FontBook.shared.songti(.regular, 16, relativeTo: .subheadline))
                 .foregroundStyle(settings.contrastHigh ? .white : Color(hex: 0xD2DFF4))
                 .multilineTextAlignment(.center).lineSpacing(3)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)   // the board needs the room; the line is read out in full
-                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 24)
         }
     }
@@ -236,7 +272,7 @@ private struct CardLevel: View {
         if settings.soundMode, let a = model.lastAnnouncement { SoundCaption(text: a).allowsHitTesting(false) }
     }
     private func bubble(_ text: String, _ fill: Color, _ ink: Color) -> some View {
-        Text(text).font(.callout).foregroundStyle(ink).multilineTextAlignment(.center)
+        Balanced(text: text, size: 16).font(.callout).foregroundStyle(ink).multilineTextAlignment(.center)
             .padding(.horizontal, 16).padding(.vertical, 9)
             .background(RoundedRectangle(cornerRadius: 12).fill(fill))
             .overlay { if settings.contrastHigh && fill == Night.bubble { RoundedRectangle(cornerRadius: 12).strokeBorder(.white, lineWidth: 1.5) } }
@@ -285,6 +321,7 @@ private struct CardEnding: View {
     let close: () -> Void
     let again: () -> Void
     @State private var drawn = 0.0
+    @State private var tied = 0.0
     @State private var words = 200.0
     @AccessibilityFocusState private var focus: Bool
 
@@ -294,7 +331,7 @@ private struct CardEnding: View {
             let picture = max(min(g.size.width, 300), g.size.height - words)
             ScrollView {
                 VStack(spacing: 0) {
-                    HalfTreeView(ribbon: ribbon, progress: drawn)
+                    HalfTreeView(ribbon: ribbon, progress: drawn, tied: tied)
                         .padding(.horizontal, 12).padding(.top, 40).padding(.bottom, 14)
                         .frame(maxWidth: 760)
                         .frame(width: g.size.width, height: picture)
@@ -302,6 +339,10 @@ private struct CardEnding: View {
                         Text(L10n.tight(L10n.t("xmas.ending"), size: 22)).font(FontBook.shared.songti(.semibold, 22, relativeTo: .title2)).foregroundStyle(Tok.ink900)
                             .multilineTextAlignment(.center)
                             .accessibilityAddTraits(.isHeader).accessibilityFocused($focus).accessibilityIdentifier("card.ending")
+                        if HalfTreeView.hasWish {
+                            Text(L10n.t("xmas.wish")).font(FontBook.shared.songti(.regular, 14, relativeTo: .subheadline)).tracking(0.7).foregroundStyle(Tok.ink700)
+                                .multilineTextAlignment(.center).padding(.top, -6).opacity(tied).accessibilityIdentifier("card.wish")
+                        }
                         CardShareButton(ribbon: ribbon)
                         Button(action: again) {
                             Text(L10n.t("xmas.again")).font(.subheadline).foregroundStyle(Tok.ink700).padding(.horizontal, 16).frame(minHeight: 44).contentShape(Rectangle())
@@ -319,9 +360,30 @@ private struct CardEnding: View {
         .task {
             UIAccessibility.post(notification: .screenChanged, argument: nil)
             focus = true
-            guard !AppSettings.shared.motionReduced else { drawn = 1; return }
+            guard !AppSettings.shared.motionReduced else { drawn = 1; tied = 1; return }
             try? await Task.sleep(for: .seconds(0.9))
             withAnimation(.easeInOut(duration: 2.4)) { drawn = 1 }
+            try? await Task.sleep(for: .seconds(2.4))
+            withAnimation(.easeOut(duration: 0.35)) { tied = 1 }
         }
     }
 }
+
+#if DEBUG
+/// UI tests (-probe YES): what was last said, and which saves exist — the book's keys apart from the card's.
+private struct CardProbe: View {
+    let model: GameModel
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.5)) { _ in
+            let all = UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "") ?? [:]
+            let text = { (card: Bool) in all.filter { $0.key.hasPrefix("fold.xmas") == card }.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: ";") }
+            HStack(spacing: 0) {
+                item("said", model.lastAnnouncement ?? ""); item("book", text(false)); item("card", text(true))
+            }
+        }
+    }
+    private func item(_ id: String, _ value: String) -> some View {
+        Color.clear.frame(width: 2, height: 2).accessibilityElement().accessibilityIdentifier("card.probe.\(id)").accessibilityValue(value)
+    }
+}
+#endif

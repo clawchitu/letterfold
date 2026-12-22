@@ -131,37 +131,35 @@ private struct CardPages: View {
         let page = geo.page, shut = va >= 150, me = model.figureCell, her = model.goal, whole = model.won && model.angle == 0
         // past upright the page above turns to tracing paper, so the stack can be read
         let veil = va < 110 ? 1 : 1 - 0.72 * min(1, (va - 110) / 70)
+        let apart = model.won ? -0.24 * geo.cell : 0
         let trail = whole ? [] : model.trail
         ZStack(alignment: .topLeading) {
             Group {
                 CardPage(geo: geo, left: true, grid: model.board.grid, marks: marks, trail: trail, veil: 1, hc: hc)
-                if me.c < 4 && !shut { him(at: me, dx: 0) }
+                if me.c < 4 && !shut { him(at: me, dx: apart) }
             }
             .frame(width: page.width, height: page.height, alignment: .topLeading)
-            .shadow(color: .black.opacity(hc ? 0 : 0.45), radius: 9, y: 12)
 
             ZStack(alignment: .topLeading) {
                 CardPage(geo: geo, left: false, grid: model.board.grid, marks: [], trail: trail, veil: veil, hc: hc)
                 if let her {
                     let at = right(her)
                     // together: the two step apart enough to be seen (mirrored while the page is over)
-                    let aside = model.won && model.posture == .closed ? (me.c < 4 ? -0.2 : 0.2) : 0
+                    let aside = !model.won ? 0 : model.posture == .closed && me.c < 4 ? -0.2 : 0.2
                     CardFigure(size: geo.cell) { c in
                         let reach: CardDraw.Reach = model.level.tree == nil ? .low : .high
                         CardDraw.lamp(reach, in: c); CardDraw.her(reach, in: c)
                     }
                     .position(x: at.x + aside * geo.cell, y: at.y)
                 }
-                if me.c >= 4 && !shut { him(at: me, dx: -page.width) }
+                if me.c >= 4 && !shut { him(at: me, dx: apart - page.width) }
             }
             .frame(width: page.width, height: page.height, alignment: .topLeading)
-            .compositingGroup()
             .rotation3DEffect(.degrees(-va), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.32)
-            .shadow(color: .black.opacity(hc ? 0 : 0.3 * sin(va * .pi / 180) + (va > 90 ? 0.12 : 0)), radius: 8, y: 6)
             .offset(x: page.width, y: model.press * 2)
 
             // shut, he stands on the stack whichever page is under him
-            if shut { him(at: Cell(me.c < 4 ? me.c : 7 - me.c, me.r), dx: model.won ? -0.24 * geo.cell : 0) }
+            if shut { him(at: Cell(me.c < 4 ? me.c : 7 - me.c, me.r), dx: apart) }
 
             Rectangle().fill(hc ? .white : Color(hex: 0xB4D0F6, alpha: 0.18)).frame(width: hc ? 2 : 1, height: page.height).offset(x: page.width - (hc ? 1 : 0.5))
             if model.glow > 0 {
@@ -169,7 +167,7 @@ private struct CardPages: View {
                     .frame(height: page.height).offset(x: page.width - 2.5)
             }
             if whole { WholeThread(geo: geo, trail: model.trail, progress: model.threadProgress) }
-            if whole { him(at: me, dx: 0) }
+            if whole { him(at: me, dx: -0.24 * geo.cell) }
             if let c = guide { GuideRing(size: geo.cell).position(geo.center(shut && c.c >= 4 ? Cell(7 - c.c, c.r) : c)) }
             GhostHand(model: model, geo: geo)
         }
@@ -219,6 +217,8 @@ private struct CardPage: View {
     var body: some View {
         let half = grid.map { Array(left ? $0[0..<4] : $0[4..<8]) }
         ZStack {
+            // the card's own shade on the night it lies on
+            if !hc { Ellipse().fill(.black.opacity(0.5 * veil)).frame(width: geo.page.width * 0.9, height: 0.7 * geo.cell).blur(radius: 0.25 * geo.cell).offset(y: geo.page.height / 2 - 0.05 * geo.cell) }
             Canvas { c, s in CardDraw.page(CGRect(origin: .zero, size: s), left: left, veil: veil, hc: hc, in: c) }
             // new snow settles in rather than jumping there
             SnowLayer(geo: geo, left: left, half: half).equatable().id(half).transition(.opacity)

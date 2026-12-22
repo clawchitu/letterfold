@@ -41,6 +41,10 @@ enum CardShareImage {
                 Text(L10n.tight(L10n.t("xmas.ending"), size: 22))
                     .font(fonts.songti(.semibold, 22, relativeTo: .title2)).foregroundStyle(CardInk.text)
                     .lineLimit(1).minimumScaleFactor(0.7)
+                if HalfTreeView.hasWish {
+                    Text(L10n.t("xmas.wish")).font(fonts.songti(.regular, 14, relativeTo: .subheadline)).tracking(0.7).foregroundStyle(CardInk.text2)
+                        .lineLimit(1).padding(.top, 8)
+                }
                 Spacer(minLength: 0)
                 Text(verbatim: "折信 Letterfold")
                     .font(fonts.songti(.regular, 12, relativeTo: .caption)).foregroundStyle(CardInk.text2)

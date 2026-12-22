@@ -118,6 +118,20 @@ enum CardDraw {
     }
     private static let knotPath = svg("M0 0C-26-22-34 8 0 0C26-22 34 8 0 0M0 0c-4 12-10 18-16 24M0 0c4 12 9 20 17 25")
 
+    /// The gift on the tip of the tree: a small box over the crease, `p` the middle of its foot; the thread comes up its front into the bow.
+    static func gift(at p: CGPoint, in c: GraphicsContext) {
+        var c = c
+        c.translateBy(x: p.x, y: p.y)
+        let w = 0.5, h = 0.36, box = Path(roundedRect: CGRect(x: -w / 2, y: -h, width: w, height: h), cornerRadius: 0.04)
+        c.stroke(box, with: .color(Night.cream), style: StrokeStyle(lineWidth: 0.09, lineJoin: .round))
+        c.fill(box, with: .color(Night.tile))
+        c.stroke(Path { $0.move(to: CGPoint(x: 0, y: 0.07)); $0.addLine(to: CGPoint(x: 0, y: -h)) }, with: .color(Night.thread), lineWidth: 0.06)
+        c.translateBy(x: 0, y: -h - 0.03)
+        stroke(thread: bowPath, in: c)
+        c.fill(Path(ellipseIn: CGRect(x: -0.055, y: -0.055, width: 0.11, height: 0.11)), with: .color(Night.thread))
+    }
+    private static let bowPath = svg("M0 0C-26-22-34 8 0 0C26-22 34 8 0 0M0 0c-3 6-7 9-11 12M0 0c3 6 7 9 11 12")   // short tails, so the box shows
+
     // MARK: stones, people, the lamp (one square each)
 
     private static let stonePath = svg("M17 63C12 38 28 17 52 17c22 0 35 18 33 42-1 17-14 25-34 25-19 0-31-6-34-21z")
@@ -140,7 +154,7 @@ enum CardDraw {
     }
     private static let herHead = svg("M65.5 27a11.5 11.5 0 1 1-23 0a11.5 11.5 0 1 1 23 0z"), bun = svg("M70.5 14a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0z")
     private static let dress = svg("M54 37c-11 0-15 13-20 49h44c-4-36-12-49-24-49z")
-    private static let arms: [Reach: Path] = [.low: svg("M46 50L26 40"), .high: svg("M46 50L22 26L4 -14"), .end: svg("M46 50L8 6L-37 -50")]
+    private static let arms: [Reach: Path] = [.low: svg("M46 50L26 40"), .high: svg("M46 50L22 26L4 -14"), .end: svg("M46 50L8 6L-38 -61")]
     static func her(_ reach: Reach, in c: GraphicsContext) {
         person([herHead, bun, dress], arm: arms[reach]!, armCut: arms[reach]!, Night.her, in: c)
     }

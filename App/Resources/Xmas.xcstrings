@@ -991,6 +991,36 @@
         }
       }
     },
+    "xmas.gift": {
+      "comment": "The Christmas card, from the web card's i18n.js (gift). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "树顶放着一个系红线的礼物。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A gift tied with the red thread sits at the top of the tree."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "木のてっぺんに、赤い糸で結んだ贈りもの。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나무 꼭대기에 붉은 실로 묶은 선물이 있어요."
+          }
+        }
+      }
+    },
     "xmas.gridLabel": {
       "comment": "The Christmas card. tools/xmas-strings.js. ja/ko: TODO-native-check.",
       "extractionState": "manual",
@@ -2337,6 +2367,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "지금 {pos}, {page}. 갈 수 있는 곳: {ways}. {goal}"
+          }
+        }
+      }
+    },
+    "xmas.wish": {
+      "comment": "The Christmas card, from the web card's i18n.js (wish). ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "圣诞快乐。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merry Christmas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メリークリスマス。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "메리 크리스마스."
           }
         }
       }

@@ -4,7 +4,7 @@
 module.exports = {
   web: {
     'title': 'title', 'sub': 'sub', 'poem': ['card1', 'card2', 'card3'], 'open': 'start', 'closeCard': 'close', 'openCard': 'open',
-    'next': 'next', 'count': 'count', 'ending': 'end', 'endingLabel': 'picture', 'again': 'replay',
+    'next': 'next', 'count': 'count', 'ending': 'end', 'endingLabel': 'picture', 'wish': 'wish', 'gift': 'gift', 'again': 'replay',
     'demoDrag': 'demoDrag', 'demoStill': 'demoStill', 'demoTap': 'demoTap', 'saidWin': 'saidWin', 'crease': 'crease', 'noWay': 'noWay',
     // the book's words, said the card's way
     'restart': 'again', 'closed.caption': 'saidWin', 'crushed': 'crushed', 'no.step': 'noStep', 'no.gap': 'noStep', 'no.edge': 'noStep', 'no.stone': 'noStep', 'no.crease': 'crease',

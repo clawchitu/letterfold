@@ -62,17 +62,10 @@ final class CardEntryUITests: XCTestCase {
         }
     }
 
-    /// No address yet: straight to the system's share sheet. With one: an optional name first.
+    /// An optional name first, then the system's share sheet, with the picture and the link.
     func testSendingTheCard() {
-        var app = launch("2026-12-24", ["-cardSend", "YES"])
+        let app = launch("2026-12-24", ["-cardSend", "YES"])
         let send = app.buttons["card.send"], sheet = app.descendants(matching: .any)["ActivityListView"]
-        XCTAssertTrue(send.waitForExistence(timeout: 10))
-        send.tap()
-        XCTAssertTrue(sheet.waitForExistence(timeout: 15), "the share sheet")
-        XCTAssertFalse(app.textFields["card.name"].exists)
-        sleep(2); keep("share-sheet")
-        app.terminate()
-        app = launch("2026-12-24", ["-cardSend", "YES", "-cardBase", "https://example.com/card/"])
         XCTAssertTrue(send.waitForExistence(timeout: 10))
         send.tap()
         let name = app.textFields["card.name"]

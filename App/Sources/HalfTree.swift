@@ -3,18 +3,25 @@ import FoldCore
 
 /// The closing picture (docs/xmas-1.1.1.md; the web card's main.js `finale` and style.css): the finished tree across the
 /// crease on a bank of snow, her lamp over its tip for a star, the two of them either side of it, and the way this player
-/// walked as a ribbon, knotted at the top. `progress` draws the ribbon on, from the foot of the tree, and he walks up with it.
+/// walked as a ribbon, tied round a gift at the top. `progress` draws the ribbon on, from the foot of the tree, and he walks up
+/// with it; `tied` is the gift coming up out of the snow after that.
 struct HalfTreeView: View, Animatable {
     var ribbon: [Cell]
     var progress: Double = 1
-    var animatableData: Double { get { progress } set { progress = newValue } }
+    var tied: Double = 1
+    var animatableData: AnimatablePair<Double, Double> { get { .init(progress, tied) } set { progress = newValue.first; tied = newValue.second } }
     @Environment(\.highContrast) private var hc
+
+    /// The gift on the tip of the tree. false: the ribbon ends in a knot there, as before, and nothing speaks of a gift.
+    static let hasGift = true
+    /// 「圣诞快乐。」 under the last line, on the screen and in the picture that is sent. false: it is in neither.
+    static let hasWish = true
 
     // in squares: the card's margins, the ground's top edge along the foot of the tree, where the ribbon is tied
     static let side = 0.35, top = 1.3, bottom = 0.35
     static let level = try! LevelPack.xmas().levels[3]
     static let widths = level.tree ?? [1, 2, 3, 3, 4, 4]
-    static let knot = CGPoint(x: 4, y: 0.62)
+    static let knot = CGPoint(x: 4, y: hasGift ? 0.84 : 0.62)
     static var size: CGSize { CGSize(width: 8 + 2 * side, height: Double(widths.count + 1) + top + bottom) }
     /// How far the lamp's glow and the shadow reach past the card.
     private static let spill = 1.4
@@ -35,10 +42,12 @@ struct HalfTreeView: View, Animatable {
             .padding(-m)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(L10n.t("xmas.endingLabel"))
+        .accessibilityLabel(Self.label)
         .accessibilityAddTraits(.isImage)
         .accessibilityIdentifier("card.tree")
     }
+
+    static var label: String { L10n.t("xmas.endingLabel") + (hasGift ? (L10n.t("sep") == ", " ? " " : "") + L10n.t("xmas.gift") : "") }
 
     private func draw(_ c: GraphicsContext, unit u: Double, size: CGSize) {
         let w = size.width / 2, left = CGRect(x: 0, y: 0, width: w, height: size.height), right = CGRect(x: w, y: 0, width: w, height: size.height)
@@ -65,7 +74,7 @@ struct HalfTreeView: View, Animatable {
         var shade = c
         shade.clip(to: CardDraw.sheet(left, left: true))
         shade.fill(Path(CGRect(x: w - 0.75 * u, y: 0, width: 0.75 * u, height: size.height)), with: .linearGradient(
-            Gradient(stops: [.init(color: .black.opacity(0), location: 0), .init(color: Color(hex: 0x0A1C3C, alpha: 0.05), location: 0.5), .init(color: Color(hex: 0x0A1C3C, alpha: hc ? 0.1 : 0.17), location: 1)]),
+            Gradient(stops: [.init(color: .black.opacity(0), location: 0), .init(color: Color(hex: 0x0A1C3C, alpha: 0.05), location: 0.5), .init(color: Color(hex: 0x0A1C3C, alpha: hc ? 0.08 : 0.13), location: 1)]),
             startPoint: CGPoint(x: w - 0.75 * u, y: 0), endPoint: CGPoint(x: w, y: 0)))
         c.fill(Path(CGRect(x: w - 0.5, y: 0, width: 1, height: size.height)), with: .color(hc ? Night.paper.opacity(0.7) : Color(hex: 0xB4D0F6, alpha: 0.16)))
 
@@ -76,9 +85,17 @@ struct HalfTreeView: View, Animatable {
         let way = CardDraw.thread(Self.snug(ribbon))
         if !way.isEmpty {
             CardDraw.stroke(thread: progress >= 1 ? way : way.trimmedPath(from: 0, to: max(0.001, progress)), in: f)
+            if !Self.hasGift {
+                var k = f
+                k.opacity = max(0, min(1, (progress - 0.94) / 0.06))
+                CardDraw.knot(at: Self.knot, in: k)
+            }
+        }
+        if Self.hasGift {
             var k = f
-            k.opacity = max(0, min(1, (progress - 0.94) / 0.06))
-            CardDraw.knot(at: Self.knot, in: k)
+            k.opacity = tied
+            k.translateBy(x: Self.knot.x, y: Self.knot.y); k.scaleBy(x: 0.8 + 0.2 * tied, y: 0.8 + 0.2 * tied)
+            CardDraw.gift(at: .zero, in: k)
         }
         var her = f
         her.translateBy(x: 4.38, y: 0.12)
