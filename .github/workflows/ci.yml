@@ -27,7 +27,6 @@ env:
 # so they inform and do not gate.
 jobs:
   lint:
-    if: github.event_name != 'workflow_dispatch' || inputs.run == 'linux'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -39,7 +38,6 @@ jobs:
 
   # On Linux, so that a merge does not wait for a Mac. The log names the tests left out (they need AVFoundation).
   core:
-    if: github.event_name != 'workflow_dispatch' || inputs.run == 'linux'
     runs-on: ubuntu-latest
     container: swift:6.4.4-noble   # the Swift of Xcode 27.1 is 6.4
     timeout-minutes: 25
