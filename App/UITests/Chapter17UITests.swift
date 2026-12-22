@@ -86,7 +86,7 @@ final class Chapter17UITests: PlaythroughUITests {
             if shots.contains(k) { shot("\(id)-act\(k)") }
         }
     }
-    private func shut() { if f.vertical { f.dragX(0.74, 0.03) } else { f.drag(0.30, 0.88) } }
+    private func shut() { if f.vertical { f.dragX(0.74, 0.03) } else { f.drag(f.grip.close, f.grip.open) } }
 
     func testEveryLetterToTheEnd() {
         for (id, n, acts) in Self.levels where id != "kept17" {
@@ -162,6 +162,7 @@ final class Chapter17UITests: PlaythroughUITests {
     func testReduceMotionAndLargestText() {
         launch(99, ["-reduceMotion", "YES"]); play("shut17-rm", Self.levels[2].acts, shots: [6]); shot("shut17-rm-won"); app.terminate()
         launch(99, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        f.grip = (0.52, 0.79)
         play("shut17-ax", Self.levels[2].acts, shots: [6]); shot("shut17-ax-won")
     }
 }
