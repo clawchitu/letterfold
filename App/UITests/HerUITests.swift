@@ -115,6 +115,11 @@ final class HerUITests: XCTestCase {
             app.buttons["restart"].tap()
             wait("loss", "0", exact: true, 2); wait("angle", "180", exact: true); wait("me", "1,0", exact: true); wait("her", "0,2", exact: true)
             wait("said", "已重新开始")
+
+            // a finger put down meanwhile, and still moving when the page lies flat, has the page then
+            die()
+            f.point(0.30).press(forDuration: 0.02, thenDragTo: f.point(0.80), withVelocity: 60, thenHoldForDuration: 0.2)
+            XCTAssertEqual(f.probe("loss"), "0"); XCTAssertNotEqual(f.probe("angle"), "180"); wait("me", "1,0", exact: true)
             app.terminate()
         }
     }
