@@ -34,7 +34,7 @@ final class TraceReplayTests: XCTestCase {
         let byID = Dictionary(grouping: try (1...5).flatMap { try file($0).trajectories }, by: levelID)
         for lv in try LevelPack.bundled().levels {
             let own = byID[lv.id, default: []].filter { $0.level.map == lv.map }
-            XCTAssertEqual(own.map { $0.name.drop { $0 != "#" }.dropFirst() }.filter { !$0.hasPrefix("neg:") }, ["best", "s15"] + (0..<(lv.isReply ? 8 : 3)).map { "rnd\($0)" }, lv.id)
+            XCTAssertEqual(own.map { $0.name.drop { $0 != "#" }.dropFirst() }.filter { !$0.hasPrefix("neg:") && !$0.hasPrefix("undo:") }, ["best", "s15"] + (0..<(lv.isReply ? 8 : 3)).map { "rnd\($0)" }, lv.id)
             for t in own { XCTAssertEqual([t.level.lamp ?? "R", "\(t.level.isTrifold)", "\(t.level.thaw == true)", "\(t.level.isReply)"], [lv.lamp ?? "R", "\(lv.isTrifold)", "\(lv.thaw == true)", "\(lv.isReply)"], lv.id) }
         }
     }

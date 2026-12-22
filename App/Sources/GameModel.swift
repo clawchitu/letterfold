@@ -1671,7 +1671,7 @@ final class GameModel {
         dragging = false
         angleHint = false
         stopMotion()
-        if game.undo() {
+        if game.takeBack() {   // to where the finger came down, no further
             clearGlue()
             rollFlight = nil; slides = [:]; sinks = [:]   // the board the roll fell on is gone (Codex review 21 #1)
             withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .easeOut(duration: 0.16)) {

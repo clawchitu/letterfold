@@ -27,14 +27,15 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 node "$PROTO/tools/export.js" "$TMP"
 node "$HERE/tools/level-extras.js" "$PROTO" "$TMP/levels.json" "$MAX"
-node "$HERE/tools/make-strings.js" "$TMP/strings.json" "$PROTO" "$MAX"
-cp "$TMP/levels.json" "$RES/levels.json"
 # what the prototype's engine did, for TraceReplayTests: every volume, whatever chapter levels.json ends at (a trajectory carries its
 # level), and which chapter each level is in, so the test can leave out the chapters FoldGame does not play yet
 node "$PROTO/tools/trace.js" "$TMP/traces"
 node -e 'const [, tools, proto] = process.argv, { chapterOf } = require(tools + "/chapters.js");
   console.log(JSON.stringify(Object.fromEntries(require(proto + "/levels.js").map((lv, i) => [lv.id, chapterOf(lv, i)])), null, 1));' \
   "$HERE/tools" "$(cd "$PROTO" && pwd)" > "$TMP/traces/chapters.json"
+# all of it could be made: now write it
+node "$HERE/tools/make-strings.js" "$TMP/strings.json" "$PROTO" "$MAX"
+cp "$TMP/levels.json" "$RES/levels.json"
 mkdir -p "$TRACES"
 cp "$TMP"/traces/*.jsonl "$TMP/traces/chapters.json" "$TRACES/"
 BRANCH="$(git -C "$PROTO" symbolic-ref --short -q HEAD || locked branch)"

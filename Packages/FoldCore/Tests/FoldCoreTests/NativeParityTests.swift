@@ -123,16 +123,20 @@ final class NativeParityTests: XCTestCase {
 
     // MARK: the rest an undo owes (issue #4)
 
-    /// 13-3: on the ice at (1,0), lean to 105°, on to 120° before the pause is over, undo. The page is back at 105° and has never
-    /// rested there: the ice must still melt.
+    /// 13-3: on the ice at (1,0), lean to 105°, on to 120° before the pause is over, undo. At 105° the page has never rested, and the
+    /// ice under her must not hold for good: the rest is owed there (takeBack), and as it would drown her, the undo goes back to flat.
     func testUndoOwesTheRestThatNeverCame() throws {
         let g = try FoldGame(level: level("shade"))
         g.walk(to: Cell(1, 0)); XCTAssertEqual(g.char, Cell(1, 0)); XCTAssertEqual(g.board[1, 0], .ice)
         g.pushUndo(); g.setAngle(105); XCTAssertEqual(g.restDue(), .afterPause)
         g.pushUndo(); g.setAngle(120)
-        g.undo()
+        g.takeBack()
         XCTAssertEqual(g.angle, 105)
         XCTAssertEqual(g.restDue(afterUndo: true), .afterPause)
+        g.pushUndo(); g.setAngle(120)
+        g.undo()
+        XCTAssertEqual(g.angle, 0); XCTAssertEqual(g.char, Cell(1, 0)); XCTAssertFalse(g.canUndo)
+        g.setAngle(105)
         XCTAssertTrue(g.rest().contains(.drowned))
     }
 
@@ -140,10 +144,10 @@ final class NativeParityTests: XCTestCase {
     func testACancelledDragOwesTheRest() throws {
         let g = try FoldGame(level: Level(id: "t", map: ["S~.--..x", "---Gx---"]))
         g.pushUndo(); g.setAngle(110)
-        g.pushUndo(); g.setAngle(140); g.undo()
+        g.pushUndo(); g.setAngle(140); g.takeBack()
         XCTAssertEqual(g.restDue(afterUndo: true), .afterPause)
         XCTAssertEqual(g.rest().first, .melted([Cell(1, 0)]))
-        g.pushUndo(); g.setAngle(140); g.undo()
+        g.pushUndo(); g.setAngle(140); g.takeBack()
         XCTAssertEqual(g.restDue(afterUndo: true), .none, "it has rested here by now")
     }
 

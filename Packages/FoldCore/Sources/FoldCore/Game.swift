@@ -101,6 +101,9 @@ public final class FoldGame {
         var lastCloseStep = 0
         var pressed = false
         var rested = true
+        /// Whose shadow she rode: undo is not a step, and must not pick the stone again (N1).
+        var rideSrc: Int? = nil
+        var herRideSrc: Int? = nil
         /// Only on a restart's snapshot: the 折数 and resting angle before it, which undoing the restart brings back
         /// (Codex review 18 #2).
         var tally: FoldTally? = nil
@@ -500,7 +503,7 @@ public final class FoldGame {
 
     public func pushUndo() {
         undoStack.append(Snapshot(board: board, char: char, angle: angle, trail: trail, closedOnce: closedOnce, stuck: stuck,
-                                  lastCloseStep: lastCloseStep, pressed: pressed, rested: rested))
+                                  lastCloseStep: lastCloseStep, pressed: pressed, rested: rested, rideSrc: rideSrc, herRideSrc: herRideSrc))
         if undoStack.count > 200 { undoStack.removeFirst() }
     }
 
@@ -514,8 +517,22 @@ public final class FoldGame {
     /// Forget the last pushUndo (a drag that ended where it started).
     public func dropUndo() { _ = undoStack.popLast() }
 
+    /// The player's undo: the last move taken back. Where the page would then owe a rest (`restDue`) that drowns you (or her, vol. 5), it goes on to the
+    /// position before: the player asked to go back, not to die 300 ms later at an angle the page only passed through.
     @discardableResult
     public func undo() -> Bool {
+        guard takeBack() else { return false }
+        while owedRestDrowns && takeBack() {}
+        return true
+    }
+    private var owedRestDrowns: Bool {
+        guard hasIce, !rested, !won, !onFlap, rules.lit(angle) else { return false }
+        return [char, board.her].contains { fig in onWater(fig) || fig.map(meltWouldTake.contains) == true }   // either death is both of yours
+    }
+
+    /// Exactly the last move taken back: a drag that is called off (it ends where it began, whatever is owed there).
+    @discardableResult
+    public func takeBack() -> Bool {
         guard let s = undoStack.popLast() else { return false }
         board = s.board; char = s.char; angle = s.angle; trail = s.trail; closedOnce = s.closedOnce; stuck = s.stuck
         lastCloseStep = s.lastCloseStep; pressed = s.pressed; rested = s.rested
@@ -523,7 +540,7 @@ public final class FoldGame {
         // ch. 12: a crease switch rebased the rest angle into the other hinge's degrees — undoing it must rest at the
         // restored hinge's angle again, or the next move of that hinge is not counted (Codex review 26)
         else if board.trifold { tally.rebase(angle) }
-        posture = rules.posture(angle); shade = rules.shadows(board, angle); rideSrc = nil; herRideSrc = nil; won = false
+        posture = rules.posture(angle); shade = rules.shadows(board, angle); rideSrc = s.rideSrc; herRideSrc = s.herRideSrc; won = false
         return true
     }
 
@@ -544,7 +561,7 @@ public final class FoldGame {
     func place(_ board: Board, _ figure: Cell, angle: Double, riding src: Int? = nil, herRiding herSrc: Int? = nil) {
         self.board = board; char = figure; trail = [figure]; lastCloseStep = 0; self.angle = angle
         posture = rules.posture(angle); shade = rules.shadows(board, angle); rideSrc = src; herRideSrc = herSrc
-        won = false; closedOnce = false; stuck = true; undoStack = []
+        won = false; closedOnce = false; stuck = true; rested = true; undoStack = []
     }
 
     public func reset() {
