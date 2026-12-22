@@ -76,6 +76,34 @@ struct BookGeometry {
     }
 }
 
+extension BookGeometry {
+    /// How far right of the book's frame's leading edge its squares ever get, over every fold: the leaning page comes
+    /// towards the eye, and so wider than it lies. Says where the 「走」 ribbon has room, so it holds for a whole level.
+    func reach(reduceMotion: Bool, large: Bool) -> Double {
+        let W = Double(pageSize.width), H = Double(pageSize.height)
+        guard horizontal else {
+            // the side-on turn (`rotation3DEffect`, perspective 0.32 of the page's longer side): d·cos / (1 − q·sin) at its widest
+            let d = W * Double(leaves - 1) - pad, q = min(0.95, 0.32 * d / max(W, H))
+            return W + d / (1 - q * q).squareRoot()
+        }
+        var out = 0.0
+        let e = W / 2 - pad
+        for face in leaves == 3 ? [0, 2, 3] : [nil] as [Int?] {
+            let ext = BookCamera.extents(face)
+            for pitch in [GameModel.handPitch, GameModel.wallPitch] {
+                for a in stride(from: 0.0, through: 180, by: 10) {
+                    let t = a * .pi / 180
+                    let c = BookCamera.make(fold: a, pitch: pitch, page: pageSize, container: bookSize, reduceMotion: reduceMotion, large: large, tri: face)
+                    for p in [SIMD3<Double>(e, ext.behind * H, 0), SIMD3(e, 0, 0), SIMD3(e, -cos(t) * ext.ahead * H, sin(t) * ext.ahead * H)] {
+                        out = max(out, Double(c.project(p).x))
+                    }
+                }
+            }
+        }
+        return out
+    }
+}
+
 /// The book: two pages of paper, the crease between them, the folding page turning in 3-D.
 /// Rendering: SwiftUI with layered shading (see README "RealityKit 试验"). The folding page is one view turned with
 /// `rotation3DEffect` about the crease. Past 90° we show its back: the stacked map as seen through the sheet, laid out
@@ -141,6 +169,11 @@ struct BookView: View {
         }
         .frame(width: available.width, height: available.height, alignment: .topLeading)
         .onGeometryChange(for: Double.self) { Double($0.frame(in: .global).minX) } action: { globalLeft = $0 }
+        // the 「走」 ribbon hangs on the screen's edge (the margins are equal on both sides) while no square ever comes there
+        .onChange(of: [geo.tile, geo.pad, Double(geo.leaves), Double(model.board.h), x0, globalLeft, available.width, settings.motionReduced ? 1 : 0], initial: true) {
+            model.ribbonFits = globalLeft + x0 + geo.reach(reduceMotion: settings.motionReduced, large: settings.largeGrid)
+                <= available.width + 2 * globalLeft - Double(WalkBookmark.width)
+        }
         .clipped()
         .contentShape(Rectangle())
         .gesture(BookPan(began: { loc, at in panBegan(loc, at, geo: geo, origin: CGPoint(x: x0, y: y0 + scrollY)) },

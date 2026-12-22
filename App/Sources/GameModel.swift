@@ -277,6 +277,8 @@ final class GameModel {
     /// Where the drawn book's squares are on screen (global coordinates): the toast floats in the larger empty band
     /// above or below it and never covers a square.
     var boardRect: CGRect = .zero
+    /// The 「走」 ribbon has room beside the squares, at every fold; else it is a short tab in the top bar.
+    var ribbonFits = true
 
     // 「翻」 (vol. 2 ch. 6, design-ch6.md §2): turning the closed book over. BookView rotates the whole book by `flipTurn`
     // (0 → 180°, 0.6 s ease-in-out, around the vertical axis) and draws `shownFace`, which switches at the midpoint.

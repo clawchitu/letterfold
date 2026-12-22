@@ -1,0 +1,74 @@
+import XCTest
+
+/// The 「走」 ribbon and the rule line keep off the squares: on the phone and the Duo's inner layout, every width of board, the
+/// largest text and the extra-large squares, flat and while the page turns; and a square of the outermost column takes a tap.
+/// Where the ribbon has no room beside the board it is a short tab in the top bar. Shots: TEST_RUNNER_LF_SHOTS=/dir.
+final class RibbonUITests: XCTestCase {
+    var app: XCUIApplication!
+    var f: FoldDriver!
+    /// Two to six rows of squares (the widest squares are on the shortest boards), a third page, the trifold.
+    static let boards = [43, 73, 2, 99, 16, 36, 32]
+
+    override func setUp() { continueAfterFailure = true }
+
+    func launch(_ n: Int, _ extra: [String]) {
+        app = XCUIApplication()
+        app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-buttonControl", "YES",
+                               "-startLevel", "\(n)", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + extra
+        app.launch()
+        f = FoldDriver(app: app, vertical: extra.contains("-duoInnerSim"))
+        XCTAssertTrue(app.buttons["walk.tab"].waitForExistence(timeout: 8), "\(n)")
+        Thread.sleep(forTimeInterval: 1.2)
+    }
+    func squares() -> [(String, CGRect)] {
+        app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'tile-'")).allElementsBoundByIndex
+            .filter { $0.exists && !$0.frame.isEmpty }.map { ($0.identifier, $0.frame) }
+    }
+    func shot(_ name: String) {
+        guard let dir = ProcessInfo.processInfo.environment["LF_SHOTS"], !dir.isEmpty else { return }
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("ribbon-\(name).png"))
+    }
+    func clear(_ id: String, _ what: String) {
+        let r = app.descendants(matching: .any).matching(identifier: id).firstMatch.frame
+        for (k, s) in squares() where s.insetBy(dx: 1, dy: 1).intersects(r) { return XCTFail("\(what): \(id) \(r) is over \(k) \(s)") }
+    }
+
+    func check(_ name: String, _ extra: [String]) {
+        for n in Self.boards {
+            launch(n, extra)
+            let what = "\(name) \(n)"
+            XCTAssertTrue(app.buttons["walk.tab"].isHittable, what)
+            clear("walk.tab", what)
+            shot("\(name)-\(n)")
+            // the outermost column, by its outer edge: the tap reaches the board, which walks or says why not
+            let before = f.probe("said") + f.probe("me")
+            let right = squares().max { ($0.1.maxX, -$0.1.minY) < ($1.1.maxX, -$1.1.minY) }!
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: right.1.maxX - 5, dy: right.1.midY)).tap()
+            Thread.sleep(forTimeInterval: 0.7)
+            XCTAssertNotEqual(f.probe("said") + f.probe("me"), before, "\(what): \(right.0) takes the tap")
+            if app.descendants(matching: .any)["toast.bubble"].exists { clear("toast.bubble", what); shot("\(name)-\(n)-line") }
+            // while the page turns
+            for k in 1...6 where app.buttons["fold.more"].isEnabled {
+                app.buttons["fold.more"].tap()
+                Thread.sleep(forTimeInterval: 0.6)
+                clear("walk.tab", "\(what), turned \(k)")
+            }
+            app.terminate()
+        }
+    }
+
+    private static let largest = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+    func testPhone() { check("phone", []) }
+    func testLargestText() { check("text", Self.largest) }
+    func testLargeSquares() { check("squares", ["-largeGrid", "YES"]) }
+    func testLargeSquaresAndText() { check("both", ["-largeGrid", "YES"] + Self.largest) }
+    func testInnerDisplay() { check("inner", ["-duoInnerSim", "YES"]) }
+
+    /// The short tab in the top bar opens the same panel.
+    func testTheShortTabOpensThePanel() {
+        launch(99, ["-largeGrid", "YES"])
+        app.buttons["walk.tab"].tap()
+        XCTAssertTrue(app.buttons["step.up"].waitForExistence(timeout: 2))
+        shot("panel")
+    }
+}
