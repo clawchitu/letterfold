@@ -512,6 +512,7 @@ struct ChapterMapView: View {
     let router: Router
     let fonts = FontBook.shared
     @Environment(\.highContrast) private var hc
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// The two-banks map has a page per volume (design-review-v2c1 §3 地图). Once book one is all delivered the map
     /// opens on vol. 2's page 「翻页」; 「‹ 卷一《两岸》」 turns back to the first page. nil: the default.
     private var page: Int? { router.mapPage }
@@ -842,8 +843,8 @@ struct ChapterMapView: View {
     @ViewBuilder private func cardLink(_ width: Double) -> some View {
         if SeasonalCard.showsOnMap {
             HStack {
-                MapCard { router.openCard() }.frame(width: (width - 64) / 2)
-                Spacer()
+                MapCard { router.openCard() }.frame(width: typeSize.isAccessibilitySize ? width - 40 : (width - 64) / 2)
+                Spacer(minLength: 0)
             }
         }
     }
