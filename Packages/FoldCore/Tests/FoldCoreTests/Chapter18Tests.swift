@@ -44,12 +44,12 @@ final class Chapter18Tests: XCTestCase {
         let g = try game("S.......", ".....G~.", lamp: "L")
         g.setAngle(100)
         g.step(to: Cell(0, 1)); XCTAssertEqual(g.her, Cell(5, 1))
-        XCTAssertFalse(g.rest().contains(.herFell(.melt)), "she stands on paper")
+        XCTAssertFalse(g.rest().herDeath == .melt, "she stands on paper")
         let h = try game(".S......", ".....G~.", lamp: "L")
         h.step(to: Cell(0, 0)); XCTAssertEqual(h.her, Cell(6, 1))
         h.setAngle(100)
         XCTAssertEqual(h.her, Cell(6, 1), "moving, it holds her")
-        XCTAssertTrue(h.rest().contains(.herFell(.melt)))
+        XCTAssertTrue(h.rest().herDeath == .melt)
         XCTAssertEqual([h.char, h.her], [Cell(1, 0), Cell(5, 1)])
     }
 
@@ -89,8 +89,9 @@ final class Chapter18Tests: XCTestCase {
             let g = try game("S...........", ".G......" + third)
             g.setAngle(180)
             let ev = g.flip()
-            XCTAssertEqual(ev.contains(.herFell(.stone)), dies)
+            XCTAssertEqual(ev.herDeath == .stone, dies)
             XCTAssertEqual(g.her, Cell(1, 1)); XCTAssertEqual(g.board.face, dies ? 0 : 1)
+            XCTAssertEqual(g.angle, dies ? 0 : 180); XCTAssertEqual(ev.contains(.laidFlat), dies)
             let B = GridChain(try Board(level: g.level), rules)
             switch solver.flipOf(B, FoldState(c: 0, r: 0, a: 180, face: 0, g: 0, her: Cell(1, 1))) {
             case .crushed: XCTAssertTrue(dies)

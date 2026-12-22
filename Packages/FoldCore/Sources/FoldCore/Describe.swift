@@ -28,6 +28,14 @@ public struct CellFacts: Sendable, Equatable {
     /// Open: an angle gate — true while it stands (walkable), false while it lies down; nil elsewhere. A gate is never
     /// `shadow`: it stays put, a shadow moves (Codex review 20 #2).
     public var gateOpen: Bool?
+    /// Vol. 5 ch. 19: wax and the square facing it, said on either of the two.
+    public enum Seal: Sendable, Equatable {
+        /// The next press sticks this square to the one at `col` (1-based, as in the notes), for good.
+        case willStick(col: Int)
+        /// Stuck. `crosses`: with the book open you can step across to `col`; not when a stone or a gap is there.
+        case stuck(col: Int, crosses: Bool)
+    }
+    public var seal: Seal?
     /// Standing tabs (the bridge is up).
     public var tabUp = false
     /// Shut: the goal lies in this stack under or over what is named.
@@ -50,11 +58,14 @@ extension Rules {
         if tl == .gate { f.gateOpen = Rules.gateStands(shade, cell) }
         f.tabUp = tl == .tab && p == .standing
         if figure == cell { f.here = .you(onTop: nil) }
+        // ch. 19: no press touches a sealed pair again, so there is nothing to predict
+        if sealedAt(b, cell) { f.seal = .stuck(col: m + 1, crosses: bridge(b, cell) != nil); return f }
         // the notes predict the next close, and every press bleeds the wet ink first: read both squares off the bled
         // board (a blot that covers glue spoils it, so the facing stone stays put; Codex review 19 #2)
         var nb = b
         if let a = angle, !standing(a) { roll(&nb, fig: figure) }
         let (T, M) = closeTiles(nb, cell, m)
+        if m >= 0 && (T == .wax || M == .wax) { f.seal = .willStick(col: m + 1) }   // m < 0: a third page lying open, it faces nothing
         if (T == .ice || T == .water) && M.isOpaque { f.note = .iceCracks }   // ch. 13, either page (crushIce)
         else if !isRight(c) {
             if T == .empty && (M.isFloor || M.isOpaque) { f.note = .fallsHere(M) }
@@ -89,6 +100,7 @@ extension Rules {
         let bottom = b[q], topCell = Cell(mirror(q.c), q.r), top = b[topCell]
         var f = CellFacts(tile: top == .empty ? bottom : top)
         f.goalInStack = (top == .goal || bottom == .goal) && f.tile != .goal
+        if sealedAt(b, q) { f.seal = .stuck(col: topCell.c + 1, crosses: bridge(b, q) != nil) }
         if figure == q { f.here = .you(onTop: false) } else if figure == topCell { f.here = .you(onTop: true) }
         if !foldOpen(b, q.c, q.r) {
             // a stone or a locked door on either page shuts the stack, paper or not (the rule the playtest never saw)

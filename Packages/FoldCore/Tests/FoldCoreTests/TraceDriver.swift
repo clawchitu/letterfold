@@ -27,19 +27,17 @@ struct TraceDriver {
             // lands where the book already is, and drops it after a drag that changed nothing; the format keeps every one (§10).
             game.pushUndo()
             let figure = game.char, evs = game.setAngle(a)
-            for case let .flapRefused(why) in evs { refused = "flap:\(why)" }
+            for case let .flapRefused(why) in evs { refused = Self.name(why) }
             events = names(evs, from: figure)
             if rests { let at = game.char; events += names(game.rest(), from: at) }
         case let .step(dc, dr):   // GameModel.step(_:)
             if let no = walkRefusal { refused = no; break }
-            let shut = game.posture == .closed
-            func col(_ c: Cell) -> Int { shut ? rules.proj(c.c) : c.c }
             let here = game.char
-            guard let n = game.neighbours.first(where: { col($0) == col(here) + dc && $0.r == here.r + dr }) else {
+            guard game.neighbour(dc: dc, dr: dr) != nil else {
                 refused = rules.stepBlock(game.board, here, dc, dr, game.posture, game.shade)?.why.rawValue ?? "none"; break
             }
             game.pushUndo()
-            events = names(game.step(to: n), from: here)
+            events = names(game.step(dc: dc, dr: dr), from: here)
         case let .walk(cell):   // GameModel.tap → walk(_ path:)
             if let no = walkRefusal { refused = no; break }
             guard let path = game.path(to: cell) else {
@@ -48,7 +46,8 @@ struct TraceDriver {
             game.pushUndo()
             for n in path {
                 let evs = game.step(to: n)
-                if evs == [.blocked] { refused = "gap"; break }   // ch. 19 (B4) adds `together`; nothing refuses a path cell before that
+                if evs == [.blocked] { refused = "gap"; break }
+                if case .refusedTogether = evs.last { refused = "together"; break }   // she has moved since the path was found
                 events += names(evs, from: n)
                 if game.won { break }
             }
@@ -70,19 +69,17 @@ struct TraceDriver {
         return Result(outcome: outcome, events: events, state: state, grid: grid)
     }
 
-    /// §8: no walking in the third page's own view while it lies folded, nor from the left page lying aside. FoldGame would let
-    /// you; the app refuses it (GameModel.flapWalkBlock, asked by tap and step).
-    private var walkRefusal: String? {
-        guard game.onFlap else { return nil }
-        return game.posture == .closed ? "folded" : game.char.c < 0 ? "aside" : nil
-    }
+    /// §8: no walking in the third page's own view while it lies folded, nor from the left page lying aside.
+    private var walkRefusal: String? { game.walkBlock?.rawValue }
+    /// The fixtures have one word for both of hers.
+    private static func name(_ why: Rules.FlapBlock?) -> String { "flap:" + (why.map { $0.isHers ? "her" : $0.rawValue } ?? "gap") }
 
     private static func name(_ why: FoldGame.CreaseBlock) -> String {
         switch why {
         case .notTrifold: return "crease:single"
         case .bookFirst: return "crease:bookFirst"
         case .flapFirst: return "crease:flapFirst"
-        case let .flap(b): return "flap:" + (b?.rawValue ?? "gap")
+        case let .flap(b): return name(b)
         }
     }
 
@@ -96,7 +93,7 @@ struct TraceDriver {
         }
         return State(c: game.char.c, r: game.char.r, hc: game.her?.c ?? -1, hr: game.her?.r ?? -1, angle: game.angle, face: game.face, grid: Self.fnv(grid.joined(separator: "/")),
                      shade: shade.isEmpty ? 0 : Self.fnv(shade.joined(separator: ";")),
-                     neighbours: walkRefusal != nil ? "" : game.neighbours.sorted(by: byCell).map(\.description).joined(separator: ";"),
+                     neighbours: game.neighbours.sorted(by: byCell).map(\.description).joined(separator: ";"),
                      flags: (game.won ? 1 : 0) + (game.closedOnce ? 2 : 0) + (game.posture == .closed ? 4 : 0))
     }
     static func fnv(_ text: String) -> UInt32 { text.utf8.reduce(2166136261) { ($0 ^ UInt32($1)) &* 16777619 } }
@@ -129,9 +126,9 @@ struct TraceDriver {
             case .herWaited: out.append("herWait")
             case let .herSlid(to): out.append("herSlide:\(to)")
             case let .herCarried(to): out.append("herCarry:\(to)")
-            case let .herFell(why): out.append("die:her" + why.rawValue.capitalized); here = game.board.start
+            case let .herFell(why, _): out.append("die:her" + why.rawValue.capitalized); here = game.board.start
             // no counterpart in the fixtures (§5): the outcome or the state says it, or it is only for the ear
-            case .won, .postureChanged, .connected, .goalInReach, .lost, .shadeChanged, .blocked, .deadEnd, .flipped, .creased, .flapRefused, .laidFlat: break
+            case .won, .met, .refusedTogether, .postureChanged, .connected, .goalInReach, .lost, .shadeChanged, .blocked, .deadEnd, .flipped, .creased, .flapRefused, .laidFlat: break
             }
         }
         return out
@@ -142,6 +139,7 @@ struct TraceDriver {
         switch s.kind {
         case .bleed, .freeze: return "\(s.kind):\(s.cells.count)"
         case .crack: return "crack:" + list(s.cells)
+        case .seal: return "seal:" + s.cells.map(\.description).joined(separator: "|")
         case .door, .glue: return "\(s.kind):" + pair
         case .ink: return "ink:" + pair + (s.wet ? ":wet" : "")
         case .crane: return "crane:" + pair + (s.inked ? ":i" : s.glued ? ":g" : "")
