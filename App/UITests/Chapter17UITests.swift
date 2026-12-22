@@ -148,4 +148,20 @@ final class Chapter17UITests: PlaythroughUITests {
         play("shut17-hc", Array(Self.levels[2].acts), shots: [6])
         shot("shut17-hc-won")
     }
+
+    /// 17-2 with the page upright, plain and in high contrast.
+    func testUpright() {
+        for hc in [false, true] {
+            launch(98, hc ? ["-highContrast", "YES"] : [])
+            XCTAssertLessThanOrEqual(abs(f.lean(to: 90) - 90), 2)
+            shot("ride17-upright\(hc ? "-hc" : "")"); app.terminate()
+        }
+    }
+
+    /// 17-3 to the end with Reduce Motion, and again at the largest text size.
+    func testReduceMotionAndLargestText() {
+        launch(99, ["-reduceMotion", "YES"]); play("shut17-rm", Self.levels[2].acts, shots: [6]); shot("shut17-rm-won"); app.terminate()
+        launch(99, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        play("shut17-ax", Self.levels[2].acts, shots: [6]); shot("shut17-ax-won")
+    }
 }
