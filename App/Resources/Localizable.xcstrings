@@ -1231,6 +1231,36 @@
         }
       }
     },
+    "ch.18": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "渡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferry"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "渡"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "건너"
+          }
+        }
+      }
+    },
     "ch.18.line": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -14492,31 +14522,31 @@
       }
     },
     "paper.ch18": {
-      "comment": "UI. From fold-proto i18n.js.",
+      "comment": "UI. Native app only.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "渡笺。灯挪到了你这岸；她那页的字被影子盖了一行。"
+            "value": "渡笺。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferry paper. The lamp has moved to your bank; a shadow covers one line of the writing on her page."
+            "value": "Ferry paper."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "渡しの便箋。灯はきみの岸へ移った。彼女のページの字の一行に影がかかっている。"
+            "value": "渡しの便箋。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "나루 편지지. 등불이 네 강가로 옮겨 왔다. 그녀의 페이지 글씨 한 줄에 그림자가 덮였다."
+            "value": "나루 편지지."
           }
         }
       }
