@@ -73,6 +73,16 @@ final class ReplyGuideTests: XCTestCase {
         XCTAssertTrue(g.undo()); XCTAssertEqual(g.goingTo, 90)
     }
 
+    /// A close cut short by a button, undone: the page goes on to where it was going, and the whole of it is one fold.
+    func testATurnTakenUpAgainIsOneFold() throws {
+        let g = try FoldGame(level: Level(id: "t", map: ["S......G", ".......x"]))
+        func rest(_ a: Double) { g.setAngle(a); g.tally.rest(at: a) }
+        g.pushUndo(); g.setAngle(60)
+        g.pushUndo(goingTo: 180); rest(0)
+        XCTAssertTrue(g.undo()); XCTAssertEqual(g.angle, 60); XCTAssertEqual(g.goingTo, 180)
+        rest(180); XCTAssertEqual(g.tally.count, 1)
+    }
+
     /// A close caught half way and pulled open again: where it would have come down on you (3-3 `press` shut at once) or on her, the undo
     /// does not take it up again, it goes back to before the close. Where nobody dies it does.
     func testUndoNeverTakesUpADeadlyClose() throws {

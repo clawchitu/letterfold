@@ -95,7 +95,7 @@ final class HerUITests: XCTestCase {
                 f.tile(0, 0).tap(); wait("me", "0,0", exact: true); wait("her", "1,2", exact: true)
                 app.buttons["fold.close"].tap()
                 wait("loss", "1", exact: true, 8)
-                XCTAssertEqual(f.probe("angle"), "0"); XCTAssertEqual(f.probe("me"), "0,0", "where you were"); XCTAssertEqual(f.probe("her"), "1,2")
+                wait("angle", "0", exact: true, 1); XCTAssertEqual(f.probe("me"), "0,0", "where you were"); XCTAssertEqual(f.probe("her"), "1,2")
                 XCTAssertTrue(f.probe("toast").contains("压住了你"), f.probe("toast"))
             }
             die()
@@ -116,6 +116,7 @@ final class HerUITests: XCTestCase {
             app.buttons["restart"].tap()
             wait("loss", "0", exact: true, 2); wait("angle", "180", exact: true); wait("me", "1,0", exact: true); wait("her", "0,2", exact: true)
             wait("said", "已重新开始")
+            XCTAssertTrue(app.buttons["hint"].isEnabled, "the 「?」 comes all the same")
 
             // a finger that starts to drag meanwhile has the page, laid flat
             die()

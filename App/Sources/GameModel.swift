@@ -959,6 +959,7 @@ final class GameModel {
         if loss != nil {   // it is beginning again already: only cut the rest of the death short
             stopAll()
             layFlat(settling: false)
+            if !hintAvailable { armStuck() }
             announce(L10n.t("restarted", ["pos": pos(game.char)]) + (herAt.map { L10n.t("semi") + $0 } ?? ""))
             return
         }
