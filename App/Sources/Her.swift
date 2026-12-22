@@ -21,12 +21,6 @@ struct HerNews {
 }
 
 extension GameModel {
-    /// Where she is drawn: held where the page came down on either of you until the crush has played, else where FoldCore has her.
-    var herCell: Cell? { herHeldAt ?? her }
-    /// Your dent and hers: a crush holds both of you, and flattens the one it caught.
-    var yourSquash: Double { crushIsHers ? 0 : squash }
-    var herSquash: Double { crushIsHers ? squash : 0 }
-
     /// How long her answer trails your step (§4.0: a real frame is too short to see).
     static let herDelay = 0.08
     /// Waits the screen spells out on each entry to a level; after that her pose says it. VoiceOver hears every one.
@@ -69,7 +63,8 @@ extension GameModel {
         case .stone: "herCrushed"
         case .glue: "herGlue"
         case .melt: "herMelted"
-        case .fell, .off: "herFell"
+        case .off: "herOff"
+        case .fell: "herFell"
         }
     }
 
@@ -87,7 +82,7 @@ extension GameModel {
 
     /// A new level, a restart, an undo: nothing of hers is left to say or to play.
     func clearHer() {
-        herNews = HerNews(); deathTold = false
+        herNews = HerNews()
         herLampTask?.cancel(); herLampTask = nil
         herLampLit = true
         herOnRight = her.map { rules.isRight($0.c) } ?? false
