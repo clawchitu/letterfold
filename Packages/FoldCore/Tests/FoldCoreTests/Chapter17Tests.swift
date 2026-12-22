@@ -20,16 +20,18 @@ final class Chapter17Tests: XCTestCase {
     }
 
     func testSheWaitsAtEdgeCreaseGapStoneDoor() throws {
-        for (why, hers, dc) in [("edge", ".......G", -1), ("crease", "....G...", 1), ("gap", "....-G..", 1), ("stone", "....xG..", 1), ("door", "....DG..", 1), ("a gate lying down", "....AG..", 1)] {
-            let g = try game(".S......", hers), at = g.her
-            XCTAssertEqual(g.step(to: Cell(1 + dc, 0)), [.stepped(to: Cell(1 + dc, 0)), .herWaited], why)
-            XCTAssertEqual(g.her, at, why)
+        let open: [(Rules.Block, String, Int)] = [(.edge, ".......G", -1), (.crease, "....G...", 1), (.gap, "....-G..", 1), (.stone, "....xG..", 1),
+                                                  (.door, "....DG..", 1), (.door, "....AG..", 1)]   // A: a gate lying down
+        for (why, hers, dc) in open {
+            let g = try game(".S......", hers), at = try XCTUnwrap(g.her)
+            XCTAssertEqual(g.step(to: Cell(1 + dc, 0)), [.stepped(to: Cell(1 + dc, 0)), .herWaited(facing: Cell(at.c - dc, 1), why: why)], hers)
+            XCTAssertEqual(g.her, at, hers)
         }
         // shut: no stack beyond the edge, none under a stone
         let edge = try game(".S......", ".......G"); edge.setAngle(180)
-        XCTAssertEqual(edge.step(to: Cell(0, 0)).last, .herWaited)
+        XCTAssertEqual(edge.step(to: Cell(0, 0)).last, .herWaited(facing: Cell(8, 1), why: .edge), "off the page she stands on")
         let stone = try game(".S......", "..x...G."); stone.setAngle(180)
-        XCTAssertEqual(stone.step(to: Cell(2, 0)).last, .herWaited)
+        XCTAssertEqual(stone.step(to: Cell(2, 0)).last, .herWaited(facing: Cell(5, 1), why: .stone))
     }
 
     /// Only a step that happened is answered: you cannot drive her by walking into a wall.
@@ -86,6 +88,25 @@ final class Chapter17Tests: XCTestCase {
         }
     }
 
+    /// Under two stones at once: one beat, one death, and it is yours.
+    func testBothUnderStonesIsOneFall() throws {
+        let g = try game(".S.....x", ".G...x..")
+        g.step(to: Cell(0, 0)); XCTAssertEqual(g.her, Cell(2, 1), "each under a stone")
+        let ev = g.setAngle(180)
+        XCTAssertEqual(ev.filter { if case .fell = $0 { return true }; if case .herFell = $0 { return true }; return false }, [.fell(crushed: true)])
+        XCTAssertEqual([g.char, g.her], [Cell(1, 0), Cell(1, 1)])
+    }
+
+    /// The shadow brings her onto your square: met, and nothing moves you any more.
+    func testTheShadowBringsHerToYou() throws {
+        let g = try game(".SG.....", "-.--...x")
+        g.setAngle(120); g.step(to: Cell(1, 1))
+        XCTAssertEqual(g.her, Cell(2, 1))
+        let ev = g.setAngle(130)
+        XCTAssertTrue(ev.contains(.herSlid(to: Cell(1, 1)))); XCTAssertTrue(ev.contains(.won))
+        XCTAssertEqual(g.setAngle(0) + g.rest(), []); XCTAssertEqual(g.her, Cell(1, 1))
+    }
+
     func testUndoRestoresHer() throws {
         let g = try game("........", ".S....G.", "........")
         g.pushUndo(); g.step(to: Cell(2, 1))
@@ -134,7 +155,7 @@ final class Chapter17Tests: XCTestCase {
     func testMeetingHer() throws {
         // 17-1: away from her, she waits at the edge, and the shut book has you in one stack
         let g = try game("........", ".S.....G", "........")
-        XCTAssertEqual(g.step(to: Cell(0, 1)).last, .herWaited)
+        XCTAssertEqual(g.step(to: Cell(0, 1)).last, .herWaited(facing: Cell(8, 1), why: .edge))
         XCTAssertEqual(g.setAngle(180).last, .won)
 
         let r = g.rules

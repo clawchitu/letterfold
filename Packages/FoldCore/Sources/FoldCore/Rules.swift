@@ -314,6 +314,15 @@ public struct Rules: Sendable {
         return openNeighbours(b, her.c, her.r, p, sh).contains(ahead) ? ahead : nil
     }
 
+    /// Where `echo` has no answer: the square she faced and why it is no ground for her. Shut, it is the square on the page she stands
+    /// on; past the page's edge or the shut book's it lies off the board (column -1, say).
+    public func echoBlock(_ b: Board, from: Cell, to: Cell, _ p: Posture, _ sh: [Cell: Int]) -> (facing: Cell, why: Block)? {
+        guard let her = b.her else { return nil }
+        let shut = p == .closed
+        guard let x = stepBlock(b, her, shut ? proj(to.c) - proj(from.c) : from.c - to.c, to.r - from.r, p, sh) else { return nil }
+        return (Cell(shut && isRight(her.c) ? mirror(x.c) : x.c, x.r), x.why)
+    }
+
     /// What ended the level for her (logic.js herCause): the shadow went from under her, a stone came down on her, the glue she stood
     /// on pulled one up, the third page swung her out, the ice under her melted.
     public enum HerCause: String, Sendable { case fell, stone, glue, off, melt }
