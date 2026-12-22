@@ -35,6 +35,7 @@ node -e 'const [, tools, proto] = process.argv, { chapterOf } = require(tools + 
   "$HERE/tools" "$(cd "$PROTO" && pwd)" > "$TMP/traces/chapters.json"
 # all of it could be made: now write it
 node "$HERE/tools/make-strings.js" "$TMP/strings.json" "$PROTO" "$MAX"
+node "$HERE/tools/lint-strings.js"
 cp "$TMP/levels.json" "$RES/levels.json"
 mkdir -p "$TRACES"
 cp "$TMP"/traces/*.jsonl "$TMP/traces/chapters.json" "$TRACES/"
