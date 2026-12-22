@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      run:
+        description: What to run (only this starts)
+        type: choice
+        options: [linux, core-macos, app, full-ui]
 
 permissions:
   contents: read
@@ -22,6 +27,7 @@ env:
 # so they inform and do not gate.
 jobs:
   lint:
+    if: github.event_name != 'workflow_dispatch' || inputs.run == 'linux'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -33,6 +39,7 @@ jobs:
 
   # On Linux, so that a merge does not wait for a Mac. The log names the tests left out (they need AVFoundation).
   core:
+    if: github.event_name != 'workflow_dispatch' || inputs.run == 'linux'
     runs-on: ubuntu-latest
     container: swift:6.4.4-noble   # the Swift of Xcode 27.1 is 6.4
     timeout-minutes: 25
@@ -41,8 +48,29 @@ jobs:
       - name: FoldCore unit tests
         run: .github/scripts/core_tests.sh
 
+  # Does the pull request touch the music? Checked out is its merge commit, whose first parent is the base branch.
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      music: ${{ steps.diff.outputs.music }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - id: diff
+        run: |
+          files=$(git diff --name-only HEAD^1 HEAD)
+          music=false; if grep -E '^Packages/FoldCore/.*/Music' <<< "$files"; then music=true; fi
+          echo "music=$music" | tee -a "$GITHUB_OUTPUT"
+
+  # Only the music tests are extra here, so on a pull request it runs only when the music changes.
   core-macos:
     name: core on macOS (informational)
+    needs: changes
+    if: >-
+      !cancelled() && (github.event_name == 'push' || inputs.run == 'core-macos' || needs.changes.outputs.music == 'true')
     runs-on: macos-26
     timeout-minutes: 25
     continue-on-error: true
@@ -53,6 +81,7 @@ jobs:
 
   app:
     name: app (informational)
+    if: github.event_name != 'workflow_dispatch' || inputs.run == 'app'
     runs-on: xcode-27        # standard size, free for public repos; the -xlarge labels are billed
     timeout-minutes: 45
     continue-on-error: true  # "app result" below says what a red cross here means
@@ -61,7 +90,7 @@ jobs:
     outputs:
       project: ${{ steps.project.outcome }}
       build: ${{ steps.build.outcome }}
-      smoke: ${{ steps.smoke.outputs.verdict }}   # none when the step ran out of time
+      smoke: ${{ steps.smoke.outputs.verdict }}   # none when no test ran or the step ran out of time
     steps:
       - uses: actions/checkout@v7
       # Pinned: other XcodeGen versions write a different project file (2.49.1 already does).
@@ -92,15 +121,8 @@ jobs:
       - name: UI smoke tests
         id: smoke
         timeout-minutes: 20      # a step limit, unlike the job's, still leaves the upload below to run
-        env:
-          TESTS: >-
-            LetterfoldUITests/testCoverMapAndLevel
-            LetterfoldUITests/testDragTheBookShutAndWin
-            LetterfoldUITests/testJapanese
-            MapUITests/testMapOpensOnVolumeTwoAtChapterSeven
-            HintSkipUITests/testSkipOnlyAfterTheFullSolutionThenContentsShowsIt
         run: |
-          only=(); for t in $TESTS; do only+=("-only-testing:LetterfoldUITests/$t"); done
+          only=(); while read -r t; do only+=("-only-testing:LetterfoldUITests/$t"); done < .github/scripts/smoke_tests.txt
           code=0
           set -o pipefail
           xcodebuild test-without-building -project Letterfold.xcodeproj -scheme Letterfold \
@@ -109,10 +131,11 @@ jobs:
           summary=$(xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/smoke.xcresult")
           passed=$(jq .passedTests <<< "$summary"); failed=$(jq .failedTests <<< "$summary")
           echo "$passed of ${#only[@]} passed, $failed failed"
+          if [ "$((passed + failed))" = 0 ]; then echo "::error::No smoke test ran"; exit 1; fi      # no verdict
           # xcodebuild passes over a name that matches no test, so a renamed test would drop out unnoticed
           if [ "$failed" != 0 ] || { [ "$code" = 0 ] && [ "$passed" != "${#only[@]}" ]; }; then
             echo "verdict=failure" >> "$GITHUB_OUTPUT"
-            echo "::error::A smoke test failed, or a name in TESTS matches no test"
+            echo "::error::A smoke test failed, or a name in smoke_tests.txt matches no test"
             exit 1
           fi
           [ "$code" = 0 ] && echo "verdict=success" >> "$GITHUB_OUTPUT"
@@ -126,11 +149,11 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # Red only when the project check, the build or a smoke test failed; with no machine, or one too slow to finish, it says so and stays green.
+  # Red only when the project check, the build or a smoke test failed. Anything short of a full run is no conclusion.
   app-result:
     name: app result
     needs: app
-    if: always()
+    if: always() && (github.event_name != 'workflow_dispatch' || inputs.run == 'app')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -143,12 +166,12 @@ jobs:
           case " $PROJECT $BUILD $SMOKE " in
             *" failure "*) echo "::error::The app job ran and failed; see its log."; exit 1 ;;
             " success success success ") echo "Everything passed." ;;
-            *) echo "::warning::No result: GitHub gave the app job no xcode-27 machine, or one that was lost or too slow to finish. This is not a test failure; run the UI tests locally." ;;
+            *) echo "::warning::No conclusion, check the log of the app job: no machine, no test ran, or the step ran out of time." ;;
           esac
 
   # Every UI test, started by hand. In parts, so that one lost runner does not cost the whole suite.
   full-ui:
-    if: github.event_name == 'workflow_dispatch'
+    if: inputs.run == 'full-ui'
     name: full-ui (${{ matrix.part }})
     runs-on: xcode-27
     timeout-minutes: 120

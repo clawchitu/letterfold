@@ -21,11 +21,47 @@ xcrun simctl launch $UDID com.haoqianglyu.letterfold -AppleLanguages "(ja)"
 ```sh
 # 全部：FoldCore 的 XCTest（求解器、规则、对局）+ XCUITest（通过 UI 玩通第 1 关、撤销与 15° 步进、日文）
 xcodebuild test -project Letterfold.xcodeproj -scheme Letterfold -destination "id=$UDID" -derivedDataPath build
-# 只测 FoldCore（纯 Swift；求解器在 Debug 下很慢，这个脚本用 Release 并分三个进程跑全部用例）
+# 只测 FoldCore（纯 Swift；求解器在 Debug 下很慢，这个脚本用 Release，分几个进程跑全部用例）
 .github/scripts/core_tests.sh
 ```
 
-**CI**（`.github/workflows/ci.yml`）：每个 PR 必须过的是 `lint`（资源检查）和 `core`（FoldCore 单元测试，在 Linux 上跑；只有要用 AVFoundation 的音乐测试跑不了，日志末尾会点名）。`core on macOS`（同一套测试加音乐）和 `app`（工程文件检查、模拟器构建、5 个 UI 冒烟用例）只供参考：GitHub 的 Mac 机器经常排不到。`app` 的结论看 `app result`，写着没有结果就是没跑成，不是测试失败。全部 UI 测试只能手动触发（Actions 页面的 Run workflow）。**所以合并前要在本地跑 UI 测试，把结果贴进 PR**，命令是上面的 `xcodebuild test`，加 `-only-testing:LetterfoldUITests` 只跑 UI。其他检查本地这样跑：资源用 `python3 .github/scripts/lint_resources.py`（有 `tools/lint-strings.js` 时再跑 `node tools/lint-strings.js`）；单元测试用 `.github/scripts/core_tests.sh`；工程文件用 `xcodegen generate` 后看 `git diff` 是否为空（XcodeGen 固定在 2.46.0，别的版本生成的工程不一样，不要手改工程文件）。评审规则见 [REVIEW.md](REVIEW.md)。
+### 合并前的本地检查
+
+该跑哪几档看 [REVIEW.md](REVIEW.md) 第 1 节，结果贴进 PR。命令只写在这里：
+
+```sh
+export DEVELOPER_DIR=/Applications/Xcode-27.1.app/Contents/Developer   # 换成本机 Xcode 27.1 的位置
+DEST='platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0'
+
+# 第 1 档：编译 App 和 UI 测试（不启动模拟器）
+xcodebuild build-for-testing -project Letterfold.xcodeproj -scheme Letterfold -destination "$DEST" -derivedDataPath build
+
+# 第 2 档：先跑第 1 档，再跑 5 个冒烟用例和受影响的测试类（把 Chapter15UITests 换成要跑的，可以写多个）
+xcodebuild test-without-building -project Letterfold.xcodeproj -scheme Letterfold -destination "$DEST" -derivedDataPath build \
+  -parallel-testing-enabled NO $(sed 's|^|-only-testing:LetterfoldUITests/|' .github/scripts/smoke_tests.txt) \
+  -only-testing:LetterfoldUITests/Chapter15UITests
+
+# 第 3 档：先跑第 1 档，再跑全部 UI 测试
+xcodebuild test-without-building -project Letterfold.xcodeproj -scheme Letterfold -destination "$DEST" -derivedDataPath build \
+  -parallel-testing-enabled NO -only-testing:LetterfoldUITests
+
+# 改到 FoldCore 的 Music：在 Mac 上跑单元测试（Linux 上没有音乐测试）
+.github/scripts/core_tests.sh
+
+# 改到 project.yml 或增删文件：重新生成后 git diff 应为空（XcodeGen 固定用 2.46.0，别的版本生成的工程不一样，不要手改工程文件）
+xcodegen generate && git diff --stat
+
+# 改到文案或关卡：和 CI 的 lint 相同（有 tools/lint-strings.js 时再跑 node tools/lint-strings.js）
+python3 .github/scripts/lint_resources.py
+```
+
+用例名写错时 `xcodebuild` 不报错，只是不跑，所以要核对跑了几个。
+
+**CI**（`.github/workflows/ci.yml`）：
+
+- 必须过，在 Linux 上跑：`lint`（资源检查）和 `core`（FoldCore 单元测试；4 个要用 AVFoundation 的音乐测试跑不了，日志末尾会点名）。
+- 只供参考，要用 GitHub 的 Mac，经常排不到机器：`app`（工程文件检查、模拟器构建、5 个冒烟用例）的结论看 `app result`，写着 No conclusion 就是没有结论，先看 `app` 的日志；`core on macOS`（同一套单元测试加音乐）只在改到 Music、推到 main 或手动时跑。
+- 手动触发（Actions 页面的 Run workflow）一次只跑选中的一项，全部 UI 测试（`full-ui`）只能这样跑。工作流文件进了 main 之后才有这个按钮。
 
 启动参数（截图和调试用）：`-screen cover|map|level|letter|settings`、`-startLevel 5`（从 1 开始）、`-startAngle 130`、`-walkTo 6,2`（先走到某格，必要时先合上）、`-aha YES`（直接播「啊哈」）、`-autoplay YES`、`-resetProgress YES`、`-buttonControl YES`、`-highContrast YES`、`-largeGrid YES`、`-reduceMotion YES`、`-soundMode YES`、`-levelMap "行|行|…"`（UI 测试：把 -startLevel 那关换成别的棋盘，规则回归测试用 0.1 (13) 的旧图，见 `App/UITests/Boards13.swift`）、`-AppleLanguages "(ja)"`。
 

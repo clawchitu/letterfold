@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""CI lint: levels.json and the string catalogs parse, and every catalog key has non-empty text in all four languages."""
+"""CI lint: levels.json and the string catalogs parse, no catalog is missing or has lost most of its keys,
+and every key has non-empty text in all four languages."""
 import json
 import sys
 from pathlib import Path
@@ -7,6 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LANGS = ("zh-Hans", "en", "ja", "ko")
 LEVELS = ROOT / "Packages/FoldCore/Sources/FoldCore/Resources/levels.json"
+# The catalogs the app needs, with a floor for their keys (2026-12: 649, 390, 2). Raise it as they grow.
+CATALOGS = {"Localizable": 500, "Levels": 300, "InfoPlist": 2}
 errors = []
 
 
@@ -29,12 +32,13 @@ def values(node):
 
 
 load(LEVELS)
-catalogs = sorted((ROOT / "App/Resources").glob("*.xcstrings"))
-if not catalogs:
-    errors.append("App/Resources: no .xcstrings found")
+catalogs = sorted({ROOT / f"App/Resources/{name}.xcstrings" for name in CATALOGS} | set((ROOT / "App/Resources").glob("*.xcstrings")))
 count = 0
 for path in catalogs:
-    for key, entry in ((load(path) or {}).get("strings") or {}).items():
+    strings = (load(path) or {}).get("strings") or {}
+    if len(strings) < CATALOGS.get(path.stem, 1):
+        errors.append(f"{path.relative_to(ROOT)}: {len(strings)} keys, expected at least {CATALOGS.get(path.stem, 1)}")
+    for key, entry in strings.items():
         count += 1
         for lang in LANGS:
             texts = list(values(entry.get("localizations", {}).get(lang, {})))
