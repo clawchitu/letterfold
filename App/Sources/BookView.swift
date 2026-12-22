@@ -140,7 +140,7 @@ struct BookView: View {
         .onGeometryChange(for: Double.self) { Double($0.frame(in: .global).minX) } action: { globalLeft = $0 }
         .clipped()
         .contentShape(Rectangle())
-        .gesture(BookPan(began: { loc in panBegan(loc, geo: geo, origin: CGPoint(x: x0, y: y0 + scrollY)) },
+        .gesture(BookPan(began: { loc, at in panBegan(loc, at, geo: geo, origin: CGPoint(x: x0, y: y0 + scrollY)) },
                          changed: { t, touches in panChanged(t, touches: touches, geo: geo, overflow: overflow) },
                          ended: { t, v in panEnded(t, v, geo: geo) },
                          cancelled: { panCancelled() }))
@@ -164,7 +164,7 @@ struct BookView: View {
                 // UI tests: the shadow lock, the camera's pose and the finale's seal (design-review-ch4 §4.3–4.5)
                 Color.clear.frame(width: 2, height: 2)
                     .accessibilityElement().accessibilityIdentifier("probe.state")
-                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);me=\(model.figureCell.c),\(model.figureCell.r);stuck=\(model.stuck ? 1 : 0);glued=\(model.gluePulls.count);face=\(model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");toast=\(model.toast ?? "");flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count)")
+                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.herCell.map { ";her=\($0.c),\($0.r)" } ?? "");stuck=\(model.stuck ? 1 : 0);glued=\(model.gluePulls.count);face=\(model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");toast=\(model.toast ?? "");flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count)")
             }
         }
         .environment(\.goalIsFigure, model.goalIsFigure)
@@ -185,8 +185,12 @@ struct BookView: View {
             ForEach(rotorCells { $0 == .empty || $0 == .water }, id: \.self) { c in AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace) }
         }
         .accessibilityRotor(Text(L10n.t("rotor.object"))) {
-            ForEach(rotorCells { [.stone, .loose, .key, .door, .openDoor, .ink, .wetInk, .goal, .tab, .glue, .gate, .mirror].contains($0) }, id: \.self) { c in
+            ForEach(rotorCells { [.stone, .loose, .key, .door, .openDoor, .ink, .wetInk, .goal, .tab, .glue, .gate, .mirror].contains($0) && !($0 == .goal && model.level.isReply) }, id: \.self) { c in
                 AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace)
+            }
+            // vol. 5: she is where she stands now, not where she began
+            if let h = model.herCell.map({ model.posture == .closed ? Cell(model.rules.proj($0.c), $0.r) : $0 }) {
+                AccessibilityRotorEntry(Text(model.label(h.c, h.r)), id: h, in: rotorSpace)
             }
         }
         .accessibilityRotor(Text(L10n.t("rotor.shadow"))) {
@@ -210,7 +214,7 @@ struct BookView: View {
 
     // MARK: dragging the page
 
-    private func panBegan(_ loc: CGPoint, geo: BookGeometry, origin: CGPoint) {
+    private func panBegan(_ loc: CGPoint, _ down: Double, geo: BookGeometry, origin: CGPoint) {
         pan = PanState()
         pan.scroll0 = scrollY
         guard model.canDrag else { return }
@@ -226,7 +230,7 @@ struct BookView: View {
         pan.d = min(geo.depth, max(geo.depth * 0.35, dist))
         pan.proj0 = pan.d * cos(a)
         pan.active = true
-        model.dragBegan()
+        model.dragBegan(down: down)
         if geo.horizontal {
             // design-review-3 §4: the camera is frozen for the whole drag; above the pitch the grabbed point's screen y
             // follows the finger 1:1, below it the table projection (acos) as before
@@ -367,15 +371,23 @@ struct BookView: View {
 
 /// UIKit pan (one or two fingers) so a second finger can turn a page drag into a scroll or the undo swipe.
 struct BookPan: UIGestureRecognizerRepresentable {
-    var began: (CGPoint) -> Void
+    /// Where the finger came down, and when (`CACurrentMediaTime`): the pan itself only begins 10 pt later.
+    var began: (CGPoint, Double) -> Void
     var changed: (CGPoint, Int) -> Void
     var ended: (CGPoint, CGPoint) -> Void
     var cancelled: () -> Void
 
     func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
-        let g = UIPanGestureRecognizer()
+        let g = Timed()
         g.maximumNumberOfTouches = 2
         return g
+    }
+    final class Timed: UIPanGestureRecognizer {
+        private(set) var downAt = 0.0
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            if numberOfTouches == 0 { downAt = CACurrentMediaTime() }
+            super.touchesBegan(touches, with: event)
+        }
     }
 
     func handleUIGestureRecognizerAction(_ g: UIPanGestureRecognizer, context: Context) {
@@ -383,7 +395,7 @@ struct BookPan: UIGestureRecognizerRepresentable {
         switch g.state {
         case .began:
             let t = c.localTranslation ?? .zero
-            began(CGPoint(x: c.localLocation.x - t.x, y: c.localLocation.y - t.y))
+            began(CGPoint(x: c.localLocation.x - t.x, y: c.localLocation.y - t.y), (g as? Timed)?.downAt ?? 0)
             changed(t, g.numberOfTouches)
         case .changed: changed(c.localTranslation ?? .zero, g.numberOfTouches)
         case .ended: ended(c.localTranslation ?? .zero, c.localVelocity ?? .zero)
@@ -460,9 +472,20 @@ private struct BookBody: View {
             // redrawn over it, veiled, only where the sheet covers it (a mask turned exactly like the sheet) — the
             // squares and shadows, then the sheet's stones with their rim, then the thread and the figure
             if model.paper.backlit && showBack && va < 160 { SideTurnVeil(model: model, geo: geo, rotorSpace: rotorSpace, va: ra, pressed: pressed) }
+            // vol. 5: the leaning page's squares and whoever stands on them, through the sheet and turned with it (Chapter17Marks.swift)
+            if showBack && va < 160 && model.level.isReply && !model.liftedPageLive {
+                ZStack(alignment: .topLeading) {
+                    LiftedSquares(model: model, geo: geo)
+                    LiftedFigures(model: model, geo: geo)
+                }
+                .scaleEffect(x: -1, y: 1)
+                .rotation3DEffect(.degrees(-ra), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.32)
+                .offset(x: page.width, y: pressed)
+                .allowsHitTesting(false)
+            }
             // ch. 8: the leaning page is walked on (left lamp, gates): its squares take taps through the sheet, and where
             // one lies over a fixed square the one the figure can reach wins (Codex review P1)
-            if showBack && va < 160 && model.liftedPageLive { SideLeanTargets(model: model, geo: geo, rotorSpace: rotorSpace, ra: ra, pressed: pressed) }
+            if showBack && va < 160 && model.liftedPageWalked { SideLeanTargets(model: model, geo: geo, rotorSpace: rotorSpace, ra: ra, pressed: pressed) }
             // hint-skip ②, the side-on turn (landscape / Duo): a fold step's ghost page — the folding page's outline turned
             // to the angle to reach (drawn as the sheet is, clamped through the standing window), and that angle at the
             // crease. Still under Reduce Motion: the cue that does not move.
@@ -817,7 +840,7 @@ private struct TileAccessibility: ViewModifier {
 }
 
 /// The nope: the tile shakes a little (the web's `nope`).
-private struct Shake: ViewModifier, Animatable {
+struct Shake: ViewModifier, Animatable {
     var trigger: Int
     var phase: Double
     init(trigger: Int) { self.trigger = trigger; phase = Double(trigger) }
@@ -842,22 +865,25 @@ private struct GhostFinger: View {
 
 /// Under `-probe YES` the drawn figure is an element `figure` the UI tests can find; otherwise hidden from VoiceOver.
 struct FigureProbe: ViewModifier {
+    var id = "figure"
     func body(content: Content) -> some View {
-        if UserDefaults.standard.bool(forKey: "probe") { content.accessibilityElement().accessibilityIdentifier("figure") }
+        if UserDefaults.standard.bool(forKey: "probe") { content.accessibilityElement().accessibilityIdentifier(id) }
         else { content.accessibilityHidden(true) }
     }
 }
 
-private struct PuppetLayer: View {
+struct PuppetLayer: View {
     let model: GameModel
     let geo: BookGeometry
     let at: CGPoint
+    /// Always rimmed (seen through the sheet, over whatever lies beneath).
+    var rim = false
     var body: some View {
         // standing on wet ink, the black figure gets a paper rim so it does not vanish into the blot
         // and on a shadow it gets the backlit rim: the figure is only 2.76:1 on #6E604E (design-ch3 §5)
         let me = model.figureCell
         let onCrane = model.board[me] == .crane
-        let onInk = model.board[me] == .ink || model.board[me] == .wetInk || (model.shade[me] != nil && !model.board[me].isFloor)
+        let onInk = rim || model.board[me] == .ink || model.board[me] == .wetInk || (model.shade[me] != nil && !model.board[me].isFloor)
         Group {
             if model.walking && !AppSettings.shared.motionReduced {
                 // the two walking frames only tick while walking (no idle redraws)
@@ -870,7 +896,7 @@ private struct PuppetLayer: View {
         }
         .frame(width: geo.tile * 0.62, height: geo.tile * 0.84)
         // crushed: flattened under the stone in 260 ms, feet on the paper (design-review-ch3 §2)
-        .scaleEffect(x: 1 + 0.5 * model.squash, y: 1 - 0.86 * model.squash, anchor: .bottom)
+        .scaleEffect(x: 1 + 0.5 * model.yourSquash, y: 1 - 0.86 * model.yourSquash, anchor: .bottom)
         // in her square (4-6) the two stand side by side: his cane and her bun both show (design-ch4 §4)
         .position(x: at.x - model.meetShift(model.figureCell, geo.tile), y: at.y - geo.tile * 0.12)
         // ch. 10: carried, she rides the crane's hop (design-review-ch10-art §3.4)
@@ -972,6 +998,7 @@ private struct FixedPage: View {
                     } else {
                         ThreadLayer(model: model, pieces: threadPieces(model, geo, page: .fixed),
                                     end: model.trail.last.flatMap { s.page(of: $0.c) == .fixed ? geo.center($0) : nil })
+                        if let h = model.herCell, s.page(of: h.c) == .fixed { HerLayer(model: model, geo: geo, at: geo.center(h)) }
                         if !model.puppetOnRamp && s.page(of: me.c) == .fixed { PuppetLayer(model: model, geo: geo, at: geo.center(me)) }
                     }
                     if !hc { Veil(color: model.paper.color) }
@@ -994,6 +1021,7 @@ private struct FixedPage: View {
             ThreadLayer(model: model, pieces: threadPieces(model, geo, page: .fixed),
                         end: model.trail.last.flatMap { s.page(of: $0.c) == .fixed ? geo.center($0) : nil })
                 .opacity(covered ? 0 : 1)
+            if !covered, let h = model.herCell, s.page(of: h.c) == .fixed { HerLayer(model: model, geo: geo, at: geo.center(h)) }
             if !covered && !model.puppetOnRamp && s.page(of: me.c) == .fixed { PuppetLayer(model: model, geo: geo, at: geo.center(me)) }
             }
             // the folding page's shadow: a soft band from the crease that grows as it closes over this page
@@ -1035,7 +1063,7 @@ private struct FrontFace: View {
             // ch. 12: the lifted sheet is the third page (face 2) or the third page folded over the right one (face 3)
             if let f = model.trifoldFace, f != 0 { ThirdPageTint() }
             // the top page stays tappable (and in VoiceOver) while it lies flat or stands: 2-1's goal is up there
-            TileLayer(model: model, geo: geo, rotorSpace: rotorSpace, cells: cells, interactive: targets && (angle < 20 || model.posture == .standing || (model.liftedPageLive && model.rules.lit(model.angle))))
+            TileLayer(model: model, geo: geo, rotorSpace: rotorSpace, cells: cells, interactive: targets && (angle < 20 || model.posture == .standing || (model.liftedPageWalked && model.rules.lit(model.angle))))
             if targets && !model.guideRoute.isEmpty && model.posture != .closed {
                 GuideRoute(model: model, pieces: threadPieces(model, geo, page: .folding, cells: model.guideRoute),
                            end: model.guideRoute.last.flatMap { s.page(of: $0.c) == .folding ? geo.center($0) : nil })
@@ -1043,6 +1071,7 @@ private struct FrontFace: View {
             ThreadLayer(model: model, pieces: threadPieces(model, geo, page: .folding),
                         end: model.trail.last.flatMap { s.page(of: $0.c) == .folding ? geo.center($0) : nil })
             // ch. 9: she is drawn over the upright balls instead (CameraBook, design-review-vol3-art §3.4: balls, then her)
+            if !looseUpright, let h = model.herCell, s.page(of: h.c) == .folding { HerLayer(model: model, geo: geo, at: geo.center(h)) }
             if !model.puppetOnRamp && !looseUpright && s.page(of: model.figureCell.c) == .folding { PuppetLayer(model: model, geo: geo, at: geo.center(model.figureCell)) }
             if model.finaleSeal && model.finaleGlyph != "成", let g = model.goal, s.page(of: g.c) == .folding {
                 GoalSeal(model: model).position(geo.center(g)).offset(model.goalSealOffset(tile: geo.tile))
@@ -1151,6 +1180,7 @@ private struct BackFace: View {
                     GuideRoute(model: model, pieces: stackPieces(model, geo, cells: model.guideRoute), end: model.guideRoute.last.map(geo.stackCenter))
                 }
                 ThreadLayer(model: model, pieces: stackPieces(model, geo), end: model.trail.last.map(geo.stackCenter))
+                if let h = model.herCell { HerLayer(model: model, geo: geo, at: geo.stackCenter(h)) }
                 PuppetLayer(model: model, geo: geo, at: geo.stackCenter(model.figureCell))
                 if model.finaleSeal && model.finaleGlyph != "成", let g = model.goal {
                     GoalSeal(model: model).position(geo.stackCenter(g)).offset(model.goalSealOffset(tile: geo.tile))
@@ -1500,11 +1530,12 @@ extension GameModel {
     /// 4-6: where the two stand in one square (shut, or opened again on her bank), each steps a little aside so his
     /// cane and her bun both show: she to the right, he to the left. Elsewhere 0.
     func meetShift(_ c: Cell, _ tile: Double) -> Double {
-        guard goalIsFigure, let g = goal else { return 0 }
-        let me = figureCell
+        let g: Cell, me = figureCell, shift: Double
+        if level.isReply, let her = herCell { (g, shift) = (her, 0.25) }      // vol. 5: a quarter each (docs/plan-1.2.md §5)
+        else if goalIsFigure, let goal { (g, shift) = (goal, 0.17) } else { return 0 }
         let together = posture == .closed ? Cell(rules.proj(me.c), me.r) == Cell(rules.proj(g.c), g.r) : me == g
         let here = posture == .closed ? Cell(rules.proj(c.c), c.r) == Cell(rules.proj(g.c), g.r) : c == g
-        return together && here ? tile * 0.17 : 0
+        return together && here ? tile * shift : 0
     }
 
     /// The lamp's glow: centred on the page, or at the finale on her lamp (design-ch4 §4: the lamp is hers).
@@ -1598,8 +1629,12 @@ private struct CameraBook: View {
                 LooseBallsLayer(model: model, tile: geo.tile, scale: cam.k) { c in cam.project(center3D(c, fold: fold, W: W, H: H)) }
                     .frame(width: geo.bookSize.width, height: geo.bookSize.height, alignment: .topLeading)
                 // §3.4: the figure over the balls (FrontFace leaves her out under looseUpright), on the page's projection
-                if !model.puppetOnRamp && geo.spread.page(of: model.figureCell.c) == .folding {
-                    ZStack(alignment: .topLeading) { PuppetLayer(model: model, geo: geo, at: geo.center(model.figureCell)) }
+                let you = !model.puppetOnRamp && geo.spread.page(of: model.figureCell.c) == .folding, her = model.herCell.flatMap { geo.spread.page(of: $0.c) == .folding ? $0 : nil }
+                if you || her != nil {
+                    ZStack(alignment: .topLeading) {
+                        if let her { HerLayer(model: model, geo: geo, at: geo.center(her)) }
+                        if you { PuppetLayer(model: model, geo: geo, at: geo.center(model.figureCell)) }
+                    }
                         .frame(width: page.width, height: page.height, alignment: .topLeading)
                         .projectionEffect(cam.transform(o: edge0 + H * fold, eu: ex, ev: -fold))
                         .allowsHitTesting(false)
@@ -1628,13 +1663,24 @@ private struct CameraBook: View {
                     }
                 }
             }
+            // vol. 5: you step on the lifted page while it leans, so its squares show through too; and she stands on it (Chapter17Marks.swift)
+            if showBack && th < 160 && model.level.isReply && !model.liftedPageLive {
+                LiftedSquares(model: model, geo: geo)
+                    .projectionEffect(cam.transform(o: edge0, eu: ex, ev: fold)).offset(y: model.press * 2)
+            }
+            if showBack && th < 160 && !model.liftedPageLive, let h = model.herCell, geo.spread.page(of: h.c) == .folding {
+                let p = cam.project(center3D(h, fold: fold, W: W, H: H))
+                HerFigure(model: model, tile: geo.tile * cam.k, rim: true)
+                    .position(x: p.x + model.meetShift(h, geo.tile) * cam.k, y: p.y - geo.tile * 0.40 * cam.k)
+                    .allowsHitTesting(false)
+            }
             // past 90° the folding page shows its back: a figure standing on it (a third page, a lean) is drawn upright
             // where her square is, every chapter (ch. 8's LiftedPageThrough draws its own; b20: on 7-6 she vanished)
             if showBack && th < 160 && !model.liftedPageLive && !model.puppetOnRamp && geo.spread.page(of: model.figureCell.c) == .folding {
                 let p = cam.project(center3D(model.figureCell, fold: fold, W: W, H: H))
                 Puppet(frame: 0, facingLeft: false, rim: true)
                     .frame(width: geo.tile * 0.62 * cam.k, height: geo.tile * 0.84 * cam.k)
-                    .position(x: p.x, y: p.y - geo.tile * 0.40 * cam.k)
+                    .position(x: p.x - (model.level.isReply ? model.meetShift(model.figureCell, geo.tile) * cam.k : 0), y: p.y - geo.tile * 0.40 * cam.k)
                     .allowsHitTesting(false)
                     .modifier(FigureProbe())
             }
@@ -1860,7 +1906,7 @@ private struct ProjectedTargets: View {
         }
         func target(_ cell: Cell, _ q: (CGRect, [CGPoint])) -> Target { Target(cell: cell, rect: q.0, quad: q.1) }
         // ch. 8: on a left-lamp (or gate) level the lifted page is walked on all through the lean
-        let closed = th >= 160, showFolding = th < 20 || model.posture == .standing || (model.liftedPageLive && model.rules.lit(model.angle))
+        let closed = th >= 160, showFolding = th < 20 || model.posture == .standing || (model.liftedPageWalked && model.rules.lit(model.angle))
         var out: [Target] = [], upper: [Target] = []
         for x in 0..<s.slotsAcross { for y in 0..<s.slotsDown {
             let c = geo.center(x: x, y: y), fc = s.cell(page: .fixed, x: x, y: y)

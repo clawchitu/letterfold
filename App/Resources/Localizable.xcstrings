@@ -1171,6 +1171,36 @@
         }
       }
     },
+    "ch.17": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "応"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "응답"
+          }
+        }
+      }
+    },
     "ch.17.line": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -5221,6 +5251,186 @@
         }
       }
     },
+    "her.at": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她在{pos}，{page}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "she is at {pos}, {page}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女は{pos}、{page}"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀는 {pos}, {page}"
+          }
+        }
+      }
+    },
+    "her.here": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她在这里"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "she is here"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女はここ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 여기 있어요"
+          }
+        }
+      }
+    },
+    "her.hereOnPage": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她在这里，{page}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "she is here, on the {page}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女はここ、{page}"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 여기 있어요, {page}"
+          }
+        }
+      }
+    },
+    "her.stepped": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她走到{pos}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "she steps to {pos}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女は{pos}へ歩いた"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀는 {pos:으로} 걸어갔어요"
+          }
+        }
+      }
+    },
+    "her.waited": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她等了{n}次"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "she waited {n} times"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女は{n}回待った"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 {n}번 기다렸어요"
+          }
+        }
+      }
+    },
+    "her.waits": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她等着：{why}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "she waits: {why}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女は待っている：{why}"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 기다려요: {why}"
+          }
+        }
+      }
+    },
     "herBrake": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -6387,6 +6597,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "{name}. {line} 지금 {you}에 있고, 도착점은 {goal}에 있어요. 책은 펼쳐져 있어요."
+          }
+        }
+      }
+    },
+    "intro.reply": {
+      "comment": "VoiceOver. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第{n}关，{name}。{line}你在{you}，她在{goal}。书是打开的。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level {n}, {name}. {line} You are at {you}; she is at {goal}. The book is open."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステージ{n}、{name}。{line}あなたは{you}、彼女は{goal}。本は開いている。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{n}단계, {name}. {line} 지금 {you}에 있고, 그녀는 {goal}에 있어요. 책은 펼쳐져 있어요."
           }
         }
       }
@@ -10981,6 +11221,36 @@
         }
       }
     },
+    "map.book5": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卷五"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Book Five"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第五巻"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제5권"
+          }
+        }
+      }
+    },
     "map.continue": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -11187,6 +11457,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "다음 페이지: 제4권 《얼음》"
+          }
+        }
+      }
+    },
+    "map.toBook5": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一页：卷五《回信》"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next page: Book Five, Reply"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の頁：第五巻『返信』"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 페이지: 제5권 《답장》"
           }
         }
       }
@@ -11427,6 +11727,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "제4권 《얼음》으로, {total}통 중 {n}통 도착"
+          }
+        }
+      }
+    },
+    "map.vol5Back": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卷五《回信》"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Book Five: Reply"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第五巻『返信』"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제5권 《답장》"
+          }
+        }
+      }
+    },
+    "map.vol5BackLabel": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回到卷五《回信》，已送达 {n} / {total}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Book Five, Reply: {n} of {total} delivered"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第五巻『返信』へ戻る、{n} / {total} 通 届いた"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제5권 《답장》으로, {total}통 중 {n}통 도착"
           }
         }
       }
@@ -13382,31 +13742,31 @@
       }
     },
     "paper.ch17": {
-      "comment": "UI. From fold-proto i18n.js.",
+      "comment": "UI. Native app only.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "回信笺。她那页写过字——极淡的竖行，读不出来。"
+            "value": "回信笺。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reply paper. Her page has been written on — faint vertical lines, not to be read."
+            "value": "Reply paper."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "返信の便箋。彼女のページには字が書いてある——薄い縦の行、読めはしない。"
+            "value": "返信の便箋。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "답장 편지지. 그녀의 페이지에는 글씨가 쓰여 있다—옅은 세로줄, 읽히지는 않는다."
+            "value": "답장 편지지."
           }
         }
       }
@@ -14427,6 +14787,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "걸을 수 있는 칸이 늘었어요. 편지에는 아직 못 가요"
+          }
+        }
+      }
+    },
+    "reach.new": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多了几格能走"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "more squares are within reach"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歩ける枡が増えた"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "걸을 수 있는 칸이 늘었어요"
           }
         }
       }
@@ -18691,6 +19081,36 @@
         }
       }
     },
+    "stop": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ". "
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ". "
+          }
+        }
+      }
+    },
     "suggest": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -19862,31 +20282,31 @@
       }
     },
     "vol.5": {
-      "comment": "UI. From fold-proto i18n.js.",
+      "comment": "UI. Native app only.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "卷五"
+            "value": "回信"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Book Five"
+            "value": "Reply"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "第五巻"
+            "value": "返信"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "제5권"
+            "value": "답장"
           }
         }
       }

@@ -35,6 +35,37 @@ final class Chapter13UITests: PlaythroughUITests {
             app.terminate()
         }
     }
+
+    /// Issue #4, on 13-2: a step quicker than the pause, then an undo: the page is back where it never rested, so it rests now, and the
+    /// ice melts after all. And a rest that has melted its ice is not taken twice.
+    func testUndoRestsWhereThePageNeverDid() {
+        func ice() -> [String] {
+            [(3, 0), (2, 2), (3, 2)].filter { tile($0.0, $0.1).label.contains("冰") }.map { "\($0.0),\($0.1)" }
+        }
+        app = XCUIApplication()
+        app.launchArguments = ["-resetProgress", "YES", "-noOpener", "YES", "-noSlips", "YES", "-probe", "YES", "-startLevel", "79", "-buttonControl", "YES",
+                               "-restDelay", "4", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        f = FoldDriver(app: app)
+        XCTAssertTrue(fold.waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 1)
+        let all = ice()
+        XCTAssertEqual(all.count, 3)
+        app.buttons["fold.lean"].tap(); usleep(700_000)
+        tile(0, 2).tapVisible(0); usleep(400_000)
+        XCTAssertEqual(f.probe("me"), "0,2"); XCTAssertEqual(ice(), all, "no rest yet")
+        app.buttons["undo"].tap(); usleep(400_000)
+        XCTAssertEqual(f.probe("me"), "0,1"); XCTAssertEqual(ice(), all, "nor yet")
+        shot("13-2-undone")
+        Thread.sleep(forTimeInterval: 5)
+        let left = ice()
+        XCTAssertLessThan(left.count, all.count, "the rest it owed has melted ice"); XCTAssertEqual(f.probe("me"), "0,1", "and nobody drowned")
+        shot("13-2-rested")
+        tile(0, 2).tapVisible(0); usleep(400_000)
+        app.buttons["undo"].tap()
+        Thread.sleep(forTimeInterval: 5)
+        XCTAssertEqual(ice(), left); XCTAssertEqual(f.probe("me"), "0,1")
+    }
 }
 
 /// The 「?」 visual guide on ch. 13 (hint-skip ②): -guideDemo presses 「?」 when it wakes and does each step 3.5 s after it

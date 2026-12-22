@@ -114,9 +114,14 @@ public final class FoldGame {
         /// Only on a restart's snapshot: the 折数 and resting angle before it, which undoing the restart brings back
         /// (Codex review 18 #2).
         var tally: FoldTally? = nil
+        /// Taken while the page was still turning: the angle it was on its way to.
+        var goingTo: Double? = nil
     }
     private var undoStack: [Snapshot] = []
     public var canUndo: Bool { !undoStack.isEmpty }
+    /// After `undo()` or `takeBack()`: the position given back is one the page was only passing through, on its way to this angle.
+    /// The app turns it the rest of the way, so no undo leaves a page at an angle nobody chose. nil: it was at rest.
+    public private(set) var goingTo: Double?
     /// 折数 so far (the app notes rests and turns). A restart zeroes it and undoing the restart restores it (count and
     /// resting angle); other undos leave it (a fold that was made and taken back was still made).
     public var tally = FoldTally()
@@ -534,9 +539,10 @@ public final class FoldGame {
 
     // MARK: undo
 
-    public func pushUndo() {
+    /// `goingTo`: where the page is still turning to, if it is (a finger or a button that cuts a turn short).
+    public func pushUndo(goingTo: Double? = nil) {
         undoStack.append(Snapshot(board: board, char: char, angle: angle, trail: trail, closedOnce: closedOnce, stuck: stuck,
-                                  lastCloseStep: lastCloseStep, pressed: pressed, rested: rested, rideSrc: rideSrc, herRideSrc: herRideSrc))
+                                  lastCloseStep: lastCloseStep, pressed: pressed, rested: rested, rideSrc: rideSrc, herRideSrc: herRideSrc, goingTo: goingTo))
         if undoStack.count > 200 { undoStack.removeFirst() }
     }
 
@@ -551,12 +557,19 @@ public final class FoldGame {
     public func dropUndo() { _ = undoStack.popLast() }
 
     /// The player's undo: the last move taken back. Where the page would then owe a rest (`restDue`) that drowns you (or her, vol. 5), it goes on to the
-    /// position before: the player asked to go back, not to die 300 ms later at an angle the page only passed through.
+    /// position before: the player asked to go back, not to die 300 ms later at an angle the page only passed through. So it does where
+    /// the page was on its way to come down on either of you.
     @discardableResult
     public func undo() -> Bool {
         guard takeBack() else { return false }
-        while owedRestDrowns && takeBack() {}
+        while (owedRestDrowns || turningKills) && takeBack() {}
         return true
+    }
+    /// The turn the page was in the middle of (`goingTo`), let go on from here, would be the death of you or of her.
+    public var turningKills: Bool {
+        guard let to = goingTo, !won, let g = try? FoldGame(level: level, config: config) else { return false }
+        g.place(board, char, angle: angle, riding: rideSrc, herRiding: herRideSrc)
+        return (g.setAngle(to) + g.rest()).contains { if case .fell = $0 { true } else if case .herFell = $0 { true } else { false } }
     }
     private var owedRestDrowns: Bool {
         guard hasIce, !rested, !won, !onFlap, rules.lit(angle) else { return false }
@@ -568,7 +581,7 @@ public final class FoldGame {
     public func takeBack() -> Bool {
         guard let s = undoStack.popLast() else { return false }
         board = s.board; char = s.char; angle = s.angle; trail = s.trail; closedOnce = s.closedOnce; stuck = s.stuck
-        lastCloseStep = s.lastCloseStep; pressed = s.pressed; rested = s.rested
+        lastCloseStep = s.lastCloseStep; pressed = s.pressed; rested = s.rested; goingTo = s.goingTo
         if let t = s.tally { tally = t }
         // ch. 12: a crease switch rebased the rest angle into the other hinge's degrees — undoing it must rest at the
         // restored hinge's angle again, or the next move of that hinge is not counted (Codex review 26)
@@ -580,8 +593,8 @@ public final class FoldGame {
     /// The player's 「重新开始」: the level as it began (grids and face, the figure on the start, the trail, the book
     /// flat) — but undoable: the state before is pushed first, so one undo steps back to before the restart and the
     /// older history is still there under it.
-    public func restart() {
-        pushUndo()
+    public func restart(goingTo: Double? = nil) {
+        pushUndo(goingTo: goingTo)
         undoStack[undoStack.count - 1].tally = tally
         tally = FoldTally(restAngle: 0)
         board = try! Board(level: level, columnsPerPage: config.columnsPerPage)

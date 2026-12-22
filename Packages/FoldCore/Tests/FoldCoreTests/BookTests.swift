@@ -54,4 +54,31 @@ final class BookTests: XCTestCase {
         XCTAssertEqual([par(13, "mid"), par(14, "mid"), par(14, "hard"), par(15, "mid"), par(16, "hard")], [3, 4, 4, 4, 5])
         XCTAssertEqual([par(17, "mid"), par(19, "hard"), par(20, "final"), par(nil, "mid"), par(nil, "final")], [4, 5, 6, 3, 5])
     }
+
+    /// The app's own list (App/Sources/GameModel.swift): chapters 1–16 by hand, the last one shown, and that levels.json agrees with both.
+    func testTheAppsChapterTableIsTheBooks() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../App/Sources/GameModel.swift").standardized
+        let src = try String(contentsOf: url, encoding: .utf8)
+        func ids(_ s: Substring) -> [String] { s.matches(of: /"(\w+)"/).map { String($0.1) } }
+        let table = src.matches(of: /Chapter\(id: (\d+), levelIDs: \[([^\]]*)\], unlocked: true, soon: false(?:,\s*darkIDs: \[([^\]]*)\])?\)/)
+            .map { BookChapter(id: Int($0.1)!, main: ids($0.2), dark: $0.3.map(ids) ?? []) }
+        XCTAssertEqual(table.map(\.id), Array(1...16))
+        XCTAssertEqual(table, pack.through(chapter: 16).chapters(from: 1))
+        let last = try XCTUnwrap(src.firstMatch(of: /static let lastReady = (\d+)/).flatMap { Int($0.1) })
+        XCTAssertLessThanOrEqual(last, pack.levels.compactMap(\.chapter).max()!, "the app shows a chapter levels.json does not have")
+    }
+
+    /// Chapters synced before their screens are ready stay out: no level, no chapter, no slip of theirs is left in what the app gets.
+    func testNothingAfterTheLastChapterIsLeft() {
+        var ahead = pack!
+        ahead.levels += [Level(id: "next18", map: ["S.....rG"], chapter: 18), Level(id: "next18b", map: ["S..h...G"], chapter: 18), Level(id: "nowhere", map: ["S......G"])]
+        for last in [16, 17] {
+            let cut = ahead.through(chapter: last)
+            XCTAssertEqual(cut.levels.map(\.id), pack.levels.filter { $0.chapter! <= last }.map(\.id))
+            XCTAssertEqual(cut.chapters(from: 1).map(\.id), Array(1...last))
+            let order = cut.chapters(from: 1).flatMap(\.main)
+            XCTAssertTrue(Set(Slips.firstLevels(cut.levels, order: order).values).isSubset(of: Set(order)))
+        }
+        XCTAssertEqual(ahead.through(chapter: 17).chapters(from: 17), [BookChapter(id: 17, main: ["turn17", "ride17", "shut17", "over17", "kept17"], dark: [])])
+    }
 }

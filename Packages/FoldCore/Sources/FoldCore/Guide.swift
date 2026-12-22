@@ -24,16 +24,19 @@ public enum Guide {
         public var to: Int
     }
 
-    /// One solution state: [c, r, fold angle, stamped, face?].
+    /// One solution state: [c, r, fold angle, stamped, face?, her c, her r]; the last two where she answers (vol. 5).
     public struct State: Equatable, Sendable {
         public var cell: Cell
         public var angle: Double
         public var face: Int
-        public init(cell: Cell, angle: Double, face: Int) { self.cell = cell; self.angle = angle; self.face = face }
-        public init(_ s: [Int]) { cell = Cell(s[0], s[1]); angle = Double(s[2]); face = s.count > 4 ? s[4] : 0 }
+        public var her: Cell?
+        public init(cell: Cell, angle: Double, face: Int, her: Cell? = nil) { self.cell = cell; self.angle = angle; self.face = face; self.her = her }
+        public init(_ s: [Int]) { cell = Cell(s[0], s[1]); angle = Double(s[2]); face = s.count > 4 ? s[4] : 0; her = s.count > 6 ? Cell(s[5], s[6]) : nil }
     }
 
-    public static func steps(_ solution: [[Int]], trifold: Bool = false) -> [Step] {
+    /// `oneByOne`: a walk is one square long. Where she answers every step the way is part of the solution: a tap on its far end
+    /// would take the shortest way there, and leave her somewhere else.
+    public static func steps(_ solution: [[Int]], trifold: Bool = false, oneByOne: Bool = false) -> [Step] {
         let s = solution.map(State.init)
         var out: [Step] = []
         var i = 1
@@ -47,7 +50,7 @@ public enum Guide {
             }
             var cells = [a.cell, b.cell]
             var j = i + 1
-            while j < s.count, s[j].face == s[j - 1].face, s[j].angle == s[j - 1].angle, s[j].cell != s[j - 1].cell {
+            while !oneByOne, j < s.count, s[j].face == s[j - 1].face, s[j].angle == s[j - 1].angle, s[j].cell != s[j - 1].cell {
                 cells.append(s[j].cell); j += 1
             }
             out.append(Step(kind: .walk(cells), from: i - 1, to: j - 1))
@@ -65,11 +68,11 @@ public enum Guide {
     /// Finding the player's place on the route again (after an undo, a restart, a detour): the first solution index at
     /// or after `from` with her square, face and angle regime (11-1 `fro`: back on (7, 0) at 130° is state 1, not the
     /// flat start); failing that, the first with her square and face and the book shut or not as she has it (ch. 1–2
-    /// rest at detents the solver's angle only resembles). nil: off the route.
+    /// rest at detents the solver's angle only resembles). nil: off the route. Where she answers, a state is only the player's if she is where it has her.
     public static func match(_ solution: [[Int]], from: Int, now: State, config: FoldConfig) -> Int? {
         guard from < solution.count else { return nil }
         let states = solution[from...].map(State.init)
-        let here = states.indices.filter { states[$0].cell == now.cell && states[$0].face == now.face }
+        let here = states.indices.filter { states[$0].cell == now.cell && states[$0].face == now.face && states[$0].her == now.her }
         if let j = here.first(where: { sameRegime(states[$0].angle, now.angle, config: config) }) { return from + j }
         let shut = now.angle >= config.foldMin
         return here.first { (states[$0].angle >= config.foldMin) == shut }.map { from + $0 }
