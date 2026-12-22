@@ -107,6 +107,26 @@ final class Chapter17Tests: XCTestCase {
         XCTAssertEqual(g.setAngle(0) + g.rest(), []); XCTAssertEqual(g.her, Cell(1, 1))
     }
 
+    /// You slide onto her square, and in the same beat the shadow goes from under her: she falls, nobody has met.
+    func testWinIsAskedAfterBothAreCarried() throws {
+        let g = try game("--SG.x..", "----x.x.", "-..----x", lamp: "LR")
+        g.setAngle(130); g.step(to: Cell(2, 1))
+        XCTAssertEqual(g.her, Cell(3, 1))
+        let ev = g.setAngle(95)
+        XCTAssertTrue(ev.contains(.slid(to: Cell(3, 1)))); XCTAssertTrue(ev.contains(.herFell(.fell)))
+        XCTAssertFalse(g.won); XCTAssertEqual([g.char, g.her], [Cell(2, 0), Cell(3, 0)])
+    }
+
+    /// She stands on water, held by a shadow: a page that stops there owes a rest, though no more ice would melt.
+    func testARestIsOwedWhereSheStandsOnWater() throws {
+        let g = try game(".S......", "x....G~.", lamp: "L")
+        g.setAngle(120); g.rest(); g.setAngle(130); g.rest()
+        g.step(to: Cell(0, 0)); XCTAssertEqual(g.her, Cell(6, 1))
+        g.setAngle(140)
+        XCTAssertEqual(g.restDue(), .afterPause)
+        XCTAssertTrue(g.rest().contains(.herFell(.melt)))
+    }
+
     func testUndoRestoresHer() throws {
         let g = try game("........", ".S....G.", "........")
         g.pushUndo(); g.step(to: Cell(2, 1))
