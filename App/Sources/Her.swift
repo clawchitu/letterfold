@@ -23,7 +23,7 @@ struct HerNews {
 extension GameModel {
     /// How long her answer trails your step (§4.0: a real frame is too short to see).
     static let herDelay = 0.08
-    /// Waits the screen spells out on each entry to a level; after that her pose says it. VoiceOver hears every one.
+    /// Walks on which the screen says why she waits, on each entry to a level (the first wait of each); after that her pose says it. VoiceOver hears every one.
     static let herWaitCaptions = 2
 
     // MARK: events
@@ -37,9 +37,10 @@ extension GameModel {
 
     func herWaited(_ why: Rules.Block) {
         herNews.waits += 1; herNews.why = why
-        herWaitCount += 1
+        guard !herWaitedOnWalk else { return }
+        herWaitedOnWalk = true; herWaitCount += 1
         guard herWaitCount <= Self.herWaitCaptions else { return }
-        show(Self.herWaitText(why), speak: false)   // said by `herWords`, with where you got to
+        show(L10n.cap(Self.herWaitText(why)), speak: false)   // said by `herWords`, with where you got to
     }
 
     func herSlid(from: Cell, to: Cell) {
@@ -68,31 +69,18 @@ extension GameModel {
         }
     }
 
-    /// Either death: her lamp goes out, and is lit again at the start.
-    func dimHerLamp() {
-        guard her != nil else { return }
-        herLampTask?.cancel()
-        withAnimation(.easeOut(duration: 0.08)) { herLampLit = false }
-        herLampTask = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(450))
-            guard !Task.isCancelled, let self else { return }
-            withAnimation(.easeIn(duration: 0.2)) { self.herLampLit = true }
-        }
-    }
-
     /// A new level, a restart, an undo: nothing of hers is left to say or to play.
     func clearHer() {
         herNews = HerNews()
-        herLampTask?.cancel(); herLampTask = nil
         herLampLit = true
         herOnRight = her.map { rules.isRight($0.c) } ?? false
     }
 
-    /// Either of you is lost: both are back at the start, and what she did before it no longer matters.
+    /// Either of you is lost: what she did before it no longer matters, and her lamp is out until the level lies as it began (`clearHer`).
     func herSentHome() {
+        guard her != nil else { return }
         herNews = HerNews()
-        herOnRight = her.map { rules.isRight($0.c) } ?? false
-        dimHerLamp()
+        withAnimation(.easeOut(duration: 0.08)) { herLampLit = false }
     }
 
     // MARK: words
