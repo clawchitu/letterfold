@@ -1,6 +1,6 @@
 #!/bin/sh
-# Pull levels and strings from the web prototype (the single source of truth): levels.json, Localizable, Levels and
-# InfoPlist .xcstrings. The Christmas card has its own (tools/sync-xmas.sh).
+# Pull levels, strings and engine traces from the web prototype (the single source of truth): levels.json, Localizable, Levels
+# and InfoPlist .xcstrings, the fixtures of TraceReplayTests. The Christmas card has its own (tools/sync-xmas.sh).
 # usage: tools/sync-from-proto.sh [path-to-fold-proto]
 # tools/proto.lock says which commit and up to which chapter; a checkout at any other commit is refused.
 #   LF_MAX_CHAPTER=17   bring in chapters up to 17, and write that to the lock (never fewer than the lock has)
@@ -10,6 +10,7 @@ PROTO="${1:-$HOME/code/fold-proto}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 LOCK="$HERE/tools/proto.lock"
 RES="$HERE/Packages/FoldCore/Sources/FoldCore/Resources"
+TRACES="$HERE/Packages/FoldCore/Tests/FoldCoreTests/Fixtures/traces"
 die() { echo "sync-from-proto: $*" >&2; exit 1; }
 locked() { sed -n "s/^$1=//p" "$LOCK"; }
 
@@ -28,5 +29,9 @@ node "$PROTO/tools/export.js" "$TMP"
 node "$HERE/tools/level-extras.js" "$PROTO" "$TMP/levels.json" "$MAX"
 node "$HERE/tools/make-strings.js" "$TMP/strings.json" "$PROTO" "$MAX"
 cp "$TMP/levels.json" "$RES/levels.json"
+# what the prototype's engine did, for TraceReplayTests: the volumes (four chapters each) that are in whole
+node "$PROTO/tools/trace.js" "$TMP/traces"
+mkdir -p "$TRACES"
+for v in $(seq 1 $((MAX / 4))); do cp "$TMP/traces/vol$v.jsonl" "$TRACES/"; done
 BRANCH="$(git -C "$PROTO" symbolic-ref --short -q HEAD || locked branch)"
 printf 'repo=clawchitu/fold-proto\nbranch=%s\nsha=%s\nmax_chapter=%s\n' "$BRANCH" "$SHA" "$MAX" > "$LOCK"

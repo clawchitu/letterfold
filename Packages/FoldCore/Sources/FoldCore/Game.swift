@@ -475,6 +475,14 @@ public final class FoldGame {
         rideSrc = nil; won = false; closedOnce = false; stuck = false; pressed = false
     }
 
+    /// For SolverEngineParityTests: the game in the middle of a level, on `board` as it lies at `angle`, nothing to undo. It counts as
+    /// `stuck` already, so no move asks the solver whether the level can still be won.
+    func place(_ board: Board, _ figure: Cell, angle: Double, riding src: Int? = nil) {
+        self.board = board; char = figure; trail = [figure]; lastCloseStep = 0; self.angle = angle
+        posture = rules.posture(angle); shade = rules.shadows(board, angle); rideSrc = src
+        won = false; closedOnce = false; stuck = true; undoStack = []
+    }
+
     public func reset() {
         board = try! Board(level: level, columnsPerPage: config.columnsPerPage)
         char = board.start; trail = [board.start]; lastCloseStep = 0; angle = 0; posture = .open; shade = [:]; rideSrc = nil; won = false; undoStack = []
