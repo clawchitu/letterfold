@@ -179,7 +179,7 @@ public struct Solver: Sendable {
     /// Trifold (vol. 3 ch. 12, check.js flapOf): turning the SECOND crease to b. Only while the book lies flat — from face
     /// 0 (third page flat) or face 3 (folded) at a = 0, or from face 2 (s.a = its angle). The sweep runs in its view (face 2:
     /// right page flat, third page lifted). Reaching flat or folded leaves that view: face 0 / face 3 at a = 0, so a flat
-    /// book has one state per third-page posture. A fold over a stone under your feet, or of paper onto you, is refused (sweep).
+    /// book has one state per third-page posture. A fold over a stone under your feet, or of paper onto you (or, ch. 20, her), is refused (sweep).
     func flapOf(_ B: GridChain, _ s: FoldState, _ b: Double, _ opts: Options = Options()) -> Outcome {
         guard B.base.trifold, !opts.noFlap else { return .refused }
         let b0: Double? = s.face == 2 ? s.a : s.a != 0 ? nil : s.face == 3 ? 180 : 0
@@ -187,14 +187,16 @@ public struct Solver: Sendable {
         let fm = rules.config.foldMin
         var from = s
         if s.face != 2 {
-            let f = rules.flapIn(B.world(s), Cell(s.c, s.r))
-            from = FoldState(c: f.c, r: f.r, a: b0, face: 2, g: s.g)
+            let w = B.world(s), f = rules.flapIn(w, Cell(s.c, s.r))
+            from = FoldState(c: f.c, r: f.r, a: b0, face: 2, g: s.g, her: s.her.map { rules.flapIn(w, $0) })   // ch. 20: she is read again too
         }
         let o = sweep(B, from, b, opts)
         guard case let .to(n) = o else { return o }
         if b > 0 && b < fm || rules.isWin(B.world(n), Cell(n.c, n.r), rules.posture(n.a)) { return .to(n) }   // won on the way: it goes no further
         guard let out = rules.flapOut(B.world(n), Cell(n.c, n.r), folded: b >= fm) else { return .refused }
-        return .to(FoldState(c: out.c, r: out.r, a: 0, face: b >= fm ? 3 : 0, g: n.g))
+        let hers = n.her.flatMap { rules.flapOut(B.world(n), $0, folded: b >= fm) }
+        if n.her != nil && hers == nil { return .refused }
+        return .to(FoldState(c: out.c, r: out.r, a: 0, face: b >= fm ? 3 : 0, g: n.g, her: hers))
     }
 
     /// Every third-page move from s that is not already a move() (check.js flaps): from a flat book only, [dead = nil].
@@ -223,7 +225,7 @@ public struct Solver: Sendable {
         while a0 != a1 {
             let a = up ? min(a1, a0 + FoldGame.subStep) : max(a1, a0 - FoldGame.subStep)
             // ch. 12: the third page is refused where it would come down, not where it starts: you ride (or fall) until then
-            if s.face == 2 && a >= fm && rules.flapBlock(b, cur) != nil { return .refused }
+            if s.face == 2 && a >= fm && rules.flapRefusal(b, cur) != nil { return .refused }
             if (rolls && rules.passes(a0, a)) || (forced && a0 == s.a) {
                 let ng = B.roll(g, s.face, cur, her: her, noSlide: opts.noSlide)
                 if ng != g { g = ng; b = B.world(FoldState(c: cur.c, r: cur.r, a: a, face: s.face, g: g, her: her)) }
@@ -420,7 +422,8 @@ public struct Solver: Sendable {
         // trifold: the third page's view laid flat or folded is the book's flat state (the solver's canonical face 0 / 3)
         if b.trifold && face == 2 && (angle <= 0.5 || angle >= rules.config.foldMin) {
             let folded = angle >= rules.config.foldMin
-            if let out = rules.flapOut(b, cell, folded: folded) { cell = out; face = folded ? 3 : 0; angle = 0 }
+            let hers = b.her.flatMap { rules.flapOut(b, $0, folded: folded) }
+            if let out = rules.flapOut(b, cell, folded: folded), b.her == nil || hers != nil { cell = out; b.her = hers; face = folded ? 3 : 0; angle = 0 }
         }
         b.face = 0
         let B = GridChain(b, rules)

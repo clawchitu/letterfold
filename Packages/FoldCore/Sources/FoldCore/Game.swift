@@ -54,7 +54,8 @@ public enum GameEvent: Sendable, Equatable {
     // Vol. 5 ch. 17 「应」: what she does. Each comes right after your own event of the same kind, if there is one.
     /// She answered your step: the mirror of it, or shut the same step along the stacks. Follows `.stepped`.
     case herStepped(to: Cell)
-    /// Her way is blocked, she stays where she is: the square she faced (it may lie off the board) and what it is (Rules.echoBlock).
+    /// Her way is blocked, she stays where she is: the square she faced and what it is (Rules.echoBlock). At an `.edge` the
+    /// square is off the board, except shut at the crease: there it is a real one, on the other page.
     /// Follows `.stepped`.
     case herWaited(facing: Cell, why: Rules.Block)
     /// Vol. 5 ch. 19 「封」: your step onto the wax is refused, because she would have entered it in the same beat. Nobody moved: `yours` and `hers` are
@@ -165,9 +166,9 @@ public final class FoldGame {
         laidFlatNow = false
         while angle != target && !laidFlatNow {
             var next = target > angle ? min(target, angle + Self.subStep) : max(target, angle - Self.subStep)
-            // ch. 12: the third page will not fold down onto a stone under your feet, nor its paper onto you — it stops
+            // ch. 12: the third page will not fold down onto a stone under your feet, nor its paper onto you (ch. 20: nor her) — it stops
             // short at foldMin − 5 (judged on the board as it is now: a roll on the way may have changed it)
-            if board.trifold && board.face == 2 && !won && next >= config.foldMin, let why = rules.flapBlock(board, char) {
+            if board.trifold && board.face == 2 && !won && next >= config.foldMin, let why = rules.flapRefusal(board, char) {
                 let stop = config.foldMin - 5
                 if !events.contains(.flapRefused(why)) { events.append(.flapRefused(why)) }
                 // main.js: a = FOLD_MIN − 5 — it settles back to the stop even from a sub-step past it
@@ -256,9 +257,10 @@ public final class FoldGame {
                 lastCloseStep = trail.count - 1
                 // ch. 12: the third page pressed down onto the right page. The solver (check.js flapOf) reads a folded third
                 // page as the folded leaf at once (face 3): re-read the figure the same way, staying in the third page's view
-                if board.trifold && board.face == 2, let out = rules.flapOut(board, char, folded: true) {
-                    var b3 = board; b3.face = 3
-                    char = rules.flapIn(b3, out)
+                if board.trifold && board.face == 2 {
+                    var leaf = board; leaf.face = 3
+                    func again(_ fig: Cell) -> Cell { rules.flapOut(board, fig, folded: true).map { rules.flapIn(leaf, $0) } ?? fig }
+                    char = again(char); board.her = board.her.map(again)   // ch. 20: she too
                 }
             }
             checkWin(&events)
@@ -384,7 +386,7 @@ public final class FoldGame {
     // MARK: the second crease (vol. 3 ch. 12 「三折」, main.js switchCrease)
 
     /// Why the other crease cannot be taken now: `bookFirst` (the book is not flat), `flapFirst` (the third page is
-    /// neither flat nor folded all the way), or the third page's own refusal (`stone` / `cover`, it would not lie folded).
+    /// neither flat nor folded all the way), or the third page's own refusal (`stone` / `cover` / `her`, it would not lie folded).
     public enum CreaseBlock: Equatable, Sendable { case notTrifold, bookFirst, flapFirst, flap(Rules.FlapBlock?) }
     public var creaseBlock: CreaseBlock? {
         guard board.trifold else { return .notTrifold }
@@ -393,15 +395,16 @@ public final class FoldGame {
         if !folded && angle > 3 { return .flapFirst }
         // the third page's own refusals are about folding it down: laid flat, the book's crease can always be taken back
         // (Codex review 26; main.js asks flapBlock either way — port upstream)
-        let why = folded ? rules.flapBlock(board, char) : nil
+        let why = folded ? rules.flapRefusal(board, char) : nil
         if rules.flapOut(board, char, folded: folded) == nil || why != nil { return .flap(why) }
+        if let her = board.her, rules.flapOut(board, her, folded: folded) == nil { return .flap(.her) }
         return nil
     }
     /// Which crease the hinge in view turns: true = the third page's own (face 2).
     public var onFlap: Bool { board.trifold && board.face == 2 }
 
     /// 「第三页」: take hold of the other crease — the third page only while the book lies flat, the book only while the third
-    /// page lies flat or folded all the way onto the right page (logic.js flapIn / flapOut). Re-reads the figure and the
+    /// page lies flat or folded all the way onto the right page (logic.js flapIn / flapOut). Re-reads the figure, her and the
     /// trail in the new view; the hinge in view starts at the third page's angle (0 flat, 180 folded) or at the book's 0.
     /// Refused ([.blocked], nothing changes) per `creaseBlock`. Costs no 折数 (the move of a crease does). Call pushUndo first.
     @discardableResult
@@ -411,10 +414,12 @@ public final class FoldGame {
         if board.face != 2 {
             let folded = board.face == 3
             char = rules.flapIn(board, char); toFace = 2
+            board.her = board.her.map { rules.flapIn(board, $0) }
             board.face = 2; angle = folded ? 180 : 0
         } else {
             let folded = angle >= config.foldMin
             char = rules.flapOut(board, char, folded: folded)!; toFace = folded ? 3 : 0
+            board.her = board.her.flatMap { rules.flapOut(board, $0, folded: folded) }
             board.face = toFace; angle = 0
         }
         trail = trail.map { relay($0, from: old, to: toFace) }

@@ -1977,6 +1977,15 @@ final class GameModel {
         return nil
     }
 
+    /// What the third page says when it will not fold down (vol. 5 ch. 20: onto her either).
+    private static func flapKey(_ why: Rules.FlapBlock?) -> String {
+        switch why {
+        case .cover: "tri.covered"
+        case .her: "no.flapHer"
+        case .stone, nil: "tri.blocked"
+        }
+    }
+
     /// 「第三页」 (button, P, VoiceOver action): take hold of the other crease. Refused with the reason as a toast, else
     /// one undoable move; it costs no 折数. `auto`: the third page has just come to rest folded all the way (autoCrease).
     func switchCrease(auto: Bool = false, undo: Bool = true) {
@@ -1995,7 +2004,7 @@ final class GameModel {
             case .notTrifold: return
             case .bookFirst: key = "tri.bookFirst"
             case .flapFirst: key = "tri.flapFirst"
-            case .flap(let b): key = b == .cover ? "tri.covered" : "tri.blocked"
+            case .flap(let b): key = Self.flapKey(b)
             }
             show(L10n.t(key))
             return
@@ -2188,7 +2197,7 @@ final class GameModel {
                 if !flapRefusedSaid {
                     flapRefusedSaid = true
                     haptics.nope(); if settings.soundMode { sound.hollow() }
-                    show(L10n.t(why == .cover ? "tri.covered" : "tri.blocked"))
+                    show(L10n.t(Self.flapKey(why)))
                 }
             case .offBook:
                 offBook = true
