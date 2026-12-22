@@ -32,6 +32,9 @@ public enum SlipID: String, CaseIterable, Sendable, Codable {
     /// Ch. 17 「应」 (fold-proto design-ch17 §4, i18n slip.reply): she answers every step you take with its mirror on her page, and
     /// waits where hers has no ground (first in 17-1). Slip twenty-one.
     case reply
+    /// Ch. 18 「渡」 (fold-proto design-ch18 §4, i18n slip.ferry): a fold moves one of you — with the lamp on your bank the shadows lie on
+    /// her page, and it is she who rides (first in 18-1). Slip twenty-two.
+    case ferry
 }
 
 /// The slips' triggers and the save logic around them (design-onboarding §7.2–7.3), pure so they are tested here.
@@ -76,6 +79,7 @@ public enum Slips {
             case .mirror: return s.contains("m")
             case .thaw: return level.thaw == true
             case .reply: return level.isReply
+            case .ferry: return level.isReply && (level.lamp ?? "R").contains("L")
             }
         }
     }
@@ -202,6 +206,8 @@ public struct SlipDemo: Sendable {
         /// Ch. 17: one step of yours, and her answer: the square it leaves her on, or `waits` where hers is not ground.
         case step(Int, Int, her: Cell, waits: Bool = false)
         case walk(Cell), walkStack(Cell), flip, at(Cell), win, pause(Int), still
+        /// Ch. 18: the hinge has left her on this square.
+        case her(Cell)
         /// Ch. 12: take hold of the other crease (FoldGame.switchCrease; tools/slips.js `flap` beats).
         case crease
         /// Ch. 13: the page comes to rest here — these ice squares melt (and she must not be on one).
@@ -335,6 +341,12 @@ public struct SlipDemo: Sendable {
         SlipDemo(id: .reply, level: "17-1", map: ["..S...G.", "........"], beats: [
             .pause(500), .step(-1, 0, her: Cell(7, 0)), .pause(450), .step(-1, 0, her: Cell(7, 0), waits: true), .still, .pause(700),
             .angle(180, ms: 700), .win, .pause(300)], reply: true),
+        // 渡 (18-1 on two rows; design-ch18 §4): leant to 30° your stone's shadow lies on her page and your step puts her on it; leant on to
+        // 50° it carries her one square towards you, and you have not moved (the still, i18n slip.ferry.pic). She waits out your next two
+        // steps, and shut you are in one stack
+        SlipDemo(id: .ferry, level: "18-1", map: ["S..-----", "-x.--.-G"], lamp: "L", beats: [
+            .pause(200), .angle(150, ms: 650, shadowAt: Cell(6, 1)), .step(1, 0, her: Cell(6, 1)), .pause(250), .angle(130, ms: 500), .her(Cell(5, 1)), .at(Cell(1, 0)),
+            .still, .pause(700), .step(1, 0, her: Cell(5, 1), waits: true), .step(0, 1, her: Cell(5, 1), waits: true), .angle(180, ms: 450), .win, .pause(200)], reply: true),
     ]
 
     public static func demo(_ id: SlipID) -> SlipDemo { all.first { $0.id == id }! }
@@ -395,6 +407,8 @@ public struct SlipDemo: Sendable {
                 add(.turn, 350, events.compactMap { if case let .stamped(x) = $0 { return x }; return nil })
             case let .at(c):
                 guard game.char == c else { throw fail("expected her at \(c), she is at \(game.char)") }
+            case let .her(c):
+                guard game.her == c else { throw fail("expected her at \(c), she is at \(String(describing: game.her))") }
             case .win:
                 guard game.won else { throw fail("expected the letter delivered") }
             case let .pause(ms):

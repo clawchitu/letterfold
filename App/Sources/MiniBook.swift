@@ -66,8 +66,8 @@ struct MiniBook: View {
         case .trifold: [.goal]   // ch. 12: her on the folded third page
         default: []
         }
-        // ch. 17: her, waiting at the edge of her page
-        if film.id == .reply, let her = st.herTo { let q = cam.project(g.point(her)); return CGPoint(x: q.x, y: q.y - lift(th)) }
+        // ch. 17: her, waiting at the edge of her page; ch. 18: her on the shadow
+        if film.id == .reply || film.id == .ferry, let her = st.herTo { let q = cam.project(g.point(her)); return CGPoint(x: q.x, y: q.y - lift(th)) }
         var cells = all.filter { want.contains(b[$0]) || ((film.id == .shadow || film.id == .ride || film.id == .mirror) && st.shade[$0] != nil) }
         // an object on the top page of a closed book lies over its opposite square
         cells = cells.map { $0.c >= 4 && th > 90 ? Cell(7 - $0.c, $0.r) : $0 }
@@ -182,6 +182,7 @@ struct MiniTimeline {
                 for j in r where (a1 >= a0 ? frames[j].angle <= s.angle + 1e-6 : frames[j].angle >= s.angle - 1e-6) { b = j }
                 s.board = frames[b].board; s.shade = frames[b].shade
                 s.from = frames[b].char; s.to = frames[b].char
+                s.herFrom = frames[b].her; s.herTo = frames[b].her   // ch. 18: the shadow has carried her
                 s.trail = frames[b].trail
             }
         case .step:
