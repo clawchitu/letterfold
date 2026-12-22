@@ -12,7 +12,7 @@ final class TraceReplayTests: XCTestCase {
     func testVol5() throws { try replay(5) }
 
     /// The last chapter FoldGame plays. The fixtures hold the whole book; what is after this chapter is not replayed yet.
-    static let lastChapter = 16
+    static let lastChapter = 17
 
     /// Every chapter up to `lastChapter` really is replayed: skipping one takes a change of that number.
     func testEveryPlayedChapterHasTraces() throws {
@@ -34,8 +34,8 @@ final class TraceReplayTests: XCTestCase {
         let byID = Dictionary(grouping: try (1...5).flatMap { try file($0).trajectories }, by: levelID)
         for lv in try LevelPack.bundled().levels {
             let own = byID[lv.id, default: []].filter { $0.level.map == lv.map }
-            XCTAssertEqual(own.map { $0.name.drop { $0 != "#" }.dropFirst() }.filter { !$0.hasPrefix("neg:") && !$0.hasPrefix("undo:") }, ["best", "s15", "rnd0", "rnd1", "rnd2"], lv.id)
-            for t in own { XCTAssertEqual([t.level.lamp ?? "R", "\(t.level.isTrifold)", "\(t.level.thaw == true)"], [lv.lamp ?? "R", "\(lv.isTrifold)", "\(lv.thaw == true)"], lv.id) }
+            XCTAssertEqual(own.map { $0.name.drop { $0 != "#" }.dropFirst() }.filter { !$0.hasPrefix("neg:") && !$0.hasPrefix("undo:") }, ["best", "s15"] + (0..<(lv.isReply ? 8 : 3)).map { "rnd\($0)" }, lv.id)
+            for t in own { XCTAssertEqual([t.level.lamp ?? "R", "\(t.level.isTrifold)", "\(t.level.thaw == true)", "\(t.level.isReply)"], [lv.lamp ?? "R", "\(lv.isTrifold)", "\(lv.thaw == true)", "\(lv.isReply)"], lv.id) }
         }
     }
 

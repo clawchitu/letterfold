@@ -48,7 +48,7 @@ struct TraceDriver {
             game.pushUndo()
             for n in path {
                 let evs = game.step(to: n)
-                if evs == [.blocked] { refused = "gap"; break }   // vol. 5 (B4) adds `together`; nothing refuses a path cell before that
+                if evs == [.blocked] { refused = "gap"; break }   // ch. 19 (B4) adds `together`; nothing refuses a path cell before that
                 events += names(evs, from: n)
                 if game.won { break }
             }
@@ -94,7 +94,7 @@ struct TraceDriver {
         let shade = game.shade.sorted { byCell($0.key, $1.key) }.map { cell, src in
             "\(cell)>" + (src == Rules.gateSource ? "A" : src == Rules.mirrorSource ? "m" : "\(src)")
         }
-        return State(c: game.char.c, r: game.char.r, angle: game.angle, face: game.face, grid: Self.fnv(grid.joined(separator: "/")),
+        return State(c: game.char.c, r: game.char.r, hc: game.her?.c ?? -1, hr: game.her?.r ?? -1, angle: game.angle, face: game.face, grid: Self.fnv(grid.joined(separator: "/")),
                      shade: shade.isEmpty ? 0 : Self.fnv(shade.joined(separator: ";")),
                      neighbours: walkRefusal != nil ? "" : game.neighbours.sorted(by: byCell).map(\.description).joined(separator: ";"),
                      flags: (game.won ? 1 : 0) + (game.closedOnce ? 2 : 0) + (game.posture == .closed ? 4 : 0))
@@ -125,6 +125,11 @@ struct TraceDriver {
             case let .melted(cells): out.append("melt:" + Self.list(cells))
             case let .froze(cells): out.append("froze:\(cells.count)")
             case let .stepped(to): out.append("step:\(to)"); here = to
+            case let .herStepped(to): out.append("her:\(to)")
+            case .herWaited: out.append("herWait")
+            case let .herSlid(to): out.append("herSlide:\(to)")
+            case let .herCarried(to): out.append("herCarry:\(to)")
+            case let .herFell(why): out.append("die:her" + why.rawValue.capitalized); here = game.board.start
             // no counterpart in the fixtures (§5): the outcome or the state says it, or it is only for the ear
             case .won, .postureChanged, .connected, .goalInReach, .lost, .shadeChanged, .blocked, .deadEnd, .flipped, .creased, .flapRefused, .laidFlat: break
             }

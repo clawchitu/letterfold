@@ -230,6 +230,22 @@ public struct Rules: Sendable {
         return Cell(q, from.r)
     }
 
+    /// One figure in one sub-step of the hinge, ending at `a` (fold-proto engine.js `judge`): where it is then, or nil: it falls or is
+    /// crushed. The game and the solver both ask here, for you and for her. `src`: whose shadow carries it, remembered from the
+    /// sub-step (or the step) it began; forgotten on floor. `before` and `now`: the shadows on this board where the sub-step starts and
+    /// at `a`. `wasShut`: the sub-step starts with the book shut.
+    func hinged(_ b: Board, _ fig: Cell, _ src: inout Int?, wasShut: Bool, before: @autoclosure () -> [Cell: Int], now: @autoclosure () -> [Cell: Int], _ a: Double) -> Cell? {
+        // (closing) under a stone: on the bottom page, or on top-page glue facing one
+        // ch. 12: or closing with the third page flat under it (offBook: it swings out past the left page)
+        let struck = crushed(b, fig, a) || offBook(b, fig, a)
+        // vol. 4 ch. 15–16: the press may crush the ice underfoot (15-2 bend, 16-5 river close from a square the facing stone
+        // crushes). The shut book holds whoever stands on it until it opens below foldMin, however a finger wobbles (160° → 159° →
+        // 180°; UI 15-2: the drag's jitter after the press dropped her)
+        if !struck && ((wasShut && a >= config.foldMin) || b[fig].isFloor) { src = nil; return fig }
+        if src == nil { src = before()[fig] ?? now()[fig] }   // it lay there already, or it comes as the book opens
+        return ride(b, fig, src, a)
+    }
+
     /// One step from `from` in posture p (sh = shadows(b, angle)).
     public func neighbours(_ b: Board, _ from: Cell, _ p: Posture, _ sh: [Cell: Int]) -> [Cell] {
         if p != .closed { return openNeighbours(b, from.c, from.r, p, sh) }
@@ -279,6 +295,37 @@ public struct Rules: Sendable {
         }
         return seen
     }
+
+    // MARK: her answer (vol. 5 ch. 17 「应」, fold-proto design-ch17.md §1, logic.js echo)
+
+    /// You have just stepped from `from` to `to`: the square she answers with, or nil when she waits (or the level has no her). Open
+    /// or standing she takes the mirror of your step on her own page; shut, the same step along the stacks, landing as you would
+    /// (`land`). What is no ground for you is none for her: the crease, the edge, a gap no shadow covers, a stone, a door, water, a
+    /// gate lying down. Her waiting is the only way walking changes the distance between you. A step you were refused is no step:
+    /// she does not answer it.
+    public func echo(_ b: Board, from: Cell, to: Cell, _ p: Posture, _ sh: [Cell: Int]) -> Cell? {
+        guard let her = b.her else { return nil }
+        let r = her.r + to.r - from.r
+        if p == .closed {
+            let q = proj(her.c) + proj(to.c) - proj(from.c)
+            return q >= 0 && q < n && r >= 0 && r < b.h && foldOpen(b, q, r) ? land(b, her.c, q, r) : nil
+        }
+        let ahead = Cell(her.c - (to.c - from.c), r)
+        return openNeighbours(b, her.c, her.r, p, sh).contains(ahead) ? ahead : nil
+    }
+
+    /// Where `echo` has no answer: the square she faced and why it is no ground for her. Shut, it is the square on the page she stands
+    /// on; past the page's edge or the shut book's it lies off the board (column -1, say).
+    public func echoBlock(_ b: Board, from: Cell, to: Cell, _ p: Posture, _ sh: [Cell: Int]) -> (facing: Cell, why: Block)? {
+        guard let her = b.her else { return nil }
+        let shut = p == .closed
+        guard let x = stepBlock(b, her, shut ? proj(to.c) - proj(from.c) : from.c - to.c, to.r - from.r, p, sh) else { return nil }
+        return (Cell(shut && isRight(her.c) ? mirror(x.c) : x.c, x.r), x.why)
+    }
+
+    /// What ended the level for her (logic.js herCause): the shadow went from under her, a stone came down on her, the glue she stood
+    /// on pulled one up, the third page swung her out, the ice under her melted.
+    public enum HerCause: String, Sendable { case fell, stone, glue, off, melt }
 
     // MARK: pressing the pages together
 
@@ -597,7 +644,11 @@ public struct Rules: Sendable {
 
     /// On the letter, or the shut book has the two of you in one stack. The third page's own crease (face 2) shuts no book: folded over
     /// the letter with you on top, it has not brought you to her (ch. 12, 12-2 hole; issue #7) — that stack is right | third.
+    /// Where she answers (vol. 5) it is meeting her: shut, the same stack; else the same square.
     public func isWin(_ b: Board, _ ch: Cell, _ p: Posture) -> Bool {
+        if let her = b.her {
+            return her.r == ch.r && (p == .closed && !(b.trifold && b.face == 2) ? proj(her.c) == proj(ch.c) : her.c == ch.c)
+        }
         if b[ch] == .goal { return true }
         return p == .closed && !(b.trifold && b.face == 2) && b[mirror(ch.c), ch.r] == .goal
     }
