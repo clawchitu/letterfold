@@ -103,6 +103,33 @@ final class Chapter17Tests: XCTestCase {
         XCTAssertEqual(h.angle, 120); XCTAssertTrue(h.changedSinceUndo)
     }
 
+    /// Undo is not a step: the shadow that carried her still does. Both stones of 17-2's last row shade (2, 3)
+    /// around 120°.
+    func testUndoKeepsWhoseShadowCarriesHer() throws {
+        let g = try game(".--.S..-", "---.--.-", ".x.---.-", "G.-.-.xx")
+        g.setAngle(120)
+        for c in [5, 6, 5, 4] { g.step(to: Cell(c, 0)) }
+        XCTAssertEqual(g.her, Cell(2, 3))
+        g.setAngle(125)
+        let riding = g.herRideSrc
+        XCTAssertNotNil(riding)
+        g.pushUndo(); g.setAngle(120); g.setAngle(0)
+        XCTAssertTrue(g.undo())
+        XCTAssertEqual(g.herRideSrc, riding)
+    }
+
+    /// An undo does not stop where the rest it owes would drown her, any more than where it would drown you.
+    func testUndoDoesNotDrownHer() throws {
+        let g = try game("S.......", "....~G..", lamp: "L")
+        g.step(to: Cell(1, 0)); XCTAssertEqual(g.her, Cell(4, 1))
+        g.pushUndo(); g.setAngle(105)
+        g.pushUndo(); g.setAngle(120)
+        XCTAssertTrue(g.undo())
+        XCTAssertEqual(g.angle, 0); XCTAssertEqual(g.her, Cell(4, 1))
+        g.setAngle(105)
+        XCTAssertTrue(g.rest().contains(.herFell(.melt)))
+    }
+
     /// Meeting her: one stack in the shut book, or one square; `G` is only where she started.
     func testMeetingHer() throws {
         // 17-1: away from her, she waits at the edge, and the shut book has you in one stack

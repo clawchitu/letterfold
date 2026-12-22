@@ -60,7 +60,9 @@ struct TraceDriver {
             if let why = game.creaseBlock { refused = Self.name(why); break }
             game.pushUndo()
             events = names(game.switchCrease(), from: game.char)
-        case .undo: if !game.undo() { refused = "empty" }   // GameModel.undo
+        // GameModel.undo asks FoldGame.undo, which goes on past a position whose owed rest would drown her; that rest is the app's
+        // (its pause), the prototype has none after an undo, and the format's `u` is exactly the last save
+        case .undo: if !game.takeBack() { refused = "empty" }
         case .restart: game.restart()   // GameModel.restart (it pushes by itself); the app refuses it on an untouched level, the format does not
         }
         let died = events.first { $0.hasPrefix("die:") }
