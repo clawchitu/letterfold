@@ -3,20 +3,19 @@ import SwiftUI
 import FoldCore
 
 /// Screenshots (debug only). -stage <w>x<h>: the app laid out in a window of that size, shrunk to fit this one (a small
-/// iPhone, the Duo's inner display). -cardShot <file.png>: the picture that is sent, written there. -resetCard YES,
-/// -cardSend YES: the ending's button alone, on night blue.
-/// -cardSolved "(id, …)": the card's own save.
+/// iPhone, the Duo's inner display). -cardShot <file.png>: the picture that is sent, written there. -resetCard YES (or
+/// -resetProgress YES): the card's own save is wiped first. -cardSend YES: the ending's button alone, on night blue.
 struct CardDebug: ViewModifier {
     private let stage: CGSize? = UserDefaults.standard.string(forKey: "stage").flatMap { s in
         let p = s.split(separator: "x").compactMap { Double($0) }
         return p.count == 2 ? CGSize(width: p[0], height: p[1]) : nil
     }
     init() { Self.prepare }
-    /// Once per launch, before the first screen is built.
+    /// Once per launch, before anything reads the card's save (so `-fold.xmas.solved "(xmas.1)"` still counts after a reset).
     private static let prepare: Void = {
         let d = UserDefaults.standard
-        if d.bool(forKey: "resetCard") { CardProgress.shared.reset() }
-        for id in d.stringArray(forKey: "cardSolved") ?? [] { CardProgress.shared.win(id, levels: [], path: []) }
+        guard d.bool(forKey: "resetProgress") || d.bool(forKey: "resetCard") else { return }
+        for k in [CardProgress.solvedKey, CardProgress.finishedKey, CardProgress.ribbonKey] { d.removeObject(forKey: k) }
     }()
     func body(content: Content) -> some View {
         Group {

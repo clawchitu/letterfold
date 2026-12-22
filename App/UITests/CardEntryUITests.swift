@@ -86,7 +86,7 @@ final class CardEntryUITests: XCTestCase {
 
     /// Volumes 1 and 2 at the largest text size: the map's card takes the whole width.
     func testMapCardAtTheLargestTextSize() {
-        let app = launch("2027-06-01", ["-screen", "map", "-fold.doneIDs", "(bridge)", "-cardSolved", "(\"xmas.1\")", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        let app = launch("2027-06-01", ["-screen", "map", "-fold.doneIDs", "(bridge)", "-fold.xmas.solved", "(\"xmas.1\")", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         let card = app.buttons["map.card"], go = app.buttons["map.continue"]
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         for _ in 0..<12 where card.frame.maxY > go.frame.minY { app.swipeUp() }
@@ -101,7 +101,7 @@ final class CardEntryUITests: XCTestCase {
         XCTAssertTrue(app.buttons["map.continue"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["map.card"].exists, "not played: no card")
         app.terminate()
-        app = launch("2027-06-01", ["-screen", "map", "-fold.doneIDs", "(\(vol1))", "-cardSolved", "(\"xmas.1\")"])
+        app = launch("2027-06-01", ["-screen", "map", "-fold.doneIDs", "(\(vol1))", "-fold.xmas.solved", "(\"xmas.1\")"])
         let card = app.buttons["map.card"]
         XCTAssertTrue(card.waitForExistence(timeout: 10))
         for _ in 0..<4 where !card.isHittable || card.frame.maxY > app.buttons["map.continue"].frame.minY { app.swipeUp(velocity: .slow) }
