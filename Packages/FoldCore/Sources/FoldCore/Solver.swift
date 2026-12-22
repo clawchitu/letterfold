@@ -2,9 +2,11 @@ import Foundation
 
 /// A point of the search: the figure's cell, the hinge angle (fold degrees), which face of the right leaf faces the
 /// left page, and `g`, an index into the level's grid chain (check.js keys states the same way: c, r, a, face, g).
-/// g > 0 means the book has been closed (the old `st` bit).
+/// g > 0 means the book has been closed (the old `st` bit). `src`: whose shadow the figure rides (`Rules.shadows` values), only when a
+/// fresh look at its square would find another one (check.js rideOf: two stones may shade one square, and a pause must not change
+/// which of them carries you). A step forgets it.
 struct FoldState: Hashable, Sendable {
-    var c: Int; var r: Int; var a: Double; var face: Int = 0; var g: Int = 0
+    var c: Int; var r: Int; var a: Double; var face: Int = 0; var g: Int = 0; var src: Int? = nil
     var st: Int { g > 0 ? 1 : 0 }
 }
 
@@ -134,29 +136,15 @@ public struct Solver: Sendable {
         public init(noFro: Bool = false, openPass: Bool = false, noFlap: Bool = false, noShelter: Bool = false, noSlide: Bool = false) { self.noFro = noFro; self.openPass = openPass; self.noFlap = noFlap; self.noShelter = noShelter; self.noSlide = noSlide }
     }
 
-    /// The character cell after turning the hinge from a0 to a1, or nil if it falls (or is crushed): check.js `turn`.
+    /// The character cell after turning the hinge from a0 to a1 on board `b`, or nil if it falls (or is crushed).
     public func turn(_ b: Board, _ from: Cell, _ a0: Double, _ a1: Double) -> Cell? {
-        var cur = from
-        var src: Int?
-        let step = a1 > a0 ? 5.0 : -5.0
-        var a = a0 + step
-        while step > 0 ? a <= a1 : a >= a1 {
-            // a figure on nothing but a shadow rides it; on paper under a stone (or on glue facing one) it is crushed
-            // a shadow on either page (ch. 8 lamp), or an open angle gate (check.js `onShadow`)
-            if !b[cur].isFloor {
-                if src == nil { src = rules.shadows(b, a - step)[cur] }
-            } else { src = nil }
-            guard let to = rules.ride(b, cur, src, a) else { return nil }
-            cur = to
-            a += step
-        }
-        return cur
+        move(GridChain(b, rules), FoldState(c: from.c, r: from.r, a: a0, face: b.face), a1).map { Cell($0.c, $0.r) }
     }
 
     /// One hinge move (check.js `move`): the state after turning the hinge from s.a to a, or nil if the figure falls or is
-    /// crushed. The angle walks in 5° steps and a figure on a shadow rides it; each time the lifted page passes upright
+    /// crushed. The angle walks in the game's sub-steps and a figure on a shadow rides it; each time the lifted page passes upright
     /// (vol. 3: the hinge crosses 90°) the loose stones roll first — the rest of the sweep (shadows, the crush when the
-    /// book closes) is judged on the rolled board. Reaching a close presses the pages after the sweep.
+    /// book closes) is judged on the rolled board. The book shutting presses the pages after the sweep.
     func move(_ B: GridChain, _ s: FoldState, _ a1: Double, _ opts: Options = Options()) -> FoldState? {
         if case let .to(n) = outcome(B, s, a1, opts) { return n }
         return nil
@@ -168,13 +156,13 @@ public struct Solver: Sendable {
     enum Outcome { case refused, dead, to(FoldState) }
     func outcome(_ B: GridChain, _ s: FoldState, _ a1: Double, _ opts: Options = Options()) -> Outcome {
         if s.face == 2 { return flapOf(B, s, a1, opts) }
-        return sweep(B, s, a1, opts).map(Outcome.to) ?? .dead
+        return sweep(B, s, a1, opts)
     }
 
     /// Trifold (vol. 3 ch. 12, check.js flapOf): turning the SECOND crease to b. Only while the book lies flat — from face
     /// 0 (third page flat) or face 3 (folded) at a = 0, or from face 2 (s.a = its angle). The sweep runs in its view (face 2:
     /// right page flat, third page lifted). Reaching flat or folded leaves that view: face 0 / face 3 at a = 0, so a flat
-    /// book has one state per third-page posture. A fold over a stone under your feet, or of paper onto you, is refused.
+    /// book has one state per third-page posture. A fold over a stone under your feet, or of paper onto you, is refused (sweep).
     func flapOf(_ B: GridChain, _ s: FoldState, _ b: Double, _ opts: Options = Options()) -> Outcome {
         guard B.base.trifold, !opts.noFlap else { return .refused }
         let b0: Double? = s.face == 2 ? s.a : s.a != 0 ? nil : s.face == 3 ? 180 : 0
@@ -185,11 +173,9 @@ public struct Solver: Sendable {
             let f = rules.flapIn(B.world(s), Cell(s.c, s.r))
             from = FoldState(c: f.c, r: f.r, a: b0, face: 2, g: s.g)
         }
-        if b >= fm && rules.flapBlock(B.world(from), Cell(from.c, from.r)) != nil { return .refused }
-        guard let n = sweep(B, from, b, opts) else { return .dead }
-        // judged again on the rolled board (a stone that rolled off the square over you leaves paper there)
-        if b >= fm && rules.flapBlock(B.world(n), Cell(n.c, n.r)) != nil { return .refused }
-        if b > 0 && b < fm { return .to(n) }
+        let o = sweep(B, from, b, opts)
+        guard case let .to(n) = o else { return o }
+        if b > 0 && b < fm || rules.isWin(B.world(n), Cell(n.c, n.r), rules.posture(n.a)) { return .to(n) }   // won on the way: it goes no further
         guard let out = rules.flapOut(B.world(n), Cell(n.c, n.r), folded: b >= fm) else { return .refused }
         return .to(FoldState(c: out.c, r: out.r, a: 0, face: b >= fm ? 3 : 0, g: n.g))
     }
@@ -208,39 +194,54 @@ public struct Solver: Sendable {
         return out
     }
 
-    /// One sweep of the hinge in view (check.js `sweep`).
-    func sweep(_ B: GridChain, _ s: FoldState, _ a1: Double, _ opts: Options = Options()) -> FoldState? {
-        var cur = Cell(s.c, s.r), g = s.g
-        var src: Int?
+    /// One sweep of the hinge in view (check.js `sweep`), in FoldGame.apply's sub-steps and order.
+    func sweep(_ B: GridChain, _ s: FoldState, _ a1: Double, _ opts: Options = Options()) -> Outcome {
+        var cur = Cell(s.c, s.r), g = s.g, src = s.src
         var b = B.world(s)
-        let step = a1 > s.a ? 5.0 : -5.0
-        let fm = rules.config.foldMin
+        let up = a1 > s.a, fm = rules.config.foldMin
+        let wasShut = s.a >= fm   // the shut book holds whoever stands on it (the press may have crushed the ice there) until it opens
         let rolls = !opts.noFro || a1 >= fm || s.a >= fm
         let forced = opts.openPass && s.a >= fm && a1 < fm && !rules.passes(s.a, a1)
-        var a = s.a + step
-        while step > 0 ? a <= a1 : a >= a1 {
-            if (rolls && rules.passes(a - step, a)) || (forced && a == s.a + step) {
+        var a0 = s.a
+        while a0 != a1 {
+            let a = up ? min(a1, a0 + FoldGame.subStep) : max(a1, a0 - FoldGame.subStep)
+            // ch. 12: the third page is refused where it would come down, not where it starts: you ride (or fall) until then
+            if s.face == 2 && a >= fm && rules.flapBlock(b, cur) != nil { return .refused }
+            if (rolls && rules.passes(a0, a)) || (forced && a0 == s.a) {
                 let ng = B.roll(g, s.face, cur, noSlide: opts.noSlide)
                 if ng != g { g = ng; b = B.world(FoldState(c: cur.c, r: cur.r, a: a, face: s.face, g: g)) }
                 src = nil
             }
-            if !b[cur].isFloor {
-                if src == nil { src = rules.shadows(b, a - step)[cur] }
-            } else { src = nil }
-            guard let to = rules.ride(b, cur, src, a) else { return nil }
-            cur = to
-            a += step
+            let held = wasShut && a >= fm && !rules.crushed(b, cur, a) && !rules.offBook(b, cur, a)
+            if held || b[cur].isFloor { src = nil }
+            else if src == nil { src = rules.shadows(b, a0)[cur] ?? rules.shadows(b, a)[cur] }   // it lay there already, or it comes as the book opens
+            if !held {
+                guard let to = rules.ride(b, cur, src, a) else { return .dead }
+                if to != cur && rules.isWin(b, to, rules.posture(a)) {   // brought there on the way: won, and nothing moves you any more
+                    return .to(FoldState(c: to.c, r: to.r, a: a1, face: s.face, g: g))
+                }
+                cur = to
+            }
+            a0 = a
         }
-        if a1 >= rules.config.foldMin { cur = B.carry(g, s.face, cur); g = B.press(g, s.face) }   // vol. 3 ch. 10: the crane you stand on carries you across
+        let ridden = rides(b, cur, src, a1)
+        // the press is the shutting: a shut book that moves does not press again. ch. 10: the crane you stand on carries you across
+        if a1 >= fm && !wasShut { cur = B.carry(g, s.face, cur); g = B.press(g, s.face) }
         // vol. 4 ch. 13 「冰」: the page came to REST. In the lamp window the lit page's unshadowed ice melts — under your feet,
-        // you fall; laid flat, the water freezes back. (A close froze it in the press.)
-        if B.ice {
+        // you fall; laid flat, the water freezes back. (A close froze it in the press.) Not in the third page's own view (FoldGame.rest).
+        if B.ice && s.face != 2 {
             if rules.lit(a1) {
                 g = B.melt(g, s.face, a1, opts.noShelter)
-                if B.world(FoldState(c: cur.c, r: cur.r, a: a1, face: s.face, g: g))[cur] == .water { return nil }
+                if B.world(FoldState(c: cur.c, r: cur.r, a: a1, face: s.face, g: g))[cur] == .water { return .dead }
             } else if a1 == 0 { g = B.freeze(g) }
         }
-        return FoldState(c: cur.c, r: cur.r, a: a1, face: s.face, g: g)
+        return .to(FoldState(c: cur.c, r: cur.r, a: a1, face: s.face, g: g, src: ridden))
+    }
+
+    /// `src` as a state says it (check.js rideOf): nil where it does not matter, or where a fresh look at the square finds the same one.
+    func rides(_ b: Board, _ cur: Cell, _ src: Int?, _ a: Double) -> Int? {
+        guard let src, !b[cur].isFloor, b[cur] != .gate, rules.shadows(b, a)[cur] != src else { return nil }
+        return src
     }
 
     /// The level's grid chain (check.js grids), or nil for a bad map.
@@ -248,7 +249,6 @@ public struct Solver: Sendable {
         guard let base = try? Board(level: level, columnsPerPage: rules.n) else { return nil }
         return GridChain(base, rules)
     }
-    func after(_ B: GridChain, _ s: FoldState, _ a: Double) -> Int { a >= rules.config.foldMin ? B.press(s.g, s.face) : s.g }
     func startOf(_ B: GridChain) -> FoldState { FoldState(c: B.base.start.c, r: B.base.start.r, a: 0, face: 0, g: 0) }
 
     /// Turning the closed book over (check.js flipOf): `.notAllowed` (open, on the leaf, no third page), `.crushed` (a
@@ -353,15 +353,15 @@ public struct Solver: Sendable {
     }
 
     /// Can the goal still be reached from here (the game's dead-end check, design-review-v2c1 §3)? `closedOnce`: the
-    /// first close has happened (the board in play is the stamped one).
-    public func canStillWin(_ level: Level, from cell: Cell, angle: Double, closedOnce: Bool) -> Bool {
+    /// first close has happened (the board in play is the stamped one). `riding`: whose shadow carries the figure now, if any.
+    public func canStillWin(_ level: Level, from cell: Cell, angle: Double, closedOnce: Bool, riding src: Int? = nil) -> Bool {
         guard let B = chain(level) else { return false }
-        return solve(level, angles: Solver.angles, from: FoldState(c: cell.c, r: cell.r, a: angle, face: 0, g: closedOnce ? B.press(0, 0) : 0), chain: B) != nil
+        return solve(level, angles: Solver.angles, from: FoldState(c: cell.c, r: cell.r, a: angle, face: 0, g: closedOnce ? B.press(0, 0) : 0, src: src), chain: B) != nil
     }
 
     /// The same, from a live board (vol. 2 ch. 6: after turns the grid is not just "stamped once"). The chain is seeded
     /// with the board as it is now; `closedOnce` keeps g > 0 semantics (a pressed board) for the metrics' sake.
-    public func canStillWin(_ level: Level, board: Board, from cell: Cell, angle: Double) -> Bool {
+    public func canStillWin(_ level: Level, board: Board, from cell: Cell, angle: Double, riding src: Int? = nil) -> Bool {
         var b = board; var face = b.face, cell = cell, angle = angle
         // trifold: the third page's view laid flat or folded is the book's flat state (the solver's canonical face 0 / 3)
         if b.trifold && face == 2 && (angle <= 0.5 || angle >= rules.config.foldMin) {
@@ -370,7 +370,7 @@ public struct Solver: Sendable {
         }
         b.face = 0
         let B = GridChain(b, rules)
-        return solve(level, angles: Solver.angles, from: FoldState(c: cell.c, r: cell.r, a: angle, face: face, g: 0), chain: B) != nil
+        return solve(level, angles: Solver.angles, from: FoldState(c: cell.c, r: cell.r, a: angle, face: face, g: 0, src: src), chain: B) != nil
     }
 
     /// Does a route found under another player's model (its steps) survive on the real board (check.js `survives`)? Hinge
@@ -393,7 +393,7 @@ public struct Solver: Sendable {
             } else {
                 let w = B.world(cur)
                 guard rules.neighbours(w, Cell(cur.c, cur.r), rules.posture(cur.a), rules.shadows(w, cur.a)).contains(n.cell) else { return false }
-                cur.c = n.cell.c; cur.r = n.cell.r
+                cur.c = n.cell.c; cur.r = n.cell.r; cur.src = nil
             }
         }
         return rules.isWin(B.world(cur), Cell(cur.c, cur.r), rules.posture(cur.a))

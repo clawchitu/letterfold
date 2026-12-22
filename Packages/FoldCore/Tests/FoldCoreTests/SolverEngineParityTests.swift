@@ -3,18 +3,12 @@ import XCTest
 
 /// The solver and the game agree on what a move does (fold-proto tools/parity.js, the native half): the edges the Swift solver
 /// explores (a turn of the book or of the third page, a turn-over, a step), replayed in FoldGame from the same state, must end
-/// in the same state: the square, the angle, the face, every tile, won or not, dead, or refused.
+/// in the same state: the square, the angle, the face, every tile, whose shadow is ridden, won or not, dead, or refused.
 final class SolverEngineParityTests: XCTestCase {
-    /// At most this many edges a level, taken evenly over everything the solver can reach.
-    static let edgesPerLevel = 5000
+    /// At most this many edges a level, taken evenly over everything the solver can reach. LF_ALL_EDGES=1: every one.
+    static let edgesPerLevel = ProcessInfo.processInfo.environment["LF_ALL_EDGES"] == "1" ? Int.max / 2 : 5000
     /// The solver's own angles and the 15° steps of the buttons together.
     static let angles = Set(Solver.angles + Solver.steps15).sorted()
-
-    /// The levels on which they still differ, all in ways the prototype has settled (fold-proto PR #2: D2 and D3 are a shut book that
-    /// moves, N2 the shadow that comes as the book opens, N4 a refused third page, N6 the letter under it). The next change, the
-    /// solver's, empties this; until then any other level that differs fails, and so does one of these that no longer does.
-    static let open: Set = ["bend", "brake", "crane", "cross", "drop", "ground", "hole", "hover", "land", "over", "pocket", "print", "ring",
-                            "river", "soak", "spoiled", "through", "twofold", "twolamps", "wet"]
 
     func testEveryShippedLevel() throws {
         let pack = try LevelPack.bundled(), t0 = ContinuousClock().now
@@ -26,8 +20,7 @@ final class SolverEngineParityTests: XCTestCase {
             if !run.bad.isEmpty { differ[lv.id] = run.bad }
         }
         print("solver = game: \(pack.levels.count) levels, \(states) states, \(edges) edges replayed, \(differ.values.map(\.count).reduce(0, +)) differ, \(ContinuousClock().now - t0)")
-        XCTAssertEqual(Self.open.subtracting(differ.keys), [], "no longer differ: take them off the list")
-        for (id, bad) in differ.sorted(by: { $0.key < $1.key }) where !Self.open.contains(id) { XCTFail("\(id): \(bad.count) differ, first:\n" + bad.prefix(2).joined(separator: "\n")) }
+        for (id, bad) in differ.sorted(by: { $0.key < $1.key }) { XCTFail("\(id): \(bad.count) differ, first:\n" + bad.prefix(2).joined(separator: "\n")) }
     }
 
     private final class Run {
@@ -57,7 +50,7 @@ final class SolverEngineParityTests: XCTestCase {
             }
             let w = chain.world(s)
             for n in rules.neighbours(w, Cell(s.c, s.r), rules.posture(s.a), rules.shadows(w, s.a)) {
-                var t = s; t.c = n.c; t.r = n.r
+                var t = s; t.c = n.c; t.r = n.r; t.src = nil
                 out.append((.step(n), .at(t)))
             }
             return out
@@ -88,16 +81,16 @@ final class SolverEngineParityTests: XCTestCase {
             switch e {
             case .refused: return "refused"
             case .dead: return "dead"
-            case let .at(s): return text(chain.world(s), Cell(s.c, s.r), s.a, won(s))
+            case let .at(s): return text(chain.world(s), Cell(s.c, s.r), s.a, s.src, won(s))
             }
         }
-        private func text(_ b: Board, _ c: Cell, _ a: Double, _ won: Bool) -> String {
-            "\(c) \(a)° face \(b.face) " + b.grid.map { String($0.map(\.rawValue)) }.joined(separator: "/") + (won ? " won" : "")
+        private func text(_ b: Board, _ c: Cell, _ a: Double, _ src: Int?, _ won: Bool) -> String {
+            "\(c) \(a)° face \(b.face) " + b.grid.map { String($0.map(\.rawValue)) }.joined(separator: "/") + (won ? " won" : solver.rides(b, c, src, a).map { " on the shadow of \($0)" } ?? "")
         }
 
         /// The same move in the game. The solver has no resting state in the third page's own view once that page lies flat or folded.
         private func play(_ s: FoldState, _ move: Move) -> String {
-            game.place(chain.world(s), Cell(s.c, s.r), angle: s.a)
+            game.place(chain.world(s), Cell(s.c, s.r), angle: s.a, riding: s.src)
             var events: [GameEvent] = []
             switch move {
             case let .turn(a, flap):
@@ -110,7 +103,7 @@ final class SolverEngineParityTests: XCTestCase {
             }
             if died(events) { return "dead" }
             if stopped(events) { return "refused" }
-            return text(game.board, game.char, game.angle, game.won)
+            return text(game.board, game.char, game.angle, game.rideSrc, game.won)
         }
         private func died(_ ev: [GameEvent]) -> Bool { ev.contains { if case .fell = $0 { return true }; if case .flipCrushed = $0 { return true }; return false } }
         private func stopped(_ ev: [GameEvent]) -> Bool { died(ev) || ev.contains { if case .flapRefused = $0 { return true }; return $0 == .blocked } }

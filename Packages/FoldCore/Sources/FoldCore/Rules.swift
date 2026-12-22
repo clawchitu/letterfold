@@ -595,8 +595,10 @@ public struct Rules: Sendable {
         return out
     }
 
+    /// On the letter, or the shut book has the two of you in one stack. The third page's own crease (face 2) shuts no book: folded over
+    /// the letter with you on top, it has not brought you to her (ch. 12, 12-2 hole; issue #7) — that stack is right | third.
     public func isWin(_ b: Board, _ ch: Cell, _ p: Posture) -> Bool {
         if b[ch] == .goal { return true }
-        return p == .closed && b[mirror(ch.c), ch.r] == .goal
+        return p == .closed && !(b.trifold && b.face == 2) && b[mirror(ch.c), ch.r] == .goal
     }
 }

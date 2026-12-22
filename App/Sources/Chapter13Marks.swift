@@ -82,11 +82,15 @@ extension GameModel {
 
     /// The page has come to rest (GameModel.arrived, or a button / VoiceOver move that landed where it was): leaning in the
     /// lamp window, the unshadowed ice melts after 300 ms if nothing moves the page meanwhile; flat, the water freezes now.
-    func scheduleIceRest() {
-        iceRestTask?.cancel(); iceRestTask = nil
-        guard game.hasIce, !won, !aha, !dragging else { iceRestStart = nil; return }
-        if angle == 0 { restIce(); return }
-        guard rules.lit(angle), !iceMist.isEmpty || board[char] == .water else { iceRestStart = nil; return }
+    /// `afterUndo`: an undo or a called-off drag put it back here, and only a rest that never came is still owed (issue #4).
+    func scheduleIceRest(afterUndo: Bool = false) {
+        cancelIceRest()
+        guard !aha, !dragging else { return }
+        switch game.restDue(afterUndo: afterUndo) {
+        case .none: return
+        case .now: restIce(); return
+        case .afterPause: break
+        }
         let at = angle
         iceRestStart = .now
         iceRestTask = Task { @MainActor [weak self] in

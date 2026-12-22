@@ -1679,6 +1679,7 @@ final class GameModel {
         clearCrush(); stopRideFeel()
         if paper.backlit { setLamp(posture == .closed ? 0 : 1, now: true) }
         aimCamera(at: angle)
+        scheduleIceRest(afterUndo: true)   // the finger may have come down during the pause
     }
 
     // MARK: walking
@@ -2065,6 +2066,7 @@ final class GameModel {
         saidAngle = Int(angle.rounded()); pending = Pending()
         announce(L10n.t("undone", ["pos": pos(game.char), "a": shownAngle]))
         resyncGuide(auto: true)
+        scheduleIceRest(afterUndo: true)   // the move taken back may have been quicker than the pause
     }
 
     // MARK: events -> haptics, sound, VoiceOver
