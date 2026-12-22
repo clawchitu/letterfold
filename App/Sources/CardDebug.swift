@@ -4,6 +4,7 @@ import FoldCore
 
 /// Screenshots (debug only). -stage <w>x<h>: the app laid out in a window of that size, shrunk to fit this one (a small
 /// iPhone, the Duo's inner display). -cardShot <file.png>: the picture that is sent, written there. -resetCard YES,
+/// -cardSend YES: the ending's button alone, on night blue.
 /// -cardSolved "(id, …)": the card's own save.
 struct CardDebug: ViewModifier {
     private let stage: CGSize? = UserDefaults.standard.string(forKey: "stage").flatMap { s in
@@ -26,6 +27,8 @@ struct CardDebug: ViewModifier {
                         .position(x: g.size.width / 2, y: g.size.height / 2)
                 }
                 .background(Color.gray.ignoresSafeArea())
+            } else if UserDefaults.standard.bool(forKey: "cardSend") {
+                CardShareButton(ribbon: []).padding(24).frame(maxWidth: .infinity, maxHeight: .infinity).background(CardInk.desk.ignoresSafeArea())
             } else { content }
         }
         .task {

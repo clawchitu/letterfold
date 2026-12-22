@@ -12,7 +12,11 @@ final class CardEntryUITests: XCTestCase {
         return app
     }
     private func keep(_ name: String) {
-        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = name; a.lifetime = .keepAlways; add(a)
+        let s = XCUIScreen.main.screenshot()
+        let a = XCTAttachment(screenshot: s); a.name = name; a.lifetime = .keepAlways; add(a)
+        if let dir = ProcessInfo.processInfo.environment["LF_SHOTS"], !dir.isEmpty {
+            try? s.pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(name).png"))
+        }
     }
 
     /// A brand-new player: the card is there, clear of the tag and the gear, opens, and leads back to the cover.
@@ -56,6 +60,38 @@ final class CardEntryUITests: XCTestCase {
             XCTAssertFalse(app.buttons["cover.card"].exists, day)
             app.terminate()
         }
+    }
+
+    /// No address yet: straight to the system's share sheet. With one: an optional name first.
+    func testSendingTheCard() {
+        var app = launch("2026-12-24", ["-cardSend", "YES"])
+        let send = app.buttons["card.send"], sheet = app.descendants(matching: .any)["ActivityListView"]
+        XCTAssertTrue(send.waitForExistence(timeout: 10))
+        send.tap()
+        XCTAssertTrue(sheet.waitForExistence(timeout: 15), "the share sheet")
+        XCTAssertFalse(app.textFields["card.name"].exists)
+        sleep(2); keep("share-sheet")
+        app.terminate()
+        app = launch("2026-12-24", ["-cardSend", "YES", "-cardBase", "https://example.com/card/"])
+        XCTAssertTrue(send.waitForExistence(timeout: 10))
+        send.tap()
+        let name = app.textFields["card.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 6))
+        name.tap(); name.typeText("Ann")
+        keep("share-name")
+        app.buttons["card.go"].tap()
+        XCTAssertTrue(sheet.waitForExistence(timeout: 15), "then the share sheet, with the link")
+        sleep(2); keep("share-sheet-link")
+    }
+
+    /// Volumes 1 and 2 at the largest text size: the map's card takes the whole width.
+    func testMapCardAtTheLargestTextSize() {
+        let app = launch("2027-06-01", ["-screen", "map", "-fold.doneIDs", "(bridge)", "-cardSolved", "(\"xmas.1\")", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+        let card = app.buttons["map.card"], go = app.buttons["map.continue"]
+        XCTAssertTrue(card.waitForExistence(timeout: 10))
+        for _ in 0..<12 where card.frame.maxY > go.frame.minY { app.swipeUp() }
+        sleep(1); keep("map-card-ax5")
+        XCTAssertLessThanOrEqual(card.frame.maxY, go.frame.minY + 1, "clear of 「继续」")
     }
 
     /// In June, on every volume's page, for whoever solved a card level — and for nobody else.
