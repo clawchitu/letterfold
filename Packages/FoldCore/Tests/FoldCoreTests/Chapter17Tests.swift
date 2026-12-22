@@ -82,6 +82,7 @@ final class Chapter17Tests: XCTestCase {
             XCTAssertFalse(events.contains { if case .fell = $0 { return true }; return false }, "\(cause): you did not fall")
             XCTAssertEqual([g.char, g.her], [Cell(0, 0), home], "\(cause)")
             XCTAssertEqual(events.firstIndex(of: .laidFlat), events.firstIndex(of: .herFell(cause)).map { $0 + 1 }, "\(cause): the move ends there")
+            XCTAssertEqual(events.last, .laidFlat, "\(cause)")
             XCTAssertEqual(g.angle, 0, "\(cause): the book lies flat"); XCTAssertEqual(g.posture, .open)
             XCTAssertEqual(g.board.grid, try Board(level: g.level).grid, "\(cause): the board as it began")
             XCTAssertFalse(g.closedOnce)
