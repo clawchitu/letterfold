@@ -361,6 +361,96 @@
         }
       }
     },
+    "before20.hint": {
+      "comment": "Level \"before20\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先折是死路：缺口 (4,2) 让你差一叠到不了她。下（她等：(11,3) 是缺口）、右（摊着：她到 (10,2)，离开了石头 (6,2) 上方）。折第三页：她在右叶的第 7 格上。左（她到第 8 格）、左（叶边：她等）——到 (2,2)，合上。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fold first and it is dead: the gap (4,2) leaves you one stack short of her. Down (she waits: (11,3) is a gap), right (flat: she to (10,2), off the stone (6,2)). Fold the third page: she is on square 7 of the right leaf. Left (she to square 8), left (the leaf's edge: she waits) — to (2,2), close."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先に折ると行き止まり：欠け (4,2) でひと重なり届かない。下（彼女は待つ：(11,3) は欠け）、右（平らなまま：彼女は (10,2) へ、石 (6,2) の上から外れる）。三枚目を折る：彼女は右の葉の 7 マス目。左（彼女は 8 マス目へ）、左（葉の端：待つ）——(2,2) で閉じる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저 접으면 막다른 길: 틈 (4,2) 때문에 한 겹이 모자라요. 아래(그녀는 기다려요: (11,3)은 틈), 오른쪽(펼친 채: 그녀는 (10,2)로, 돌 (6,2) 위에서 벗어나요). 셋째 페이지를 접어요: 그녀는 오른쪽 잎의 7번째 칸. 왼쪽(그녀는 8번째 칸으로), 왼쪽(잎의 가장자리: 기다려요)—(2,2)에서 닫아요."
+          }
+        }
+      }
+    },
+    "before20.line": {
+      "comment": "Level \"before20\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摊着走的那一步，折上来之后差两叠。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A step taken while the third page lies flat is two stacks after the fold."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平らなまま歩いた一歩は、折り重ねたあと二重なりの差になる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "펼친 채 걸은 한 걸음은 접고 나면 두 겹 차이예요."
+          }
+        }
+      }
+    },
+    "before20.name": {
+      "comment": "Level \"before20\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先に"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저"
+          }
+        }
+      }
+    },
     "bend.hint": {
       "comment": "Level \"bend\": hint. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -597,6 +687,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "비치는 글"
+          }
+        }
+      }
+    },
+    "block20.hint": {
+      "comment": "Level \"block20\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "斜到 70°，在左页绕一大圈（十五步上下，她被缺口和书边拦下四次）；摊平——影子把你送进一格；折第三页；右、下（她再等）；合上，在同一叠相遇。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lean to 70° and walk a big loop on the left page (about fifteen steps; gaps and the page edge hold her four times); lay it flat — the shadow carries you one square; fold the third page; right, down (she waits again); close and meet in one stack."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "70°に傾けて左ページを大きく一周（十五歩ほど、穴と端で彼女は四度止まる）。平らにすると影がきみを一マス運ぶ。三枚目を折り、右、下（彼女はまた待つ）。閉じて、同じ重なりで出会う。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "70°로 기울여 왼쪽 페이지를 크게 한 바퀴 돌아요(열다섯 걸음쯤, 구멍과 가장자리에서 그녀가 네 번 막혀요). 펴면 그림자가 한 칸 옮겨 줘요. 셋째 페이지를 접고 오른쪽, 아래(그녀는 또 기다려요). 닫고 같은 겹에서 만나요."
+          }
+        }
+      }
+    },
+    "block20.hint1": {
+      "comment": "Level \"block20\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现在就折，你会被挡在她的那一叠外面：先摊着，把她赶远。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fold now and you stay shut out of her stack: first, with the book open, drive her away from you."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今すぐ折ると彼女の重なりに入れない：まず開いたまま、彼女を遠ざける。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금 접으면 그녀의 겹에 들어갈 수 없어요: 먼저 펼친 채로 그녀를 멀리 보내요."
+          }
+        }
+      }
+    },
+    "block20.line": {
+      "comment": "Level \"block20\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她被拦住几次，你们就差几叠。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every time she is held, the stacks move."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女が止まるたび、重なりがずれる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 막힐 때마다 겹이 어긋나요."
+          }
+        }
+      }
+    },
+    "block20.name": {
+      "comment": "Level \"block20\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拦"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Held"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阻"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "막힘"
           }
         }
       }
@@ -2907,6 +3117,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "건너"
+          }
+        }
+      }
+    },
+    "first20.hint": {
+      "comment": "Level \"first20\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "折第三页，合上，右一步：蜡封到空格 (11,2)。斜开到 50°（影子落在 (3,1)）。右、右（她撞折痕，等）、上（她等）、下（她进对面格）、下——你踩上蜡。同拍进去会被拒：蜡一次只收一个人。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fold the third page, close, one step right: the wax seals onto an empty square (11,2). Open to 50° (the shadow falls on (3,1)). Right, right (she hits the crease and waits), up (she waits), down (she steps into the opposite square), down: you step onto the wax. Entering together is refused: the wax takes one of you at a time."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三枚目を折り、閉じ、右へ一歩：蝋は空いたマス (11,2) に封じられる。50°まで開く（影は (3,1) に落ちる）。右、右（折り目で彼女は待つ）、上（彼女は待つ）、下（彼女は向かいのマスへ）、下：きみが蝋に乗る。同時に入るのは断られる。蝋は一度に一人だけ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "셋째 페이지를 접고, 닫고, 오른쪽 한 걸음: 밀랍이 빈 칸 (11,2)에 봉해져요. 50°까지 열어요(그림자가 (3,1)에 떨어져요). 오른쪽, 오른쪽(접는 선에서 그녀는 기다려요), 위(그녀는 기다려요), 아래(그녀는 맞은편 칸으로), 아래: 네가 밀랍을 밟아요. 함께 들어가면 거절돼요. 밀랍은 한 번에 한 사람만 받아요."
+          }
+        }
+      }
+    },
+    "first20.hint1": {
+      "comment": "Level \"first20\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合上只是一半：封住之后，门是开着的。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The close is only half of it: once sealed, the way in is open."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じるのは半分だけ：封じたあと、入口は開いている。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫는 건 절반뿐이에요: 봉한 뒤에 들어가는 길은 열려 있어요."
+          }
+        }
+      }
+    },
+    "first20.line": {
+      "comment": "Level \"first20\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合上之后，还有人要先进去。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After the close, one of you has to go in first."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じたあとも、どちらかが先に入る。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫은 뒤에도 한 사람이 먼저 들어가야 해요."
+          }
+        }
+      }
+    },
+    "first20.name": {
+      "comment": "Level \"first20\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저"
           }
         }
       }
@@ -5401,6 +5731,126 @@
         }
       }
     },
+    "last20.hint": {
+      "comment": "Level \"last20\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "斜到 40°，在左页绕一圈（共十几步，她等五次，其余是跟着走）；摊平，折第三页，合上，下、下——第 4 叠相遇。步数不能错一步：每次她等，差距变一。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lean to 40° and walk a loop on the left page (a dozen steps, she waits five times, the rest she follows); lay flat, fold the third page, close, down, down — meet in stack 4. One step off and it fails: each wait of hers changes the distance by one."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "40°に傾けて左ページを一周（十数歩、彼女は五度待つ、残りは追う）。平らにして三枚目を折り、閉じて、下、下——4番目の重なりで出会う。一歩違えば失敗：彼女が待つたび距離が一つ変わる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "40°로 기울여 왼쪽 페이지를 한 바퀴 돌아요(열두 걸음쯤, 그녀는 다섯 번 기다려요). 펼치고 셋째 페이지를 접고 닫은 뒤 아래, 아래—4번째 겹에서 만나요. 한 걸음만 틀려도 실패: 그녀가 기다릴 때마다 거리가 하나 바뀌어요."
+          }
+        }
+      }
+    },
+    "last20.hint1": {
+      "comment": "Level \"last20\": first hint (the 「?」 ladder, before the hint). From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她脚下几乎处处是右页的石头：只有角落才折得下去。先想办法把她带到角落。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nearly everywhere she can stand there is a stone beneath her: the fold works only in a corner. Find a way to bring her to one."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女が立てるほぼどの場所も真下は石：折れるのは隅だけ。彼女を隅へ連れていく方法を探す。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 설 수 있는 거의 모든 곳 아래에 돌이 있어요: 접히는 곳은 모서리뿐이에요. 그녀를 모서리로 데려갈 길을 찾아요."
+          }
+        }
+      }
+    },
+    "last20.line": {
+      "comment": "Level \"last20\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先在斜着的书里把差距走对，再折、再合。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set the distance right in the leaning book, then fold, then close."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "傾けた本で距離を整え、折って、閉じる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기울인 책에서 거리를 맞추고, 접고, 닫아요."
+          }
+        }
+      }
+    },
+    "last20.name": {
+      "comment": "Level \"last20\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "终"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "끝"
+          }
+        }
+      }
+    },
     "lastPage.hint": {
       "comment": "Level \"lastPage\": hint. From fold-proto i18n.js. ja/ko: TODO-native-check.",
       "extractionState": "manual",
@@ -6447,6 +6897,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "거울"
+          }
+        }
+      }
+    },
+    "near20.hint": {
+      "comment": "Level \"near20\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下（她等：(12,3) 是缺口）。先把第三页折到右页上：她躺在右叶上，就在折痕旁边。右、右、右（折痕挡着她：三次都等）——到 (4,2)，合上。先走再折，她就在别的叠里了。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Down (she waits: (12,3) is a gap). Fold the third page onto the right page first: she lies on the right leaf, right beside the crease. Right, right, right (the crease stops her: she waits all three times) — to (4,2), close. Walk first and fold after, and she is in another stack."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下（彼女は待つ：(12,3) は欠け）。先に三枚目を右ページに折り重ねる：彼女は右の葉、折り目のすぐそばにいる。右、右、右（折り目が彼女を止める：三度とも待つ）——(4,2) で閉じる。先に歩いてから折ると、彼女は別の重なりにいる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아래(그녀는 기다려요: (12,3)은 틈). 먼저 셋째 페이지를 오른쪽 페이지 위로 접어요: 그녀는 오른쪽 잎, 접는 선 바로 옆에 있어요. 오른쪽, 오른쪽, 오른쪽(접는 선이 그녀를 막아요: 세 번 다 기다려요)—(4,2)에서 닫아요. 먼저 걷고 나중에 접으면 그녀는 다른 겹에 있어요."
+          }
+        }
+      }
+    },
+    "near20.line": {
+      "comment": "Level \"near20\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先折，再走：折着的时候，她每等一次就近一叠。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fold first, then walk: folded, every wait of hers brings you a stack closer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先に折って、それから歩く：折ってあるとき、彼女が待つたびにひと重なり近づく。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저 접고, 그다음 걸어요: 접혀 있을 때 그녀가 기다릴 때마다 한 겹 가까워져요."
+          }
+        }
+      }
+    },
+    "near20.name": {
+      "comment": "Level \"near20\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Near"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가까이"
           }
         }
       }
@@ -9507,6 +10047,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "처마"
+          }
+        }
+      }
+    },
+    "send20.hint": {
+      "comment": "Level \"send20\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "摊着合书，她随第三页甩出书外。上（书边：她等）。折第三页：她在右叶第 7 格。左（她到第 8 格）、左（叶边：她等）、左（她等）——你在蜡 (1,1) 上。合上：蜡封到 (8,1)，她的那格。两个人，一叠，封住了。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close it flat and the third page throws her off the book. Up (the page edge: she waits). Fold the third page: she is on square 7 of the right leaf. Left (she to square 8), left (the edge: she waits), left (she waits) — you are on the wax (1,1). Close: the wax seals onto (8,1), her square. Two people, one stack, sealed."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "平らなまま閉じると、彼女は三枚目ごと本の外へ。上（ページの端：彼女は待つ）。三枚目を折る：彼女は右の葉の 7 マス目。左（彼女は 8 マス目へ）、左（端：待つ）、左（待つ）——きみは蝋 (1,1) の上。閉じる：蝋が (8,1)、彼女のマスに封じる。ふたり、ひとつの重なり、封じた。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "펼친 채 닫으면 그녀는 셋째 페이지와 함께 책 밖으로. 위(페이지 가장자리: 그녀는 기다려요). 셋째 페이지를 접어요: 그녀는 오른쪽 잎의 7번째 칸. 왼쪽(그녀는 8번째 칸으로), 왼쪽(가장자리: 기다려요), 왼쪽(기다려요)—너는 밀랍 (1,1) 위. 닫아요: 밀랍이 (8,1), 그녀의 칸에 봉인돼요. 두 사람, 한 겹, 봉인."
+          }
+        }
+      }
+    },
+    "send20.line": {
+      "comment": "Level \"send20\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这封信只合一次。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This letter closes once."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この手紙は一度しか閉じない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 편지는 한 번만 닫혀요."
+          }
+        }
+      }
+    },
+    "send20.name": {
+      "comment": "Level \"send20\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寄"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寄"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "부침"
           }
         }
       }
@@ -13467,6 +14097,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "두 등불"
+          }
+        }
+      }
+    },
+    "under20.hint": {
+      "comment": "Level \"under20\": hint. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她站在第三页上，正下方右页是石头 (6,2)：折不下去。下（她等：(11,3) 是缺口）、左（她到 (12,2)，下面是纸）。折第三页。右、右、右（折痕：她等三次）——到 (4,2)，合上。先往右走一步，她到 (10,2)——下面又是石头 (7,2)。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "She stands on the third page right over the right-page stone (6,2): the fold is refused. Down (she waits: (11,3) is a gap), left (she to (12,2), paper under it). Fold the third page. Right, right, right (the crease: she waits three times) — to (4,2), close. A step right first walks her to (10,2) — over the other stone (7,2)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女は三枚目の上、真下の右ページは石 (6,2)：折れない。下（彼女は待つ：(11,3) は欠け）、左（彼女は (12,2) へ、下は紙）。三枚目を折る。右、右、右（折り目：三度待つ）——(4,2) で閉じる。先に右へ一歩だと彼女は (10,2)——下はまた石 (7,2)。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀는 셋째 페이지 위, 바로 아래 오른쪽 페이지는 돌 (6,2): 접히지 않아요. 아래(그녀는 기다려요: (11,3)은 틈), 왼쪽(그녀는 (12,2)로, 아래는 종이). 셋째 페이지를 접어요. 오른쪽, 오른쪽, 오른쪽(접는 선: 세 번 기다려요)—(4,2)에서 닫아요. 먼저 오른쪽으로 한 걸음이면 그녀는 (10,2)—아래는 또 돌 (7,2)."
+          }
+        }
+      }
+    },
+    "under20.line": {
+      "comment": "Level \"under20\": one-line teaser. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第三页折不到她身上，也折不到她脚下的石头上。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The third page folds down onto neither her nor the stone under her feet."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三枚目は彼女の上にも、彼女の足もとの石の上にも折れない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "셋째 페이지는 그녀 위로도, 그녀 발밑의 돌 위로도 접히지 않아요."
+          }
+        }
+      }
+    },
+    "under20.name": {
+      "comment": "Level \"under20\": title. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "垫"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Under"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下敷き"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아래"
           }
         }
       }
