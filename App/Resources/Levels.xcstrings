@@ -128,25 +128,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "顺着右页往下走到最下一格，合上。合着往左、往下，走到最右一列，打开：你在右页最下面。往上走一格，再合上——这一叠一直通到左上角的信。"
+            "value": "顺着右页往下走到最下一格，合上。合着往左走到底，打开：你在右页最下面。往上走两格，再合上——这一叠一直通到左上角的信。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walk down the right page to the bottom and close. Closed, go left and down to the far column, then open: you are at the bottom of the right page. One step up, close again — this stack runs all the way to the letter in the top-left corner."
+            "value": "Walk down the right page to the bottom and close. Closed, go left to the end, then open: you are at the bottom of the right page. Two steps up, close again — this stack runs all the way to the letter in the top-left corner."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "右ページを下まで歩いて閉じる。閉じたまま左へ、下へ、いちばん端の列まで歩いて開く：あなたは右ページのいちばん下。一マス上がって、もう一度閉じる——この重なりは左上の手紙まで続いている。"
+            "value": "右ページを下まで歩いて閉じる。閉じたまま左端まで歩いて開く：あなたは右ページのいちばん下。二マス上がって、もう一度閉じる——この重なりは左上の手紙まで続いている。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오른쪽 페이지를 끝까지 내려가 닫아요. 닫은 채 왼쪽으로, 아래로, 맨 끝 열까지 걸어가 펼쳐요: 나는 오른쪽 페이지 맨 아래에 있어요. 한 칸 올라가 다시 닫아요—이 겹이 왼쪽 위 모서리의 편지까지 이어져요."
+            "value": "오른쪽 페이지를 끝까지 내려가 닫아요. 닫은 채 왼쪽 끝까지 걸어가 펼쳐요: 나는 오른쪽 페이지 맨 아래에 있어요. 두 칸 올라가 다시 닫아요—이 겹이 왼쪽 위 모서리의 편지까지 이어져요."
           }
         }
       }
@@ -1148,25 +1148,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "右（她顶着书边，等）。斜到 60°（左页 (3,2) 的石头把影子罩在她旁边的缺口 (5,2)）。下（她踏进 (5,2)）、下、右到蜡 (3,3)（她等两次）。合上：合的过程里影子把她从 (5,2) 载到蜡 (6,2) 上；蜡 (6,2) 封到 (3,2)，蜡 (3,3) 封到缺口 (6,3)。再斜到 60°（左页 (1,3) 的石头把影子罩在 (6,3)）：左、上（她等两次）、下（她进 (6,3)）、右回到蜡 (3,3)——你在蜡上，她在对面。"
+            "value": "右（她顶着书边，等）。斜到 50°（左页 (3,2) 的石头把影子罩在她旁边的缺口 (5,2)）。下（她踏进 (5,2)）、下、右到蜡 (3,3)（她等两次）。合上：合的过程里影子把她从 (5,2) 载到蜡 (6,2) 上；蜡 (6,2) 封到 (3,2)，蜡 (3,3) 封到缺口 (6,3)。再斜起，到 55°（左页 (1,3) 的石头把影子罩在 (6,3)）：左、上（她等两次）、下（她进 (6,3)）、右回到蜡 (3,3)——你在蜡上，她在对面。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Right (she waits against the page edge). Lean to 60° (the left-page stone (3,2) throws its shadow over the gap (5,2) beside her). Down (she steps into (5,2)), down, right onto the wax (3,3) (she waits twice). Close: during the close the shadow carries her from (5,2) onto the wax (6,2); the wax (6,2) seals onto (3,2), the wax (3,3) onto the gap (6,3). Lean to 60° again (the left-page stone (1,3) shades (6,3)): left, up (she waits twice), down (she steps into (6,3)), right back onto the wax (3,3) — you on the wax, she opposite."
+            "value": "Right (she waits against the page edge). Lean to 50° (the left-page stone (3,2) throws its shadow over the gap (5,2) beside her). Down (she steps into (5,2)), down, right onto the wax (3,3) (she waits twice). Close: during the close the shadow carries her from (5,2) onto the wax (6,2); the wax (6,2) seals onto (3,2), the wax (3,3) onto the gap (6,3). Lean again, to 55° (the left-page stone (1,3) shades (6,3)): left, up (she waits twice), down (she steps into (6,3)), right back onto the wax (3,3) — you on the wax, she opposite."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "右（彼女はページの端に当たって待つ）。60° に傾ける（左ページ (3,2) の石が、彼女の隣の欠け (5,2) に影を落とす）。下（彼女は (5,2) へ）、下、右で蝋 (3,3) へ（彼女は二回待つ）。閉じる：閉じる途中で影が彼女を (5,2) から蝋 (6,2) へ運ぶ。蝋 (6,2) は (3,2) に、蝋 (3,3) は欠け (6,3) に封じる。もう一度 60° に傾ける（左ページ (1,3) の石が (6,3) に影を落とす）：左、上（彼女は二回待つ）、下（彼女は (6,3) へ）、右で蝋 (3,3) に戻る——きみは蝋の上、彼女は向かい側。"
+            "value": "右（彼女はページの端に当たって待つ）。50° に傾ける（左ページ (3,2) の石が、彼女の隣の欠け (5,2) に影を落とす）。下（彼女は (5,2) へ）、下、右で蝋 (3,3) へ（彼女は二回待つ）。閉じる：閉じる途中で影が彼女を (5,2) から蝋 (6,2) へ運ぶ。蝋 (6,2) は (3,2) に、蝋 (3,3) は欠け (6,3) に封じる。もう一度 55° に傾ける（左ページ (1,3) の石が (6,3) に影を落とす）：左、上（彼女は二回待つ）、下（彼女は (6,3) へ）、右で蝋 (3,3) に戻る——きみは蝋の上、彼女は向かい側。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오른쪽(그녀는 책의 가장자리에 막혀 기다려요). 60°로 기울여요(왼쪽 장의 돌 (3,2)가 그녀 옆 틈 (5,2)에 그림자를 드리워요). 아래(그녀는 (5,2)로), 아래, 오른쪽으로 밀랍 (3,3)에(그녀는 두 번 기다려요). 닫아요: 닫히는 동안 그림자가 그녀를 (5,2)에서 밀랍 (6,2) 위로 실어 가요. 밀랍 (6,2)는 (3,2)에, 밀랍 (3,3)은 틈 (6,3)에 봉인돼요. 다시 60°로 기울여요(왼쪽 장의 돌 (1,3)이 (6,3)에 그림자를 드리워요): 왼쪽, 위(그녀는 두 번 기다려요), 아래(그녀는 (6,3)으로), 오른쪽으로 밀랍 (3,3)에 돌아와요—너는 밀랍 위, 그녀는 맞은편."
+            "value": "오른쪽(그녀는 책의 가장자리에 막혀 기다려요). 50°로 기울여요(왼쪽 장의 돌 (3,2)가 그녀 옆 틈 (5,2)에 그림자를 드리워요). 아래(그녀는 (5,2)로), 아래, 오른쪽으로 밀랍 (3,3)에(그녀는 두 번 기다려요). 닫아요: 닫히는 동안 그림자가 그녀를 (5,2)에서 밀랍 (6,2) 위로 실어 가요. 밀랍 (6,2)는 (3,2)에, 밀랍 (3,3)은 틈 (6,3)에 봉인돼요. 다시 55°로 기울여요(왼쪽 장의 돌 (1,3)이 (6,3)에 그림자를 드리워요): 왼쪽, 위(그녀는 두 번 기다려요), 아래(그녀는 (6,3)으로), 오른쪽으로 밀랍 (3,3)에 돌아와요—너는 밀랍 위, 그녀는 맞은편."
           }
         }
       }
@@ -1508,25 +1508,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "沿第 4 列往下走到桥头，立起来过桥，往右一格，合上：钥匙开门、墨印过去，这一叠下面是石头。合着往上走到门那一格（第 2 行右侧），打开，往右一格到右页边上，再合上——这一叠下面又是一块石头，走一步就到信。"
+            "value": "沿第 4 列往下走到桥头，立起来过桥，往右一格，合上：钥匙开门、墨印过去，这一叠下面是石头。合着往左、往上、再往左各一格，换到右页；往右一格、往上两格到门那一格，打开，往右一格到右页边上，再合上——这一叠下面又是一块石头，走一步就到信。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walk down column 4 to the bridge, stand and cross, one step right, and close: the key opens the door, the ink prints across, and this stack sits on a stone. Closed, walk up to the door square (row 2, right side), open, one step right to the edge of the page, and close again — this stack sits on another stone, and one step is the letter."
+            "value": "Walk down column 4 to the bridge, stand and cross, one step right, and close: the key opens the door, the ink prints across, and this stack sits on a stone. Closed, one step left, one up, one left again: you are on the right page. One right, two up to the door square; open, one step right to the edge of the page, and close again — this stack sits on another stone, and one step is the letter."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "4列目を橋まで下り、立てて渡り、右へ一歩、閉じる：鍵が扉を開け、墨が写り、この重なりの下は石。閉じたまま扉のマス（2行目の右側）まで上がり、開いて、右へ一歩でページの端、また閉じる——この重なりの下にも石。一歩で手紙。"
+            "value": "4列目を橋まで下り、立てて渡り、右へ一歩、閉じる：鍵が扉を開け、墨が写り、この重なりの下は石。閉じたまま左、上、また左へ一マスずつ歩くと、紙があなたを右ページへ渡す。右へ一マス、それから二マス上がって扉のマスへ。開いて、右へ一歩でページの端、また閉じる——この重なりの下にも石。一歩で手紙。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "4열을 따라 다리까지 내려가 세워서 건너고, 오른쪽으로 한 칸, 닫아요: 열쇠가 문을 열고, 먹이 찍히고, 이 겹 아래는 돌이에요. 닫은 채 문 칸(2행 오른쪽)까지 올라가, 펼치고, 오른쪽으로 한 칸 가면 페이지 가장자리, 다시 닫아요—이 겹 아래에도 돌. 한 걸음이면 편지."
+            "value": "4열을 따라 다리까지 내려가 세워서 건너고, 오른쪽으로 한 칸, 닫아요: 열쇠가 문을 열고, 먹이 찍히고, 이 겹 아래는 돌이에요. 닫은 채 왼쪽, 위, 다시 왼쪽으로 한 칸씩 걸으면 종이가 나를 오른쪽 페이지로 건네줘요. 오른쪽으로 한 칸, 그다음 두 칸 올라가 문 칸으로. 펼치고, 오른쪽으로 한 칸 가면 페이지 가장자리, 다시 닫아요—이 겹 아래에도 돌. 한 걸음이면 편지."
           }
         }
       }
@@ -1868,25 +1868,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "先斜起到 40°，踩着影子走到左页顶上的纸。合上：胶把那块石头粘过来。合着走到右页顶格，打开，往下走一格——你站在一块左页石头的背上。再合上：这一叠进不来，但出得去。往下走到左页第 5 行，打开到 55°，踩影子，合到 30°，下到终点。"
+            "value": "先斜起到 40°，踩着影子走到左页顶上的纸。合上：胶把那块石头粘过来。合着往左一格，再往右一格，换到右页顶格；打开，往下走一格——你站在一块左页石头的背上。再合上：这一叠进不来，但出得去。往下走到左页第 5 行，打开到 55°，踩影子，合到 30°，下到终点。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lean to 40° first and walk the shadow to the paper at the top of the left page. Close: the glue takes that stone. Closed, walk to the top of the right page, open, step down one: you stand on the back of a left-page stone. Close again: that stack cannot be entered, but it can be left. Walk down to row 5 of the left page, open to 55°, step on the shadow, close to 30°, step down to the letter."
+            "value": "Lean to 40° first and walk the shadow to the paper at the top of the left page. Close: the glue takes that stone. Closed, one step left and one back right: now you are at the top of the right page. Open, step down one: you stand on the back of a left-page stone. Close again: that stack cannot be entered, but it can be left. Walk down to row 5 of the left page, open to 55°, step on the shadow, close to 30°, step down to the letter."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まず40°に傾け、影を歩いて左ページのいちばん上の紙へ。閉じる：糊がその石を持っていく。閉じたまま右ページのいちばん上のマスへ歩き、開いて、一マス下へ：あなたは左ページの石の背に立っている。もう一度閉じる：この重なりには入れないが、出ることはできる。左ページの5行目まで下り、55°まで開いて影に乗り、30°まで閉じて、手紙へ降りる。"
+            "value": "まず40°に傾け、影を歩いて左ページのいちばん上の紙へ。閉じる：糊がその石を持っていく。閉じたまま左へ一マス、また右へ一マス戻ると、右ページのいちばん上のマス。開いて、一マス下へ：あなたは左ページの石の背に立っている。もう一度閉じる：この重なりには入れないが、出ることはできる。左ページの5行目まで下り、55°まで開いて影に乗り、30°まで閉じて、手紙へ降りる。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "먼저 40°로 기울여 그림자를 따라 왼쪽 페이지 맨 위 종이로. 닫아요: 풀이 그 돌을 가져가요. 닫은 채 오른쪽 페이지 맨 위 칸으로 걸어가, 펼치고, 한 칸 아래로: 나는 왼쪽 페이지 돌의 등 위에 서 있어요. 다시 닫아요: 이 겹에는 들어갈 수 없지만 나갈 수는 있어요. 왼쪽 페이지 5행까지 내려가 55°까지 펼쳐 그림자에 올라서고, 30°까지 닫아, 편지로 내려서요."
+            "value": "먼저 40°로 기울여 그림자를 따라 왼쪽 페이지 맨 위 종이로. 닫아요: 풀이 그 돌을 가져가요. 닫은 채 왼쪽으로 한 칸, 다시 오른쪽으로 한 칸 돌아오면 오른쪽 페이지 맨 위 칸. 펼치고, 한 칸 아래로: 나는 왼쪽 페이지 돌의 등 위에 서 있어요. 다시 닫아요: 이 겹에는 들어갈 수 없지만 나갈 수는 있어요. 왼쪽 페이지 5행까지 내려가 55°까지 펼쳐 그림자에 올라서고, 30°까지 닫아, 편지로 내려서요."
           }
         }
       }
@@ -2108,25 +2108,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "先走到右页的墨上合书：墨印到左页，胶把石头粘到右页。合着走到左页的墨印，打开到 55°，沿第 4 列走到顶上的影子，打开到 40°，影子带你到第 3 列，走到另一处墨印。在墨印上合书，合着走到右页顶格，打开，往下一格，再合——你站在左页石头的背上，从那里走到她的那一叠。"
+            "value": "先走到右页的墨上合书：墨印到左页，胶把石头粘到右页。合着往下一格，再往上一格，换到左页的墨印；打开到 55°，沿第 4 列走到顶上的影子，合到 40°，影子带你到第 3 列，走到另一处墨印。在墨印上合书，合着走到右页右上角，打开，往下两格，再合——你站在左页石头的背上，从那里走到她的那一叠。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walk onto the right page’s ink and close: it prints onto the left page, the glue pulls the stone across. Closed, walk to the printed ink, open to 55°, up column 4 to the shadow at the top, open to 40°: it carries you to column 3 and the other ink print. Close on the ink, walk the stack to the top of the right page, open, step down one, close again: you stand on a left-page stone’s back. From there, walk to her stack."
+            "value": "Walk onto the right page’s ink and close: it prints onto the left page, the glue pulls the stone across. Closed, one step down and one back up: now you are on the left page’s printed ink. Open to 55°, up column 4 to the shadow at the top, close to 40°: it carries you to column 3, beside the other ink print. Step onto the ink and close, walk the stack to the top-right corner of the right page, open, step down two, close again: you stand on a left-page stone’s back. From there, walk to her stack."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "右ページの墨に乗って閉じる：墨が左ページに写り、糊が石を右ページへ引き寄せる。閉じたまま写った墨へ歩き、55°まで開いて、4列目を上がっていちばん上の影へ。40°まで開く：影があなたを3列目へ、もう一つの墨の跡へ運ぶ。墨の上で閉じ、重なりを右ページのいちばん上まで歩き、開いて、一マス下へ、また閉じる：あなたは左ページの石の背に立っている。そこから、彼女の重なりへ。"
+            "value": "右ページの墨に乗って閉じる：墨が左ページに写り、糊が石を右ページへ引き寄せる。閉じたまま下へ一マス、また上へ一マス戻ると、左ページに写った墨の上。55°まで開いて、4列目を上がっていちばん上の影へ。40°まで閉じる：影があなたを3列目へ運ぶ。もう一つの墨の跡へ歩き、その上で閉じ、重なりを右ページの右上の角まで歩き、開いて、二マス下へ、また閉じる：あなたは左ページの石の背に立っている。そこから、彼女の重なりへ。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오른쪽 페이지의 먹에 올라서서 닫아요: 먹이 왼쪽 페이지에 찍히고, 풀이 돌을 오른쪽 페이지로 끌어가요. 닫은 채 찍힌 먹으로 걸어가, 55°까지 펼치고, 4열을 따라 맨 위 그림자로 올라가요. 40°까지 펼쳐요: 그림자가 나를 3열로, 또 하나의 먹 자국으로 데려가요. 먹 위에서 닫고, 겹을 따라 오른쪽 페이지 맨 위까지 걸어가, 펼치고, 한 칸 아래로, 다시 닫아요: 나는 왼쪽 페이지 돌의 등 위에 서 있어요. 거기서, 그녀의 겹으로."
+            "value": "오른쪽 페이지의 먹에 올라서서 닫아요: 먹이 왼쪽 페이지에 찍히고, 풀이 돌을 오른쪽 페이지로 끌어가요. 닫은 채 아래로 한 칸, 다시 위로 한 칸 돌아오면 왼쪽 페이지에 찍힌 먹 위. 55°까지 펼치고, 4열을 따라 맨 위 그림자로 올라가요. 40°까지 닫아요: 그림자가 나를 3열로 데려가요. 또 하나의 먹 자국으로 걸어가 그 위에서 닫고, 겹을 따라 오른쪽 페이지 오른쪽 위 모서리까지 걸어가, 펼치고, 두 칸 아래로, 다시 닫아요: 나는 왼쪽 페이지 돌의 등 위에 서 있어요. 거기서, 그녀의 겹으로."
           }
         }
       }
@@ -2468,25 +2468,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "直走的那一叠被石头堵住了。沿上边走到右页第 1 格（第 2 行），在那里合上：这一叠下面是石头，但你站在它背上。合着往下走，纸会把你换到左页；再往下、往右，换回右页。打开，信就在旁边。"
+            "value": "直走的那一叠被石头堵住了。沿上边走到右页第 1 格（第 2 行），在那里合上：这一叠下面是石头，但你站在它背上。合着往下走，纸会把你换到左页；再往左、往下，换回右页。打开，信就在旁边。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The straight stack is walled by a stone. Walk along the top to the first square of the right page (row 2) and close there: there is a stone under this stack, but you stand on its back. Closed, walk down — the paper hands you to the left page; down and right again, and you are back on the right. Open: the letter is beside you."
+            "value": "The straight stack is walled by a stone. Walk along the top to the first square of the right page (row 2) and close there: there is a stone under this stack, but you stand on its back. Closed, walk down — the paper hands you to the left page; then left and down, and you are back on the right. Open: the letter is beside you."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まっすぐの重なりは石にふさがれている。上の行を右ページの最初のマス（2行目）まで歩いて、そこで閉じる：この重なりの下は石だが、あなたはその背に立っている。閉じたまま下へ歩くと、紙があなたを左ページへ渡す。さらに下、右で右ページへ戻る。開けば、手紙はとなり。"
+            "value": "まっすぐの重なりは石にふさがれている。上の行を右ページの最初のマス（2行目）まで歩いて、そこで閉じる：この重なりの下は石だが、あなたはその背に立っている。閉じたまま下へ歩くと、紙があなたを左ページへ渡す。さらに左、下で右ページへ戻る。開けば、手紙はとなり。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "곧장 가는 겹은 돌에 막혀 있어요. 윗줄을 따라 오른쪽 페이지 첫 칸(2행)까지 걸어가 거기서 닫아요: 이 겹 아래는 돌이지만, 나는 그 등 위에 서 있어요. 닫은 채 아래로 걸으면 종이가 나를 왼쪽 페이지로 건네줘요. 다시 아래로, 오른쪽으로 가면 오른쪽 페이지로 돌아와요. 펼치면, 편지는 옆에."
+            "value": "곧장 가는 겹은 돌에 막혀 있어요. 윗줄을 따라 오른쪽 페이지 첫 칸(2행)까지 걸어가 거기서 닫아요: 이 겹 아래는 돌이지만, 나는 그 등 위에 서 있어요. 닫은 채 아래로 걸으면 종이가 나를 왼쪽 페이지로 건네줘요. 다시 왼쪽으로, 아래로 가면 오른쪽 페이지로 돌아와요. 펼치면, 편지는 옆에."
           }
         }
       }
@@ -2678,25 +2678,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "先合上：胶把石头粘到右页。合着走到左页左下角，打开到 50°：新石头的影子落在第 3 列。从石头原来的位置走上影子，再把书打开到 70°——影子带你到第 4 列，而 70° 时纸片桥正立着。顺着影子往下，过桥，终点在桥头。"
+            "value": "先踩过胶，往下走到底，再合上：胶把石头粘到右页。合着走到左页左下角，打开到 50°：新石头的影子落在第 3 列。从石头原来的位置走上影子，再把书打开到 70°——影子带你到第 4 列，而 70° 时纸片桥正立着。顺着影子往下，过桥，终点在桥头。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close first: the glue pulls the stone to the right page. Closed, walk to the bottom-left of the left page, then open to 50°: the new shadow falls in column 3. Walk from the stone’s old place onto it, then open FURTHER to 70°: the shadow carries you to column 4, and at 70° the tabs stand. Down the shadow, over the bridge; the letter is at its foot."
+            "value": "First cross the glue and walk down to the end, then close: the glue pulls the stone to the right page. Closed, walk to the bottom-left of the left page, then open to 50°: the new shadow falls in column 3. Walk from the stone’s old place onto it, then open FURTHER to 70°: the shadow carries you to column 4, and at 70° the tabs stand. Down the shadow, over the bridge; the letter is at its foot."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まず閉じる：糊が石を右ページへ引き寄せる。閉じたまま左ページの左下へ歩き、50°まで開く：新しい石の影が3列目に落ちる。石の元の場所から影に乗り、こんどは70°まで開く——影があなたを4列目へ運び、70°では紙片の橋が立っている。影を下り、橋を渡る。手紙は橋のたもと。"
+            "value": "まず糊を踏んで下の端まで歩き、閉じる：糊が石を右ページへ引き寄せる。閉じたまま左ページの左下へ歩き、50°まで開く：新しい石の影が3列目に落ちる。石の元の場所から影に乗り、こんどは70°まで開く——影があなたを4列目へ運び、70°では紙片の橋が立っている。影を下り、橋を渡る。手紙は橋のたもと。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "먼저 닫아요: 풀이 돌을 오른쪽 페이지로 끌어가요. 닫은 채 왼쪽 페이지 왼쪽 아래로 걸어가 50°까지 펼쳐요: 새 돌의 그림자가 3열에 떨어져요. 돌의 옛 자리에서 그림자에 올라서고, 이번엔 70°까지 펼쳐요—그림자가 나를 4열로 데려가고, 70°에서는 종이 조각 다리가 서 있어요. 그림자를 따라 내려가 다리를 건너요. 편지는 다리 발치에."
+            "value": "먼저 풀을 밟고 아래 끝까지 걸어가 닫아요: 풀이 돌을 오른쪽 페이지로 끌어가요. 닫은 채 왼쪽 페이지 왼쪽 아래로 걸어가 50°까지 펼쳐요: 새 돌의 그림자가 3열에 떨어져요. 돌의 옛 자리에서 그림자에 올라서고, 이번엔 70°까지 펼쳐요—그림자가 나를 4열로 데려가고, 70°에서는 종이 조각 다리가 서 있어요. 그림자를 따라 내려가 다리를 건너요. 편지는 다리 발치에."
           }
         }
       }
@@ -3038,25 +3038,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "40°：左页石头的影子落在门下面的缺口上，门立着。同一次斜起里走过影子、走过门，到门上面那格纸——它正对着左页的石头。就地合上：你在堵死的叠里，走出去到左页，开书一步到她。"
+            "value": "40°：左页石头的影子落在门下面的缺口上，门立着。同一次斜起里走过影子、走过门，到门左边那格纸——它正对着左页的石头。就地合上：你在堵死的叠里，走出去到左页，开书一步到她。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "At 40° the left stone’s shadow lies on the gap below the gate, and the gate stands. In that one lean walk over the shadow, through the gate, onto the paper above it — the square facing the left page’s stone. Close right there: you are inside a blocked stack; walk out to the left page, open, and she is one step away."
+            "value": "At 40° the left stone’s shadow lies on the gap below the gate, and the gate stands. In that one lean walk over the shadow, through the gate, onto the paper to its left — the square facing the left page’s stone. Close right there: you are inside a blocked stack; walk out to the left page, open, and she is one step away."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "40°：左ページの石の影が扉の下のすき間に落ち、扉が立っている。その一度の傾きのうちに影を渡り、扉を抜けて、扉の上の紙へ——左ページの石のちょうど向かい。そこで閉じる：ふさがった重なりの中にいる。歩いて左ページへ出て、開けば、彼女は一歩先。"
+            "value": "40°：左ページの石の影が扉の下のすき間に落ち、扉が立っている。その一度の傾きのうちに影を渡り、扉を抜けて、扉の左の紙へ——左ページの石のちょうど向かい。そこで閉じる：ふさがった重なりの中にいる。歩いて左ページへ出て、開けば、彼女は一歩先。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "40°: 왼쪽 페이지 돌의 그림자가 문 아래 틈에 놓이고, 문이 서 있어요. 그 한 번의 기울임 안에 그림자를 건너고, 문을 지나, 문 위의 종이로—왼쪽 페이지 돌의 바로 맞은편. 거기서 닫아요: 나는 막힌 겹 안에 있어요. 걸어서 왼쪽 페이지로 나와 펼치면, 그녀는 한 걸음 앞에."
+            "value": "40°: 왼쪽 페이지 돌의 그림자가 문 아래 틈에 놓이고, 문이 서 있어요. 그 한 번의 기울임 안에 그림자를 건너고, 문을 지나, 문 왼쪽의 종이로—왼쪽 페이지 돌의 바로 맞은편. 거기서 닫아요: 나는 막힌 겹 안에 있어요. 걸어서 왼쪽 페이지로 나와 펼치면, 그녀는 한 걸음 앞에."
           }
         }
       }
@@ -3608,25 +3608,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "把第三页折上来，它把右页的缺口都搭上了。可是站到 (12,2)——正在她头顶——你是在第三页上，她在下面；从那儿把第三页放平，你就在外面的第三页上了。绕着折好的那一叶走到 (7,3)：那里第三页有个洞 (10,3)，你脚下是洞里露出来的右页。从那儿放平第三页，你就站在右页上、缺口的另一边。合上，叠合走到她。"
+            "value": "先走到 (6,1)，再把第三页折上来，它把右页的缺口都搭上了。可是站到 (12,2)——正在她头顶——你是在第三页上，她在下面；从那儿把第三页放平，你就在外面的第三页上了。绕着折好的那一叶走到 (7,3)：那里第三页有个洞 (10,3)，你脚下是洞里露出来的右页。从那儿放平第三页，你就站在右页上、缺口的另一边。合上，叠合走到她。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fold the third page over and it bridges all the right page's gaps. But standing on (12,2) — right over her — you are on the third page and she is under it; lay it flat from there and you are out on the third page. Go round the folded leaf to (7,3): the third page has a hole there, (10,3), and what you stand on is the right page showing through. Lay the third page flat from there: you are on the right page, past its gaps. Close; the stacks lead to her."
+            "value": "Walk to (6,1) first, then fold the third page over: it bridges all the right page's gaps. But standing on (12,2) — right over her — you are on the third page and she is under it; lay it flat from there and you are out on the third page. Go round the folded leaf to (7,3): the third page has a hole there, (10,3), and what you stand on is the right page showing through. Lay the third page flat from there: you are on the right page, past its gaps. Close; the stacks lead to her."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "三枚目を折ると、右ページのすき間はみな橋になる。けれど(12,2)——彼女の真上——に立てば、あなたは三枚目の上、彼女はその下。そこで三枚目を寝かせると、外の三枚目に出てしまう。折った葉を回って(7,3)へ：そこには三枚目の穴(10,3)があり、足もとは穴から見える右ページ。そこで三枚目を寝かせれば、あなたは右ページの、すき間の向こう側。閉じて、重なりで彼女へ。"
+            "value": "まず(6,1)へ歩き、そこで三枚目を折ると、右ページのすき間はみな橋になる。けれど(12,2)——彼女の真上——に立てば、あなたは三枚目の上、彼女はその下。そこで三枚目を寝かせると、外の三枚目に出てしまう。折った葉を回って(7,3)へ：そこには三枚目の穴(10,3)があり、足もとは穴から見える右ページ。そこで三枚目を寝かせれば、あなたは右ページの、すき間の向こう側。閉じて、重なりで彼女へ。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "셋째 페이지를 접으면 오른쪽 페이지의 틈이 모두 다리가 돼요. 하지만 (12,2)—그녀 바로 위—에 서면 나는 셋째 페이지 위, 그녀는 그 아래. 거기서 셋째 페이지를 펴면 바깥의 셋째 페이지로 나가 버려요. 접힌 장을 돌아 (7,3)으로: 거기 셋째 페이지의 구멍 (10,3)이 있고, 발밑은 구멍으로 보이는 오른쪽 페이지예요. 거기서 셋째 페이지를 펴면, 나는 오른쪽 페이지의, 틈 건너편에. 닫고, 겹을 따라 그녀에게."
+            "value": "먼저 (6,1)로 걸어가 셋째 페이지를 접으면 오른쪽 페이지의 틈이 모두 다리가 돼요. 하지만 (12,2)—그녀 바로 위—에 서면 나는 셋째 페이지 위, 그녀는 그 아래. 거기서 셋째 페이지를 펴면 바깥의 셋째 페이지로 나가 버려요. 접힌 장을 돌아 (7,3)으로: 거기 셋째 페이지의 구멍 (10,3)이 있고, 발밑은 구멍으로 보이는 오른쪽 페이지예요. 거기서 셋째 페이지를 펴면, 나는 오른쪽 페이지의, 틈 건너편에. 닫고, 겹을 따라 그녀에게."
           }
         }
       }
@@ -3968,25 +3968,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "斜到 60°（这一关唯一一次过立），走到鹤 (8,3) 上合书：它带你到 (1,3)。只开到 30°——别摊平，摊平又是一次过立，松石会滚到你要走的格上。走到飞过来的鹤 (3,4) 上，再合：它带你到 (6,4)。开到 55°，往下一格是她。"
+            "value": "斜到 60°（这一关唯一一次过立），走到鹤 (8,3) 上合书：它带你到 (1,3)。只开到 30°——别摊平，摊平又是一次过立，松石会滚到你要走的格上。走到飞过来的鹤 (3,4) 上，再合：它带你到 (6,4)。开到 55°，往下一格，她在左边。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lean to 60° (the only pass in this letter), walk onto the crane (8,3) and close: it carries you to (1,3). Open only to 30° — not flat: flat is another pass, and the loose stones roll onto your squares. Walk onto the crane that flew to (3,4) and close again: it carries you to (6,4). Open to 55°; she is one step down."
+            "value": "Lean to 60° (the only pass in this letter), walk onto the crane (8,3) and close: it carries you to (1,3). Open only to 30° — not flat: flat is another pass, and the loose stones roll onto your squares. Walk onto the crane that flew to (3,4) and close again: it carries you to (6,4). Open to 55° and step down one: she is on your left."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "60°に傾け（この手紙でただ一度の立ち）、鶴(8,3)に乗って閉じる：(1,3)へ。開くのは30°まで——寝かせない。寝かせればもう一度立って、転がる石があなたの道に転がり込む。飛んできた鶴(3,4)に乗って、また閉じる：(6,4)へ。55°まで開けば、彼女は一つ下。"
+            "value": "60°に傾け（この手紙でただ一度の立ち）、鶴(8,3)に乗って閉じる：(1,3)へ。開くのは30°まで——寝かせない。寝かせればもう一度立って、転がる石があなたの道に転がり込む。飛んできた鶴(3,4)に乗って、また閉じる：(6,4)へ。55°まで開いて一マス下りれば、彼女は左どなり。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "60°로 기울이고(이 편지에서 단 한 번 서는 것), 학 (8,3)에 올라서서 닫아요: (1,3)으로. 30°까지만 열어요—눕히지 말고요. 눕히면 한 번 더 서고, 구르는 돌이 내가 갈 칸으로 굴러와요. 날아온 학 (3,4)에 올라서서 다시 닫아요: (6,4)로. 55°까지 펼치면, 그녀는 한 칸 아래."
+            "value": "60°로 기울이고(이 편지에서 단 한 번 서는 것), 학 (8,3)에 올라서서 닫아요: (1,3)으로. 30°까지만 열어요—눕히지 말고요. 눕히면 한 번 더 서고, 구르는 돌이 내가 갈 칸으로 굴러와요. 날아온 학 (3,4)에 올라서서 다시 닫아요: (6,4)로. 55°까지 펼쳐 한 칸 내려가면, 그녀는 바로 왼쪽."
           }
         }
       }
@@ -4208,25 +4208,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "一开始就合上：墨印到了右页。合着往上走到右上角，打开，往下一格（第 3 行），再合上：这一叠从印过去的墨下去，通到右页最下一行。半开，往右一格就是信。"
+            "value": "一开始就合上：墨印到了右页。合着先往上走到顶，再往右走到底，打开：你在右页。往下两格（第 3 行），再合上：这一叠从印过去的墨下去，通到右页最下一行。半开，往右一格就是信。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close at once: the ink prints onto the right page. Closed, walk up to the top-right corner, open, one step down (row 3), and close again: this stack goes down through the printed ink to the bottom row of the right page. Half-open, one step right is the letter."
+            "value": "Close at once: the ink prints onto the right page. Closed, walk up to the top, then right to the end, and open: you are on the right page. Two steps down (row 3), and close again: this stack goes down through the printed ink to the bottom row of the right page. Half-open, one step right is the letter."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すぐ閉じる：墨が右ページに写る。閉じたまま右上の角まで歩き、開いて、一マス下（3行目）、また閉じる：この重なりは写った墨を通って右ページのいちばん下の行へ下りる。半開きにすれば、右へ一歩で手紙。"
+            "value": "すぐ閉じる：墨が右ページに写る。閉じたままいちばん上まで上がり、それから右端まで歩いて開く：あなたは右ページ。二マス下がって（3行目）、また閉じる：この重なりは写った墨を通って右ページのいちばん下の行へ下りる。半開きにすれば、右へ一歩で手紙。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "바로 닫아요: 먹이 오른쪽 페이지에 찍혀요. 닫은 채 오른쪽 위 모서리까지 걸어가, 펼치고, 한 칸 아래(3행), 다시 닫아요: 이 겹이 찍힌 먹을 지나 오른쪽 페이지 맨 아랫줄까지 내려가요. 반쯤 열면, 오른쪽 한 칸이 편지."
+            "value": "바로 닫아요: 먹이 오른쪽 페이지에 찍혀요. 닫은 채 맨 위까지 올라간 다음 오른쪽 끝까지 걸어가 펼쳐요: 나는 오른쪽 페이지에. 두 칸 내려가(3행) 다시 닫아요: 이 겹이 찍힌 먹을 지나 오른쪽 페이지 맨 아랫줄까지 내려가요. 반쯤 열면, 오른쪽 한 칸이 편지."
           }
         }
       }
@@ -4568,25 +4568,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "走到桥头的纸片上合上：墨印到右页。半开过桥，踩上印过去的墨，绕右页一圈走到右下方，再合上——这一叠下面是石头。合着往左一格就是信。"
+            "value": "走到桥头的纸片上合上：墨印到右页。半开过桥，踩上印过去的墨，绕右页一圈走到右下方，再合上——这一叠下面是石头。合着往右一格就是信。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close on the tab at the foot of the start: the ink prints across. Half-open, cross, step onto the printed ink and loop round the right page to its lower right, then close again — this stack sits on a stone. Closed, one step left is the letter."
+            "value": "Close on the tab at the foot of the start: the ink prints across. Half-open, cross, step onto the printed ink and loop round the right page to its lower right, then close again — this stack sits on a stone. Closed, one step right is the letter."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "出発点の下の紙片で閉じる：墨が右ページに写る。半開きで渡り、写った墨に乗って、右ページをぐるりと回って右下へ、また閉じる——この重なりの下は石。閉じたまま左へ一歩が手紙。"
+            "value": "出発点の下の紙片で閉じる：墨が右ページに写る。半開きで渡り、写った墨に乗って、右ページをぐるりと回って右下へ、また閉じる——この重なりの下は石。閉じたまま右へ一歩が手紙。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "출발점 아래 종이 조각에서 닫아요: 먹이 오른쪽 페이지에 찍혀요. 반쯤 열어 건너고, 찍힌 먹에 올라서서 오른쪽 페이지를 빙 돌아 오른쪽 아래로, 다시 닫아요—이 겹 아래는 돌이에요. 닫은 채 왼쪽으로 한 칸이 편지."
+            "value": "출발점 아래 종이 조각에서 닫아요: 먹이 오른쪽 페이지에 찍혀요. 반쯤 열어 건너고, 찍힌 먹에 올라서서 오른쪽 페이지를 빙 돌아 오른쪽 아래로, 다시 닫아요—이 겹 아래는 돌이에요. 닫은 채 오른쪽으로 한 칸이 편지."
           }
         }
       }
@@ -4688,25 +4688,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "走到左页第 3 行的左端，斜起到 40°：两块石头的影子一起铺到顶行。走到右上角那格纸，合上、翻过来，合着往下走两格。"
+            "value": "走到左页第 3 行的左端，斜起到 40°：两块石头的影子一起铺到顶行。走到右上角那格纸，合上、翻过来，合着往下、往左、再往下各一格。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walk to the left end of row 3 on the left page, lean to 40°: both shadows pave the top row at once. Walk to the top-right paper, close, turn, and walk the stack two steps down."
+            "value": "Walk to the left end of row 3 on the left page, lean to 40°: both shadows pave the top row at once. Walk to the top-right paper, close, turn, and walk the stack one step down, one left, one down again."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "左ページの3行目の左端まで歩き、40°に傾ける：二つの石の影が同時にいちばん上の行を敷く。右上の紙まで歩き、閉じて、めくって、閉じたまま下へ二マス。"
+            "value": "左ページの3行目の左端まで歩き、40°に傾ける：二つの石の影が同時にいちばん上の行を敷く。右上の紙まで歩き、閉じて、めくって、閉じたまま下、左、また下へ一マスずつ。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "왼쪽 페이지 3행 왼쪽 끝까지 걸어가 40°로 기울여요: 두 돌의 그림자가 한꺼번에 맨 윗줄을 깔아요. 오른쪽 위 종이까지 걸어가, 닫고, 넘기고, 닫은 채 아래로 두 칸."
+            "value": "왼쪽 페이지 3행 왼쪽 끝까지 걸어가 40°로 기울여요: 두 돌의 그림자가 한꺼번에 맨 윗줄을 깔아요. 오른쪽 위 종이까지 걸어가, 닫고, 넘기고, 닫은 채 아래, 왼쪽, 다시 아래로 한 칸씩."
           }
         }
       }
@@ -5168,25 +5168,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "别先合上——头顶有石头。沿右页往上走到第 2 行，合上：这一叠下面是左页的石头，你站在它背上。合着往左一格到左页，打开到 60°：沿影子走到第 4 列、再下到第 3 列的影子。合到 50°，影子带你到第 2 列；走到左下角，在那里合上——不要在石头正对面。"
+            "value": "别先合上——头顶有石头。沿右页往上走到第 2 行，合上：这一叠下面是左页的石头，你站在它背上。合着往左一格到左页，打开到 60°：沿影子走到第 4 列、再下到第 3 列的影子。合到 50°，影子带你到第 2 列；走到左下角，在那里合上——不要在石头正对面。信在右边一叠。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Do not close first — a stone hangs over you. Walk up the right page to row 2 and close: this stack sits on the left page’s stone, and you stand on its back. Closed, one step left puts you on the left page. Open to 60°: walk the shadow to column 4, then down to the shadow in column 3. Close to 50°: it carries you to column 2. Walk to the bottom-left corner and close there — never opposite a stone."
+            "value": "Do not close first — a stone hangs over you. Walk up the right page to row 2 and close: this stack sits on the left page’s stone, and you stand on its back. Closed, one step left puts you on the left page. Open to 60°: walk the shadow to column 4, then down to the shadow in column 3. Close to 50°: it carries you to column 2. Walk to the bottom-left corner and close there — never opposite a stone. The letter is one stack to the right."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "先に閉じないこと——頭の上に石がある。右ページを2行目まで上がって閉じる：この重なりの下は左ページの石、あなたはその背に立っている。閉じたまま左へ一歩で左ページ。60°まで開く：影を4列目まで歩き、3列目の影へ下りる。50°まで閉じる：影があなたを2列目へ運ぶ。左下の角まで歩いて、そこで閉じる——石の真向かいでは、閉じない。"
+            "value": "先に閉じないこと——頭の上に石がある。右ページを2行目まで上がって閉じる：この重なりの下は左ページの石、あなたはその背に立っている。閉じたまま左へ一歩で左ページ。60°まで開く：影を4列目まで歩き、3列目の影へ下りる。50°まで閉じる：影があなたを2列目へ運ぶ。左下の角まで歩いて、そこで閉じる——石の真向かいでは、閉じない。手紙は一つ右の重なり。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "먼저 닫지 마요—머리 위에 돌이 있어요. 오른쪽 페이지를 2행까지 올라가 닫아요: 이 겹 아래는 왼쪽 페이지의 돌, 나는 그 등 위에 서 있어요. 닫은 채 왼쪽으로 한 칸이면 왼쪽 페이지. 60°까지 펼쳐요: 그림자를 따라 4열까지, 3열 그림자로 내려가요. 50°까지 닫아요: 그림자가 나를 2열로 데려가요. 왼쪽 아래 모서리까지 걸어가 거기서 닫아요—돌의 바로 맞은편에서는 닫지 않아요."
+            "value": "먼저 닫지 마요—머리 위에 돌이 있어요. 오른쪽 페이지를 2행까지 올라가 닫아요: 이 겹 아래는 왼쪽 페이지의 돌, 나는 그 등 위에 서 있어요. 닫은 채 왼쪽으로 한 칸이면 왼쪽 페이지. 60°까지 펼쳐요: 그림자를 따라 4열까지, 3열 그림자로 내려가요. 50°까지 닫아요: 그림자가 나를 2열로 데려가요. 왼쪽 아래 모서리까지 걸어가 거기서 닫아요—돌의 바로 맞은편에서는 닫지 않아요. 편지는 오른쪽 옆 겹에."
           }
         }
       }
@@ -5408,13 +5408,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "走到右上角那格纸——它正对着左页的石头——在那里合上，合着走出这一叠到左页。翻过去：左页的胶把第三页的石头粘过来；再翻回来：右页的胶把它接走。它现在在右页了，斜起到 55°，影子正落在信旁边的缺口上。"
+            "value": "走到右上角那格纸——它正对着左页的石头——在那里合上，合着走到左页最下一行。翻过去：左页的胶把第三页的石头粘过来；再翻回来：右页的胶把它接走。它现在在右页了，斜起到 55°，影子正落在信旁边的缺口上。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walk to the top-right paper, the square facing the left page’s stone, and close there; walk out of that stack onto the left page. Turn the book over: the left page’s glue pulls the third page’s stone across. Turn it back: the right page’s glue takes it on. Now it is on the right page: lean to 55° and its shadow falls on the gap beside the letter."
+            "value": "Walk to the top-right paper, the square facing the left page’s stone, and close there; closed, walk to the bottom row of the left page. Turn the book over: the left page’s glue pulls the third page’s stone across. Turn it back: the right page’s glue takes it on. Now it is on the right page: lean to 55° and its shadow falls on the gap beside the letter."
           }
         },
         "ja": {
@@ -5858,25 +5858,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "斜到 50°，左页石头的影子落在你下面一行的缺口上，踩上去；开到 70°，影子滑回铰链边，把你放在一格纸的上面。合上，叠合走到她。"
+            "value": "斜到 50°，左页石头的影子落在你下面一行的缺口上，踩上去；开到 70°，影子滑回铰链边，上面一格就是纸。走上去，合上，叠合走到她。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lean to 50°: the left stone’s shadow lies on the gap below you; step on. Open to 70° and it slides back towards the hinge, setting you above a square of paper. Close, and the stacks lead to her."
+            "value": "Lean to 50°: the left stone’s shadow lies on the gap below you; step on. Open to 70° and it slides back towards the hinge: the square above you is paper. Step up, close, and the stacks lead to her."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "50°に傾ける：左ページの石の影が、あなたの下の行のすき間に落ちる。乗る。70°まで開くと影は綴じ目のほうへ滑り戻り、あなたを一マスの紙の上に降ろす。閉じれば、重なりが彼女へ続く。"
+            "value": "50°に傾ける：左ページの石の影が、あなたの下の行のすき間に落ちる。乗る。70°まで開くと影は綴じ目のほうへ滑り戻り、一つ上のマスは紙。上がって閉じれば、重なりが彼女へ続く。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "50°로 기울여요: 왼쪽 페이지 돌의 그림자가 내 아랫줄 틈에 놓여요. 올라서요. 70°까지 펼치면 그림자가 접는 선 쪽으로 미끄러져 돌아와, 나를 종이 한 칸 위에 내려놓아요. 닫으면, 겹이 그녀에게 이어져요."
+            "value": "50°로 기울여요: 왼쪽 페이지 돌의 그림자가 내 아랫줄 틈에 놓여요. 올라서요. 70°까지 펼치면 그림자가 접는 선 쪽으로 미끄러져 돌아오고, 바로 위 칸은 종이예요. 올라가 닫으면, 겹이 그녀에게 이어져요."
           }
         }
       }
@@ -6098,25 +6098,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在起点停在 50°——只有这个角：石头 (8,2) 罩着冰 (2,2)，石头 (6,4) 罩着冰 (4,4)，这是你后两次停要站的格；(3,1)(3,2) 化了。走 (2,1)（缺口上的影子）到 (2,2)，合书：石头 (6,1) 把水 (3,1) 压成缺口。再开到 50°，退回 (2,1)，挪到 60°：(8,1) 的影子滑到 (3,1)，把你带过去；这一停化了 (2,2)，可 (3,2) 的水上有 (8,2) 的影子——走 (3,2)(3,3)(3,4) 到冰 (4,4)，它还在 (6,4) 的荫里。在那儿合书，走叠合 (4,3)→(5,3)(6,3)(5,5)(6,5)(2,5)(7,4)(8,4)，到她 (1,3)。"
+            "value": "在起点停在 50°：石头 (8,2) 罩着冰 (2,2)，石头 (6,4) 罩着冰 (4,4)，这是你后两次停要站的格；(3,1)(3,2) 化了。走 (2,1)（缺口上的影子）到 (2,2)，合书：石头 (6,1) 把水 (3,1) 压成缺口。再开到 50°，退回 (2,1)，挪到 60°：(8,1) 的影子滑到 (3,1)，把你带过去；这一停化了 (2,2)，可 (3,2) 的水上有 (8,2) 的影子——走 (3,2)(3,3)(3,4) 到冰 (4,4)，它还在 (6,4) 的荫里。在那儿合书，走叠合 (5,5)(6,5)(2,5)(7,4)(8,4)，到她 (1,3)。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "From the start rest at 50° — the only angle: the (8,2) stone shades the ice (2,2) and the (6,4) stone shades the ice (4,4), the squares you will stand on at the next two rests, while (3,1) (3,2) melt. Walk (2,1) (a shadow over the gap) to (2,2); close: the (6,1) stone crushes the water (3,1) into a gap. Open to 50° again, step back to (2,1), move to 60°: the (8,1) shadow slides to (3,1) and carries you; that rest melts (2,2), but the water (3,2) is under the (8,2) shadow — walk (3,2) (3,3) (3,4) to the ice (4,4), still in the (6,4) shade. Close there and walk the stacks (4,3)→(5,3), (6,3), (5,5), (6,5), (2,5), (7,4), (8,4), to her (1,3)."
+            "value": "From the start rest at 50°: the (8,2) stone shades the ice (2,2) and the (6,4) stone shades the ice (4,4), the squares you will stand on at the next two rests, while (3,1) (3,2) melt. Walk (2,1) (a shadow over the gap) to (2,2); close: the (6,1) stone crushes the water (3,1) into a gap. Open to 50° again, step back to (2,1), move to 60°: the (8,1) shadow slides to (3,1) and carries you; that rest melts (2,2), but the water (3,2) is under the (8,2) shadow — walk (3,2) (3,3) (3,4) to the ice (4,4), still in the (6,4) shade. Close there and walk the stacks (5,5), (6,5), (2,5), (7,4), (8,4), to her (1,3)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スタートで50°に止める——この角度だけ：石(8,2)が氷(2,2)を、石(6,4)が氷(4,4)を覆う。あとの二回の止めで立つマスだ。(3,1)(3,2)は溶ける。(2,1)（すき間の上の影）を通って(2,2)へ、閉じる：石(6,1)が水(3,1)を砕いてすき間にする。もう一度50°まで開き、(2,1)へ戻って60°へ：(8,1)の影が(3,1)へ滑り、あなたを運ぶ。この止めで(2,2)は溶けるが、水(3,2)の上には(8,2)の影——(3,2)(3,3)(3,4)と歩いて氷(4,4)へ、まだ(6,4)の陰のなか。そこで閉じ、重なりを(4,3)→(5,3)(6,3)(5,5)(6,5)(2,5)(7,4)(8,4)と歩いて、彼女(1,3)へ。"
+            "value": "スタートで50°に止める：石(8,2)が氷(2,2)を、石(6,4)が氷(4,4)を覆う。あとの二回の止めで立つマスだ。(3,1)(3,2)は溶ける。(2,1)（すき間の上の影）を通って(2,2)へ、閉じる：石(6,1)が水(3,1)を砕いてすき間にする。もう一度50°まで開き、(2,1)へ戻って60°へ：(8,1)の影が(3,1)へ滑り、あなたを運ぶ。この止めで(2,2)は溶けるが、水(3,2)の上には(8,2)の影——(3,2)(3,3)(3,4)と歩いて氷(4,4)へ、まだ(6,4)の陰のなか。そこで閉じ、重なりを(5,5)(6,5)(2,5)(7,4)(8,4)と歩いて、彼女(1,3)へ。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "출발점에서 50°에 멈춰요—이 각도뿐이에요: 돌 (8,2)가 얼음 (2,2)를, 돌 (6,4)가 얼음 (4,4)를 덮어요. 다음 두 번 멈출 때 설 칸이에요. (3,1)(3,2)는 녹아요. (2,1)(틈 위의 그림자)을 지나 (2,2)로, 닫아요: 돌 (6,1)이 물 (3,1)을 부숴 틈으로 만들어요. 다시 50°까지 펴고 (2,1)로 물러나 60°로 옮겨요: (8,1)의 그림자가 (3,1)로 미끄러져 나를 데려가요. 이 멈춤에 (2,2)는 녹지만 물 (3,2) 위엔 (8,2)의 그림자—(3,2)(3,3)(3,4)를 지나 얼음 (4,4)로, 아직 (6,4)의 그늘이에요. 거기서 닫고 겹을 (4,3)→(5,3)(6,3)(5,5)(6,5)(2,5)(7,4)(8,4)로 걸어 그녀 (1,3)에게."
+            "value": "출발점에서 50°에 멈춰요: 돌 (8,2)가 얼음 (2,2)를, 돌 (6,4)가 얼음 (4,4)를 덮어요. 다음 두 번 멈출 때 설 칸이에요. (3,1)(3,2)는 녹아요. (2,1)(틈 위의 그림자)을 지나 (2,2)로, 닫아요: 돌 (6,1)이 물 (3,1)을 부숴 틈으로 만들어요. 다시 50°까지 펴고 (2,1)로 물러나 60°로 옮겨요: (8,1)의 그림자가 (3,1)로 미끄러져 나를 데려가요. 이 멈춤에 (2,2)는 녹지만 물 (3,2) 위엔 (8,2)의 그림자—(3,2)(3,3)(3,4)를 지나 얼음 (4,4)로, 아직 (6,4)의 그늘이에요. 거기서 닫고 겹을 (5,5)(6,5)(2,5)(7,4)(8,4)로 걸어 그녀 (1,3)에게."
           }
         }
       }
@@ -6128,25 +6128,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "起点的七个角度里六个当场就死。十三章里看一眼摊平就冻回来；这里第一次停就是整个计划。"
+            "value": "起点那一停，不到 90° 的角度，大多一停下就再也到不了她。十三章里看一眼摊平就冻回来；这里第一次停就是整个计划。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Six of the seven angles from the start are dead on the spot. In chapter 13 a look froze back when you lay flat; here the first rest is the whole plan."
+            "value": "From the start, most angles under 90° leave no way to her once you rest there. In chapter 13 a look froze back when you lay flat; here the first rest is the whole plan."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スタートの七つの角度のうち六つは、その場で詰む。十三章では寝かせれば凍り直した。ここでは最初の一回が計画のすべて。"
+            "value": "スタートで90°より深く傾けると、ほとんどの角度は、止めたとたん、もう彼女に届かない。十三章では寝かせれば凍り直した。ここでは最初の一回が計画のすべて。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "출발점의 일곱 각도 중 여섯은 그 자리에서 끝이에요. 13장에서는 눕히면 다시 얼었죠. 여기서는 첫 멈춤이 계획의 전부예요."
+            "value": "출발점에서 90°보다 깊이 기울이면, 대부분의 각도는 멈추는 순간 그녀에게 갈 길이 사라져요. 13장에서는 눕히면 다시 얼었죠. 여기서는 첫 멈춤이 계획의 전부예요."
           }
         }
       }
@@ -7148,25 +7148,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "右、上（她两边都是缺口，答不上）。合上：钥匙 (2,3) 开了门 (7,3)。走叠合：左（她到 (8,1)）、左（她在页边等）、右（她回到 (2,1)）。开到 55°：下、右；60°：影子把你送到 (4,4)；上、上、上到 (4,1)。合上：第 4 叠对第 2 叠。左、左、左：她先到 (8,1)，再等两次——第 1 叠相遇。"
+            "value": "右、上（她两边都是缺口，答不上）。合上：钥匙 (2,3) 开了门 (7,3)。走叠合：左（她到 (8,1)）、左（她在页边等）、右（她回到 (2,1)）。开到 55°：下、右；70°：影子把你送到 (4,4)；上、上、上到 (4,1)。合上：第 4 叠对第 2 叠。左、左、左：她先到 (8,1)，再等两次——第 1 叠相遇。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Right, up (gaps on both sides of her: she cannot answer). Close: the key (2,3) opens the door (7,3). Walk the stacks: left (she goes to (8,1)), left (she waits at the edge), right (she is back at (2,1)). Open to 55°: down, right; at 60° the shadow carries you to (4,4); up, up, up to (4,1). Close: stack 4 facing stack 2. Left, left, left: she steps to (8,1), then waits twice — meet in stack 1."
+            "value": "Right, up (gaps on both sides of her: she cannot answer). Close: the key (2,3) opens the door (7,3). Walk the stacks: left (she goes to (8,1)), left (she waits at the edge), right (she is back at (2,1)). Open to 55°: down, right; at 70° the shadow carries you to (4,4); up, up, up to (4,1). Close: stack 4 facing stack 2. Left, left, left: she steps to (8,1), then waits twice — meet in stack 1."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "右、上（彼女の両どなりはすき間、答えられない）。閉じる：鍵(2,3)が扉(7,3)を開ける。重なりを歩く：左（彼女は(8,1)へ）、左（彼女はページの端で待つ）、右（彼女は(2,1)に戻る）。55°に開く：下、右。60°で影がきみを(4,4)へ運ぶ。上、上、上で(4,1)。閉じる：重なり4と2。左、左、左：彼女は(8,1)へ行き、二度待つ——重なり1で出会う。"
+            "value": "右、上（彼女の両どなりはすき間、答えられない）。閉じる：鍵(2,3)が扉(7,3)を開ける。重なりを歩く：左（彼女は(8,1)へ）、左（彼女はページの端で待つ）、右（彼女は(2,1)に戻る）。55°に開く：下、右。70°で影がきみを(4,4)へ運ぶ。上、上、上で(4,1)。閉じる：重なり4と2。左、左、左：彼女は(8,1)へ行き、二度待つ——重なり1で出会う。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오른쪽, 위(그녀 양옆은 틈, 답하지 못해요). 닫아요: 열쇠 (2,3)이 문 (7,3)을 열어요. 겹을 걸어요: 왼쪽(그녀는 (8,1)로), 왼쪽(그녀는 페이지 끝에서 기다려요), 오른쪽(그녀는 (2,1)로 돌아와요). 55°로 열어요: 아래, 오른쪽. 60°에서 그림자가 너를 (4,4)로 실어 가요. 위, 위, 위로 (4,1). 닫아요: 4겹과 2겹. 왼쪽, 왼쪽, 왼쪽: 그녀는 (8,1)로 간 뒤 두 번 기다려요—1겹에서 만나요."
+            "value": "오른쪽, 위(그녀 양옆은 틈, 답하지 못해요). 닫아요: 열쇠 (2,3)이 문 (7,3)을 열어요. 겹을 걸어요: 왼쪽(그녀는 (8,1)로), 왼쪽(그녀는 페이지 끝에서 기다려요), 오른쪽(그녀는 (2,1)로 돌아와요). 55°로 열어요: 아래, 오른쪽. 70°에서 그림자가 너를 (4,4)로 실어 가요. 위, 위, 위로 (4,1). 닫아요: 4겹과 2겹. 왼쪽, 왼쪽, 왼쪽: 그녀는 (8,1)로 간 뒤 두 번 기다려요—1겹에서 만나요."
           }
         }
       }
@@ -7388,25 +7388,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 (7,3) 把书立到 90°（右页的松石滚一格），走到 (6,2) 合上——别先放平：第二次过立会把 (6,1) 填上，那一叠两边都成了纸，叠合就换不到左页，翻不了书。叠合走到 (4,1)，翻。翻过来之后抬起的是第三页：摊平、斜到 30°、再摊平——三次过立全是第三页的，右页那几颗贴在背面一动不动。第三页的缺口填上了，走到她。"
+            "value": "在 (7,3) 把书立到 90°（右页的松石滚一格），走到 (6,2) 合上——别先放平：第二次过立会把 (6,1) 填上，那一叠两边都成了纸，叠合就换不到左页，翻不了书。叠合走到 (4,1)，翻。翻过来之后抬起的是第三页：合着往下一格站上去，摊平、斜到 30°、再摊平——三次过立全是第三页的，右页那几颗贴在背面一动不动。第三页的缺口填上了，走到她。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stand the book up to 90° at (7,3) (the right page's loose stones roll one) and close from (6,2) — do not lay it flat first: a second pass fills (6,1), both sides of that stack are paper then, and the stacks never switch you to the left page: no turn. Walk the stacks to (4,1) and turn. Now the lifted page is the third page: lay it flat, lean to 30°, lay it flat — all three passes are the third page's; the right page's stones, on the back of the leaf, never move. The third page's gaps fill; walk to her."
+            "value": "Stand the book up to 90° at (7,3) (the right page's loose stones roll one) and close from (6,2) — do not lay it flat first: a second pass fills (6,1), both sides of that stack are paper then, and the stacks never switch you to the left page: no turn. Walk the stacks to (4,1) and turn. Now the lifted page is the third page: still closed, step one square down onto it, then lay it flat, lean to 30°, lay it flat — all three passes are the third page's; the right page's stones, on the back of the leaf, never move. The third page's gaps fill; walk to her."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "(7,3)で本を90°まで立て（右ページの転がる石が一マス転がる）、(6,2)で閉じる——先に寝かせない：二度目の立ちで(6,1)が埋まり、その重なりは両側とも紙になって左ページへ替われず、めくれない。重なりで(4,1)へ、めくる。こんど持ち上がるのは三枚目のページ：寝かせ、30°、寝かせる——三度の立ちはすべて三枚目のもので、右ページの石は葉の裏に貼りついたまま動かない。三枚目のすき間が埋まる。彼女へ。"
+            "value": "(7,3)で本を90°まで立て（右ページの転がる石が一マス転がる）、(6,2)で閉じる——先に寝かせない：二度目の立ちで(6,1)が埋まり、その重なりは両側とも紙になって左ページへ替われず、めくれない。重なりで(4,1)へ、めくる。こんど持ち上がるのは三枚目のページ：閉じたまま一マス下りてその上に立ち、寝かせ、30°、寝かせる——三度の立ちはすべて三枚目のもので、右ページの石は葉の裏に貼りついたまま動かない。三枚目のすき間が埋まる。彼女へ。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "(7,3)에서 책을 90°까지 세우고(오른쪽 페이지의 구르는 돌이 한 칸 굴러요), (6,2)에서 닫아요—먼저 눕히지 말고요: 두 번째로 설 때 (6,1)이 메워지고, 그 겹은 양쪽 다 종이가 되어 왼쪽 페이지로 바뀌지 않아, 넘길 수 없어요. 겹을 따라 (4,1)로, 넘겨요. 이제 들리는 건 셋째 페이지: 눕히고, 30°, 눕혀요—세 번 다 셋째 페이지만 서고, 오른쪽 페이지의 돌은 장의 뒷면에 붙은 채 움직이지 않아요. 셋째 페이지의 틈이 메워져요. 그녀에게."
+            "value": "(7,3)에서 책을 90°까지 세우고(오른쪽 페이지의 구르는 돌이 한 칸 굴러요), (6,2)에서 닫아요—먼저 눕히지 말고요: 두 번째로 설 때 (6,1)이 메워지고, 그 겹은 양쪽 다 종이가 되어 왼쪽 페이지로 바뀌지 않아, 넘길 수 없어요. 겹을 따라 (4,1)로, 넘겨요. 이제 들리는 건 셋째 페이지: 닫은 채 한 칸 내려가 그 위에 서고, 눕히고, 30°, 눕혀요—세 번 다 셋째 페이지만 서고, 오른쪽 페이지의 돌은 장의 뒷면에 붙은 채 움직이지 않아요. 셋째 페이지의 틈이 메워져요. 그녀에게."
           }
         }
       }
@@ -7628,25 +7628,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每合一次，右页的胶就把对面的石头粘过来。先让石头滚：走到 (8,3)，斜到 55°，往下走到 (8,4)，放平——两次过立，什么也没压。往左一格到 (7,4)，这才合上，叠合走到 (2,3)，斜到 80°，她在两步之外。"
+            "value": "每合一次，右页的胶就把对面的石头粘过来。先让石头滚：走到 (8,3)，斜到 55°，往下走到 (8,4)，放平——两次过立，什么也没压。往左一格到 (7,4)，这才合上，叠合走到 (2,3)，斜到 80°，沿左页上边绕过去就是她。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every close lets the right page's glue pull the stones facing it across. Let the stones roll first: walk to (8,3), lean to 55°, walk down to (8,4), lay it flat — two passes, nothing pressed. Step left to (7,4) and only now close; walk the stacks to (2,3), lean to 80°, and she is two steps away."
+            "value": "Every close lets the right page's glue pull the stones facing it across. Let the stones roll first: walk to (8,3), lean to 55°, walk down to (8,4), lay it flat — two passes, nothing pressed. Step left to (7,4) and only now close; walk the stacks to (2,3), lean to 80°, and go round by the top of the left page to her."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "閉じるたび、右ページの糊が向かいの石を引き寄せる。先に転がらせる：(8,3)で55°、(8,4)へ下りて、寝かせる——二度立って、何も押していない。(7,4)へ一歩、ここで初めて閉じる。重なりで(2,3)へ、80°に傾ければ、彼女まで二歩。"
+            "value": "閉じるたび、右ページの糊が向かいの石を引き寄せる。先に転がらせる：(8,3)で55°、(8,4)へ下りて、寝かせる——二度立って、何も押していない。(7,4)へ一歩、ここで初めて閉じる。重なりで(2,3)へ、80°に傾け、左ページの上の端を回れば、彼女。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "닫을 때마다 오른쪽 페이지의 풀이 맞은편 돌을 끌어가요. 먼저 돌을 굴려요: (8,3)에서 55°, (8,4)로 내려가, 눕혀요—두 번 서고, 아무것도 누르지 않았어요. (7,4)로 한 칸, 이제야 닫아요. 겹을 따라 (2,3)으로, 80°로 기울이면, 그녀까지 두 걸음."
+            "value": "닫을 때마다 오른쪽 페이지의 풀이 맞은편 돌을 끌어가요. 먼저 돌을 굴려요: (8,3)에서 55°, (8,4)로 내려가, 눕혀요—두 번 서고, 아무것도 누르지 않았어요. (7,4)로 한 칸, 이제야 닫아요. 겹을 따라 (2,3)으로, 80°로 기울여, 왼쪽 페이지 위쪽 끝을 돌아가면, 그녀."
           }
         }
       }
@@ -7868,25 +7868,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "一上来就合：墨印到左页，叠合走法穿过右边那列墨、从顶上那叠换到左页。斜到 50°：粘过来的石头把影子投在它留下的洞旁边，乘到 80° 落到第 4 列的缺口，下一格是孤立的纸。在那合第二次，叠合走法通到她的门口。"
+            "value": "先往右一格，合上：墨印到左页，叠合走法穿过右边那列墨、从顶上那叠换到左页。斜到 50°：粘过来的石头把影子投在它留下的洞旁边，乘到 80° 落到第 4 列的缺口，下一格是孤立的纸。在那合第二次，叠合走法通到她的门口。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close at once: the ink prints across, and the stack walk runs through the right-edge prints and changes page at the top stack. Lean to 50°: the stone the glue pulled in now shades the square beside the hole it left; ride to 80° onto the column-4 gap, and the paper below is an island. Close there a second time: the stacks lead to her door."
+            "value": "Step one square right and close: the ink prints across, and the stack walk runs through the right-edge prints and changes page at the top stack. Lean to 50°: the stone the glue pulled in now shades the square beside the hole it left; ride to 80° onto the column-4 gap, and the paper below is an island. Close there a second time: the stacks lead to her door."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すぐ閉じる：墨が向かいに写り、重なりの道は右端の写りを通って、いちばん上の重なりで左ページへ替わる。50°に傾ける：糊が引き寄せた石が、残した穴のとなりに影を落とす。80°まで乗って4列目のすき間へ。下のマスは孤島の紙。そこで二度目を閉じれば、重なりが彼女の戸口へ続く。"
+            "value": "まず右へ一マス、そこで閉じる：墨が向かいに写り、重なりの道は右端の写りを通って、いちばん上の重なりで左ページへ替わる。50°に傾ける：糊が引き寄せた石が、残した穴のとなりに影を落とす。80°まで乗って4列目のすき間へ。下のマスは孤島の紙。そこで二度目を閉じれば、重なりが彼女の戸口へ続く。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "바로 닫아요: 먹이 맞은편에 찍히고, 겹의 길은 오른쪽 가장자리의 찍힌 먹을 지나 맨 위 겹에서 왼쪽 페이지로 바뀌어요. 50°로 기울여요: 풀이 끌어온 돌이 자기가 남긴 구멍 옆에 그림자를 드리워요. 80°까지 타고 4열 틈으로. 아래 칸은 외딴 종이. 거기서 두 번째로 닫으면, 겹이 그녀의 문 앞까지 이어져요."
+            "value": "먼저 오른쪽으로 한 칸, 거기서 닫아요: 먹이 맞은편에 찍히고, 겹의 길은 오른쪽 가장자리의 찍힌 먹을 지나 맨 위 겹에서 왼쪽 페이지로 바뀌어요. 50°로 기울여요: 풀이 끌어온 돌이 자기가 남긴 구멍 옆에 그림자를 드리워요. 80°까지 타고 4열 틈으로. 아래 칸은 외딴 종이. 거기서 두 번째로 닫으면, 겹이 그녀의 문 앞까지 이어져요."
           }
         }
       }
@@ -7988,25 +7988,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "别在起点合上——对面的石头会压下来。沿左页往上走到顶，斜起到 30° 左右：远处石头的影子落在第 1 列。走过影子到左上角，在那里合上，合着一路往下就是信。"
+            "value": "别在起点合上——对面的石头会压下来。沿左页往上走到顶，斜起到 30° 左右：远处石头的影子落在第 2 列。走过影子到左上角，在那里合上，合着一路往下就是信。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Do not close at the start — the stone opposite comes down. Walk up the left page to the top and lean to about 30°: the far stone’s shadow falls in column 1. Cross it to the top-left corner and close there; closed, walk straight down to the letter."
+            "value": "Do not close at the start — the stone opposite comes down. Walk up the left page to the top and lean to about 30°: the far stone’s shadow falls in column 2. Cross it to the top-left corner and close there; closed, walk straight down to the letter."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "出発点で閉じないこと——向かいの石が落ちてくる。左ページを上まで歩き、30°ほどに傾ける：遠い石の影が1列目に落ちる。影を渡って左上の角へ、そこで閉じる。閉じたまま、まっすぐ下へ歩けば手紙。"
+            "value": "出発点で閉じないこと——向かいの石が落ちてくる。左ページを上まで歩き、30°ほどに傾ける：遠い石の影が2列目に落ちる。影を渡って左上の角へ、そこで閉じる。閉じたまま、まっすぐ下へ歩けば手紙。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "출발점에서 닫지 마요—맞은편 돌이 내려와요. 왼쪽 페이지를 끝까지 올라가 30°쯤 기울여요: 먼 돌의 그림자가 1열에 떨어져요. 그림자를 건너 왼쪽 위 모서리로, 거기서 닫아요. 닫은 채 곧장 내려가면 편지."
+            "value": "출발점에서 닫지 마요—맞은편 돌이 내려와요. 왼쪽 페이지를 끝까지 올라가 30°쯤 기울여요: 먼 돌의 그림자가 2열에 떨어져요. 그림자를 건너 왼쪽 위 모서리로, 거기서 닫아요. 닫은 채 곧장 내려가면 편지."
           }
         }
       }
@@ -8108,25 +8108,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "先合上的话，胶把石头粘过来，路就断了。从起点走到左下角，斜起到 40° 踩上影子，再打开到 60°：影子带你到第 2 列。走到第 4 列第 2 行，合上、翻过来，合着往下走到底。"
+            "value": "先合上的话，胶把石头粘过来，路就断了。从起点走到左下角，斜起到 40° 踩上影子，再打开到 60°：影子带你到第 3 列。走到第 4 列第 2 行，合上、翻过来，合着往下走到底，信在左边一叠。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close first and the glue pulls a stone across: the road breaks. From the start walk to the bottom-left, lean to 40° onto the shadow, then open to 60°: it carries you to column 2. Walk to column 4, row 2, close, turn, and walk the stack to the bottom."
+            "value": "Close first and the glue pulls a stone across: the road breaks. From the start walk to the bottom-left, lean to 40° onto the shadow, then open to 60°: it carries you to column 3. Walk to column 4, row 2, close, turn, and walk the stack to the bottom: the letter is one stack to the left."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "先に閉じると、糊が石を引き寄せて道が切れる。出発点から左下の角へ歩き、40°に傾けて影に乗り、60°まで開く：影があなたを2列目へ運ぶ。4列目の2行目まで歩いて、閉じて、めくって、閉じたまま下まで歩く。"
+            "value": "先に閉じると、糊が石を引き寄せて道が切れる。出発点から左下の角へ歩き、40°に傾けて影に乗り、60°まで開く：影があなたを3列目へ運ぶ。4列目の2行目まで歩いて、閉じて、めくって、閉じたまま下まで歩く：手紙は一つ左の重なり。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "먼저 닫으면 풀이 돌을 끌어와 길이 끊겨요. 출발점에서 왼쪽 아래 모서리로 걸어가, 40°로 기울여 그림자에 올라서고, 60°까지 펼쳐요: 그림자가 나를 2열로 데려가요. 4열 2행까지 걸어가, 닫고, 넘기고, 닫은 채 맨 아래까지."
+            "value": "먼저 닫으면 풀이 돌을 끌어와 길이 끊겨요. 출발점에서 왼쪽 아래 모서리로 걸어가, 40°로 기울여 그림자에 올라서고, 60°까지 펼쳐요: 그림자가 나를 3열로 데려가요. 4열 2행까지 걸어가, 닫고, 넘기고, 닫은 채 맨 아래까지: 편지는 왼쪽 옆 겹에."
           }
         }
       }
@@ -8468,25 +8468,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "沿左边走到第 3 行左端。合到 30° 左右，影子伸到脚边；站上去，再把书打开到 70°：影子带着你滑到第 4 列。走到左上角那格纸，合上，合着绕一圈到信。"
+            "value": "沿左边走到第 3 行左端。合到 30° 左右，影子伸到脚边；站上去，再把书打开到 70°：影子带着你滑到第 4 列。走到左页顶上那格纸，合上，合着绕一圈到信。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walk the left edge to the left end of row 3. Close to about 30°: the shadow reaches your feet. Step on, then OPEN the book to 70°: the shadow carries you to column 4. Walk to the top-left paper, close, and walk the stack round to the letter."
+            "value": "Walk the left edge to the left end of row 3. Close to about 30°: the shadow reaches your feet. Step on, then OPEN the book to 70°: the shadow carries you to column 4. Walk to the paper at the top of the left page, close, and walk the stack round to the letter."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "左端を3行目の左端まで歩く。30°ほどまで閉じる：影が足もとに届く。乗って、こんどは本を70°まで開く：影があなたを4列目まで運ぶ。左上の紙まで歩いて閉じ、重なりを回って手紙へ。"
+            "value": "左端を3行目の左端まで歩く。30°ほどまで閉じる：影が足もとに届く。乗って、こんどは本を70°まで開く：影があなたを4列目まで運ぶ。左ページのいちばん上の紙まで歩いて閉じ、重なりを回って手紙へ。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "왼쪽 가장자리를 따라 3행 왼쪽 끝까지 걸어가요. 30°쯤까지 닫아요: 그림자가 발밑에 닿아요. 올라서서, 이번엔 책을 70°까지 펼쳐요: 그림자가 나를 4열까지 데려가요. 왼쪽 위 종이까지 걸어가 닫고, 겹을 돌아 편지로."
+            "value": "왼쪽 가장자리를 따라 3행 왼쪽 끝까지 걸어가요. 30°쯤까지 닫아요: 그림자가 발밑에 닿아요. 올라서서, 이번엔 책을 70°까지 펼쳐요: 그림자가 나를 4열까지 데려가요. 왼쪽 페이지 맨 위 종이까지 걸어가 닫고, 겹을 돌아 편지로."
           }
         }
       }
@@ -8708,25 +8708,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "沿左边走到左下角。合到 50° 左右，踩上影子，再打开到 80°：影子带你到第 4 列，旁边那格纸是唯一的岸。下去，在岸上合上，合着往右走就是信。"
+            "value": "沿左边走到左下角。合到 50° 左右，踩上影子，再打开到 80°：影子带你到第 4 列，旁边那格纸是唯一的岸。下去，在岸上合上，合着往下、再往左走就是信。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walk the left edge to the bottom-left corner. Close to about 50°, step onto the shadow, then open to 80°: it carries you to column 4, beside the only square of shore. Step down, close on the shore, and walk the stack right to the letter."
+            "value": "Walk the left edge to the bottom-left corner. Close to about 50°, step onto the shadow, then open to 80°: it carries you to column 4, beside the only square of shore. Step down, close on the shore, and walk the stack down, then left to the letter."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "左端を左下の角まで歩く。50°ほどまで閉じて影に乗り、80°まで開く：影があなたを4列目へ運ぶ。となりの紙が、たった一つの岸。降りて、岸で閉じ、閉じたまま右へ歩けば手紙。"
+            "value": "左端を左下の角まで歩く。50°ほどまで閉じて影に乗り、80°まで開く：影があなたを4列目へ運ぶ。となりの紙が、たった一つの岸。降りて、岸で閉じ、閉じたまま下へ、それから左へ歩けば手紙。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "왼쪽 가장자리를 따라 왼쪽 아래 모서리까지. 50°쯤까지 닫아 그림자에 올라서고, 80°까지 펼쳐요: 그림자가 나를 4열로 데려가요. 옆의 종이가 하나뿐인 강가. 내려서서 강가에서 닫고, 닫은 채 오른쪽으로 걸으면 편지."
+            "value": "왼쪽 가장자리를 따라 왼쪽 아래 모서리까지. 50°쯤까지 닫아 그림자에 올라서고, 80°까지 펼쳐요: 그림자가 나를 4열로 데려가요. 옆의 종이가 하나뿐인 강가. 내려서서 강가에서 닫고, 닫은 채 아래로, 그다음 왼쪽으로 걸으면 편지."
           }
         }
       }
@@ -9038,25 +9038,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "站在右页左下角那格纸上合书——它正对着左页的石头，你在石头背上；合着走到左页第 3 行。斜起到 40° 踩上第 3 列的影子，再开到 80°：影子把你带到第 4 列，往上一格就是她。"
+            "value": "站在右页右下角那格纸上合书——它正对着左页的石头，你在石头背上；合着走到最上面那一叠，换到左页，再往下走到第 3 行。斜起到 40° 踩上第 3 列的影子，再开到 80°：影子把你带到第 4 列，往上一格就是她。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close standing on the bottom-left paper of the right page — it faces the left page’s stone, you are on its back — and walk the stacks to row 3 of the left page. Lean to 40° onto the shadow in column 3, then open to 80°: it carries you to column 4, one step below her."
+            "value": "Close standing on the bottom-right paper of the right page — it faces the left page’s stone, you are on its back — and walk the stacks to the top one, which puts you on the left page, then down to row 3. Lean to 40° onto the shadow in column 3, then open to 80°: it carries you to column 4, one step below her."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "右ページの左下の紙で閉じる——左ページの石の向かい、あなたはその背にいる。閉じたまま重なりを左ページの3行目へ。40°に傾けて3列目の影に乗り、80°まで開く：影があなたを4列目へ運ぶ。一つ上が彼女。"
+            "value": "右ページの右下の紙で閉じる——左ページの石の向かい、あなたはその背にいる。閉じたままいちばん上の重なりまで歩いて左ページへ替わり、3行目まで下りる。40°に傾けて3列目の影に乗り、80°まで開く：影があなたを4列目へ運ぶ。一つ上が彼女。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오른쪽 페이지 왼쪽 아래 종이에서 닫아요—왼쪽 페이지 돌의 맞은편, 나는 그 등 위에 있어요. 닫은 채 겹을 따라 왼쪽 페이지 3행으로. 40°로 기울여 3열 그림자에 올라서고, 80°까지 펼쳐요: 그림자가 나를 4열로 데려가요. 한 칸 위가 그녀."
+            "value": "오른쪽 페이지 오른쪽 아래 종이에서 닫아요—왼쪽 페이지 돌의 맞은편, 나는 그 등 위에 있어요. 닫은 채 맨 위 겹까지 걸어가 왼쪽 페이지로 건너가고, 3행까지 내려가요. 40°로 기울여 3열 그림자에 올라서고, 80°까지 펼쳐요: 그림자가 나를 4열로 데려가요. 한 칸 위가 그녀."
           }
         }
       }
@@ -9068,25 +9068,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "合第二次，影子底下的缺口就没了。"
+            "value": "合第二次，那一叠就不再换页了。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close a second time and the gap under the shadow is gone."
+            "value": "Close a second time and that stack no longer changes your page."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "二度目に閉じると、影の下のすき間が消える。"
+            "value": "二度目に閉じると、あの重なりはもうページを替えない。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "두 번째로 닫으면, 그림자 아래의 틈이 사라져요."
+            "value": "두 번째로 닫으면, 그 겹은 더는 페이지를 바꾸지 않아요."
           }
         }
       }
@@ -9164,7 +9164,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walk to (6,5) and close at once: the loose stone (8,1) slides across the ice (7,1) and stops on the paper (6,1); the press crushes (7,1) under the left loose stone (2,1) and (6,5) under you. Walk the stacks (4,5) (4,4) (3,4) onto the left river. Rest at 30°: the stone you parked at (6,1) throws its shadow onto the mirror (3,1), and the bent column keeps the ice (3,4) under you while the right river (5,1) (5,2) melts; walk (3,3) (a gap in the shade) (2,3) (1,3) (1,2). Close: stack 1 drops you onto (8,1); lay flat: the pass rolls the (6,1) stone into the water (5,1) and it sinks — the one square of paper the river will have again, beside her. Rest at 30° once more (the mirror's stone is gone, so (3,4) melts now; you are not there) and walk (7,1) (the crushed gap, under the (2,1) stone's shadow), (6,1), (5,1); close: her stack."
+            "value": "Walk to (6,5) and close at once: the loose stone (8,1) slides across the ice (7,1) and stops on the paper (6,1); the press crushes (7,1) under the left loose stone (2,1), and (6,5), where you stand, under the stone (3,5). Walk the stacks (4,5) (4,4) (3,4) onto the left river. Rest at 30°: the stone you parked at (6,1) throws its shadow onto the mirror (3,1), and the bent column keeps the ice (3,4) under you while the right river (5,1) (5,2) melts; walk (3,3) (a gap in the shade) (2,3) (1,3) (1,2). Close: stack 1 drops you onto (8,1); lay flat: the pass rolls the (6,1) stone into the water (5,1) and it sinks — the one square of paper the river will have again, beside her. Rest at 30° once more (the mirror's stone is gone, so (3,4) melts now; you are not there) and walk (7,1) (the crushed gap, under the (2,1) stone's shadow), (6,1), (5,1); close: her stack."
           }
         },
         "ja": {
@@ -9518,25 +9518,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "别先合——走到 (7,1) 再合：去的路上松石滚开了，左下的胶什么也没粘到；粘的是右页的胶，把左页的石头粘了过来。叠合走到左页 (1,2)，斜到 55°，乘粘来那颗的影子到 80° 落在 (4,4)，下到 (4,5)，合上，叠合走到右页 (6,5)——然后把书完全打开：这一下又是一次过立，远处的石头掉进 (6,4)，路接上了。"
+            "value": "别先合——走到 (7,1) 再合：去的路上松石滚开了，左下的胶什么也没粘到；粘的是右页的胶，把左页的石头粘了过来。叠合走到左页 (1,2)，斜到 55°，乘粘来那颗的影子到 80° 落在 (4,3)，下到 (4,5)，合上，叠合走到右页 (6,5)——然后把书完全打开：这一下又是一次过立，远处的石头掉进 (6,4)，路接上了。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Don’t close yet — walk to (7,1) first: on the way to the close the loose stone rolls away and the lower-left glue takes nothing; it is the right page’s glue that fires, pulling the left stone across. Walk the stacks to the left page’s (1,2), lean to 55°, ride the glued stone’s shadow to 80° onto (4,4), step to (4,5), close, walk the stacks to the right page’s (6,5) — then open the book ALL the way: that opening is one more pass, the far stone drops into (6,4), and the road joins."
+            "value": "Don’t close yet — walk to (7,1) first: on the way to the close the loose stone rolls away and the lower-left glue takes nothing; it is the right page’s glue that fires, pulling the left stone across. Walk the stacks to the left page’s (1,2), lean to 55°, ride the glued stone’s shadow to 80° onto (4,3), walk down to (4,5), close, walk the stacks to the right page’s (6,5) — then open the book ALL the way: that opening is one more pass, the far stone drops into (6,4), and the road joins."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まだ閉じない——まず(7,1)まで歩く：閉じに向かう途中で転がる石は逃げ、左下の糊は何も持っていけない。貼りつくのは右ページの糊で、左ページの石を引き寄せる。重なりで左ページの(1,2)へ、55°に傾け、引き寄せられた石の影に乗って80°で(4,4)へ、(4,5)へ下りて、閉じ、重なりで右ページの(6,5)へ——そして本をいちばん奥まで開く：その開きも一度立つこと。遠い石が(6,4)に落ちて、道がつながる。"
+            "value": "まだ閉じない——まず(7,1)まで歩く：閉じに向かう途中で転がる石は逃げ、左下の糊は何も持っていけない。貼りつくのは右ページの糊で、左ページの石を引き寄せる。重なりで左ページの(1,2)へ、55°に傾け、引き寄せられた石の影に乗って80°で(4,3)へ、(4,5)へ下りて、閉じ、重なりで右ページの(6,5)へ——そして本をいちばん奥まで開く：その開きも一度立つこと。遠い石が(6,4)に落ちて、道がつながる。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아직 닫지 마요—먼저 (7,1)까지 걸어가요: 닫으러 가는 길에 구르는 돌은 굴러 달아나고, 왼쪽 아래 풀은 아무것도 가져가지 못해요. 붙는 건 오른쪽 페이지의 풀이고, 왼쪽 페이지의 돌을 끌어와요. 겹을 따라 왼쪽 페이지 (1,2)로, 55°로 기울여 끌려온 돌의 그림자를 타고 80°에서 (4,4)로, (4,5)로 내려가, 닫고, 겹을 따라 오른쪽 페이지 (6,5)로—그리고 책을 끝까지 펼쳐요: 그 펼침도 한 번 서는 것. 먼 돌이 (6,4)에 빠지고, 길이 이어져요."
+            "value": "아직 닫지 마요—먼저 (7,1)까지 걸어가요: 닫으러 가는 길에 구르는 돌은 굴러 달아나고, 왼쪽 아래 풀은 아무것도 가져가지 못해요. 붙는 건 오른쪽 페이지의 풀이고, 왼쪽 페이지의 돌을 끌어와요. 겹을 따라 왼쪽 페이지 (1,2)로, 55°로 기울여 끌려온 돌의 그림자를 타고 80°에서 (4,3)으로, (4,5)로 내려가, 닫고, 겹을 따라 오른쪽 페이지 (6,5)로—그리고 책을 끝까지 펼쳐요: 그 펼침도 한 번 서는 것. 먼 돌이 (6,4)에 빠지고, 길이 이어져요."
           }
         }
       }
@@ -9758,25 +9758,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "走到右下角合上：钥匙开门，这一叠下面是石头。合着往上到左页第 3 行，合到 40° 踩上第 3 列的影子，再打开到 70°：影子带你到第 4 列。穿过开着的门往上走，到第 3 列顶上合上——别在石头正对面。"
+            "value": "走到右下角合上：钥匙开门，这一叠下面是石头。合着往上到左页第 3 行，打开到 40° 踩上第 3 列的影子，再打开到 70°：影子带你到第 4 列。穿过开着的门往上走，到第 3 列顶上合上——别在石头正对面。信在左边一叠。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walk to the bottom-right corner and close: the key opens the door, and this stack sits on a stone. Closed, go up onto row 3 of the left page, close to 40° and step onto the shadow in column 3, then open to 70°: it carries you to column 4. Walk up through the open door to the top of column 3 and close — not opposite the stone."
+            "value": "Walk to the bottom-right corner and close: the key opens the door, and this stack sits on a stone. Closed, go up onto row 3 of the left page, open to 40° and step onto the shadow in column 3, then open to 70°: it carries you to column 4. Walk up through the open door to the top of column 3 and close — not opposite the stone. The letter is one stack to the left."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "右下の角で閉じる：鍵が扉を開け、この重なりの下は石。閉じたまま左ページの3行目へ上がり、40°まで閉じて3列目の影に乗り、70°まで開く：影があなたを4列目へ運ぶ。開いた扉を抜けて上へ、3列目のいちばん上で閉じる——石の真向かいでは、閉じない。"
+            "value": "右下の角で閉じる：鍵が扉を開け、この重なりの下は石。閉じたまま左ページの3行目へ上がり、40°まで開いて3列目の影に乗り、さらに70°まで開く：影があなたを4列目へ運ぶ。開いた扉を抜けて上へ、3列目のいちばん上で閉じる——石の真向かいでは、閉じない。手紙は一つ左の重なり。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오른쪽 아래 모서리에서 닫아요: 열쇠가 문을 열고, 이 겹 아래는 돌이에요. 닫은 채 왼쪽 페이지 3행으로 올라가, 40°까지 닫아 3열 그림자에 올라서고, 70°까지 펼쳐요: 그림자가 나를 4열로 데려가요. 열린 문을 지나 위로, 3열 맨 위에서 닫아요—돌의 바로 맞은편에서는 닫지 않아요."
+            "value": "오른쪽 아래 모서리에서 닫아요: 열쇠가 문을 열고, 이 겹 아래는 돌이에요. 닫은 채 왼쪽 페이지 3행으로 올라가, 40°까지 펼쳐 3열 그림자에 올라서고, 70°까지 더 펼쳐요: 그림자가 나를 4열로 데려가요. 열린 문을 지나 위로, 3열 맨 위에서 닫아요—돌의 바로 맞은편에서는 닫지 않아요. 편지는 왼쪽 옆 겹에."
           }
         }
       }
@@ -10328,25 +10328,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "画出来的板上，哪个角度都没有影子落到镜子 (4,1)。走到冰 (4,4)。斜起停在 55°：过立那一拍松石 (7,1) 滚上右页的冰 (6,1)（右岸灯下它不化），滑到折痕边 (5,1)——同一次斜起里，它从那儿投下的影子就落到了镜子上（先滚后影，九章）：那列折下来罩过缺口 (4,2)(4,3) 到你的冰。爬上去到 (2,2)。放平再合上（又两次过立：另一颗松石 (8,2) 滚到 (7,2)、(6,2)），走叠合到右页 (7,2)，开到 40°，一步到她 (8,3)。九章的读法让石头停在冰 (6,1) 上——它的影子也打得到镜子，可真板上石头从不停在冰上。"
+            "value": "画出来的板上，哪个角度都没有影子落到镜子 (4,1)。走到冰 (4,4)。斜起停在 55°：过立那一拍松石 (7,1) 滚上右页的冰 (6,1)（右岸灯下它不化），滑到折痕边 (5,1)——同一次斜起里，它从那儿投下的影子就落到了镜子上（先滚后影，九章）：那列折下来罩过 (4,2) 和缺口 (4,3) 到你的冰。爬上去到 (2,2)。放平再合上（又两次过立：另一颗松石 (8,2) 滚到 (7,2)、(6,2)），走叠合到右页 (8,2)，开到 40°，一步到她 (8,3)。九章的读法让石头停在冰 (6,1) 上——它的影子也打得到镜子，可真板上石头从不停在冰上。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On the board as drawn no shadow reaches the mirror (4,1) at any angle. Walk to the ice (4,4). Lean to 55°: on the pass the loose stone (7,1) rolls onto the right-page ice (6,1) (under the right-bank lamp it never melts) and slides to the crease (5,1) — and in the same lean its shadow from there lands on the mirror (roll before shadow, chapter 9): the column runs down over the gaps (4,2) (4,3) to your ice. Climb it to (2,2). Lay flat and close (two more passes: the other loose stone (8,2) rolls to (7,2), then (6,2)), walk the stacks to (7,2) on the right page, open to 40° and step to her (8,3). The chapter-9 reading leaves the stone on the ice (6,1) — its shadow would hit the mirror too — but on the real board a stone never rests on ice."
+            "value": "On the board as drawn no shadow reaches the mirror (4,1) at any angle. Walk to the ice (4,4). Lean to 55°: on the pass the loose stone (7,1) rolls onto the right-page ice (6,1) (under the right-bank lamp it never melts) and slides to the crease (5,1) — and in the same lean its shadow from there lands on the mirror (roll before shadow, chapter 9): the column runs down over (4,2) and the gap (4,3) to your ice. Climb it to (2,2). Lay flat and close (two more passes: the other loose stone (8,2) rolls to (7,2), then (6,2)), walk the stacks to (8,2) on the right page, open to 40° and step to her (8,3). The chapter-9 reading leaves the stone on the ice (6,1) — its shadow would hit the mirror too — but on the real board a stone never rests on ice."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "描かれた盤では、どの角度でも影は鏡(4,1)に届かない。氷(4,4)へ歩く。傾けて55°で止める：立つ瞬間に転がる石(7,1)が右ページの氷(6,1)に乗り（右岸の灯りの下では溶けない）、折り目の(5,1)まで滑る——同じ傾きの中で、そこからの影が鏡に落ちる（先に転がり、それから影。九章）：列がすき間(4,2)(4,3)の上を折れて、きみの氷へ。登って(2,2)へ。寝かせて閉じる（あと二度立つ：もう一つの石(8,2)が(7,2)、(6,2)へ）、重なりを歩いて右ページの(7,2)へ、40°まで開いて一歩、彼女(8,3)。九章の読みでは石は氷(6,1)に止まる——その影も鏡に当たるが、本当の盤では石は氷の上に止まらない。"
+            "value": "描かれた盤では、どの角度でも影は鏡(4,1)に届かない。氷(4,4)へ歩く。傾けて55°で止める：立つ瞬間に転がる石(7,1)が右ページの氷(6,1)に乗り（右岸の灯りの下では溶けない）、折り目の(5,1)まで滑る——同じ傾きの中で、そこからの影が鏡に落ちる（先に転がり、それから影。九章）：列が(4,2)とすき間(4,3)の上を折れて、あなたの氷へ。登って(2,2)へ。寝かせて閉じる（あと二度立つ：もう一つの石(8,2)が(7,2)、(6,2)へ）、重なりを歩いて右ページの(8,2)へ、40°まで開いて一歩、彼女(8,3)。九章の読みでは石は氷(6,1)に止まる——その影も鏡に当たるが、本当の盤では石は氷の上に止まらない。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "그려진 판에서는 어느 각도에서도 그림자가 거울 (4,1)에 닿지 않아요. 얼음 (4,4)으로 걸어가요. 기울여 55°에서 멈춰요: 서는 순간 구르는 돌 (7,1)이 오른쪽 페이지 얼음 (6,1)에 올라(오른쪽 강가 등불 아래선 녹지 않아요) 접힌 금 (5,1)까지 미끄러져요—같은 기울임 속에서 거기서 드리운 그림자가 거울에 닿아요(먼저 구르고, 그다음 그림자. 9장): 세로줄이 틈 (4,2)(4,3) 위로 꺾여 네 얼음까지. 타고 올라 (2,2)로. 눕히고 닫아요(두 번 더 서요: 다른 돌 (8,2)이 (7,2), (6,2)로), 겹을 걸어 오른쪽 페이지 (7,2)로, 40°까지 열고 한 걸음, 그녀 (8,3). 9장의 읽기로는 돌이 얼음 (6,1)에 멈춰요—그 그림자도 거울에 닿겠지만, 진짜 판에서 돌은 얼음 위에 멈추지 않아요."
+            "value": "그려진 판에서는 어느 각도에서도 그림자가 거울 (4,1)에 닿지 않아요. 얼음 (4,4)으로 걸어가요. 기울여 55°에서 멈춰요: 서는 순간 구르는 돌 (7,1)이 오른쪽 페이지 얼음 (6,1)에 올라(오른쪽 강가 등불 아래선 녹지 않아요) 접는 선 (5,1)까지 미끄러져요—같은 기울임 속에서 거기서 드리운 그림자가 거울에 닿아요(먼저 구르고, 그다음 그림자. 9장): 세로줄이 (4,2)와 틈 (4,3) 위로 꺾여 내 얼음까지. 타고 올라 (2,2)로. 눕히고 닫아요(두 번 더 서요: 다른 돌 (8,2)이 (7,2), (6,2)로), 겹을 걸어 오른쪽 페이지 (8,2)로, 40°까지 열고 한 걸음, 그녀 (8,3). 9장의 읽기로는 돌이 얼음 (6,1)에 멈춰요—그 그림자도 거울에 닿겠지만, 진짜 판에서 돌은 얼음 위에 멈추지 않아요."
           }
         }
       }
@@ -10568,25 +10568,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "湿墨挨着胶：合上那一拍，墨先洇到胶上，胶就粘不动石头了——而且墨能洇过胶，洇不过纸。第一合站在第 4 列第 2 行（先斜到 70° 踩影子上去），合着走到右页；斜到 50° 走到第 7 列第 4 行，再合一次：第二圈沿底行洇到她那格旁边。"
+            "value": "湿墨挨着胶：合上那一拍，墨先洇到胶上，胶就粘不动石头了——而且墨能洇过胶，洇不过纸。第一合站在第 4 列第 2 行（先斜到 70° 踩影子上去），合着往左走到底，再往上一格，换到右页；斜到 50° 走到第 7 列第 4 行，再合一次：第二圈沿底行洇到她那格旁边。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wet ink next to glue: the moment the book closes the ink bleeds onto the glue first, and the glue pulls no stone — and ink bleeds through glue where paper would stop it. First close at column 4, row 2 (lean to 70° to reach it on the shadow), walk the stacks to the right page; lean to 50°, walk to column 7, row 4, close again: the second ring runs along the bottom row to the square beside her."
+            "value": "Wet ink next to glue: the moment the book closes the ink bleeds onto the glue first, and the glue pulls no stone — and ink bleeds through glue where paper would stop it. First close at column 4, row 2 (lean to 70° to reach it on the shadow), then, closed, go left to the end and one step up: you are on the right page; lean to 50°, walk to column 7, row 4, close again: the second ring runs along the bottom row to the square beside her."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "濡れた墨が糊に接している：閉じ切る一瞬、墨が先に糊へ滲み、糊は石を引けない——しかも墨は糊の上を越えるが、紙の上は越えない。一度目は4列目の2行目で閉じる（70°に傾けて影で上がる）。閉じたまま右ページへ。50°に傾けて7列目の4行目まで歩き、もう一度閉じる：二つ目の輪がいちばん下の行を伝って、彼女のとなりまで届く。"
+            "value": "濡れた墨が糊に接している：閉じ切る一瞬、墨が先に糊へ滲み、糊は石を引けない——しかも墨は糊の上を越えるが、紙の上は越えない。一度目は4列目の2行目で閉じる（70°に傾けて影で上がる）。閉じたまま左端まで歩き、一マス上がると右ページ。50°に傾けて7列目の4行目まで歩き、もう一度閉じる：二つ目の輪がいちばん下の行を伝って、彼女のとなりまで届く。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "젖은 먹이 풀에 닿아 있어요: 닫히는 순간 먹이 먼저 풀로 번져서, 풀은 돌을 끌지 못해요—게다가 먹은 풀 위로는 번지고 종이 위로는 번지지 않아요. 첫 번째는 4열 2행에서 닫아요(70°로 기울여 그림자로 올라가요). 닫은 채 오른쪽 페이지로. 50°로 기울여 7열 4행까지 걸어가 한 번 더 닫아요: 두 번째 테가 맨 아랫줄을 따라 그녀 옆까지 닿아요."
+            "value": "젖은 먹이 풀에 닿아 있어요: 닫히는 순간 먹이 먼저 풀로 번져서, 풀은 돌을 끌지 못해요—게다가 먹은 풀 위로는 번지고 종이 위로는 번지지 않아요. 첫 번째는 4열 2행에서 닫아요(70°로 기울여 그림자로 올라가요). 닫은 채 왼쪽 끝까지 걸어가 한 칸 올라가면 오른쪽 페이지. 50°로 기울여 7열 4행까지 걸어가 한 번 더 닫아요: 두 번째 테가 맨 아랫줄을 따라 그녀 옆까지 닿아요."
           }
         }
       }
@@ -10898,25 +10898,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "沿上边走到桥头，立起来过桥，沿立起的右页走到右下角，合上。合着往左走到底，再往下一格，打开：你在右页，信就在上面一格。"
+            "value": "沿上边走到桥头，立起来过桥，沿立起的右页走到右下角，合上。合着往右、往下、再往右各一格，打开：你在右页，信就在上面一格。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walk the top row to the bridge, stand the page and cross, walk the standing right page down to its far corner, and close. Closed, go left to the end, one step down, then open: you are on the right page with the letter one square up."
+            "value": "Walk the top row to the bridge, stand the page and cross, walk the standing right page down to its far corner, and close. Closed, go one step right, one down, one right again, then open: you are on the right page with the letter one square up."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "上の行を橋まで歩き、立てて渡り、立った右ページを端の角まで下りて、閉じる。閉じたまま左端まで歩き、一マス下がって開く：あなたは右ページ、手紙は一マス上。"
+            "value": "上の行を橋まで歩き、立てて渡り、立った右ページを端の角まで下りて、閉じる。閉じたまま右、下、また右へ一マスずつ歩いて開く：あなたは右ページ、手紙は一マス上。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "윗줄을 따라 다리까지 걸어가 세워서 건너고, 선 오른쪽 페이지를 끝 모서리까지 내려가 닫아요. 닫은 채 왼쪽 끝까지 걸어가 한 칸 내려간 다음 펼쳐요: 나는 오른쪽 페이지에, 편지는 한 칸 위에."
+            "value": "윗줄을 따라 다리까지 걸어가 세워서 건너고, 선 오른쪽 페이지를 끝 모서리까지 내려가 닫아요. 닫은 채 오른쪽, 아래, 다시 오른쪽으로 한 칸씩 걸어가 펼쳐요: 나는 오른쪽 페이지에, 편지는 한 칸 위에."
           }
         }
       }
@@ -11138,25 +11138,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "合上以后哪里都走不通——除了站在左页那块石头背上合。沿右页走到第 4 行右侧，合上，合着往左到左下角。合到 55°，踩上影子，再打开到 80°：影子带你到第 4 列。沿左页绕到左上，在第 3 列顶上合上——信在对面。"
+            "value": "合上以后哪里都走不通——除了站在左页那块石头背上合。沿右页走到第 4 行右侧，合上，合着往左到左下角。打开到 55°，踩上影子，再打开到 80°：影子带你到第 4 列。沿左页绕到左上，在第 3 列顶上合上——信在左边一叠。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Closed, nothing connects — unless you close standing on the back of the left page’s stone. Walk the right page to the right of row 4 and close; closed, go left to the bottom-left corner. Close to 55°, step onto the shadow, then open to 80°: it carries you to column 4. Walk round the left page to the top of column 3 and close there — the letter is opposite."
+            "value": "Closed, nothing connects — unless you close standing on the back of the left page’s stone. Walk the right page to the right of row 4 and close; closed, go left to the bottom-left corner. Open to 55°, step onto the shadow, then on to 80°: it carries you to column 4. Walk round the left page to the top of column 3 and close there — the letter is one stack to the left."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "閉じてもどこもつながらない——左ページの石の背で閉じるほかは。右ページの4行目の右で閉じ、閉じたまま左下の角へ。55°まで閉じて影に乗り、80°まで開く：影があなたを4列目へ運ぶ。左ページを回って3列目のいちばん上で閉じる——手紙は向かい。"
+            "value": "閉じてもどこもつながらない——左ページの石の背で閉じるほかは。右ページの4行目の右で閉じ、閉じたまま左下の角へ。55°まで開いて影に乗り、さらに80°まで開く：影があなたを4列目へ運ぶ。左ページを回って3列目のいちばん上で閉じる——手紙は一つ左の重なり。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "닫아도 아무 데도 이어지지 않아요—왼쪽 페이지 돌의 등 위에서 닫는 것 말고는. 오른쪽 페이지 4행 오른쪽에서 닫고, 닫은 채 왼쪽 아래 모서리로. 55°까지 닫아 그림자에 올라서고, 80°까지 펼쳐요: 그림자가 나를 4열로 데려가요. 왼쪽 페이지를 돌아 3열 맨 위에서 닫아요—편지는 맞은편에."
+            "value": "닫아도 아무 데도 이어지지 않아요—왼쪽 페이지 돌의 등 위에서 닫는 것 말고는. 오른쪽 페이지 4행 오른쪽에서 닫고, 닫은 채 왼쪽 아래 모서리로. 55°까지 펼쳐 그림자에 올라서고, 80°까지 더 펼쳐요: 그림자가 나를 4열로 데려가요. 왼쪽 페이지를 돌아 3열 맨 위에서 닫아요—편지는 왼쪽 옆 겹에."
           }
         }
       }
@@ -11828,25 +11828,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "先在 50° 踩右页石头的影子走到左页顶角再合：胶把那颗石头粘过来——你来的那道影子没了，但同一颗石头换了岸，照在抬起页的第 2 行。合着走进第 1 列那一叠换到右页；走石头留下的洞，踩新影子开到 60° 回到铰链边，往下走到印过来的墨上，她就在旁边。"
+            "value": "先在 50° 踩右页石头的影子走到左页顶角再合：胶把那颗石头粘过来——你来的那道影子没了，但同一颗石头换了岸，照在抬起页的第 2 行。合着走进第 1 列那一叠换到右页；斜到 50°，走石头留下的洞，踩新影子开到 60° 往铰链边滑回一格，往下走到印过来的墨上，她就在旁边。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ride the right stone’s shadow up the left page at 50° to the top corner and close there: the glue pulls that stone across — the shadow you came on is gone, but the same stone has changed banks and shades the lifted page on row 2. The column-1 stack switches you to the right page; walk the hole the stone left, step on the new shadow, open to 60° to ride back to the hinge, and walk down to the printed ink beside her."
+            "value": "Ride the right stone’s shadow up the left page at 50° to the top corner and close there: the glue pulls that stone across — the shadow you came on is gone, but the same stone has changed banks and shades the lifted page on row 2. The column-1 stack switches you to the right page; lean to 50°, walk the hole the stone left, step on the new shadow, open to 60° to ride one square back towards the hinge, and walk down to the printed ink beside her."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "50°で右ページの石の影に乗って左ページの上の角へ、そこで閉じる：糊がその石を引き寄せる——乗ってきた影は消えるが、同じ石が岸を替えて、持ち上げたページの2行目に影を落とす。1列目の重なりで右ページへ替わり、石の残した穴を歩き、新しい影に乗って60°まで開き、綴じ目側へ戻る。下へ歩けば写った墨、そのとなりに彼女。"
+            "value": "50°で右ページの石の影に乗って左ページの上の角へ、そこで閉じる：糊がその石を引き寄せる——乗ってきた影は消えるが、同じ石が岸を替えて、持ち上げたページの2行目に影を落とす。1列目の重なりで右ページへ替わり、50°に傾けて石の残した穴を歩き、新しい影に乗って60°まで開き、綴じ目側へ一マス戻る。下へ歩けば写った墨、そのとなりに彼女。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "50°에서 오른쪽 페이지 돌의 그림자를 타고 왼쪽 페이지 위 모서리까지 가서 거기서 닫아요: 풀이 그 돌을 끌어가요—타고 온 그림자는 사라지지만, 같은 돌이 강가를 바꿔 들어 올린 페이지 2행에 그림자를 드리워요. 1열 겹으로 오른쪽 페이지에 건너가, 돌이 남긴 구멍을 걷고, 새 그림자에 올라서서 60°까지 펼쳐 접는 선 쪽으로 돌아와요. 아래로 걸으면 찍힌 먹, 그 옆에 그녀."
+            "value": "50°에서 오른쪽 페이지 돌의 그림자를 타고 왼쪽 페이지 위 모서리까지 가서 거기서 닫아요: 풀이 그 돌을 끌어가요—타고 온 그림자는 사라지지만, 같은 돌이 강가를 바꿔 들어 올린 페이지 2행에 그림자를 드리워요. 1열 겹으로 오른쪽 페이지에 건너가, 50°로 기울여 돌이 남긴 구멍을 걷고, 새 그림자에 올라서서 60°까지 펼쳐 접는 선 쪽으로 한 칸 돌아와요. 아래로 걸으면 찍힌 먹, 그 옆에 그녀."
           }
         }
       }
@@ -12068,25 +12068,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "合一次：站在左页石头正对面的纸上合，这一叠堵死，走出去——第 4 行的叠对面还是缺口，把你放到左页。翻书：第三页对着左页时再走叠，第 3 行那一叠换页到左页远角；从第三页上再合一次，走到左上角，翻回来，合着走到她。"
+            "value": "合一次：站在左页石头正对面的纸上合，这一叠堵死，走出去——第 4 行的叠对面还是缺口，把你放到左页。翻书，合着往左一格到第三页；打开，往上一格，再合一次。合着往左，第 3 行的叠把你换到左页；走到左上角，翻回来，合着走到她。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close on the paper facing the left stone: a blocked stack, walk out of it — row 4 faces a gap and sets you on the left page. Turn the book: with the third page facing, the row-3 stack changes page to the left corner; close once more from the third page, walk to the top-left, turn back, and the closed walk ends on her."
+            "value": "Close on the paper facing the left stone: a blocked stack, walk out of it — row 4 faces a gap and sets you on the left page. Turn the book and, closed, step left onto the third page; open, step up one, and close once more. Closed, go left: the row-3 stacks put you on the left page. Walk to the top-left, turn back, and the closed walk ends on her."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "左ページの石の向かいの紙で閉じる：ふさがった重なり、歩いて出る——4行目の重なりは向かいがすき間で、あなたを左ページに降ろす。本をめくる：三枚目のページが向かいのとき、3行目の重なりは左ページの遠い角へページを替える。三枚目からもう一度閉じ、左上まで歩き、めくり戻して、閉じたまま彼女へ。"
+            "value": "左ページの石の向かいの紙で閉じる：ふさがった重なり、歩いて出る——4行目の重なりは向かいがすき間で、あなたを左ページに降ろす。本をめくり、閉じたまま左へ一マス、三枚目のページへ。開いて一マス上がり、もう一度閉じる。閉じたまま左へ歩くと、3行目の重なりで左ページへ替わる。左上まで歩き、めくり戻して、閉じたまま彼女へ。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "왼쪽 페이지 돌의 맞은편 종이에서 닫아요: 막힌 겹, 걸어서 나와요—4행 겹은 맞은편이 틈이라 나를 왼쪽 페이지에 내려놓아요. 책을 넘겨요: 셋째 페이지가 마주 보고 있을 때 3행 겹은 왼쪽 페이지 먼 모서리로 페이지를 바꿔요. 셋째 페이지에서 한 번 더 닫고, 왼쪽 위까지 걸어가, 되넘기고, 닫은 채 그녀에게."
+            "value": "왼쪽 페이지 돌의 맞은편 종이에서 닫아요: 막힌 겹, 걸어서 나와요—4행 겹은 맞은편이 틈이라 나를 왼쪽 페이지에 내려놓아요. 책을 넘기고, 닫은 채 왼쪽으로 한 칸, 셋째 페이지로. 펼쳐서 한 칸 올라가 한 번 더 닫아요. 닫은 채 왼쪽으로 가면 3행 겹이 나를 왼쪽 페이지로 건네줘요. 왼쪽 위까지 걸어가, 되넘기고, 닫은 채 그녀에게."
           }
         }
       }
@@ -12548,25 +12548,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "先合上一次：胶把石头粘到右页顶上。合着走到左页第 3 行，打开到 30°：影子落在第 2 列。从石头的旧位走上去，打开到 55°，影子带你到第 3 列；往下走，下页石头的影子接到最后一格纸。只有那一格合上是安全的——在那里合，终点就在脚下。"
+            "value": "先踩过胶，走到右页第 3 行的右端，合上一次：胶把石头粘到右页顶上。合着往下一格，再往上一格，换到左页第 3 行；打开到 30°：影子落在第 2 列。从石头的旧位走上去，打开到 55°，影子带你到第 3 列；往下走，下页石头的影子接到最后一格纸。只有那一格合上是安全的——在那里合，终点就在脚下。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close once: the glue pulls the stone to the top of the right page. Closed, walk to row 3 of the left page and open to 30°: the shadow is in column 2. Step on from the stone’s old place, open to 55°, and it carries you to column 3; walk down, the lower stone’s shadow reaches the last paper. Only that cell is safe to close from. Close there: the letter is under your feet."
+            "value": "First cross the glue to the right end of row 3 on the right page and close once: the glue pulls the stone to the top of the right page. Closed, one step down and one back up: now you are on row 3 of the left page. Open to 30°: the shadow is in column 2. Step on from the stone’s old place, open to 55°, and it carries you to column 3; walk down, the lower stone’s shadow reaches the last paper. Only that cell is safe to close from. Close there: the letter is under your feet."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まず一度閉じる：糊が石を右ページのいちばん上へ引き寄せる。閉じたまま左ページの3行目へ歩き、30°まで開く：影が2列目に落ちる。石の元の場所から乗って55°まで開くと、影があなたを3列目へ運ぶ。下へ歩くと、下の石の影が最後の紙まで届く。閉じて安全なのは、そのマスだけ。そこで閉じれば、手紙は足もとに。"
+            "value": "まず糊を踏んで右ページの3行目の右端まで歩き、一度閉じる：糊が石を右ページのいちばん上へ引き寄せる。閉じたまま下へ一マス、また上へ一マス戻ると、左ページの3行目。30°まで開く：影が2列目に落ちる。石の元の場所から乗って55°まで開くと、影があなたを3列目へ運ぶ。下へ歩くと、下の石の影が最後の紙まで届く。閉じて安全なのは、そのマスだけ。そこで閉じれば、手紙は足もとに。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "먼저 한 번 닫아요: 풀이 돌을 오른쪽 페이지 맨 위로 끌어가요. 닫은 채 왼쪽 페이지 3행으로 걸어가 30°까지 펼쳐요: 그림자가 2열에 떨어져요. 돌의 옛 자리에서 올라서서 55°까지 펼치면 그림자가 나를 3열로 데려가요. 아래로 걸으면 아래 돌의 그림자가 마지막 종이까지 닿아요. 닫아도 안전한 칸은 거기뿐. 거기서 닫으면, 편지는 발밑에."
+            "value": "먼저 풀을 밟고 오른쪽 페이지 3행 오른쪽 끝까지 걸어가 한 번 닫아요: 풀이 돌을 오른쪽 페이지 맨 위로 끌어가요. 닫은 채 아래로 한 칸, 다시 위로 한 칸 돌아오면 왼쪽 페이지 3행. 30°까지 펼쳐요: 그림자가 2열에 떨어져요. 돌의 옛 자리에서 올라서서 55°까지 펼치면 그림자가 나를 3열로 데려가요. 아래로 걸으면 아래 돌의 그림자가 마지막 종이까지 닿아요. 닫아도 안전한 칸은 거기뿐. 거기서 닫으면, 편지는 발밑에."
           }
         }
       }
@@ -12998,25 +12998,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "先合上：石头粘到右页，墨印到对面。合着走到左页下角，打开到 40°：两块石头都在第 4 格远，影子都落在第 2 列。踩上下面那道影子，打开到 60°，它带你到第 3 列；穿过墨印的那格往上走，到上面那道影子，再合回 40°——影子送你到她门口。"
+            "value": "先走到右页右下角，合上：石头粘到右页，墨印到对面。合着走到左页下角，打开到 40°：两块石头都在第 4 格远，影子都落在第 2 列。踩上下面那道影子，打开到 60°，它带你到第 3 列；穿过墨印的那格往上走，到上面那道影子，再合回 40°——影子送你到她门口。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close first: the stone crosses, the ink prints. Closed, walk to the bottom corner of the left page, open to 40°: both stones are four columns out, both shadows fall in column 2. Step onto the lower one, open to 60°: it carries you to column 3. Walk up through the printed ink to the upper shadow, then close back to 40°: it sets you down at her door."
+            "value": "First walk to the bottom-right corner of the right page and close: the stone crosses, the ink prints. Closed, walk to the bottom corner of the left page, open to 40°: both stones are four columns out, both shadows fall in column 2. Step onto the lower one, open to 60°: it carries you to column 3. Walk up through the printed ink to the upper shadow, then close back to 40°: it sets you down at her door."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まず閉じる：石が渡り、墨が写る。閉じたまま左ページの下の角へ歩き、40°まで開く：二つの石はどちらも4列先、影はどちらも2列目に落ちる。下の影に乗って60°まで開く：影があなたを3列目へ運ぶ。写った墨を抜けて上の影まで歩き、40°まで閉じ戻す——影が彼女の戸口へ降ろしてくれる。"
+            "value": "まず右ページの右下の角まで歩いて閉じる：石が渡り、墨が写る。閉じたまま左ページの下の角へ歩き、40°まで開く：二つの石はどちらも4列先、影はどちらも2列目に落ちる。下の影に乗って60°まで開く：影があなたを3列目へ運ぶ。写った墨を抜けて上の影まで歩き、40°まで閉じ戻す——影が彼女の戸口へ降ろしてくれる。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "먼저 닫아요: 돌이 건너가고, 먹이 찍혀요. 닫은 채 왼쪽 페이지 아래 모서리로 걸어가 40°까지 펼쳐요: 두 돌 다 네 열 밖에 있고, 그림자는 둘 다 2열에 떨어져요. 아래 그림자에 올라서서 60°까지 펼쳐요: 그림자가 나를 3열로 데려가요. 찍힌 먹을 지나 위 그림자까지 올라가, 다시 40°로 닫아요—그림자가 나를 그녀의 문 앞에 내려 줘요."
+            "value": "먼저 오른쪽 페이지 오른쪽 아래 모서리까지 걸어가 닫아요: 돌이 건너가고, 먹이 찍혀요. 닫은 채 왼쪽 페이지 아래 모서리로 걸어가 40°까지 펼쳐요: 두 돌 다 네 열 밖에 있고, 그림자는 둘 다 2열에 떨어져요. 아래 그림자에 올라서서 60°까지 펼쳐요: 그림자가 나를 3열로 데려가요. 찍힌 먹을 지나 위 그림자까지 올라가, 다시 40°로 닫아요—그림자가 나를 그녀의 문 앞에 내려 줘요."
           }
         }
       }
@@ -13268,25 +13268,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这一章每次都先折第三页。最后这次，折了再摊平。"
+            "value": "这一章多半先折第三页。最后这次，折了再摊平。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All chapter long you folded the third page first. This last time, fold it — then lay it flat again."
+            "value": "For most of this chapter you folded the third page first. This last time, fold it — then lay it flat again."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この章ではいつも、先に三枚目を折った。最後は、折って——また寝かせる。"
+            "value": "この章ではたいてい、先に三枚目を折った。最後は、折って——また寝かせる。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 장에서는 늘 셋째 페이지를 먼저 접었어요. 마지막에는, 접고—다시 눕혀요."
+            "value": "이 장에서는 대개 셋째 페이지를 먼저 접었어요. 마지막에는, 접고—다시 눕혀요."
           }
         }
       }
@@ -13358,25 +13358,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "起点就在左页石头的背上，先合：胶把对面的石头粘走，洞是上抬起页的路。50° 踩左页角石头的影子，合到底落到它的背上，再走出来到左页角，翻书。翻也是一次压：第三页的胶把那颗石头拿走了，它照不到第三页；照在第三页缺口上的，是第一合粘来的那颗。"
+            "value": "起点就在左页石头的背上，先合：胶把对面的石头粘走，洞是上抬起页的路。50° 踩左页角石头的影子，合到底落到它的背上，再走出来到左页角，翻书。翻也是一次压：第三页的胶把那颗石头拿走了，它照不到第三页；照在第三页缺口上的，是第一合粘来的那颗。合着走到第三页第 2 列第 4 行，开到 40°，踩那道影子到她。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You start on the back of a left stone: close at once. The glue pulls the facing stone away and its hole is the road up the lifted page. At 50° the corner stone’s shadow waits; closing carries you onto that stone’s back — close there, walk out to the corner and turn. The turn presses too: the third page’s glue takes that stone, so it never shades the third page. The shadow over the last gap belongs to the stone the first close glued in."
+            "value": "You start on the back of a left stone: close at once. The glue pulls the facing stone away and its hole is the road up the lifted page. At 50° the corner stone’s shadow waits; closing carries you onto that stone’s back. Walk out to the corner and turn. The turn presses too: the third page’s glue takes that stone, so it never shades the third page. The shadow over the last gap belongs to the stone the first close glued in. Closed, walk to column 2, row 4 of the third page, open to 40° and cross on that shadow to her."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "出発点は左ページの石の背——まず閉じる：糊が向かいの石を持っていき、その穴が持ち上げたページを上がる道になる。50°で角の石の影に乗り、閉じ切ればその石の背に降りる。そこで閉じ、角へ出て、めくる。めくるのも一度の押し：三枚目のページの糊がその石を持っていくから、三枚目に影は落ちない。最後のすき間を照らすのは、一度目の閉じで貼りついた石。"
+            "value": "出発点は左ページの石の背——まず閉じる：糊が向かいの石を持っていき、その穴が持ち上げたページを上がる道になる。50°で角の石の影に乗り、閉じ切ればその石の背に降りる。角へ出て、めくる。めくるのも一度の押し：三枚目のページの糊がその石を持っていくから、三枚目に影は落ちない。最後のすき間に影を落とすのは、一度目の閉じで貼りついた石。閉じたまま三枚目の2列目・4行目まで歩き、40°まで開いて、その影を渡れば彼女。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "출발점은 왼쪽 페이지 돌의 등—먼저 닫아요: 풀이 맞은편 돌을 가져가고, 그 구멍이 들어 올린 페이지를 오르는 길이 돼요. 50°에서 모서리 돌의 그림자에 올라서고, 끝까지 닫으면 그 돌의 등에 내려서요. 거기서 닫고, 모서리로 나와, 넘겨요. 넘기는 것도 한 번의 누름: 셋째 페이지의 풀이 그 돌을 가져가서, 셋째 페이지에는 그림자가 지지 않아요. 마지막 틈을 비추는 건 첫 번째 닫음에 붙어 온 돌이에요."
+            "value": "출발점은 왼쪽 페이지 돌의 등—먼저 닫아요: 풀이 맞은편 돌을 가져가고, 그 구멍이 들어 올린 페이지를 오르는 길이 돼요. 50°에서 모서리 돌의 그림자에 올라서고, 끝까지 닫으면 그 돌의 등에 내려서요. 모서리로 나와, 넘겨요. 넘기는 것도 한 번의 누름: 셋째 페이지의 풀이 그 돌을 가져가서, 셋째 페이지에는 그림자가 지지 않아요. 마지막 틈에 그림자를 드리우는 건 첫 번째 닫음에 붙어 온 돌이에요. 닫은 채 셋째 페이지 2열 4행까지 걸어가, 40°까지 펼쳐, 그 그림자를 건너면 그녀."
           }
         }
       }
@@ -13478,25 +13478,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "下（她下面没有路：她等），左（她到 (8,2)）。合上：蜡 (4,2) 和对面的 (5,2) 粘成一格——合着走到不了她那叠（第 2、3 叠的第 2 行都是石头）。合着往折痕走一叠到第 4 叠（页边：她等）。开到 60°：右——从蜡上一步跨过折痕到 (5,2)（她到 (7,2)），再右一步 (6,2)（她也到 (6,2)）：同一格。"
+            "value": "下（她下面没有路：她等），左（她到 (8,2)）。合上：蜡 (4,2) 和对面的 (5,2) 粘成一格——合着走到不了她那叠（第 2、3 叠的第 2 行都是石头）。合着往折痕走一叠到第 4 叠（页边：她等）。摊平：右——从蜡上一步跨过折痕到 (5,2)（她到 (7,2)），再右一步 (6,2)（她也到 (6,2)）：同一格。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Down (nothing below her: she waits), left (she to (8,2)). Close: the wax (4,2) seals onto (5,2) opposite — the closed walk cannot reach her stack (row 2 of stacks 2 and 3 holds stones). One closed step towards the crease to stack 4 (the page edge: she waits). Open to 60°: right — from the wax one step straight across the crease onto (5,2) (she to (7,2)), right again to (6,2) (she to (6,2) too): the same square."
+            "value": "Down (nothing below her: she waits), left (she to (8,2)). Close: the wax (4,2) seals onto (5,2) opposite — the closed walk cannot reach her stack (row 2 of stacks 2 and 3 holds stones). One closed step towards the crease to stack 4 (the page edge: she waits). Open the book flat: right — from the wax one step straight across the crease onto (5,2) (she to (7,2)), right again to (6,2) (she to (6,2) too): the same square."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "下（彼女の下に道はない：待つ）、左（彼女は(8,2)へ）。閉じる：蝋(4,2)が向かいの(5,2)に貼りつく——閉じたままでは彼女の重なりに届かない（重なり2と3の2行目は石）。折り目へ一つ、重なり4へ（ページの端：待つ）。60°に開く：右——蝋から折り目をまたいで一歩、(5,2)へ（彼女は(7,2)へ）、もう一歩右で(6,2)（彼女も(6,2)へ）：同じマス。"
+            "value": "下（彼女の下に道はない：待つ）、左（彼女は(8,2)へ）。閉じる：蝋(4,2)が向かいの(5,2)に貼りつく——閉じたままでは彼女の重なりに届かない（重なり2と3の2行目は石）。折り目へ一つ、重なり4へ（ページの端：待つ）。平らに開く：右——蝋から折り目をまたいで一歩、(5,2)へ（彼女は(7,2)へ）、もう一歩右で(6,2)（彼女も(6,2)へ）：同じマス。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아래(그녀 아래엔 길이 없어요: 기다려요), 왼쪽(그녀는 (8,2)로). 닫아요: 밀랍 (4,2)가 맞은편 (5,2)에 붙어요—닫은 채로는 그녀의 겹에 닿지 못해요(2겹과 3겹의 2행은 돌). 접는 선 쪽으로 한 겹, 4겹으로(페이지 가장자리: 기다려요). 60°로 열어요: 오른쪽—밀랍에서 접는 선을 넘어 한 걸음, (5,2)로(그녀는 (7,2)로), 한 걸음 더 오른쪽 (6,2)(그녀도 (6,2)로): 같은 칸."
+            "value": "아래(그녀 아래엔 길이 없어요: 기다려요), 왼쪽(그녀는 (8,2)로). 닫아요: 밀랍 (4,2)가 맞은편 (5,2)에 붙어요—닫은 채로는 그녀의 겹에 닿지 못해요(2겹과 3겹의 2행은 돌). 접는 선 쪽으로 한 겹, 4겹으로(페이지 가장자리: 기다려요). 평평하게 펴요: 오른쪽—밀랍에서 접는 선을 넘어 한 걸음, (5,2)로(그녀는 (7,2)로), 한 걸음 더 오른쪽 (6,2)(그녀도 (6,2)로): 같은 칸."
           }
         }
       }
