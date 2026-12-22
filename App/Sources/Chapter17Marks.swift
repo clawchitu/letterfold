@@ -25,7 +25,6 @@ struct HerFigure: View {
             .animation(still ? nil : .easeInOut(duration: 0.2), value: pose.waiting)
             .scaleEffect(x: pose.right ? -1 : 1)
             .frame(width: tile * 0.62, height: tile * 0.84)
-            .scaleEffect(x: 1 + 0.5 * model.herSquash, y: 1 - 0.86 * model.herSquash, anchor: .bottom)
             .modifier(FigureProbe(id: "figure.her"))
     }
 }
@@ -38,7 +37,7 @@ struct HerLayer: View {
     var rim = false
 
     var body: some View {
-        if let c = model.herCell {
+        if let c = model.her {
             let t = model.board[c], still = AppSettings.shared.motionReduced
             ZStack(alignment: .topLeading) {
                 HerFigure(model: model, tile: geo.tile, rim: rim || t == .ink || t == .wetInk || (model.shade[c] != nil && !t.isFloor))
@@ -62,7 +61,7 @@ extension GameModel {
     var liftedPageWalked: Bool { liftedPageLive || youOnLiftedPage }
     /// Its squares are then drawn through the sheet, or nobody could tell where to step; with only her up there, her own square is enough.
     /// Chapter 8 draws its own.
-    func liftedSquareShown(_ c: Cell) -> Bool { rules.lit(angle) && shownTile(c).isFloor && (youOnLiftedPage || c == herCell) }
+    func liftedSquareShown(_ c: Cell) -> Bool { rules.lit(angle) && shownTile(c).isFloor && (youOnLiftedPage || c == her) }
     private var youOnLiftedPage: Bool { level.isReply && rules.isRight(figureCell.c) }
 }
 
@@ -97,7 +96,7 @@ struct LiftedFigures: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            if let h = model.herCell, model.rules.isRight(h.c) { HerLayer(model: model, geo: geo, at: seen(h), rim: true) }
+            if let h = model.her, model.rules.isRight(h.c) { HerLayer(model: model, geo: geo, at: seen(h), rim: true) }
             if model.rules.isRight(model.figureCell.c) { PuppetLayer(model: model, geo: geo, at: seen(model.figureCell), rim: true) }
         }
         .frame(width: geo.pageSize.width, height: geo.pageSize.height, alignment: .topLeading)
