@@ -1,3 +1,4 @@
+#if canImport(AVFoundation)   // every test here renders through MusicEngine
 import XCTest
 import AVFoundation
 @testable import FoldCore
@@ -64,3 +65,4 @@ final class MusicTests: XCTestCase {
         }
     }
 }
+#endif
