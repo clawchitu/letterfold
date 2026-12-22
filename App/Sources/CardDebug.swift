@@ -10,11 +10,13 @@ struct CardDebug: ViewModifier {
         let p = s.split(separator: "x").compactMap { Double($0) }
         return p.count == 2 ? CGSize(width: p[0], height: p[1]) : nil
     }
-    init() {
+    init() { Self.prepare }
+    /// Once per launch, before the first screen is built.
+    private static let prepare: Void = {
         let d = UserDefaults.standard
         if d.bool(forKey: "resetCard") { CardProgress.shared.reset() }
         for id in d.stringArray(forKey: "cardSolved") ?? [] { CardProgress.shared.win(id, levels: [], path: []) }
-    }
+    }()
     func body(content: Content) -> some View {
         Group {
             if let stage {

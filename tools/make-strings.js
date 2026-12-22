@@ -226,14 +226,13 @@ const NATIVE = {
   restarted: ['已重新开始。你在{pos}，撤销可以回到刚才', 'Restarted. You are at {pos}; undo to go back', 'やり直しました。あなたは{pos}。戻すでさっきに戻れます', '다시 시작했어요. 지금 {pos}, 되돌리기로 방금 전으로 돌아갈 수 있어요'],
   // 1.1.1: 圣诞小篇 《半棵树》 (docs/xmas-1.1.1.md): the cover's blue card, the map's, and sending it (the
   // card's own words are in Xmas.xcstrings, tools/sync-xmas.sh). ja / ko: TODO-native-check.
-  'xmas.app.kind': ['圣诞小篇', 'A Christmas card', 'クリスマスカード', '크리스마스카드'],
-  'xmas.app.label': ['圣诞贺卡《半棵树》', 'Christmas card: Half a Tree', 'クリスマスカード「半分の木」', '크리스마스카드 ‘반쪽 나무’'],
+  'xmas.app.kind': ['圣诞小篇', 'A Christmas Card', 'クリスマスの小さな一篇', '크리스마스 소품'],
+  'xmas.app.label': ['圣诞小篇《半棵树》', 'A Christmas Card: Half a Tree', 'クリスマスの小さな一篇「半分の木」', '크리스마스 소품 ‘반쪽 나무’'],
   'xmas.app.send': ['把这张卡寄给一个人', 'Send this card to someone', 'このカードをだれかに送る', '이 카드를 누군가에게 보내기'],
   'xmas.app.name': ['你的名字（可以不填）', 'Your name (optional)', 'あなたの名前（なくても可）', '당신의 이름(안 써도 돼요)'],
   'xmas.app.nameNote': ['名字只写在链接里，不会上传。', 'Your name is only in the link. It is never uploaded.', '名前はリンクの中だけ。どこにもアップロードされません。', '이름은 링크 안에만 들어가요. 어디에도 올라가지 않아요.'],
-  'xmas.app.go': ['寄出', 'Send', '送る', '보내기'],
+  'xmas.app.go': ['发出去', 'Share', '送る', '보내기'],
   'xmas.app.cancel': ['先不寄', 'Not now', 'あとで', '나중에'],
-  'xmas.app.imageLabel': ['夜蓝色的纸上，一整棵白色的树跨在折痕上，红线绕成彩带', 'A whole white tree across the fold of night-blue paper, the red thread wound round it as a ribbon', '夜の青い紙の折り目にまたがる、一本の白い木。赤い糸がリボンになって巻きついている', '밤빛 파란 종이의 접힌 선 위에 선 하얀 나무 한 그루, 빨간 실이 리본처럼 감겨 있어요'],
   // 1.1: written into the catalog by hand; here so the sync keeps them
   'ch.15': ['镜', 'Mirror', '鏡', '거울'],
   'ch.16': ['融', 'Thaw', '融ける', '해빙'],

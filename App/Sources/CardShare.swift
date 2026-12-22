@@ -35,20 +35,20 @@ enum CardShareImage {
         var body: some View {
             VStack(spacing: 0) {
                 HalfTreeView(ribbon: ribbon, progress: 1)
-                    .frame(width: 312, height: 344)
+                    .frame(width: 328, height: 340)
                     .padding(.top, 24)
                 Spacer(minLength: 0)
                 Text(L10n.tight(L10n.t("xmas.ending"), size: 22))
-                    .font(fonts.songti(.semibold, 22, relativeTo: .title2)).foregroundStyle(Night.ink)
+                    .font(fonts.songti(.semibold, 22, relativeTo: .title2)).foregroundStyle(CardInk.text)
                     .lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: 0)
                 Text(verbatim: "折信 Letterfold")
-                    .font(fonts.songti(.regular, 12, relativeTo: .caption)).foregroundStyle(Night.ink600)
+                    .font(fonts.songti(.regular, 12, relativeTo: .caption)).foregroundStyle(CardInk.text2)
                     .padding(.bottom, 20)
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 16)
             .frame(width: size.width, height: size.height)
-            .background(Night.paper)
+            .background(CardInk.desk)
         }
     }
 }
@@ -65,10 +65,10 @@ struct CardShareButton: View {
             if CardLink.address == nil { share(url: nil) } else { asking = true }
         } label: {
             Text(L10n.t("xmas.app.send"))
-                .font(fonts.songti(.bold, 19, relativeTo: .headline)).foregroundStyle(Night.paper)
+                .font(fonts.songti(.bold, 19, relativeTo: .headline)).foregroundStyle(CardInk.buttonText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 28).padding(.vertical, 12).frame(minHeight: 56)
-                .background(RoundedRectangle(cornerRadius: 28).fill(Night.snow))
+                .background(RoundedRectangle(cornerRadius: 28).fill(CardInk.button))
                 .contentShape(RoundedRectangle(cornerRadius: 28))
         }
         .buttonStyle(PressFade())
@@ -127,24 +127,24 @@ private struct NameSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                TextField("", text: $name, prompt: Text(L10n.t("xmas.app.name")).foregroundStyle(Night.ink600))
-                    .font(.body).foregroundStyle(Night.ink)
+                TextField("", text: $name, prompt: Text(L10n.t("xmas.app.name")).foregroundStyle(CardInk.text2))
+                    .font(.body).foregroundStyle(CardInk.text)
                     .textContentType(.nickname).submitLabel(.send).focused($typing)
                     .onSubmit { done(true) }
                     // the limit counts characters once they are committed: pinyin or kana still being typed is left alone
                     .onChange(of: name) { _, n in if n.count > CardLink.nameLimit * 3 { name = String(n.prefix(CardLink.nameLimit)) } }
                     .padding(.horizontal, 14).frame(minHeight: 52)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Night.panel))
-                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Night.edge, lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: 10).fill(CardInk.paper))
+                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(CardInk.edge, lineWidth: 1))
                     .accessibilityLabel(L10n.t("xmas.app.name"))
                     .accessibilityIdentifier("card.name")
-                Text(L10n.t("xmas.app.nameNote")).font(.footnote).foregroundStyle(Night.ink700)
+                Text(L10n.t("xmas.app.nameNote")).font(.footnote).foregroundStyle(CardInk.text2)
                 HStack(spacing: 12) {
-                    Button { done(false) } label: { Text(L10n.t("xmas.app.cancel")).font(.body).foregroundStyle(Night.ink).frame(maxWidth: .infinity, minHeight: 50) }
+                    Button { done(false) } label: { Text(L10n.t("xmas.app.cancel")).font(.body).foregroundStyle(CardInk.text).frame(maxWidth: .infinity, minHeight: 50) }
                         .accessibilityIdentifier("card.cancel")
                     Button { done(true) } label: {
-                        Text(L10n.t("xmas.app.go")).font(fonts.songti(.bold, 18, relativeTo: .headline)).foregroundStyle(Night.paper)
-                            .frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(Night.snow))
+                        Text(L10n.t("xmas.app.go")).font(fonts.songti(.bold, 18, relativeTo: .headline)).foregroundStyle(CardInk.buttonText)
+                            .frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(CardInk.button))
                     }
                     .accessibilityIdentifier("card.go")
                 }
@@ -154,9 +154,9 @@ private struct NameSheet: View {
             .onGeometryChange(for: Double.self) { $0.size.height } action: { height = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .background(Night.paper.ignoresSafeArea())
+        .background(CardInk.desk.ignoresSafeArea())
         .presentationDetents([.height(height)])
-        .presentationBackground(Night.paper)
+        .presentationBackground(CardInk.desk)
         .preferredColorScheme(.dark)
         .environment(\.locale, L10n.locale)
         .onAppear { typing = true }
