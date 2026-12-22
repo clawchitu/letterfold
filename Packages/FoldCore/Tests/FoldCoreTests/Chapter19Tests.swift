@@ -43,6 +43,19 @@ final class Chapter19Tests: XCTestCase {
         XCTAssertEqual(g.board[3, 0], .wax); XCTAssertNil(rules.bridge(g.board, Cell(3, 0)))
     }
 
+    /// Letting her be crushed does not buy a seal: the press that kills her does nothing, the letter starts again (review of #18, 19-5 as it was).
+    func testACrushDoesNotSeal() throws {
+        let g = try FoldGame(level: Level(id: "t", map: ["--G.-x.-", ".s-.x.x-", "--x-..Sx", ".----..-"], reply: true))
+        let ev = g.setAngle(180)
+        XCTAssertTrue(ev.contains(.herFell(.stone))); XCTAssertEqual(ev.filter { $0 == .laidFlat }.count, 1)
+        XCTAssertFalse(ev.contains { if case .stamped = $0 { return true }; return false })
+        XCTAssertEqual(g.board[1, 1], .wax); XCTAssertEqual(g.angle, 0)
+        for n in [Cell(6, 3), Cell(6, 2)] { g.step(to: n) }
+        g.setAngle(0)
+        for n in [Cell(6, 3), Cell(5, 3), Cell(5, 2), Cell(5, 1), Cell(5, 2), Cell(4, 2), Cell(5, 2), Cell(5, 3)] { g.step(to: n) }
+        XCTAssertFalse(g.won)
+    }
+
     // MARK: the five exceptions
 
     /// The first press comes down on the wax as on any paper; after it that stack is the one safe roof, for you and for her.
