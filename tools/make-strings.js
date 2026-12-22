@@ -261,9 +261,7 @@ const NATIVE = {
   // herFlew says she came to your page; a crane can also take her off it (18-3)
   'herFlewAway': ['鹤把她带到了对面那页', 'The crane carried her to the facing page', '鶴が彼女を向かいのページへ連れていった', '학이 그녀를 맞은편 페이지로 데려갔어요'],
   'her.waited': ['她等了{n}次', 'she waited {n} times', '彼女は{n}回待った', '그녀가 {n}번 기다렸어요'],
-  // the prototype's goes on about faint writing on her page: E1 draws that, and then this line goes
-  'paper.ch17': ['回信笺。', 'Reply paper.', '返信の便箋。', '답장 편지지.'],
-  // so does this one's, and of a lamp on your bank, where it stands in two of the five letters only
+  // the prototype's says the lamp is on your bank, where it stands in two of the chapter's five letters only
   'paper.ch18': ['渡笺。', 'Ferry paper.', '渡しの便箋。', '나루 편지지.'],
   'reach.new': ['多了几格能走', 'more squares are within reach', '歩ける枡が増えた', '걸을 수 있는 칸이 늘었어요'],
   stop: ['。', '. ', '。', '. '],
