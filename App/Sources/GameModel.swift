@@ -44,7 +44,9 @@ struct Chapter: Identifiable {
     /// The chapter's number inside its volume (the map cards).
     var inVolume: Int { id - Volume.of(chapter: id).firstChapter + 1 }
     static func numeral(_ n: Int) -> String {
-        L10n.lang.hasPrefix("zh") || L10n.lang.hasPrefix("ja") ? ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六"][n - 1] : "\(n)"
+        guard L10n.lang.hasPrefix("zh") || L10n.lang.hasPrefix("ja"), (1...99).contains(n) else { return "\(n)" }
+        let digits = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"], tens = n / 10
+        return (tens > 1 ? digits[tens] : "") + (tens > 0 ? "十" : "") + digits[n % 10]   // 九, 十, 十六, 二十, 二十一
     }
     /// 一 … 五 through the book in Chinese and Japanese; the reader's own digits elsewhere (one language on screen at a time).
     var numeral: String { Self.numeral(id) }
@@ -61,7 +63,8 @@ struct Chapter: Identifiable {
     /// Ch. 12: 「叠」 (design-ch12.md names none: the letter folded twice over, 三折; placeholder until an art review).
     /// Ch. 13: 「荫」 (design-vol4.md §3: the shadow as an umbrella).
     /// Ch. 14: 「沉」 (design-vol4.md §3, design-ch14.md §2: what sinks is paper). Ch. 15: 「映」, ch. 16: 「春」 (design-vol4.md §3).
-    var sealGlyph: String { ["达", "通", "影", "成", "胶", "翻", "晕", "灯", "落", "载", "返", "叠", "荫", "沉", "映", "春"][min(15, id - 1)] }
+    /// Ch. 17 – 20: 「等」 「随」 「缄」 「答」 (docs/plan-1.2.md §4).
+    var sealGlyph: String { ["达", "通", "影", "成", "胶", "翻", "晕", "灯", "落", "载", "返", "叠", "荫", "沉", "映", "春", "等", "随", "缄", "答"][min(19, id - 1)] }
     static func volumeChapters(_ v: Int) -> [Chapter] { all.filter { $0.volume == v } }
 
     static let all: [Chapter] = [
@@ -2490,7 +2493,7 @@ final class GameModel {
                 parts.append(L10n.t("shadowOn", ["cells": cells]))
             } else if p.hadShade { parts.append(L10n.t("shadowGone")) }
             // 「纸上的影子只是纸」 (playtest-ch6 §4): once, the first time in vol. 2 a shadow lies on paper of the bottom page
-            if index >= 25, shade.keys.contains(where: { !rules.isRight($0.c) && board[$0].isFloor }),
+            if chapter.id >= 5, shade.keys.contains(where: { !rules.isRight($0.c) && board[$0].isFloor }),
                !UserDefaults.standard.bool(forKey: Self.shadowPaperKey) {
                 UserDefaults.standard.set(true, forKey: Self.shadowPaperKey)
                 let text = L10n.t("shadowOnPaper")

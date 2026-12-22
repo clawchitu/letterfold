@@ -24,29 +24,26 @@ public struct Difficulty: Sendable {
     public static func closesMax(optional: Bool, tier: String?, wet: Bool = false) -> Int {
         closesMax[optional ? "dark" : tier == "final" ? "final" : wet ? "wet" : "main"]!
     }
-    /// check.js gates chapter 7 by its chapter number; FoldCore has no chapters, and wet ink is chapter 7's tile (8-7
-    /// reuses it under the lamp: chapter 8 carries `lamp`).
-    public static func isWetChapter(_ level: Level) -> Bool { level.lamp == nil && level.map.contains { $0.contains("I") } && !level.map.contains { $0.contains("h") } }   // ch. 10-5 soak has wet ink and cranes: not the wet chapter (check.js WET_CHAPTER = 7)
-    /// check.js PAR_MAX_CH = {11: {hard: 5, final: 6}}: ch. 11 「来回」 (a lean that comes back costs 2 changes and no
-    /// close) raises hard 4 -> 5 and final 5 -> 6. FoldCore has no chapters and ch. 11 shares its tiles with ch. 9/10, so no
-    /// structural rule separates it (needsFro is also true on 9-3 / 9-5 / 10-4): it is recognised by its level ids.
-    public static let chapter11: Set<String> = ["fro", "still", "hover", "past", "park"]
-    /// Ch. 14 「滑」's levels (check.js PAR_MAX_CH[14]).
-    public static let chapter14: Set<String> = ["slide", "aim", "brake", "pave"]
-    /// Ch. 15 「镜」 (PAR_MAX_CH[15] mid 4) and ch. 16 「融」 (PAR_MAX_CH[16] mid 4 / hard 5 / final 6).
-    public static let chapter15: Set<String> = ["mirror", "bend", "glued", "slide15", "take15"]
-    public static let chapter16: Set<String> = ["spring", "hole16", "look", "take16", "river"]
+    /// check.js WET_CHAPTER: chapter 7 「墨晕」. Other chapters use wet ink too (8-7, 10-5) without its close budget.
+    public static func isWetChapter(_ level: Level) -> Bool { level.chapter == 7 }
+    /// check.js PAR_MAX_CH, the chapters whose own mechanic costs posture changes: 11 a lean that comes back; 12 the second
+    /// crease; 14 rest first, pass second; 15 the mirror used at two angles; 16 a rest that cannot be taken back; 17–20
+    /// (vol. 5) her waits and her crossings between closes.
+    static let parMaxByChapter: [Int: [String: Int]] = [
+        11: ["hard": 5, "final": 6],
+        12: ["mid": 4, "hard": 5, "final": 6],
+        14: ["mid": 4],
+        15: ["mid": 4],
+        16: ["mid": 4, "hard": 5, "final": 6],
+        17: ["mid": 4, "hard": 5],
+        18: ["mid": 4, "hard": 5],
+        19: ["mid": 4, "hard": 5],
+        20: ["mid": 4, "hard": 5, "final": 6],
+    ]
     public static func parMax(for level: Level) -> Int {
         if level.isOptional { return parMax["dark"]! }
-        if chapter11.contains(level.id), let t = level.tier, let m = ["hard": 5, "final": 6][t] { return m }
-        // check.js PAR_MAX_CH[12] (design-ch12.md §3.3): the second crease costs its own posture changes. Ch. 12 is the
-        // trifold chapter, so its levels are the trifold ones.
-        if level.isTrifold, let t = level.tier, let m = ["mid": 4, "hard": 5, "final": 6][t] { return m }
-        // check.js PAR_MAX_CH[14] (design-ch14.md §3): rest first, pass second — a lean that comes back before the close
-        // and the opening; mid 3 → 4 in this chapter only
-        if chapter14.contains(level.id) || chapter15.contains(level.id), level.tier == "mid" { return 4 }
-        if chapter16.contains(level.id), let t = level.tier, let m = ["mid": 4, "hard": 5, "final": 6][t] { return m }
-        return parMax[level.tier ?? ""] ?? 3
+        guard let tier = level.tier else { return 3 }
+        return level.chapter.flatMap { parMaxByChapter[$0]?[tier] } ?? parMax[tier] ?? 3
     }
     public static func range(of tier: String) -> ClosedRange<Int>? { tiers.first { $0.name == tier }?.range }
     /// The mechanics `combo` counts (check.js MECHANICS).

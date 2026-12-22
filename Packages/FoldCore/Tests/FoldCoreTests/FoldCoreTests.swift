@@ -8,8 +8,7 @@ final class SolverTests: XCTestCase {
     override func setUpWithError() throws { pack = try LevelPack.bundled() }
 
     func testPackDecodes() throws {
-        XCTAssertEqual(pack.levels.count, 96)
-        XCTAssertEqual(pack.levels.filter(\.isOptional).map(\.id), ["darkBack", "darkDoor", "darkInk"])
+        XCTAssertEqual(pack.shipped.filter(\.isOptional).map(\.id), ["darkBack", "darkDoor", "darkInk"])
         XCTAssertEqual(pack.config, .standard)
         for lv in pack.levels { XCTAssertNoThrow(try Board(level: lv), lv.id) }
     }
@@ -79,13 +78,15 @@ final class DifficultyTests: XCTestCase {
     /// Vol. 1 has no dead ends by design (check.js DEAD_FREE_CHAPTERS = 4); from vol. 2 on they are a tool, the game has undo.
     func testDeadEndsOnlyInVolumeTwo() throws {
         let d = Cached(reports: Self.shared.reports)
-        for lv in pack.levels.prefix(25) {
+        for lv in pack.levels where try XCTUnwrap(lv.chapter, lv.id) <= 4 {
             let r = try XCTUnwrap(d.analyse(lv), lv.id)
             XCTAssertEqual(r.dead, 0, "\(lv.id): dead ends in a vol. 1 level"); XCTAssertEqual(r.deadEnds, 0, lv.id)
         }
         // 5-1 – 5-3 are the ramp and never punish closing; 5-4 … 5-7 and the 暗信 do, and their dead ends are deep
-        for lv in pack.levels[25..<28] { XCTAssertEqual(d.analyse(lv)?.dead, 0, lv.id) }
-        for lv in pack.levels[28..<35] {
+        let ch5 = pack.chapter(5, dark: true)
+        XCTAssertEqual(ch5.first?.id, "glue")
+        for lv in ch5.prefix(3) { XCTAssertEqual(d.analyse(lv)?.dead, 0, lv.id) }
+        for lv in ch5.dropFirst(3) {
             let r = try XCTUnwrap(d.analyse(lv), lv.id)
             XCTAssertTrue(r.before && r.misdirect && r.deadEnds >= 1, "\(lv.id): before \(r.before) misdirect \(r.misdirect) deadEnds \(r.deadEnds)")
         }
@@ -118,30 +119,22 @@ final class DifficultyTests: XCTestCase {
     }
 
     /// The retuned curve (postmortem §6 table): every chapter's first level is a short teach, vol. 1 averages ≥ 15,
-    /// and each chapter's main path stays inside the 24-change chapter budget.
+    /// and each chapter's main path stays inside the 24-change chapter budget. `len` and `changes` are the proto's numbers;
+    /// testSolutionLengthGates holds each to what the Swift solver measures on the board.
     func testTheCurve() throws {
-        XCTAssertEqual(pack.levels.map { $0.len ?? -1 },
-                       [5, 13, 16, 16, 17, 10, 16, 17, 17, 18, 18, 19, 20, 5, 13, 16, 17, 16, 18, 11, 12, 18, 19, 20, 18,
-                        6, 6, 10, 17, 17, 18, 20, 20, 19, 22, 6, 9, 16, 16, 18, 19, 18,
-                        4, 8, 14, 18, 17, 18,
-                        3, 8, 12, 11, 18, 19,
-                        4, 7, 14, 13, 15, 19, 21,
-                        5, 6, 16, 18, 19, 19,
-                        6, 12, 17, 19, 20,
-                        4, 17, 13, 15, 21,
-                        5, 12, 13, 15, 15,
-                        5, 11, 11, 17,
-                        5, 17, 17, 13, 16,
-                        9, 17, 18, 19, 18])
-        let vol1 = pack.levels.prefix(25).compactMap(\.len)
+        let vol1 = try pack.levels.filter { try XCTUnwrap($0.chapter, $0.id) <= 4 }.map { try XCTUnwrap($0.len, $0.id) }
         XCTAssertGreaterThanOrEqual(Double(vol1.reduce(0, +)) / Double(vol1.count), 15)
-        for range in [0..<5, 5..<13, 13..<19, 19..<25, 25..<32, 35..<42, 42..<48, 48..<54, 54..<61, 72..<77, 77..<82, 82..<86, 86..<91, 91..<96] {
-            let ch = Array(pack.levels[range])
-            XCTAssertLessThanOrEqual(ch.compactMap { $0.expect?.changes }.reduce(0, +), 24, "chapter \(range): over the chapter budget")
-            // 16-1 spring is easy (design-ch16.md §3.2: the hole needs lean, close, open)
-            if range.lowerBound != 19 && range.lowerBound != 91 { XCTAssertEqual(ch.first?.tier, "teach", "chapter \(range) starts at teach") }
+        // the chapters that open on an easy level: 4 (vol. 1's last), 11 (design-ch11.md), 16 (design-ch16.md §3.2: the hole
+        // needs lean, close, open), 18 (design-ch18.md §3.1), 20 (design-ch20.md); and 20 ends on an easy epilogue
+        let easyStart: Set = [4, 11, 16, 18, 20], epilogue: Set = [20]
+        for n in 1...(try XCTUnwrap(pack.levels.last?.chapter)) {
+            let ch = pack.chapter(n)
+            XCTAssertGreaterThanOrEqual(ch.count, 4, "chapter \(n)")
+            XCTAssertLessThanOrEqual(try ch.map { try XCTUnwrap($0.expect?.changes, $0.id) }.reduce(0, +), 24, "chapter \(n): over the chapter budget")
+            XCTAssertEqual(ch.first?.tier, easyStart.contains(n) ? "easy" : "teach", "chapter \(n)'s first level")
+            if epilogue.contains(n) { XCTAssertEqual(ch.last?.tier, "easy", "chapter \(n)'s epilogue"); continue }
             let rank = ["teach": 0, "easy": 1, "mid": 2, "hard": 3, "final": 4]
-            XCTAssertEqual(rank[ch.last?.tier ?? ""], ch.map { rank[$0.tier ?? ""] ?? -1 }.max(), "chapter \(range) ends in its highest tier")
+            XCTAssertEqual(rank[ch.last?.tier ?? ""], ch.map { rank[$0.tier ?? ""] ?? -1 }.max(), "chapter \(n) ends in its highest tier")
         }
     }
 

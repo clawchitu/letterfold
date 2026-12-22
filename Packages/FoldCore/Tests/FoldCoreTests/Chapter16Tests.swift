@@ -1,7 +1,7 @@
 import XCTest
 @testable import FoldCore
 
-/// Vol. 4 ch. 16 「融」 (fold-proto docs/design-ch16.md, levels 92–96): spring — `Level.thaw`. Melted water never freezes
+/// Vol. 4 ch. 16 「融」 (fold-proto docs/design-ch16.md): spring — `Level.thaw`. Melted water never freezes
 /// back (flat or pressed); a melted square is a hole in the closed stacks. tools/test.js's thaw block, parity, wrong moves.
 final class Chapter16Tests: XCTestCase {
     static let ids = ["spring", "hole16", "look", "take16", "river"]
@@ -27,7 +27,7 @@ final class Chapter16Tests: XCTestCase {
         var b = try Board(level: lv); rules.melt(&b, 130); XCTAssertEqual(rules.freeze(&b), [], "spring: freeze is a no-op")
     }
 
-    func testChapter16LevelsAgreeWithTheProto() throws { try ChapterParity.agree(Self.ids, from: 91) }
+    func testChapter16LevelsAgreeWithTheProto() throws { try ChapterParity.agree(Self.ids, chapter: 16) }
     func testSolutionsReplayWithRests() throws { try ChapterParity.replay(Self.ids) }
 
     /// 16-1 spring: rest, lie flat — in FoldGame the water stays (no freeze event).

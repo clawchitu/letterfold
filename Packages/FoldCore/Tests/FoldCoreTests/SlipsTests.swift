@@ -131,7 +131,7 @@ final class SlipsTests: XCTestCase {
             XCTAssertEqual(lv.expect?.needsFro, true, "\(id): check.js finds a to-and-fro")
             XCTAssertFalse(Slips.triggers(lv).contains(.fro), "\(id) must not trigger the fro slip")
         }
-        let fro = pack.levels.filter { Slips.triggers($0).contains(.fro) }.map(\.id)
+        let fro = pack.shipped.filter { Slips.triggers($0).contains(.fro) }.map(\.id)
         XCTAssertEqual(Set(fro), ["fro", "past", "park", "aim", "pave", "slide15"], "ch. 14 aim / pave and 15-4 slide15 declare the lean that comes back")
         XCTAssertEqual(Slips.due(pack.levels.first { $0.id == "fro" }!, seen: ["glue", "roll"]), [.fro])
         // ch. 13: the ice slip melts the square behind her at the rest, and the still shows it as water
@@ -149,13 +149,13 @@ final class SlipsTests: XCTestCase {
         let mirror = try SlipDemo.demo(.mirror).film(config: pack.config)
         XCTAssertEqual(mirror.frames[mirror.still].shade[Cell(1, 1)], Rules.mirrorSource, "the bent column")
         XCTAssertTrue(mirror.frames.last!.won)
-        XCTAssertEqual(pack.levels.filter { Slips.triggers($0).contains(.mirror) }.map(\.id), ["mirror", "bend", "glued", "slide15", "take15", "take16", "river"])
+        XCTAssertEqual(pack.shipped.filter { Slips.triggers($0).contains(.mirror) }.map(\.id), ["mirror", "bend", "glued", "slide15", "take15", "take16", "river"])
         // ch. 16: the thaw slip's still is the flat book with the melted water still water; she wins on the facing page
         let thaw = try SlipDemo.demo(.thaw).film(config: pack.config)
         XCTAssertEqual(thaw.frames[thaw.still].angle, 0)
         XCTAssertEqual(thaw.frames[thaw.still].board.grid[0][1], .water, "spring: flat, the water stays")
         XCTAssertTrue(thaw.frames.last!.won)
-        XCTAssertEqual(pack.levels.filter { Slips.triggers($0).contains(.thaw) }.map(\.id), ["spring", "hole16", "look", "take16", "river"])
+        XCTAssertEqual(pack.shipped.filter { Slips.triggers($0).contains(.thaw) }.map(\.id), ["spring", "hole16", "look", "take16", "river"])
     }
 
     func testSeedOldSaveAndNewPlayer() throws {

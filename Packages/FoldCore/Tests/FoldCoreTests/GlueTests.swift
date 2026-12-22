@@ -151,7 +151,7 @@ final class GlueTests: XCTestCase {
 
     /// No dead-end signal anywhere in vol. 1 (no glue), whatever the player does at the shut.
     func testNoDeadEndsBeforeGlue() throws {
-        for lv in try LevelPack.bundled().levels.prefix(25) {
+        for lv in try LevelPack.bundled().levels where lv.chapter! <= 4 {
             let g = try FoldGame(level: lv)
             for c in g.rules.reachable(g.board, from: g.board.start, .open, [:]) {
                 let h = try FoldGame(level: lv)

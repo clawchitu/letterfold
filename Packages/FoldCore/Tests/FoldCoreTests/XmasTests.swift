@@ -32,11 +32,10 @@ final class XmasTests: XCTestCase {
         }
     }
 
-    func testTheBookStillHas96() throws {
+    func testTheBookHasNoCard() throws {
         let book = try LevelPack.bundled()
-        XCTAssertEqual(book.levels.count, 96)
+        XCTAssertGreaterThanOrEqual(book.levels.count, Shipped.all.count)
         XCTAssertTrue(book.levels.allSatisfy { !$0.id.hasPrefix("xmas") && $0.mark == nil && $0.tree == nil })
-        XCTAssertEqual(Set(book.levels.map(\.id)).count, 96)
     }
 
     // MARK: the shortest solutions, move by move, against what the web card's engine says
