@@ -9,7 +9,7 @@ import FoldCore
 extension PaperState {
     /// `paper.card` (§3.1): 卷三's hard card paper — the least translucent in the book, lit 0.45 while it leans; the
     /// squares are pressed in (debossed), not embossed. The vol. 2 objects (paperweight, envelope, glue) keep their skin.
-    static let card = PaperState(color: Tok.paperCard, translucency: 0.08, inkSaturation: 0.90, backlit: true, thread: Tok.threadAged,
+    static let card = PaperState(color: Tok.paperCard, translucency: 0.08, inkSaturation: 0.90, backlit: true, thread: Day.threadAged,
                                  backlight: 0.45, skin: .letter, card: true)
 }
 

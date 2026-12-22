@@ -7,7 +7,7 @@ let package = Package(
     platforms: [.iOS("27.0"), .macOS("15.0")],
     products: [.library(name: "FoldCore", targets: ["FoldCore"])],
     targets: [
-        .target(name: "FoldCore", resources: [.copy("Resources/levels.json")]),
+        .target(name: "FoldCore", resources: [.copy("Resources/levels.json"), .copy("Resources/xmas.json")]),
         .testTarget(name: "FoldCoreTests", dependencies: ["FoldCore"], resources: [.copy("Fixtures")]),
     ]
 )

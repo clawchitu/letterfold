@@ -17,7 +17,11 @@ struct LetterfoldApp: App {
     }
     private var root: some View {
         Group {
+            #if DEBUG
+            RootView(model: model, router: router).modifier(CardDebug())
+            #else
             RootView(model: model, router: router)
+            #endif
         }
     }
 }
@@ -39,7 +43,7 @@ private struct DuoShotHost: View {
                 let size = CGSize(width: 951, height: 669)
                 DuoScreen.forced = size
                 try? await Task.sleep(for: .seconds(2.5))   // the level settles (a -walkTo, the intro)
-                let content = LevelScreen(model: model, router: router)
+                let content = Group { if router.screen == .card { CardView(router: router, model: model.card) } else { LevelScreen(model: model, router: router) } }
                     .environment(\.locale, L10n.locale)
                     .padding(.top, 24).padding(.bottom, 21)
                     .frame(width: size.width, height: size.height)
@@ -57,7 +61,7 @@ private struct DuoShotHost: View {
 
 @Observable
 final class Router {
-    enum Screen: String { case cover, map, level, letter, settings, objects }
+    enum Screen: String { case cover, map, level, letter, settings, objects, card }
     private(set) var screen: Screen = .cover
     /// Settings' way back.
     private(set) var back: Screen = .cover
@@ -77,6 +81,7 @@ final class Router {
         // -contents <chapter> (screenshots, UI tests): the map with that chapter's contents page open
         if d.integer(forKey: "contents") > 0 { r.screen = .map; r.contents = d.integer(forKey: "contents") }
         else if d.integer(forKey: "startLevel") > 0 || d.bool(forKey: "autoplay") || d.bool(forKey: "aha") { r.screen = .level }
+        Palette.night = r.screen == .card
         return r
     }
 
@@ -89,8 +94,34 @@ final class Router {
         withAnimation(rm ? .linear(duration: 0.2) : .easeInOut(duration: 0.35)) { screen = s }
     }
     func goBack() { go(back) }
-    /// 「书」 in a level: back where it came from — the contents page of the level's chapter, or the map.
-    func leaveLevel(chapter: Int) { contents = levelFromContents ? chapter : nil; go(.map) }
+
+    // the Christmas card (docs/xmas-1.1.1.md): night falls over the screen that opened it, and lifts on the card
+    /// Where the card was opened from: the cover or the map.
+    private(set) var cardBack: Screen = .cover
+    /// The night-blue sheet between the book and the card: neither is ever drawn in the other's palette.
+    private(set) var nightfall = false
+    func openCard() { if screen != .card { cardBack = screen; crossNight(to: .card) } }
+    func closeCard() { if screen == .card { crossNight(to: cardBack) } }
+
+    private func crossNight(to s: Screen) {
+        guard !nightfall else { return }
+        let rm = AppSettings.shared.motionReduced
+        withAnimation(rm ? .linear(duration: 0.2) : .easeIn(duration: 0.35)) { nightfall = true } completion: {
+            Palette.night = s == .card
+            self.screen = s
+            // the new screen is laid out under the sheet first
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(60))
+                withAnimation(rm ? .linear(duration: 0.2) : .easeOut(duration: 0.55)) { self.nightfall = false }
+            }
+        }
+    }
+
+    /// 「书」 in a level: back where it came from — the contents page of the level's chapter, or the map (the card: out of it).
+    func leaveLevel(chapter: Int) {
+        if screen == .card { closeCard(); return }
+        contents = levelFromContents ? chapter : nil; go(.map)
+    }
 }
 
 struct RootView: View {
@@ -110,7 +141,9 @@ struct RootView: View {
             case .letter: LetterView(router: router, chapter: model.chapter.id)
             case .settings: SettingsView(router: router)
             case .objects: ObjectsView(model: model, router: router)
+            case .card: CardView(router: router, model: model.card)
             }
+            if router.nightfall { Night.paper.ignoresSafeArea().transition(.opacity).zIndex(1).accessibilityHidden(true) }
         }
         .transition(.opacity)
         .environment(\.highContrast, settings.contrastHigh)
@@ -120,7 +153,7 @@ struct RootView: View {
         .onChange(of: contrast, initial: true) { _, v in settings.systemIncreaseContrast = v == .increased }
         .onChange(of: reduceTransparency, initial: true) { _, v in settings.systemReduceTransparency = v }
         .onAppear { FontBook.shared.load() }
-        .tint(Tok.ink900)
-        .preferredColorScheme(.light)
+        .tint(router.screen == .card ? Night.ink : Tok.ink900)
+        .preferredColorScheme(router.screen == .card ? .dark : .light)   // the status bar over the night-blue paper
     }
 }
