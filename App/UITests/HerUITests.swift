@@ -119,6 +119,24 @@ final class HerUITests: XCTestCase {
         }
     }
 
+    /// Glue carries a stone into the only way: the board is lost for good. Said as the book opens on it, not on the press; the 「?」 leads back.
+    func testABoardLostForGoodIsToldAsTheBookOpens() {
+        launch(".gS..gx.|..gx.x..|..x..xGg", ["-hintAfter", "1"])
+        app.buttons["fold.close"].tap()
+        wait("said", "合上"); Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(f.probe("stuck"), "0"); XCTAssertFalse(f.probe("said").contains("有的路断了"), f.probe("said"))
+        app.buttons["fold.open"].tap()
+        wait("said", "有的路断了"); XCTAssertEqual(f.probe("stuck"), "1")
+        shot("lost-for-good")
+        app.buttons["hint"].tap()
+        XCTAssertTrue(app.buttons["guide.back"].waitForExistence(timeout: 5)); shot("lost-way-back")
+        app.buttons["guide.back"].tap()
+        wait("stuck", "0", exact: true); wait("angle", "180", exact: true); wait("me", "2,0", exact: true)
+        app.buttons["hint"].tap()
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertFalse(app.buttons["guide.back"].exists); XCTAssertNotEqual(f.probe("toast"), "", "the next step")
+    }
+
     /// The page is still closing when a finger brushes it: it goes on to shut. A real drag that cuts the turn short stays where it is
     /// let go, and its undo gives back the shut book, not the angle the finger caught the page at.
     func testTouchingATurningPage() {
