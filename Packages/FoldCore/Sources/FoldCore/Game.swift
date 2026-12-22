@@ -57,6 +57,11 @@ public enum GameEvent: Sendable, Equatable {
     /// Her way is blocked, she stays where she is: the square she faced (it may lie off the board) and what it is (Rules.echoBlock).
     /// Follows `.stepped`.
     case herWaited(facing: Cell, why: Rules.Block)
+    /// Vol. 5 ch. 19 「封」: your step onto the wax is refused, because she would have entered it in the same beat. Nobody moved: `yours` and `hers` are
+    /// the two halves you were each stepping onto. Comes alone, in place of `.blocked`; a walk ends with it, after the steps it did take.
+    case refusedTogether(yours: Cell, hers: Cell)
+    /// You met her, and how. Just before `.won`, on every level where she answers.
+    case met(Rules.Meeting)
     /// The shadow she stands on carried her (`.slid`).
     case herSlid(to: Cell)
     /// The crane she stood on flew with her (`.carried`).
@@ -467,10 +472,14 @@ public final class FoldGame {
 
     // MARK: walking
 
-    /// Take one step to a neighbouring cell; where she answers (vol. 5) she takes hers. Returns [.blocked] if it is not a neighbour.
+    /// Take one step to a neighbouring cell; where she answers (vol. 5) she takes hers. Returns [.blocked] if it is not a neighbour,
+    /// [.refusedTogether] if the wax does not take you both (ch. 19).
     @discardableResult
     public func step(to n: Cell) -> [GameEvent] {
-        guard !won, neighbours.contains(n) else { return [.blocked] }
+        guard !won, neighbours.contains(n) else {
+            if !won, let hers = rules.together(board, char, n, posture, shade) { return [.refusedTogether(yours: n, hers: hers)] }
+            return [.blocked]
+        }
         let answer = rules.echo(board, from: char, to: n, posture, shade)
         let block = answer == nil ? rules.echoBlock(board, from: char, to: n, posture, shade) : nil
         char = n
@@ -486,6 +495,22 @@ public final class FoldGame {
         return events
     }
 
+    /// The square one step (dc, dr) away, or nil (`Rules.stepBlock` says why): shut, dc counts stacks; open, the step towards the crease from
+    /// half of a sealed pair is the step across it, when there is no square beside it to go to (logic.js / engine.js neighbourAt).
+    public func neighbour(dc: Int, dr: Int) -> Cell? {
+        let shut = posture == .closed, at = char, nb = neighbours
+        func col(_ x: Cell) -> Int { shut ? rules.proj(x.c) : x.c }
+        if let n = nb.first(where: { col($0) == col(at) + dc && $0.r == at.r + dr }) { return n }
+        guard !shut, dr == 0, dc == (rules.isRight(at.c) ? -1 : 1), let over = rules.bridge(board, at), nb.contains(over) else { return nil }
+        return over
+    }
+    /// Take one step in a direction. A refused one returns [.blocked] or [.refusedTogether], as `step(to:)` does.
+    @discardableResult
+    public func step(dc: Int, dr: Int) -> [GameEvent] {
+        if let n = neighbour(dc: dc, dr: dr) { return step(to: n) }
+        return posture == .closed ? [.blocked] : step(to: Cell(char.c + dc, char.r + dr))   // shut, dc is no column: nothing to try
+    }
+
     /// Walk the whole way at once (tests, VoiceOver), or to the first step that is refused (D9: a win on the way, and from ch. 19 on
     /// the wax). nil if unreachable.
     @discardableResult
@@ -495,13 +520,16 @@ public final class FoldGame {
         for n in path {
             let ev = step(to: n)
             events += ev
-            if won || ev == [.blocked] { break }
+            if won || char != n { break }
         }
         return events
     }
 
     private func checkWin(_ events: inout [GameEvent]) {
-        if !won && rules.isWin(board, char, posture) { won = true; events.append(.won) }
+        guard !won, rules.isWin(board, char, posture) else { return }
+        won = true
+        if let how = rules.meeting(board, char, posture) { events.append(.met(how)) }
+        events.append(.won)
     }
 
     // MARK: undo

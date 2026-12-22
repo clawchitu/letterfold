@@ -12,7 +12,7 @@ final class TraceReplayTests: XCTestCase {
     func testVol5() throws { try replay(5) }
 
     /// The last chapter FoldGame plays. The fixtures hold the whole book; what is after this chapter is not replayed yet.
-    static let lastChapter = 18
+    static let lastChapter = 19
 
     /// Every chapter up to `lastChapter` really is replayed: skipping one takes a change of that number.
     func testEveryPlayedChapterHasTraces() throws {
