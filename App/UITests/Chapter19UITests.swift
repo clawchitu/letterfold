@@ -38,6 +38,27 @@ final class Chapter19UITests: ReplyUITests {
         shot("contents-19")
     }
 
+    /// 19-1 by the buttons alone, no finger on the page or a square: a fold is one press, so the contents say par exactly.
+    func testTheFirstLetterByButtonsAlone() {
+        let p = Self.letters[0]
+        start(p, ["-fold.doneIDs", "(\(Chapter16UITests.allButRiver),river,turn17,ride17,shut17,over17,kept17,\(Chapter18UITests.letters.map(\.id).joined(separator: ",")))"])
+        press("down", 2, 0, her: (7, 1), "1"); press("right", 2, 1, her: (7, 1), "2")
+        app.buttons["fold.close"].tap(); until("toast", "蜡封住了"); XCTAssertEqual(f.phys(), 0)
+        press("up", 3, 1, her: (7, 1), "3")
+        app.buttons["fold.lean"].tap(); Thread.sleep(forTimeInterval: 1.5); XCTAssertEqual(f.phys(), 45)
+        press("up", 4, 1, her: (6, 1), "4, over the wax")
+        app.buttons["walk.tab"].tap(); XCTAssertTrue(app.buttons["step.up"].waitForExistence(timeout: 3)); app.buttons["step.up"].tap()
+        XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8)); shot("\(p.id)-buttons-won")
+        app.terminate()
+        launch(p.n, reset: false)
+        app.buttons["nav.book"].tap()
+        let map = app.buttons["chapter-19"]
+        XCTAssertTrue(map.waitForExistence(timeout: 6)); map.tap()
+        let row = app.descendants(matching: .any)["contents.row.19-1"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue((row.value as? String ?? "").contains("折 \(p.folds)，标准 \(p.folds)"), "\(row.value ?? "")")
+    }
+
     func testHighContrast() {
         for p in [Self.letters[0], Self.letters[2]] { start(p, ["-highContrast", "YES"]); shot("\(p.id)-hc-start"); play("\(p.id)-hc", p.acts); app.terminate() }
     }

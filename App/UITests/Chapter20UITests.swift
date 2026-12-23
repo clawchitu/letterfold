@@ -69,7 +69,9 @@ final class Chapter20UITests: ReplyUITests {
         start(last, Self.allButTheLast); run(last.id, last.acts)
         until("aha", "1"); app.buttons["nav.book"].tap()
         let map = app.buttons["chapter-20"]
-        XCTAssertTrue(map.waitForExistence(timeout: 6)); map.tap()
+        XCTAssertTrue(map.waitForExistence(timeout: 6))
+        XCTAssertTrue((map.value as? String ?? "").contains("已送达"), "\(map.value ?? "")")
+        map.tap()
         let row = app.descendants(matching: .any)["contents.row.20-7"]
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         XCTAssertTrue((row.value as? String ?? "").contains("折 \(last.folds)"), "\(row.value ?? "")")
@@ -91,8 +93,13 @@ final class Chapter20UITests: ReplyUITests {
     func testReduceMotionAndLargestText() {
         start(Self.letters[6], ["-reduceMotion", "YES"]); play("\(Self.letters[6].id)-rm", Self.letters[6].acts); app.terminate()
         start(Self.letters[0], ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
-        f.grip = (0.52, 0.79)
-        shot("\(Self.letters[0].id)-ax"); play("\(Self.letters[0].id)-ax", Self.letters[0].acts)
+        // the three pages are longer than the room left: the nearest rows lie under the buttons until two fingers scroll the book, which
+        // XCUITest cannot do. So you walk by 「走」, as whoever has one finger would; the folds are drags as ever.
+        let id = "\(Self.letters[0].id)-ax"; shot(id)
+        press("right", 0, 1, her: (11, 1), id); press("up", 1, 1, her: (10, 1), id); press("left", 1, 0, her: (10, 0), id)
+        run(id, [.foldThird(her: (5, 0))]); shot("\(id)-folded")
+        press("up", 2, 0, her: (5, 0), id)
+        play(id, [.lastShut]); shot("\(id)-won")
     }
 
     /// The chapter's title page and its first letter, in the four languages.

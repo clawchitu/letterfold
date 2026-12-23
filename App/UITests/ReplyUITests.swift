@@ -128,6 +128,16 @@ class ReplyUITests: PlaythroughUITests {
         else { f.drag(f.grip.close, f.grip.open) }
     }
 
+    /// One step by 「走」 and its arrows, the panel put away again: no square is touched.
+    func press(_ way: String, _ c: Int, _ r: Int, her: (Int, Int), _ what: String) {
+        let arrow = app.buttons["step.\(way)"]
+        app.buttons["walk.tab"].tap()
+        XCTAssertTrue(arrow.waitForExistence(timeout: 3), what); arrow.tap()
+        app.buttons["walk.close"].tap()
+        XCTAssertTrue(arrow.waitForNonExistence(timeout: 3), what)
+        expect("me", c, r, what); expect("her", her.0, her.1, what)
+    }
+
     func until(_ key: String, _ want: String) {
         let end = Date().addingTimeInterval(5)
         while Date() < end { if f.probe(key).contains(want) { return }; usleep(60_000) }
