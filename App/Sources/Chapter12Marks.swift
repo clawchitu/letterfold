@@ -88,23 +88,13 @@ struct TrifoldBookFrame: View {
 /// the third leaf's band dashed, no shadows.
 struct TrifoldBook: View {
     @Environment(\.highContrast) private var hc
-    @State private var start: Date?
     private var reduceMotion: Bool { AppSettings.shared.motionReduced }
     static let duration = 2.4
 
     var body: some View {
-        ZStack {
-            if let start {
-                TimelineView(.animation(paused: Date().timeIntervalSince(start) > Self.duration + 0.1)) { ctx in
-                    let t = min(Self.duration, max(0, ctx.date.timeIntervalSince(start)))
-                    if reduceMotion { reduced(t) } else { frame(t) }
-                }
-            } else {
-                TrifoldBookFrame(hc: hc)
-            }
+        OpenerFilm(duration: Self.duration, playsReduced: true) { t in
+            if reduceMotion { reduced(t) } else { frame(t) }
         }
-        .onAppear { if start == nil { start = Date() } }
-        .accessibilityHidden(true)
     }
 
     private static func ease(_ u: Double) -> Double { let u = min(1, max(0, u)); return u * u * (3 - 2 * u) }
