@@ -9,7 +9,7 @@ final class MusicUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-screen", "settings", "-probe", "YES", "-noOpener", "YES",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        app.launch()
+        app.launchQuietly()
         return app
     }
 

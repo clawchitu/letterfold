@@ -10,6 +10,7 @@ public final class CardProgress {
     public static let solvedKey = "fold.xmas.solved"
     public static let finishedKey = "fold.xmas.finished"
     public static let ribbonKey = "fold.xmas.ribbon"
+    public static let offeredKey = "fold.xmas.offered"
 
     /// The card levels solved, by id.
     public private(set) var solved: Set<String>
@@ -20,6 +21,9 @@ public final class CardProgress {
     /// At least one card level solved: the card stays in the book, on the map, all year.
     public var played: Bool { !solved.isEmpty }
 
+    /// The season (`SeasonalCard.seasonYear`) in which the card last came out by itself, or was opened; 0: never.
+    public private(set) var offered: Int
+
     @ObservationIgnored private let d: UserDefaults
 
     public init(_ d: UserDefaults = .standard) {
@@ -27,6 +31,14 @@ public final class CardProgress {
         solved = Set(d.stringArray(forKey: Self.solvedKey) ?? [])
         finished = d.bool(forKey: Self.finishedKey)
         ribbon = Self.cells(d.string(forKey: Self.ribbonKey) ?? "")
+        offered = d.integer(forKey: Self.offeredKey)
+    }
+
+    /// The card has been seen this season: it will not come out by itself again. nil (out of season): nothing to note.
+    public func markOffered(_ season: Int?) {
+        guard let season, season != offered else { return }
+        offered = season
+        d.set(season, forKey: Self.offeredKey)
     }
 
     /// A card level is won. `levels`: the card's level ids in order; the last one's `path` becomes the ribbon.
@@ -44,8 +56,8 @@ public final class CardProgress {
     }
 
     public func reset() {
-        solved = []; finished = false; ribbon = []
-        for k in [Self.solvedKey, Self.finishedKey, Self.ribbonKey] { d.removeObject(forKey: k) }
+        solved = []; finished = false; ribbon = []; offered = 0
+        for k in [Self.solvedKey, Self.finishedKey, Self.ribbonKey, Self.offeredKey] { d.removeObject(forKey: k) }
     }
 
     /// "2,5 3,5 …" (`Cell.description`); anything unreadable is dropped.
