@@ -481,6 +481,9 @@ final class GameModel {
     @ObservationIgnored private var motionTask: Task<Void, Never>?
     @ObservationIgnored private var walkTask: Task<Void, Never>?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
+    /// Until when the toast on screen stays whatever comes, and what has come meanwhile: one, the last.
+    @ObservationIgnored private var toastHeld: Date?
+    @ObservationIgnored private var toastNext: String?
     @ObservationIgnored private var settleTask: Task<Void, Never>?
     @ObservationIgnored var ahaTask: Task<Void, Never>?
     @ObservationIgnored private var stuckTask: Task<Void, Never>?
@@ -1030,7 +1033,7 @@ final class GameModel {
         threadProgress = 1; press = 0; glow = 0; rubber = 0; shake = [:]; inkPrintedAt = [:]; inkBledAt = [:]; clearCraneFX()
         pending = Pending(); nopes = 0
         rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]   // a roll belongs to the board it happened on (Codex review 21 #1)
-        toastTask?.cancel(); toastTask = nil; toast = nil
+        toastTask?.cancel(); toastTask = nil; toast = nil; toastHeld = nil; toastNext = nil
         clearGlue()
         cameraTask?.cancel(); cameraTask = nil
         setLamp(1, now: true)
@@ -1222,6 +1225,7 @@ final class GameModel {
     private func pauseGuide(after k: Int) {
         guideTask?.cancel(); guideTask = nil
         guideResumeFrom = guideSteps[k].to; guidePausedAt = guideNow
+        if toastNext == guideCaption { toastNext = nil }
         if toast == guideCaption { toastTask?.cancel(); toastTask = nil; withAnimation(.easeOut(duration: 0.3)) { toast = nil } }
         withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .easeInOut(duration: 0.35)) {
             guideAt = nil; guideOff = false; guideFold = nil
@@ -1443,6 +1447,7 @@ final class GameModel {
             if paper.backlit && before < 91 && angle >= 91 && angle < config.foldMin { pending.lit = true }
             gateCheck(from: before)
             lockCheck(from: before)
+            startSeal()   // ch. 19
         }
         if paper.ballsUpright { settleRollFlight() }
     }
@@ -1997,7 +2002,7 @@ final class GameModel {
             }
         }
         uprightOffset = 0
-        clearHer(); recallSides(); dragGoing = nil
+        toastNext = nil; clearHer(); recallSides(); dragGoing = nil
         pending = Pending(); saidAngle = Int(angle.rounded())
         forgetMotion()
         clearCrush(); stopRideFeel()
@@ -2437,7 +2442,7 @@ final class GameModel {
         aimCamera(at: angle)
         hintAvailable = true
         saidAngle = Int(angle.rounded()); pending = Pending()
-        clearHer(); recallSides()
+        toastNext = nil; clearHer(); recallSides()
         announce(L10n.t("undone", ["pos": spot(game.char), "a": game.goingTo.map { Int((180 - $0).rounded()) } ?? shownAngle])
                  + (herAt.map { L10n.t("semi") + $0 } ?? "") + (unsaid && game.stuck ? L10n.t("semi") + L10n.t("lost") : ""))   // still the broken board, and nobody has heard so
         resyncGuide(auto: true)
@@ -3177,14 +3182,30 @@ final class GameModel {
 
     // MARK: messages
 
-    func show(_ text: String, speak: Bool = true) {
+    /// `hold`: it is not replaced sooner; what is shown meanwhile comes after it.
+    func show(_ text: String, speak: Bool = true, hold: Double? = nil) {
         if speak { announce(text) }
+        if let toastHeld, Date.now < toastHeld, toast != nil { toastNext = text; return }
+        toastHeld = hold.map { Date.now.addingTimeInterval($0) }; toastNext = nil
         withAnimation(.easeOut(duration: 0.2)) { toast = text }
         toastTask?.cancel()
         toastTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(4.2))
+            if let hold {
+                try? await Task.sleep(for: .seconds(hold))
+                guard !Task.isCancelled, let self else { return }
+                self.toastHeld = nil
+                if let next = self.toastNext { self.show(next, speak: false); return }
+            }
+            try? await Task.sleep(for: .seconds(4.2 - (hold ?? 0)))
             if !Task.isCancelled { withAnimation(.easeOut(duration: 0.3)) { self?.toast = nil } }
         }
+    }
+    /// Take this one off the screen, if it is there, before its time: it is no longer true. What waited behind it comes.
+    func dropToast(_ text: String) {
+        guard toast == text else { return }
+        let next = toastNext
+        toastHeld = nil; toastNext = nil; toastTask?.cancel(); toastTask = nil
+        if let next { show(next, speak: false) } else { withAnimation(.easeOut(duration: 0.2)) { toast = nil } }
     }
 
     /// A walk cut short before it said the melt it began with: whatever is said next says it first (on its own, right before those words,
