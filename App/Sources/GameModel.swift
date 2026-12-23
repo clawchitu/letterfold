@@ -277,6 +277,8 @@ final class GameModel {
     /// Where the drawn book's squares are on screen (global coordinates): the toast floats in the larger empty band
     /// above or below it and never covers a square.
     var boardRect: CGRect = .zero
+    /// The 「走」 ribbon has room beside the squares, at every fold; else it is a short tab in the top bar.
+    var ribbonFits = true
 
     // 「翻」 (vol. 2 ch. 6, design-ch6.md §2): turning the closed book over. BookView rotates the whole book by `flipTurn`
     // (0 → 180°, 0.6 s ease-in-out, around the vertical axis) and draws `shownFace`, which switches at the midpoint.
@@ -1162,7 +1164,8 @@ final class GameModel {
     func takeWayBack() {
         guard let n = wayBack else { return }
         wayBack = nil
-        if n > 0 { undo(moves: n) } else { restart() }
+        // further back than undo remembers: the beginning, but not the count's, as with any other way back
+        if n > 0 { undo(moves: n) } else { var folds = game.tally; folds.rebase(0); restart(); game.tally = folds }
         liveHint(follow: true)   // and on from there, which also shows where that is
     }
 
@@ -1610,15 +1613,32 @@ final class GameModel {
             withAnimation(rm ? nil : .timingCurve(0.5, 0, 0.75, 0.4, duration: 0.26)) { self.lossShown = 1 }
             try? await Task.sleep(for: .seconds(Self.lossHold * Self.hingeSlow))
             guard !Task.isCancelled else { return }
+            if !rm { await self.turnFlat() }
+            guard !Task.isCancelled else { return }
             self.layFlat()
         }
     }
 
-    /// The death has been seen: the page opens, and the two of you go back over it, as 「重新开始」 does.
+    /// The death has been seen: the page turns back from where it was, over the level as it began. The game itself lies flat already; only the
+    /// picture turns, frame by frame (a `withAnimation` between a shut book and an open one takes the old one away before the new one is there).
+    private func turnFlat() async {
+        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue()
+        lossShown = 0; sync()
+        aimCamera(at: 0)
+        let from = angle, t0 = CACurrentMediaTime(), time = 0.32 * max(0.4, from / 180) * Self.hingeSlow
+        while loss != nil, !Task.isCancelled {
+            let u = min(1, (CACurrentMediaTime() - t0) / time)
+            angle = from * (1 - u * u * (3 - 2 * u)); posture = config.posture(for: angle)
+            if u >= 1 { return }
+            try? await Task.sleep(for: .milliseconds(8))
+        }
+    }
+
+    /// The level lies as it began. Cut short (`cutLoss`) it does so at once; Reduce Motion fades.
     private func layFlat(settling: Bool = true) {
         lossTask?.cancel(); lossTask = nil
         rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue()
-        withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .easeInOut(duration: 0.3)) {
+        withAnimation(settings.motionReduced ? .linear(duration: 0.2) : nil) {
             loss = nil; lossShown = 0; angle = game.angle; sync()
         }
         if paper.backlit { setLamp(1, now: false) }
@@ -1827,6 +1847,7 @@ final class GameModel {
 
     /// Fold (dir > 0) or unfold one 15° step: no precision or timing needed (plan §9).
     func foldBy(_ dir: Int) {
+        if loss != nil { cutLoss(byTouch: true); return }   // a step from the angle of the death, which is over: only the end of the pause
         if isCard { foldTo(dir > 0 ? 180 : 0); return }
         let now = motionTarget ?? angle, s = Self.step
         let a = dir > 0 ? (now / s + 1e-6).rounded(.down) * s + s : (now / s - 1e-6).rounded(.up) * s - s

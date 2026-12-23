@@ -10,6 +10,8 @@ struct LevelScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var nameFaded = false
     @State private var walkOpen = false
+    /// The height of the large title above the board (accessibility sizes, extra-large squares).
+    @State private var bigTitle: CGFloat = 0
     @State private var opener = false
 
     /// 1 while the book is shut (180°), 0 once the top page has lifted 8° (it rises through the caption's band).
@@ -24,7 +26,7 @@ struct LevelScreen: View {
     var body: some View {
         let big = typeSize.isAccessibilitySize || settings.largeGrid
         VStack(spacing: 0) {
-            TopBar(model: model, router: router, nameFaded: nameFaded && !big && !settings.contrastHigh, inline: !big)
+            TopBar(model: model, router: router, nameFaded: nameFaded && !big && !settings.contrastHigh, inline: !big, walkOpen: $walkOpen)
             if big {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(model.titleText)
@@ -36,6 +38,7 @@ struct LevelScreen: View {
                 .padding(.horizontal, 20).padding(.bottom, 8)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bigTitle = $0 }
             }
             ZStack(alignment: .top) {
                 GeometryReader { g in
@@ -65,21 +68,22 @@ struct LevelScreen: View {
                     .accessibilityHidden(true)
                     .allowsHitTesting(false)
                 }
-                if settings.showButtons && !model.won {
+                if settings.showButtons && !model.won && model.ribbonFits {
                     HStack { Spacer(); WalkBookmark(open: $walkOpen) }
                         .padding(.top, 140)
                 }
                 if walkOpen && !model.won {
                     WalkPanel(model: model, open: $walkOpen)
-                        .padding(.top, 120)
+                        .padding(.top, model.ribbonFits ? 120 : 4)
                         .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.trailing, 50)
+                        .padding(.trailing, model.ribbonFits ? 50 : 8)
                 }
             }
             .frame(maxHeight: .infinity)
             // the rule line floats in the larger empty band above or below the book, never over a square (b20: on 7-6
-            // and twolamps it hid the bottom row); if neither band fits it, one smaller line, else at the top edge
-            .overlay { if let toast = model.toast { ToastBand(text: toast, board: model.boardRect, ribbon: settings.showButtons && !model.won ? 140...290 : nil).transition(.opacity) } }
+            // and twolamps it hid the bottom row); if neither band fits it, in smaller type, else over the title above
+            .overlay { if let toast = model.toast { ToastBand(text: toast, board: model.boardRect, ribbon: settings.showButtons && !model.won && model.ribbonFits ? 140...290 : nil,
+                                                                      title: big ? bigTitle : TopBar.height).transition(.opacity) } }
             // the toast floats over the board instead of taking layout space, so the board never moves when it
             // appears (Shuai 10/27: 「出现时 别移动游戏棋盘」)
             .overlay(alignment: .bottom) {
@@ -135,7 +139,8 @@ struct LevelScreen: View {
             }
             .padding(.bottom, 6)
         }
-        .background(TableBackground().contentShape(Rectangle()).onTapGesture { model.tuckSlip() })
+        // hidden: its tap made the table a nameless element as large as the screen, in front of 「走」 and the footer to the accessibility tree
+        .background(TableBackground().contentShape(Rectangle()).onTapGesture { model.tuckSlip() }.accessibilityHidden(true))
         .accessibilityHidden(opener)              // the opener is modal for VoiceOver and Switch Control
         .overlay {
             if opener {
@@ -180,6 +185,8 @@ private struct TopBar: View {
     let router: Router
     let nameFaded: Bool
     let inline: Bool
+    @Binding var walkOpen: Bool
+    static let height: CGFloat = 48
     var body: some View {
         HStack(spacing: 4) {
             Button { router.leaveLevel(chapter: model.chapter.id) } label: {
@@ -217,6 +224,8 @@ private struct TopBar: View {
                 .accessibilityIdentifier("restart")
                 .keyboardShortcut("r", modifiers: [])
             }
+            // no room for the ribbon beside the squares (extra-large squares, a wide board): 「走」 is a short tab up here
+            if AppSettings.shared.showButtons && !model.won && !model.ribbonFits { WalkBookmark(open: $walkOpen, short: true) }
             Button { model.hint() } label: {
                 Image(systemName: "questionmark.circle").font(.system(size: 22, weight: .regular)).foregroundStyle(Tok.ink900)
                     .symbolEffect(.pulse, isActive: model.thinking && !AppSettings.shared.motionReduced)
@@ -233,7 +242,7 @@ private struct TopBar: View {
             .accessibilityIdentifier("hint")
         }
         .padding(.horizontal, 8)
-        .frame(height: 48)
+        .frame(height: Self.height)
     }
 }
 
@@ -388,21 +397,24 @@ private struct FooterButton: View {
     }
 }
 
-/// 「走」: a bookmark in the book (30 × 150 visible, 44 × 150 to touch).
-private struct WalkBookmark: View {
+/// 「走」: a bookmark in the book (30 × 150 visible, 44 × 150 to touch); `short` in the top bar (30 × 44, 44 × 44 to touch).
+struct WalkBookmark: View {
+    static let width: CGFloat = 44
     @Binding var open: Bool
+    var short = false
     var body: some View {
         Button { open.toggle() } label: {
             ZStack(alignment: .top) {
-                BookmarkShape().fill(Tok.ink900).frame(width: 30, height: 150)
+                BookmarkShape().fill(Tok.ink900).frame(width: 30, height: short ? 44 : 150)
                 VStack(spacing: 4) {
                     Text(L10n.t("walk.tab")).font(FontBook.shared.songti(.bold, 17)).foregroundStyle(Tok.paperNew)
                         .lineLimit(1).minimumScaleFactor(0.4).frame(width: 26)
-                    Circle().fill(Tok.paperNew.opacity(0.6)).frame(width: 3, height: 3)
+                        .dynamicTypeSize(...DynamicTypeSize.large)   // the ribbon keeps its width: larger letters only turned into 「…」
+                    if !short { Circle().fill(Tok.paperNew.opacity(0.6)).frame(width: 3, height: 3) }
                 }
-                .padding(.top, 44)
+                .padding(.top, short ? 5 : 44)
             }
-            .frame(width: 44, height: 150)
+            .frame(width: Self.width, height: short ? 44 : 150)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -703,6 +715,8 @@ private struct ToastBand: View {
     let board: CGRect
     /// The 「走」 ribbon on the trailing edge, top to bottom: a line beside it keeps clear of it.
     var ribbon: ClosedRange<CGFloat>?
+    /// What stands above the board's area (the title): the line goes over it when no band beside the squares holds it.
+    var title: CGFloat = 0
     @State private var full: CGFloat = 60
     @State private var small: CGFloat = 32
 
@@ -713,12 +727,13 @@ private struct ToastBand: View {
             let known = board.height > 0
             let bandTop = !known || above > below
             let band = known ? max(above, below) : 0
-            let compact = known && full + 8 > band
+            let over = known && small + 8 > band                                       // neither band fits: over the title
+            let compact = known && full + 8 > (over ? above + title : band)
             let h = compact ? small : full
             let y: CGFloat = !known ? area.height - full / 2 - 8
-                : (compact && small + 8 > band) ? small / 2 + 4                       // neither band fits: the top edge
+                : over ? above - 4 - h / 2
                 : bandTop ? above / 2 : area.height - below / 2
-            let mid = max(h / 2, y), beside = ribbon.map { mid + h / 2 > $0.lowerBound && mid - h / 2 < $0.upperBound } ?? false
+            let mid = over ? y : max(h / 2, y), beside = ribbon.map { mid + h / 2 > $0.lowerBound && mid - h / 2 < $0.upperBound } ?? false
             ZStack {
                 bubble(compact: false).hidden().onGeometryChange(for: CGFloat.self) { $0.size.height } action: { full = $0 }
                 bubble(compact: true).hidden().onGeometryChange(for: CGFloat.self) { $0.size.height } action: { small = $0 }
@@ -733,7 +748,6 @@ private struct ToastBand: View {
 
     private func bubble(compact: Bool) -> some View {
         Text(text).font(compact ? .footnote : .callout).foregroundStyle(Tok.paperNew).multilineTextAlignment(.center)
-            .lineLimit(compact ? 1 : nil).minimumScaleFactor(compact ? 0.7 : 1)
             .padding(.horizontal, compact ? 12 : 16).padding(.vertical, compact ? 6 : 10)
             .background(RoundedRectangle(cornerRadius: compact ? 10 : 14).fill(Tok.ink900.opacity(0.94)))
             .padding(.horizontal, 24)
