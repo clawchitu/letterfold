@@ -140,8 +140,10 @@ final class Chapter17UITests: PlaythroughUITests {
     }
 
     /// The side-on turn (the Duo's inner display): shut17 steps on the lifted page while it leans, over17 under it.
-    func testInnerDisplay() {
-        launch(99, inner: true); play("shut17-inner", Self.levels[2].acts, shots: [6]); app.terminate()
+    func testInnerDisplay() throws {
+        launch(99, inner: true)
+        try XCTSkipIf(app.frame.width < 460, "on a window this narrow a finger cannot stop the page within 17-3's few degrees: run it on the foldable")
+        play("shut17-inner", Self.levels[2].acts, shots: [6]); app.terminate()
         launch(100, inner: true); play("over17-inner", Self.levels[3].acts)
     }
 
