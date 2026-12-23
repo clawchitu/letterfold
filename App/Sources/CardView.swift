@@ -244,7 +244,7 @@ private struct CardLevel: View {
                     Text(model.levelText.name).font(FontBook.shared.songti(.semibold, 19, relativeTo: .headline)).foregroundStyle(Tok.ink900).layoutPriority(1)
                     Text(verbatim: "\(model.index + 1) / \(model.pack.levels.count)").font(.footnote.monospacedDigit()).foregroundStyle(Tok.ink700)
                 }
-                .lineLimit(1).minimumScaleFactor(0.5)
+                .lineLimit(1).minimumScaleFactor(0.35)   // 0.5 is enough but for Display Zoom's 320 pt
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(L10n.t("xmas.count", ["n": model.index + 1]) + L10n.t("sep") + model.levelText.name)

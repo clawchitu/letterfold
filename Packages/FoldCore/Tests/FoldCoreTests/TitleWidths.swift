@@ -1,4 +1,5 @@
 import Foundation
+@testable import FoldCore
 
 /// How wide the title's letters are, as a Mac measured them (Fixtures/title-widths.json), and where a line of it may break: enough to tell
 /// on Linux, which has none of the fonts, how many lines a title takes. TitleFitTests holds both to what the fonts and SwiftUI do.
@@ -6,6 +7,8 @@ struct TitleWidths: Codable, Equatable {
     struct Face: Codable, Equatable {
         /// Characters of one width: first and last of each stretch of code points, and the width in thousandths of the size, at each of `sizes`.
         struct Group: Codable, Equatable { var chars: String, width: [Double] }
+        /// The font measured, as TopBarFit.face names it.
+        var font: String
         var groups: [Group]
         /// What two letters side by side add, in thousandths of the size.
         var pairs: [String: Double]
@@ -20,6 +23,8 @@ struct TitleWidths: Codable, Equatable {
         let char: Character, face: String
         var description: String { "'\(char)' is not in the width table (\(face)): on a Mac, run tools/measure-titles.sh and commit what it writes" }
     }
+    /// TopBarFit.face in words.
+    static func font(_ lang: String, bold: Bool) -> String { let f = TopBarFit.face(lang, bold: bold); return "\(f.name ?? "system serif") \(f.weight)" }
     static var url: URL { URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/title-widths.json") }
     static func load() throws -> TitleWidths { try JSONDecoder().decode(TitleWidths.self, from: Data(contentsOf: url)) }
 }
@@ -37,12 +42,17 @@ final class TitleRuler {
         sizes = t.sizes
         faces = t.faces.mapValues { f in
             var out = Face(pairs: f.pairs, line: f.line)
-            for g in f.groups {
-                let ends = Array(g.chars.unicodeScalars)
-                for i in stride(from: 0, to: ends.count - 1, by: 2) { for v in ends[i].value...ends[i + 1].value { if let u = Unicode.Scalar(v) { out.width[Character(u)] = g.width } } }
-            }
+            out.width = Self.unpack(f.groups)
             return out
         }
+    }
+    static func unpack(_ groups: [TitleWidths.Face.Group]) -> [Character: [Double]] {
+        var out: [Character: [Double]] = [:]
+        for g in groups {
+            let ends = Array(g.chars.unicodeScalars)
+            for i in stride(from: 0, to: ends.count - 1, by: 2) { for v in ends[i].value...ends[i + 1].value { if let u = Unicode.Scalar(v) { out[Character(u)] = g.width } } }
+        }
+        return out
     }
     private func at(_ size: Double, _ v: [Double]) -> Double {
         let i = max(1, min(sizes.count - 1, sizes.firstIndex { $0 >= size } ?? sizes.count - 1)), t = (size - sizes[i - 1]) / (sizes[i] - sizes[i - 1])
@@ -67,13 +77,13 @@ final class TitleRuler {
     }
 
     /// How many lines `pieces` take in `width`: as many words as go in, line by line. Spaces at a line's end take no room.
-    func lines(_ pieces: [Piece], _ lang: String, width: Double, scale: Double = 1) throws -> Int {
+    func lines(_ pieces: [Piece], _ lang: String, width: Double, scale: Double = 1, spaces: Bool = false) throws -> Int {
         let cs = try measure(pieces, lang, scale)
         var n = 1, x = 0.0, start = 0, lastBreak = 0, i = 0
         while i < cs.count {
             let (c, w) = cs[i]
             if i > start, Self.breaks(cs[i - 1].0, c, lang) { lastBreak = i }
-            if c != " ", x + w > width, i > start {
+            if c != " " || spaces && i + 1 < cs.count, x + w > width, i > start {   // `spaces`: SwiftUI sometimes wants room for the space at the end of a line too
                 let to = lastBreak > start ? lastBreak : i   // a word longer than the line is broken anywhere
                 n += 1; start = to; i = to; x = 0
                 continue

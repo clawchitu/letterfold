@@ -28,7 +28,7 @@ import XCTest
             var pairs: [String: Double] = [:]
             let f = TopBarFit.font(lang, bold: bold, size: 14), alone = Dictionary(uniqueKeysWithValues: latin.map { ($0, wide(String($0), f)) })
             for a in latin { for b in latin { let s = String(Character(a)) + String(Character(b)); let d = ((wide(s, f) - alone[a]! - alone[b]!) / 14 * 1000).rounded(); if abs(d) >= 2 { pairs[s] = d } } }
-            faces["\(lang) \(bold ? "bold" : "regular")"] = .init(groups: groups.map { .init(chars: $0.value, width: $0.key) }.sorted { $0.chars < $1.chars }, pairs: pairs, line: fonts.map { (Double(CTFontGetAscent($0) + CTFontGetDescent($0)) * 100).rounded() / 100 })
+            faces["\(lang) \(bold ? "bold" : "regular")"] = .init(font: TitleWidths.font(lang, bold: bold), groups: groups.map { .init(chars: $0.value, width: $0.key) }.sorted { $0.chars < $1.chars }, pairs: pairs, line: fonts.map { (Double(CTFontGetAscent($0) + CTFontGetDescent($0)) * 100).rounded() / 100 })
         } }
         return TitleWidths(sizes: sizes, faces: faces)
     }
@@ -41,21 +41,31 @@ import XCTest
         }
         let kept = try TitleWidths.load()
         XCTAssertEqual(kept.sizes, now.sizes)
-        for (name, f) in now.faces { XCTAssertTrue(kept.faces[name] == f, "\(name): not what this Mac's fonts measure; if the system's fonts have changed, tools/measure-titles.sh") }
+        // a Mac's fonts may differ by a hair from one system to the next: half a hundredth of the size
+        for (name, f) in now.faces {
+            guard let k = kept.faces[name] else { XCTFail(name); continue }
+            XCTAssertEqual(k.font, f.font)
+            let a = TitleRuler.unpack(k.groups), b = TitleRuler.unpack(f.groups)
+            let off = b.filter { c, w in a[c].map { zip($0, w).contains { abs($0 - $1) > 5 } } ?? true }.keys.sorted()
+            XCTAssertTrue(off.isEmpty, "\(name): \(off.count) characters are not as this Mac's fonts have them: \(String(off.prefix(20))); if the system's fonts have changed, tools/measure-titles.sh")
+            let pairs = Set(k.pairs.keys).union(f.pairs.keys).filter { abs((k.pairs[$0] ?? 0) - (f.pairs[$0] ?? 0)) > 5 }.sorted()
+            XCTAssertTrue(pairs.isEmpty, "\(name): \(pairs.count) pairs: \(pairs.prefix(20))")
+            XCTAssertTrue(zip(k.line, f.line).allSatisfy { abs($0 - $1) < 0.3 }, "\(name): the lines' height")
+        }
     }
 
     private final class Seen { var cut: Bool?, lines = 0, height = 0.0 }
     /// What SwiftUI does with the two or three lines (LongTitle) in `width` × 48 pt.
-    private func shown(_ t: TitleFitTests.Title, _ lang: String, _ size: (tag: String, name: Double, line: Double), _ step: TopBarFit.Step, width: Double) -> Seen {
+    private func shown(_ t: TitleFitTests.Title, _ lang: String, _ size: (tag: String, name: Double, line: Double), _ step: TopBarFit.Step, width: Double, window: Double) -> Seen {
         let seen = Seen()
         var a = AttributedString(t.name + " "), b = Self.tight(t.line, lang, size.line)
         a.font = Font(TopBarFit.font(lang, bold: true, size: size.name)); b.font = Font(TopBarFit.font(lang, bold: false, size: size.line))
-        let text = Text(a + b).multilineTextAlignment(.center).lineLimit(step.lines).minimumScaleFactor(step.smallest)
+        let text = Text(a + b).multilineTextAlignment(.center).lineLimit(step.lines).minimumScaleFactor(step.smallest(window: window))
             .overlayPreferenceValue(Text.LayoutKey.self) { ls in
                 let _ = { seen.cut = ls.contains { $0.layout.isTruncated }; seen.lines = ls.map(\.layout.count).max() ?? 0 }()
                 Color.clear
             }
-        _ = ImageRenderer(content: text.frame(width: width, height: 48).environment(\.locale, Locale(identifier: lang))).cgImage
+        _ = ImageRenderer(content: text.frame(width: width, height: TopBarFit.height).environment(\.locale, Locale(identifier: lang))).cgImage
         return seen
     }
     private static func tight(_ s: String, _ lang: String, _ size: Double) -> AttributedString {   // L10n.tight
@@ -70,30 +80,32 @@ import XCTest
         _ = NSApplication.shared
         let ruler = TitleRuler(try .load())
         var n = 0
-        for lang in TitleFitTests.langs { for t in try TitleFitTests.titles(lang) { for size in TitleFitTests.sizes.dropLast() { for window in [402.0, 375] { for (buttons, gap) in [(3, 48.0), (3, 0), (4, 0)] {
-            let room = TitleFitTests.room(window, buttons: buttons), at = "\(t.tag) \(lang) \(size.tag) \(Int(window)) \(buttons) \(Int(gap))"
+        for lang in TitleFitTests.langs { for t in try TitleFitTests.titles(lang) { for size in TitleFitTests.sizes.dropLast() { for window in TitleFitTests.windows { for (right, gap) in [(2, TopBarFit.gap), (2, 0), (3, 0)] {
+            let room = TopBarFit.room(window: window, right: right), at = "\(t.tag) \(lang) \(size.tag) \(Int(window)) \(right) \(Int(gap))"
             let step = TopBarFit.step(gap: gap > 0) { TopBarFit.twoLines(name: t.name, size: size.name, line: t.line, lineSize: size.line, lang: lang, width: room - ($0 ? gap : 0)) }
-            let told = try TitleFitTests.set(t, lang, size, room: room, gap: gap, ruler), seen = shown(t, lang, size, step, width: room - (step == .twoBesideGap ? gap : 0))
+            let told = try TitleFitTests.set(t, lang, size, window: window, right: right, gap: gap, ruler), seen = shown(t, lang, size, step, width: room - (step == .twoBesideGap ? gap : 0), window: window)
             n += 1
+            guard let isCut = seen.cut else { XCTFail("\(at): SwiftUI has not laid it out"); continue }
             // where it is a matter of a few points, either
-            let near = try [-2.5, 2.5].map { try TitleFitTests.set(t, lang, size, room: room + $0, gap: gap, ruler)?.step }
+            let near = try [-2.5, 2.5].map { try TitleFitTests.set(t, lang, size, window: window + $0, right: right, gap: gap, ruler)?.step }
             if let told, told.step != step, !near.contains(step) { XCTFail("\(at): the app takes \(step), the table says \(told.step)") }
-            if seen.cut == true ? told != nil : told == nil && near.allSatisfy({ $0 == nil }) { XCTFail("\(at): SwiftUI \(seen.cut == true ? "cuts it" : "shows it whole"), the table says \(told.map { "\($0)" } ?? "cut")") }
+            if isCut ? told != nil : told == nil && near.allSatisfy({ $0 == nil }) { XCTFail("\(at): SwiftUI \(isCut ? "cuts it" : "shows it whole"), the table says \(told.map { "\($0)" } ?? "cut")") }
         } } } } }
-        XCTAssertGreaterThan(n, 8000)
+        XCTAssertGreaterThan(n, 12000)
     }
 
     /// Under the bar: the heights.
     func testSwiftUIIsAsTallAsTheTableSays() throws {
         _ = NSApplication.shared
         let ruler = TitleRuler(try .load())
-        for lang in TitleFitTests.langs { for t in try TitleFitTests.titles(lang) { for s in TitleFitTests.steps(lang) { for window in [402.0, 375] {
+        for lang in TitleFitTests.langs { for t in try TitleFitTests.titles(lang) { for s in TitleFitTests.steps(lang) { for window in TitleFitTests.windows {
             let seen = Seen()
-            let view = VStack(alignment: .leading, spacing: 4) {
-                Text(t.name).font(Font(TopBarFit.font(lang, bold: true, size: s.name))); Text(Self.tight(t.line, lang, 24)).font(Font(TopBarFit.font(lang, bold: false, size: s.line)))
+            let view = VStack(alignment: .leading, spacing: TopBarFit.largeSpacing) {
+                Text(t.name).font(Font(TopBarFit.font(lang, bold: true, size: s.name))); Text(Self.tight(t.line, lang, TopBarFit.large.line)).font(Font(TopBarFit.font(lang, bold: false, size: s.line)))
             }.fixedSize(horizontal: false, vertical: true).onGeometryChange(for: Double.self) { $0.size.height } action: { seen.height = $0 }
-            _ = ImageRenderer(content: view.frame(width: window - 40).environment(\.locale, Locale(identifier: lang))).cgImage
-            let most = try TitleFitTests.height(t, lang, s, window: window, ruler) - 8, least = try TitleFitTests.height(t, lang, s, window: window, spare: -2, ruler) - 8
+            _ = ImageRenderer(content: view.frame(width: window - 2 * TopBarFit.largeEdge).environment(\.locale, Locale(identifier: lang))).cgImage
+            let most = try TitleFitTests.height(t, lang, s, window: window, ruler) - TopBarFit.largeBelow, least = try TitleFitTests.height(t, lang, s, window: window, spare: -4, ruler) - TopBarFit.largeBelow
+            XCTAssertGreaterThan(seen.height, 0)
             // (a line fewer is no harm: Japanese marks at a line's end are drawn narrower than the table has them)
             if seen.height > most + 8 || seen.height < least - s.line * 1.2 - 8 { XCTFail("\(t.tag) \(lang) \(s.tag) \(Int(window)): \(seen.height) pt, the table says \(least) to \(most)") }
         } } } }
