@@ -177,18 +177,18 @@ final class RibbonUITests: XCTestCase {
             shutPanel(tag)
             XCTAssertEqual(f.probe("me"), "1,0", "\(tag): one step to the square touched, from \(start)")
             XCTAssertEqual(bookX, home, accuracy: 0.5, "\(tag): the book is back")
-            // the page leaning: the squares come towards the eye, and so wider; as far as the book steps aside, they keep off the panel
-            app.buttons["fold.lean"].tap(); Thread.sleep(forTimeInterval: 1)
-            for turned in ["leaning", "a step more"] {
+            // the page turning: the squares come towards the eye, and so wider, the widest just off flat; as far as the book steps aside,
+            // they keep off the panel. (On the trifold only what has a frame to read: the third page's edge has none as it swings over.)
+            for turned in ["fold.more", "fold.lean", "fold.more"] {
+                app.buttons[turned].tap(); Thread.sleep(forTimeInterval: 1)
                 let angle = f.phys(), tiles = squares()
-                XCTAssertTrue((1..<90).contains(angle), "\(tag), \(turned): at \(angle)°"); XCTAssertFalse(tiles.isEmpty, tag)
+                XCTAssertTrue((1..<180).contains(angle), "\(tag), \(turned): at \(angle)°"); XCTAssertFalse(tiles.isEmpty, tag)
                 openPanel(tab, "\(tag), \(turned)"); shot("panel-\(tag)-\(angle)")
                 XCTAssertEqual(behind()?.angle, angle, "\(tag): the page stays at its angle")
                 let there = app.descendants(matching: .any)["walk.panel"].firstMatch.frame
                 for (id, s) in tiles where s.offsetBy(dx: now.minX - home, dy: 0).insetBy(dx: 0.5, dy: 0.5).intersects(there) { XCTFail("\(tag), \(angle)°: the panel \(there) is over \(id) \(s)") }
                 shutPanel(tag)
                 XCTAssertEqual(f.phys(), angle, "\(tag): and when the panel shuts"); XCTAssertEqual(bookX, home, accuracy: 0.5, tag)
-                if turned == "leaning" { app.buttons["fold.more"].tap(); Thread.sleep(forTimeInterval: 0.8) }
             }
             app.buttons["fold.open"].tap(); Thread.sleep(forTimeInterval: 1)
             // the page, from its middle over to the other side
@@ -215,7 +215,7 @@ final class RibbonUITests: XCTestCase {
         XCTAssertEqual(f.probe("me"), "0,0", "no tap went to the board")
         // a finger leaves the page partway
         let tile = app.descendants(matching: .any)["tile-6-0"].firstMatch.frame
-        at(tile.midX, tile.maxY).press(forDuration: 0.08, thenDragTo: at(tile.midX - 45 * k, tile.maxY), withVelocity: 150, thenHoldForDuration: 0.5)
+        at(tile.midX, tile.maxY).press(forDuration: 0.08, thenDragTo: at(tile.midX - 300 * k, tile.maxY), withVelocity: 150, thenHoldForDuration: 0.5)
         Thread.sleep(forTimeInterval: 1)
         let angle = f.phys(); XCTAssertTrue((1..<180).contains(angle), "partway: \(angle)°, in a window up to \(right)")
         openPanel(tab, "partway"); shot("panel-partway")
@@ -252,7 +252,7 @@ final class RibbonUITests: XCTestCase {
         var died = false; let end = Date().addingTimeInterval(8)
         while Date() < end { let b = behind(); if b?.loss == true { died = true } else if died, b != nil { break }; usleep(60_000) }
         XCTAssertTrue(died, "she dies, and the panel is there to tell"); Thread.sleep(forTimeInterval: 1); shot("panel-death")
-        XCTAssertEqual(behind()?.loss, false, "it is over"); XCTAssertEqual(behind()?.angle, 0, "the page is back")
+        XCTAssertEqual(behind()?.loss, false, "it is over"); XCTAssertEqual(behind()?.angle, 180, "the page is back, laid flat")
         XCTAssertLessThan(behind()?.book.minX ?? 999, home - 40 * k, "still aside")
         shutPanel("after")
         XCTAssertEqual(f.probe("me"), "3,1", "at the start"); XCTAssertEqual(bookX, home, accuracy: 0.5, "the book is back")
