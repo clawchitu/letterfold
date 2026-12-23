@@ -55,7 +55,7 @@ final class RibbonUITests: XCTestCase {
             app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: right.1.maxX - 5, dy: right.1.midY)).tap()
             Thread.sleep(forTimeInterval: 0.7)
             XCTAssertNotEqual(f.probe("said") + f.probe("me"), before, "\(what): \(right.0) takes the tap")
-            if app.descendants(matching: .any)["toast.bubble"].exists { clear("toast.bubble", what); shot("\(name)-\(n)-line") }
+            if app.descendants(matching: .any)["toast.bubble"].exists { shot("\(name)-\(n)-line"); clear("toast.bubble", what) }
             // while the page turns
             for k in 1...6 where app.buttons["fold.more"].isEnabled {
                 app.buttons["fold.more"].tap()

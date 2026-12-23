@@ -1806,9 +1806,10 @@ private struct CameraBook: View {
                     .position(cam.project(model.ghostAtEdge ? edge0 + W / 2 * ex + 0.94 * H * fold : (model.ghost >= 2 ? 0.2 : 0.68) * H * fold))
                     .transition(.opacity).allowsHitTesting(false).accessibilityHidden(true)
             }
-            // the squares' extent on screen, both pages (the toast stays out of it)
+            // the squares' extent on screen, every page, the trifold's third too (the toast stays out of it)
             let ey = SIMD3<Double>(0, 1, 0)
-            let ext = [edge0, edge0 + W * ex, edge0 + W * ex + H * ey, edge0 + H * ey, edge0 + H * fold, edge0 + W * ex + H * fold].map(cam.project)
+            let far = BookCamera.extents(model.trifoldFace), down = far.behind * H * ey, up = far.ahead * H * fold
+            let ext = [edge0, edge0 + W * ex, edge0 + W * ex + down, edge0 + down, edge0 + up, edge0 + W * ex + up].map(cam.project)
             let x0 = ext.map(\.x).min()!, x1 = ext.map(\.x).max()!, y0 = ext.map(\.y).min()!, y1 = ext.map(\.y).max()!
             Color.clear.frame(width: x1 - x0, height: y1 - y0)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { model.boardRect = $0 }
