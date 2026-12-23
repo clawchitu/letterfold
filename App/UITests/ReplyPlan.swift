@@ -5,7 +5,7 @@ extension ReplyUITests {
     struct Plan { let id: String, chapter: Int, n: Int, folds: Int, steps: Int, acts: [Act] }
     static let plans: [Plan] = [
         Plan(id: "ferry18", chapter: 18, n: 102, folds: 3, steps: 5, acts: [
-            .step(0, 2, her: (7, 1)), .lean(30, tol: 4, her: (7, 1)), .step(1, 2, her: (6, 1)), .step(2, 2, her: (6, 1)), .lean(50, tol: 8, her: (5, 1)), .step(2, 1, her: (5, 0)), .step(2, 0, her: (5, 0)), .lastShut]),
+            .step(0, 2, her: (7, 1)), .lean(30, tol: 3, her: (7, 1)), .step(1, 2, her: (6, 1)), .step(2, 2, her: (6, 1)), .lean(50, tol: 8, her: (5, 1)), .step(2, 1, her: (5, 0)), .step(2, 0, her: (5, 0)), .lastShut]),
         Plan(id: "swap18", chapter: 18, n: 103, folds: 3, steps: 16, acts: [
             .step(4, 0, her: (0, 2)), .step(4, 1, her: (0, 2)), .step(4, 2, her: (0, 2)), .step(4, 1, her: (0, 1)), .shut(her: (0, 1)), .step(3, 0, her: (7, 0)), .lean(70, tol: 8, her: (7, 0)), .step(4, 1, her: (7, 1)), .step(4, 2, her: (7, 2)), .step(4, 3, her: (7, 2)), .step(5, 3, her: (6, 2)), .shut(her: (6, 2)), .step(2, 2, her: (6, 2)), .step(2, 1, her: (6, 2)), .step(2, 0, her: (6, 2)), .step(3, 0, her: (2, 2)), .step(2, 0, her: (2, 2)), .step(2, 1, her: (2, 2)), .last(2, 2)]),
         Plan(id: "odd18", chapter: 18, n: 104, folds: 3, steps: 16, acts: [

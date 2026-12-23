@@ -29,6 +29,16 @@ class ReplyUITests: PlaythroughUITests {
         Thread.sleep(forTimeInterval: 1.2)
     }
 
+    /// The level's number, wherever the title is: at the largest text sizes it is not in the top bar.
+    func titled(_ number: String, line: UInt = #line) {
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", number)).firstMatch.waitForExistence(timeout: 4), number, line: line)
+    }
+    /// 「折 8，标准 3」 in the contents: par is the solution's, and a finger that felt its way there in several drags took more folds, never fewer.
+    func tookFolds(_ row: XCUIElement, _ p: Plan, line: UInt = #line) {
+        let said = row.value as? String ?? "", n = said.split { !$0.isNumber }.compactMap { Int($0) }
+        XCTAssertTrue(said.contains("标准 \(p.folds)") && n.count >= 2 && n[n.count - 2] >= p.folds, "\(p.id): \(said)", line: line)
+    }
+
     /// Shut, either square of a stack will do.
     func cell(_ c: Int, _ r: Int) -> String { f.phys() == 0 && c > 3 ? "\(7 - c),\(r)" : "\(c),\(r)" }
     func probed(_ key: String) -> String {
