@@ -45,7 +45,9 @@ class ReplyUITests: PlaythroughUITests {
     func play(_ id: String, _ acts: [Act], shots: Set<Int> = []) {
         run(id, acts, shots: shots)
         XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8), "\(id) is won")
-        let you = app.descendants(matching: .any)["figure"], her = app.descendants(matching: .any)["figure.her"]
+        // whoever a leaning page covers is drawn once more on top of it, in the same place
+        let you = app.descendants(matching: .any).matching(identifier: "figure").firstMatch
+        let her = app.descendants(matching: .any).matching(identifier: "figure.her").firstMatch
         if you.exists && her.exists { XCTAssertNotEqual(you.frame.midX, her.frame.midX, accuracy: 4, "\(id): side by side, not one on the other") }
     }
     func run(_ id: String, _ acts: [Act], shots: Set<Int> = []) {
