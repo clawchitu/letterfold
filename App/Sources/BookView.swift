@@ -173,8 +173,8 @@ struct BookView: View {
         // a phone: some boards would have room and others not, and 「走」 keeps one place from level to level
         .onChange(of: [geo.tile, geo.pad, Double(geo.leaves), Double(model.board.h), x0, globalLeft, available.width, settings.motionReduced ? 1 : 0], initial: true) {
             let window = available.width + 2 * globalLeft
-            model.ribbonFits = window >= 600 && globalLeft + x0 + geo.reach(reduceMotion: settings.motionReduced, large: settings.largeGrid)
-                <= window - Double(WalkBookmark.width)
+            model.ribbonFits = TopBarFit.ribbonHangs(window: window, reach: globalLeft + x0 + geo.reach(reduceMotion: settings.motionReduced, large: settings.largeGrid),
+                                                     ribbon: Double(WalkBookmark.width))
         }
         .clipped()
         .contentShape(Rectangle())
