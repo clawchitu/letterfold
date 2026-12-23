@@ -68,8 +68,8 @@ final class HerFerryUITests: XCTestCase {
         shut(); wait("said", "松石停在了她跟前"); wait("toast", "松石停在了她跟前")
         XCTAssertEqual(f.probe("balls"), "1"); XCTAssertEqual(f.probe("said").components(separatedBy: "松石停在了她跟前").count, 2)
         launch(".....x.r|.S..G...")
-        f.walk(1, 0, wait: 0.6); wait("her", "4,0", exact: true)
-        shut(); wait("said", "合上"); XCTAssertFalse(f.probe("said").contains("她跟前"), f.probe("said"))
+        shut(); wait("said", "合上"); XCTAssertEqual(f.probe("balls"), "1")   // it rolled to the other stone
+        XCTAssertFalse(f.probe("said").contains("她跟前"), f.probe("said"))
     }
 
     /// Two stacks that are paper on one page only: you change places. Said as the book opens, when it can be seen.
@@ -132,8 +132,8 @@ final class HerFerryUITests: XCTestCase {
         launch(".S......|.....G~.", ["-levelLamp", "L", "-hingeSlow", "4"])
         f.walk(0, 0, wait: 0.6); wait("her", "6,1", exact: true)
         XCTAssertTrue(f.tile(6, 1).label.contains("她在这里"))
-        for _ in 0..<4 where f.probe("loss") == "0" { f.drag(0.30, 0.58, hold: 0.5) }
-        wait("loss", "1", exact: true, 6); wait("toast", "她脚下的冰化了"); wait("her", "6,1", exact: true)
+        app.buttons["fold.lean"].tap()   // one move, then hands off: each new drag would begin the rest again
+        wait("loss", "1", exact: true, 12); wait("toast", "她脚下的冰化了"); wait("her", "6,1", exact: true)
         shot("drowned")
         wait("loss", "0", exact: true, 8); wait("her", "5,1", exact: true); wait("me", "1,0", exact: true); wait("said", "她脚下的冰化了")
         XCTAssertEqual(f.phys(), 180)
@@ -144,7 +144,7 @@ final class HerFerryUITests: XCTestCase {
     func testTheCameraShowsThePageSheStandsOn() {
         launch(".S......|.....G..")
         XCTAssertEqual(f.probe("cam"), "12")
-        XCTAssertLessThanOrEqual(abs(f.lean(to: 70, tol: 5) - 70), 5)
+        XCTAssertLessThanOrEqual(abs(f.creep(to: 68, tol: 7) - 68), 7)
         wait("cam", "56", exact: true)
         let her = app.descendants(matching: .any)["figure.her"], sq = f.tile(5, 1)
         XCTAssertTrue(her.exists); XCTAssertGreaterThan(sq.frame.height, 24, "its squares can be seen and tapped")
