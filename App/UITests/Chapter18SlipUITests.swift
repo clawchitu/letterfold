@@ -17,8 +17,9 @@ final class Chapter18SlipUITests: PlaythroughUITests {
     private func any(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
 
     func testItComesInTheFirstLetterAndNotWhereHerLampIsOnHerBank() {
-        let slip = any("slip"), first = ReplyUITests.plans.first { $0.chapter == 18 }!.n
+        let first = ReplyUITests.plans.first { $0.chapter == 18 }!.n
         start(first)
+        var slip = any("slip")
         XCTAssertTrue(slip.waitForExistence(timeout: 8), "18-1 introduces it")
         XCTAssertTrue(slip.label.contains("渡"), slip.label)
         let said = slip.value as? String ?? ""
@@ -26,6 +27,7 @@ final class Chapter18SlipUITests: PlaythroughUITests {
         for k in 0..<5 { Thread.sleep(forTimeInterval: 0.8); shot("slip-18-film\(k)") }
         app.terminate()
         start(first + 1)
+        slip = any("slip")
         XCTAssertTrue(fold.waitForExistence(timeout: 8))
         XCTAssertFalse(slip.waitForExistence(timeout: 3), "18-2: the lamp is on her bank")
     }
