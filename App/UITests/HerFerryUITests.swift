@@ -87,6 +87,46 @@ final class HerFerryUITests: XCTestCase {
         wait("me", "6,1", exact: true); wait("her", "5,1", exact: true); wait("said", "她在你这页了")
     }
 
+    private let here = "她在你这页了"
+    private func times(_ words: String) -> Int { f.probe("said").components(separatedBy: words).count - 1 }
+    private func openAndRest() { open(); wait("angle", "180", exact: true); wait("said", "书打开了") }
+
+    /// Shut, she walks onto your page: said as she comes, and not again as the book opens.
+    func testSheComesToYourPageAndItIsSaidOnce() {
+        launch(".S...G..|....._..")
+        shut(); f.walk(1, 1, wait: 0.8)
+        wait("her", "2,1", exact: true); wait("said", here); XCTAssertEqual(times(here), 1, f.probe("said"))
+        openAndRest()
+        XCTAssertEqual(times(here), 0, f.probe("said"))
+        // the book opened in the middle of that walk, before it was said: once, with the opening
+        launch(".S...G..|....._..|........")
+        shut(); f.walk(1, 2, wait: 0.05); openAndRest()
+        XCTAssertLessThanOrEqual(times(here), 1, f.probe("said"))
+    }
+
+    /// A crane's words are enough: the book opens without saying it again. Taken off your page, she is on it once you have followed her there.
+    func testAfterACraneTheOpeningSaysOnlyWhatIsNew() {
+        launch(".S......|......Gh")
+        f.walk(0, 0, wait: 0.6); shut(); wait("said", "鹤把她带到了你这页")
+        openAndRest()
+        XCTAssertEqual(times(here), 0, f.probe("said"))
+        launch(".....S..|...._.Gh")
+        f.walk(4, 0, wait: 0.6); shut(); wait("said", "鹤把她带到了对页"); XCTAssertEqual(times(here), 0)
+        f.walk(3, 1, wait: 0.8); openAndRest()
+        wait("me", "3,1", exact: true); wait("her", "0,1", exact: true)
+        wait("said", here); XCTAssertEqual(times(here), 1, f.probe("said"))
+    }
+
+    /// A step taken back in the shut book: it still opens on the two of you changed over, and says so.
+    func testAnUndoInTheShutBookKeepsWhereYouWere() {
+        let over = "她在你这岸了——你在她那岸"
+        launch(".S...G..|._..._..")
+        shut(); f.walk(1, 1, wait: 0.8); f.walk(0, 1, wait: 0.8)
+        app.buttons["undo"].tap(); wait("said", "已撤销"); wait("me", "6,1", exact: true); wait("her", "2,1", exact: true)
+        openAndRest()
+        wait("said", over); XCTAssertEqual(times(over), 1, f.probe("said"))
+    }
+
     /// The page rests in the lamp and the ice under her is water: her death is seen there, and then the level lies as it began.
     func testTheRestMeltsUnderHer() {
         launch(".S......|.....G~.", ["-levelLamp", "L", "-hingeSlow", "4"])
