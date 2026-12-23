@@ -41,7 +41,7 @@ struct CardBoard: View {
         Turning(va: min(180, max(0, model.angle + model.rubber + model.tease))) { turned(geo, $0) }
             .onGeometryChange(for: Double.self) { Double($0.frame(in: .global).minX) } action: { globalLeft = $0 }
             .contentShape(Rectangle())
-            .gesture(BookPan(began: { _ in drag = (true, false, model.angle); model.dragBegan() },
+            .gesture(BookPan(began: { _, _ in drag = (true, false, model.angle); model.dragBegan() },
                              changed: { t, touches in panned(t, touches, geo.page.width) },
                              ended: { t, v in released(t, v, geo.page.width) },
                              cancelled: { if drag.active { model.dragCancelled() }; drag.active = false }))

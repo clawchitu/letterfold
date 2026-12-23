@@ -125,15 +125,15 @@ extension GameModel {
     /// The rest lands: FoldGame melts (or freezes), and the model says and shows what happened. Returns true if it was someone's death.
     @discardableResult
     func restIce() -> Bool {
-        let wasPosture = posture, figure = char
+        let wasPosture = posture, figure = char, herBefore = her
         let events = game.rest()
         iceRestStart = nil
         // ch. 16 spring (main.js rest): laid flat with water on the board, nothing freezes — say so
         if events.isEmpty, board.thaw, game.angle == 0, !won, board.grid.contains(where: { $0.contains(.water) }) { noteThawed(); return false }
         guard !events.isEmpty else { return false }
-        sync()
-        handleRest(events, from: wasPosture, at: figure)
-        return events.contains { if case .fell = $0 { true } else { false } }
+        if !(level.isReply && events.contains(.laidFlat)) { sync() }   // vol. 5: a death is seen first
+        handleRest(events, from: wasPosture, at: figure, her: herBefore)
+        return events.contains { switch $0 { case .fell, .herFell: true; default: false } }
     }
 
     /// What would melt if the page rested here now (drawn as mist; said by VoiceOver on the square).

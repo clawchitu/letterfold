@@ -747,19 +747,42 @@ nonisolated struct PuppetCane: Shape {
 /// The recipient (收信人, design-spec §8, design-ch4 §4): a shadow puppet with her hair in a bun, a long robe and a
 /// lamp on a short pole, standing still, facing the sender's bank. Her lamp is the one behind the page in chapter 3's
 /// letter (「灯在你那岸」). High contrast: black with a white outline, the lamp an outline.
+/// Vol. 5 she walks (`frame`, as `Puppet`), droops her lamp when she must wait (`droop`, degrees) and carries it out or flaring.
 struct Recipient: View {
+    var frame = 0
+    var droop = 0.0
+    var lampLit = true
+    var flare = false
+    /// A paper-coloured rim, for standing on a shadow or on ink (as `Puppet`).
+    var rim = false
+    /// High contrast: a white edge on the pole too, for walking over dark squares (vol. 5; where she stands still it is drawn as it was).
+    var poleEdge = false
     @Environment(\.highContrast) private var hc
     var body: some View {
         ZStack {
-            RecipientShape().fill(Tok.figure, style: FillStyle(eoFill: true))
-            if hc { RecipientShape().stroke(Tok.hcPaper, lineWidth: 1.2) }
+            if rim && !hc { RecipientShape(frame: frame).stroke(Tok.paperNew, style: StrokeStyle(lineWidth: 3, lineJoin: .round)) }
+            RecipientShape(frame: frame).fill(Tok.figure, style: FillStyle(eoFill: true))
+            if hc { RecipientShape(frame: frame).stroke(Tok.hcPaper, lineWidth: 1.2) }
+            // pole and lamp turn about her hand
+            lamp.rotationEffect(.degrees(-droop), anchor: UnitPoint(x: 0.28, y: 0.42))
+        }
+        .shadow(color: .black.opacity(hc ? 0 : 0.2), radius: 1, y: 1)
+        .accessibilityHidden(true)
+    }
+
+    private var lamp: some View {
+        ZStack {
+            if hc && poleEdge { RecipientPole().stroke(Tok.hcPaper, style: StrokeStyle(lineWidth: 4, lineCap: .round)) }
             RecipientPole().stroke(Tok.figure, style: StrokeStyle(lineWidth: 2, lineCap: .round))
             GeometryReader { g in
                 let w = g.size.width, h = g.size.height
                 let lamp = RoundedRectangle(cornerRadius: w * 0.04)
                 ZStack {
-                    if !hc { Circle().fill(Tok.lamp.opacity(0.55)).frame(width: w * 0.42, height: w * 0.42).blur(radius: 3) }
-                    lamp.fill(hc ? Tok.hcPaper : Tok.lamp)
+                    if !hc && lampLit {
+                        Circle().fill(Tok.lamp.opacity(flare ? 0.85 : 0.55)).frame(width: w * 0.42, height: w * 0.42)
+                            .scaleEffect(flare ? 2.4 : 1).blur(radius: flare ? 6 : 3)
+                    }
+                    lamp.fill(hc ? (lampLit ? Tok.hcPaper : Tok.hcInk) : lampLit ? Tok.lamp : Tok.paperBack)
                     lamp.stroke(hc ? Tok.hcInk : Tok.figure, lineWidth: hc ? 2 : 1.2)
                     Rectangle().fill(hc ? Tok.hcInk : Tok.figure).frame(width: w * 0.16, height: 1.2).offset(y: -h * 0.045)
                 }
@@ -767,12 +790,12 @@ struct Recipient: View {
                 .position(x: w * 0.12, y: h * 0.47)
             }
         }
-        .shadow(color: .black.opacity(hc ? 0 : 0.2), radius: 1, y: 1)
-        .accessibilityHidden(true)
     }
 }
 
 nonisolated struct RecipientShape: Shape {
+    /// 1: the stride, the hem swung forward (she faces left).
+    var frame = 0
     func path(in r: CGRect) -> Path {
         func pt(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: r.minX + x * r.width, y: r.minY + y * r.height) }
         var p = Path()
@@ -791,8 +814,9 @@ nonisolated struct RecipientShape: Shape {
         p.addLine(to: pt(0.26, 0.40))
         p.addLine(to: pt(0.30, 0.44))
         p.addLine(to: pt(0.41, 0.40))
-        p.addCurve(to: pt(0.30, 0.97), control1: pt(0.38, 0.6), control2: pt(0.32, 0.8))
-        p.addLine(to: pt(0.72, 0.97))
+        let swing = frame == 0 ? 0.0 : 0.06
+        p.addCurve(to: pt(0.30 - swing, 0.97), control1: pt(0.38, 0.6), control2: pt(0.32 - swing, 0.8))
+        p.addLine(to: pt(0.72 - swing / 2, frame == 0 ? 0.97 : 0.945))
         p.addCurve(to: pt(0.60, 0.26), control1: pt(0.68, 0.75), control2: pt(0.64, 0.4))
         // a sash and two cut-out flowers
         p.addRect(CGRect(origin: pt(0.40, 0.47), size: CGSize(width: r.width * 0.24, height: r.height * 0.02)))

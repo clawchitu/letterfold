@@ -43,6 +43,21 @@ final class Chapter19Tests: XCTestCase {
         XCTAssertEqual(g.board[3, 0], .wax); XCTAssertNil(rules.bridge(g.board, Cell(3, 0)))
     }
 
+    /// Letting her be crushed does not buy a seal: the press that kills her does nothing, the letter starts again (review of #18, 19-5 as it was).
+    func testACrushDoesNotSeal() throws {
+        let g = try FoldGame(level: Level(id: "t", map: ["--G.-x.-", ".s-.x.x-", "--x-..Sx", ".----..-"], reply: true))
+        let ev = g.setAngle(180)
+        XCTAssertTrue(ev.herDeath == .stone); XCTAssertEqual(ev.filter { $0 == .laidFlat }.count, 1)
+        XCTAssertFalse(ev.contains { if case .stamped = $0 { return true }; return false })
+        XCTAssertEqual(g.board[1, 1], .wax); XCTAssertEqual(g.angle, 0)
+        // the rest of that way, each step taken, now with an open book and soft wax
+        func walk(_ way: [Cell]) { for n in way { XCTAssertEqual(g.step(to: n).first, .stepped(to: n)); XCTAssertEqual(g.char, n) } }
+        walk([Cell(6, 3), Cell(6, 2)])
+        g.setAngle(0)
+        walk([Cell(6, 3), Cell(5, 3), Cell(5, 2), Cell(5, 1), Cell(5, 2), Cell(4, 2), Cell(5, 2), Cell(5, 3)])
+        XCTAssertFalse(g.won)
+    }
+
     // MARK: the five exceptions
 
     /// The first press comes down on the wax as on any paper; after it that stack is the one safe roof, for you and for her.
@@ -54,7 +69,7 @@ final class Chapter19Tests: XCTestCase {
         let you = try sealed(map, you: Cell(2, 0), her: Cell(7, 1))
         XCTAssertFalse(you.setAngle(180).contains(.fell(crushed: true))); XCTAssertEqual(you.char, Cell(2, 0))
         let hers = try sealed(map, you: Cell(0, 1), her: Cell(2, 0))
-        XCTAssertFalse(hers.setAngle(180).contains(.herFell(.stone))); XCTAssertEqual(hers.her, Cell(2, 0))
+        XCTAssertFalse(hers.setAngle(180).herDeath == .stone); XCTAssertEqual(hers.her, Cell(2, 0))
     }
 
     func testSealedStoneCastsNoShadow() throws {
@@ -151,6 +166,10 @@ final class Chapter19Tests: XCTestCase {
         let g = try sealed(["S..s....", "......G."], you: Cell(1, 0), her: Cell(6, 0))
         XCTAssertEqual(g.walk(to: Cell(3, 0)), [.stepped(to: Cell(2, 0)), .herStepped(to: Cell(5, 0)), .refusedTogether(yours: Cell(3, 0), hers: Cell(4, 0))])
         XCTAssertEqual(g.char, Cell(2, 0))
+        // the wax on the way, not at its end: the rest of the way is not tried
+        let on = try sealed(["S..s....", "---.--G."], you: Cell(1, 0), her: Cell(6, 0))
+        XCTAssertEqual(on.walk(to: Cell(3, 1))?.last, .refusedTogether(yours: Cell(3, 0), hers: Cell(4, 0)))
+        XCTAssertEqual(on.char, Cell(2, 0))
     }
 
     /// No way there at all this beat: the wax is the reason named, before the walls that are just as near.
@@ -158,6 +177,19 @@ final class Chapter19Tests: XCTestCase {
         let g = try sealed(["xx-x....", "S..s...."], you: Cell(2, 1), her: Cell(5, 1))
         XCTAssertNil(g.path(to: Cell(3, 1)))
         XCTAssertEqual(rules.pathBlock(g.board, from: g.char, to: Cell(3, 1), .open, [:]), Rules.Blocker(.together, 3, 1))
+        // a stone just as near the square asked for
+        let tie = try sealed(["..x.....", "S..s..G."], you: Cell(2, 1), her: Cell(5, 1))
+        XCTAssertEqual(rules.pathBlock(tie.board, from: tie.char, to: Cell(3, 0), .open, [:])?.why, .together)
+    }
+
+    /// The wax refuses your steps, not hers. The shadow on the gap (3, 2) is beside you, but the wax would take you both, so you do not
+    /// reach it from here; she does, over the wax of the top row, and for her the angle is held.
+    func testTheLockForHerIsNotRefused() throws {
+        let g = try sealed(["S..s....", "...x....", "...-sGx."], you: Cell(0, 0), her: Cell(5, 2)), b = g.board, a = 100.0
+        let sh = rules.shadows(b, a)
+        XCTAssertEqual(rules.gapShadows(b, a), [Cell(3, 2)])
+        XCTAssertFalse(rules.reachable(b, from: g.char, .standing, sh).contains(Cell(3, 2)))
+        XCTAssertEqual(rules.lockCells(b, from: g.char, a), [Cell(3, 2)])
     }
 
     // MARK: meeting
@@ -176,6 +208,28 @@ final class Chapter19Tests: XCTestCase {
         var soft = try board(map[0], map[1]); soft.her = Cell(4, 0)
         XCTAssertFalse(rules.isWin(soft, Cell(3, 0), .open))
         XCTAssertEqual(rules.meeting(soft, Cell(3, 0), .closed), .stack)
+    }
+
+    // MARK: the readers of the earlier chapters
+
+    /// For whom wax is paper: he never finds the way across.
+    func testNeedsSeal() throws {
+        let solver = Solver()
+        func seal(_ map: [String]) -> Bool? { solver.report(Level(id: "t", map: map, reply: true), withDifficulty: false).needsSeal }
+        XCTAssertEqual(seal([".-.S.x..", ".x.s..G."]), true)
+        XCTAssertEqual(seal(["S..s....", "......G."]), false, "away from the wax you meet as before")
+        XCTAssertNil(seal(["S......G"]), "no wax, no question")
+    }
+
+    /// For whom you both step in at once: his way costs no more folds, it only saves steps, so counting folds alone would not miss him.
+    /// The first board 19-2 had.
+    func testNeedsPassCountsSteps() throws {
+        let solver = Solver(), both = Solver.Options(bothAtOnce: true)
+        let lv = Level(id: "t", map: [".x-s.-.-", "..--G-.x", ".-.--S.."], reply: true)
+        let real = try XCTUnwrap(solver.shortest(lv)), his = try XCTUnwrap(solver.shortest(lv, options: both))
+        XCTAssertEqual(his.par, real.par); XCTAssertLessThan(his.steps, real.steps)
+        XCTAssertFalse(solver.survives(lv, his.path)); XCTAssertTrue(solver.survives(lv, real.path))
+        XCTAssertEqual(solver.report(lv, withDifficulty: false).needsPass, true)
     }
 
     // MARK: words

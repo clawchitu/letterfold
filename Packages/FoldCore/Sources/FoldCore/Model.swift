@@ -138,8 +138,7 @@ public struct Expectation: Sendable, Codable, Equatable {
     /// Vol. 5 ch. 18: … when the hinge moves only you (asked under a left lamp or with loose stones), when no crane carries her.
     public var needsHerRide: Bool?
     public var needsHerFly: Bool?
-    /// Vol. 5 ch. 19: … when the wax never sticks, when it lets you both in at once. The Swift solver does not judge these yet
-    /// (docs/plan-1.2.md B5): no level it is given has them.
+    /// Vol. 5 ch. 19 「封」 (levels with wax): … when the wax never sticks, when it takes you both in one beat.
     public var needsSeal: Bool?
     public var needsPass: Bool?
     public var stepped15: Bool
@@ -312,8 +311,6 @@ public struct Board: Sendable, Equatable {
     /// Vol. 5 ch. 17 (logic.js `s.her`): the visible square she stands on, on a level where she answers (`Level.reply`); nil on every
     /// other. She is part of the board, so whatever keeps a board (undo, a restart) keeps her.
     public var her: Cell?
-    /// Where she starts: the `G` of a reply level.
-    public let herHome: Cell?
     let n: Int
 
     public init(level: Level, columnsPerPage n: Int = 4) throws {
@@ -335,8 +332,7 @@ public struct Board: Sendable, Equatable {
         self.n = n
         lamp = level.lamp ?? "R"
         thaw = level.thaw == true
-        herHome = level.isReply ? goal : nil
-        her = herHome
+        her = level.isReply ? goal : nil
         pages = width / n
         h = grid.count
     }

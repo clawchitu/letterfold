@@ -9,10 +9,10 @@ final class MapUITests: XCTestCase {
     /// chapters 1–3 and 4-1: 4-2 is next
     static let mid4 = "bridge,facing,back,key,ink,stand,twoBridges,standClose,doorBridge,inkBridge,inkTwice,crease,rightBank,shadow,press,lock,ride,rideBack,lamp,twoShades"
 
-    private func launch(_ done: String, screen: String = "map") -> XCUIApplication {
+    private func launch(_ done: String, screen: String = "map", extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-screen", screen, "-fold.doneIDs", "(\(done))", "-noOpener", "YES", "-noSlips", "YES",
-                               "-fold.slipsIntroduced", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+                               "-fold.slipsIntroduced", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + extra
         app.launch()
         return app
     }
@@ -69,5 +69,52 @@ final class MapUITests: XCTestCase {
         XCTAssertTrue(app.buttons["map.continue"].label.contains("4-2"), app.buttons["map.continue"].label)
         assertInView(app, 4)
         shot(app, "map-vol1-ch4")
+    }
+
+    /// A 1.1 save with all sixteen chapters delivered: 卷五 is there, open, with nothing about a day; its chapter's contents list five letters.
+    func testVolumeFiveOpensAfterSixteenChapters() {
+        let app = launch(Chapter16UITests.allButRiver + ",river")
+        let title = app.descendants(matching: .any)["map.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 8))
+        XCTAssertEqual(title.label, "回信")
+        XCTAssertTrue(app.buttons["map.continue"].label.contains("17-1"), app.buttons["map.continue"].label)
+        assertInView(app, 17)
+        XCTAssertFalse(app.descendants(matching: .any)["chapter-18"].exists)
+        shot(app, "map-vol5")
+        let words = app.staticTexts.allElementsBoundByIndex.map(\.label) + [app.buttons["chapter-17"].label, app.buttons["chapter-17"].value as? String ?? ""]
+        for w in words { XCTAssertNil(w.range(of: "\\d+ ?月|20\\d\\d|开放", options: .regularExpression), w) }
+        // back to 卷四, all of it delivered, and by its last card to 卷五 again
+        let back = app.buttons["map.vol4"]
+        XCTAssertTrue(back.label.contains("19 / 19"), back.label)
+        back.tap()
+        Thread.sleep(forTimeInterval: 1.2)
+        XCTAssertEqual(title.label, "冰")
+        let next = app.buttons["map.nextPage5"]
+        for _ in 0..<4 where !next.isHittable { app.swipeUp() }
+        if title.label == "冰" { next.tap() }
+        Thread.sleep(forTimeInterval: 1.2)
+        XCTAssertEqual(title.label, "回信")
+        app.buttons["chapter-17"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["contents.back"].waitForExistence(timeout: 4) || app.buttons["contents.back"].exists)
+        Thread.sleep(forTimeInterval: 0.8)
+        shot(app, "contents-17")
+    }
+
+    /// A chapter whose levels are here before its screens (-lastChapter 16 makes 17 one): not on the map, not after the last letter, not
+    /// by -startLevel; and a save that already has it keeps the rest.
+    func testAChapterNotReadyIsNowhere() {
+        var app = launch(Chapter16UITests.allButRiver + ",river,turn17", extra: ["-lastChapter", "16"])
+        let title = app.descendants(matching: .any)["map.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 8))
+        XCTAssertEqual(title.label, "冰")
+        XCTAssertFalse(app.descendants(matching: .any)["map.nextPage5"].exists)
+        XCTAssertFalse(app.buttons["map.continue"].label.contains("17-"), app.buttons["map.continue"].label)
+        app.terminate()
+        app = XCUIApplication()
+        app.launchArguments = ["-lastChapter", "16", "-startLevel", "97", "-noOpener", "YES", "-noSlips", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launch()
+        let name = app.descendants(matching: .any)["level.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 8))
+        XCTAssertFalse(name.label.contains("17-"), name.label)
     }
 }

@@ -1171,6 +1171,36 @@
         }
       }
     },
+    "ch.17": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "应"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "応"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "응답"
+          }
+        }
+      }
+    },
     "ch.17.line": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -1231,6 +1261,36 @@
         }
       }
     },
+    "ch.19.line": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "别两个人一起进来。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do not come in together."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふたりいっしょに入らないで。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "둘이 같이 들어오지 마."
+          }
+        }
+      }
+    },
     "ch.2": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -1287,6 +1347,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "종이도 일어설 수 있다."
+          }
+        }
+      }
+    },
+    "ch.20.line": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这封信只合一次。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This letter closes only once."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この手紙は一度しか閉じない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 편지는 한 번만 닫혀."
           }
         }
       }
@@ -2281,6 +2371,36 @@
         }
       }
     },
+    "chHead.19": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十九 · 封"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "19 · Seal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "十九 · 封"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "19장 · 봉인"
+          }
+        }
+      }
+    },
     "chHead.2": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -2307,6 +2427,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "2장 · 세우기"
+          }
+        }
+      }
+    },
+    "chHead.20": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "二十 · 寄"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20 · Send"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "二十 · 寄"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20장 · 부침"
           }
         }
       }
@@ -2907,6 +3057,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "덮어야 읽히는 책"
+          }
+        }
+      }
+    },
+    "covered": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "抬起的页盖住了那一格。用下面的方向键走过去"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The lifted page covers that square. Walk there with the direction buttons below"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "持ち上がったページがそのマスを隠している。下の方向ボタンで歩いて"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "들린 페이지가 그 칸을 가리고 있어요. 아래 방향 버튼으로 걸어가요"
+          }
+        }
+      }
+    },
+    "coveredKeys": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "抬起的页盖住了那一格。在「无障碍」里打开「大按钮」，用方向键走过去"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The lifted page covers that square. Turn on Big buttons under Accessibility and walk there with the direction buttons"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "持ち上がったページがそのマスを隠している。「アクセシビリティ」で「大きなボタン」をオンにして、方向ボタンで歩いて"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "들린 페이지가 그 칸을 가리고 있어요. 접근성에서 큰 버튼을 켜고 방향 버튼으로 걸어가요"
           }
         }
       }
@@ -4208,25 +4418,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "折叠角度"
+            "value": "页角"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fold angle"
+            "value": "Page angle"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "折りの角度"
+            "value": "ページの角度"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "접는 각도"
+            "value": "페이지 각도"
           }
         }
       }
@@ -5221,6 +5431,186 @@
         }
       }
     },
+    "her.at": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她在{pos}，{page}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "she is at {pos}, {page}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女は{pos}、{page}"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀는 {pos}, {page}"
+          }
+        }
+      }
+    },
+    "her.here": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她在这里"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "she is here"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女はここ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 여기 있어요"
+          }
+        }
+      }
+    },
+    "her.hereOnPage": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她在这里，{page}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "she is here, on the {page}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女はここ、{page}"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 여기 있어요, {page}"
+          }
+        }
+      }
+    },
+    "her.stepped": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她走到{pos}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "she steps to {pos}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女は{pos}へ歩いた"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀는 {pos:으로} 걸어갔어요"
+          }
+        }
+      }
+    },
+    "her.waited": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她等了{n}次"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "she waited {n} times"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女は{n}回待った"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 {n}번 기다렸어요"
+          }
+        }
+      }
+    },
+    "her.waits": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她等着：{why}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "she waits: {why}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女は待っている：{why}"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀가 기다려요: {why}"
+          }
+        }
+      }
+    },
     "herBrake": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -5427,6 +5817,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "그녀 발밑의 얼음이 녹았어요. 다시"
+          }
+        }
+      }
+    },
+    "herOff": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "书合上时第三页还摊着，她跟着它甩出了书外。重来"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The book closed with the third page still open: it swung out past the left page, with her on it. Again"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三枚目を開いたまま本を閉じた。彼女は三枚目と一緒に本の外へ振り出された。やり直し"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "셋째 페이지를 편 채로 책을 닫았어요. 그녀가 셋째 페이지와 함께 책 밖으로 넘어갔어요. 다시"
           }
         }
       }
@@ -6091,6 +6511,66 @@
         }
       }
     },
+    "hintClose": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起提示"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Put the hint away"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヒントを閉じる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "힌트 접기"
+          }
+        }
+      }
+    },
+    "hintClosed": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提示收起了"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hint put away"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ヒントを閉じた"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "힌트를 접었어요"
+          }
+        }
+      }
+    },
     "ice.cracks": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -6387,6 +6867,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "{name}. {line} 지금 {you}에 있고, 도착점은 {goal}에 있어요. 책은 펼쳐져 있어요."
+          }
+        }
+      }
+    },
+    "intro.reply": {
+      "comment": "VoiceOver. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第{n}关，{name}。{line}你在{you}，她在{goal}。书是打开的。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level {n}, {name}. {line} You are at {you}; she is at {goal}. The book is open."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステージ{n}、{name}。{line}あなたは{you}、彼女は{goal}。本は開いている。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{n}단계, {name}. {line} 지금 {you}에 있고, 그녀는 {goal}에 있어요. 책은 펼쳐져 있어요."
           }
         }
       }
@@ -7501,6 +8011,36 @@
         }
       }
     },
+    "kind.s": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封蜡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sealing wax"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封蝋"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인 밀랍"
+          }
+        }
+      }
+    },
     "kind.u": {
       "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -7527,6 +8067,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "물"
+          }
+        }
+      }
+    },
+    "kind.w": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封住的蜡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sealed wax"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封じた蝋"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인된 밀랍"
           }
         }
       }
@@ -9151,6 +9721,126 @@
         }
       }
     },
+    "letter.19.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我在信口滴了一滴蜡。\n合上那一下，你那格和我这格粘成一格——\n以后书开着，也能从这里过来。\n别两个人一起进来。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I put a drop of wax at the mouth of the letter.\nThe moment it closes, your square and mine are stuck into one —\nafter that, even with the book open, you can come across here.\nDo not come in together."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手紙の口に、蝋をひとしずく落とした。\n閉じたその一瞬、きみのマスとわたしのマスはひとつに貼りつく——\nそのあとは本が開いていても、ここから渡って来られる。\nふたりいっしょに入らないで。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "편지 입구에 밀랍 한 방울을 떨어뜨렸어.\n닫히는 그 순간, 네 칸과 내 칸이 한 칸으로 붙어—\n그 뒤로는 책이 펼쳐져 있어도, 여기로 건너올 수 있어.\n둘이 같이 들어오지 마."
+          }
+        }
+      }
+    },
+    "letter.19.end": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一章，折两次。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next chapter: fold it twice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の章は、二度折る。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 장은, 두 번 접기."
+          }
+        }
+      }
+    },
+    "letter.19.sign": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——左岸"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— the Left Bank"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——左岸より"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— 왼쪽 강가에서"
+          }
+        }
+      }
+    },
+    "letter.19.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左岸来信"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Letter from the Left Bank"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左岸からの手紙"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왼쪽 강가에서 온 편지"
+          }
+        }
+      }
+    },
     "letter.2.body": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -9267,6 +9957,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "오른쪽 강가에서 온 편지"
+          }
+        }
+      }
+    },
+    "letter.20.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "信太长，我折了两次。\n折第二次的时候，你的那一步第一次和我同向——\n每走一步，近两格。差一格的时候，等我一次。\n信封好了。两个人在一封信里。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The letter was too long; I folded it twice.\nOn the second fold, for the first time, your step went the way mine did —\ntwo squares nearer with every step. When one square is left, wait for me once.\nThe letter is sealed. Two people in one letter."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手紙が長すぎて、二度折った。\n二度目に折ったとき、きみの一歩がはじめてわたしと同じ向きになった——\n一歩ごとに二マス近づく。あと一マスのときは、一度わたしを待って。\n手紙は封じた。ふたりで、一通の手紙の中に。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "편지가 너무 길어서, 두 번 접었어.\n두 번째로 접었을 때, 네 한 걸음이 처음으로 나와 같은 방향이 됐어—\n한 걸음마다 두 칸 가까워져. 한 칸 남았을 땐, 나를 한 번 기다려 줘.\n편지는 봉했어. 두 사람이, 한 통의 편지 안에."
+          }
+        }
+      }
+    },
+    "letter.20.end": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卷五《回信》完。\n这本书还有下一页。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume V, The Reply, ends.\nThis book has a next page."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第五巻『返事』、了。\nこの本には次のページがある。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제5권 《답장》 끝.\n이 책에는 다음 장이 있어."
+          }
+        }
+      }
+    },
+    "letter.20.sign": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——两岸"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— both banks"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "——両岸より"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "— 양쪽 강가에서"
+          }
+        }
+      }
+    },
+    "letter.20.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回信"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Reply"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返事"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "답장"
           }
         }
       }
@@ -10981,6 +11791,36 @@
         }
       }
     },
+    "map.book5": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卷五"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Book Five"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第五巻"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제5권"
+          }
+        }
+      }
+    },
     "map.continue": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -11187,6 +12027,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "다음 페이지: 제4권 《얼음》"
+          }
+        }
+      }
+    },
+    "map.toBook5": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一页：卷五《回信》"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next page: Book Five, Reply"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の頁：第五巻『返信』"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다음 페이지: 제5권 《답장》"
           }
         }
       }
@@ -11427,6 +12297,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "제4권 《얼음》으로, {total}통 중 {n}통 도착"
+          }
+        }
+      }
+    },
+    "map.vol5Back": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卷五《回信》"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Book Five: Reply"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第五巻『返信』"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제5권 《답장》"
+          }
+        }
+      }
+    },
+    "map.vol5BackLabel": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回到卷五《回信》，已送达 {n} / {total}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Book Five, Reply: {n} of {total} delivered"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第五巻『返信』へ戻る、{n} / {total} 通 届いた"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제5권 《답장》으로, {total}통 중 {n}통 도착"
           }
         }
       }
@@ -11881,6 +12811,36 @@
         }
       }
     },
+    "no.flapHer": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第三页折不下去：它会折到她身上。先让她走开"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The third page won’t fold down: it would fold onto HER. Move her off first"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三枚目は折れない：彼女の上に折り重なってしまう。先に彼女をどかして"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "셋째 페이지가 접히지 않아요: 그녀 위로 접히게 돼요. 먼저 그녀를 비켜 세워요"
+          }
+        }
+      }
+    },
     "no.flip.leaf": {
       "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -12057,6 +13017,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "돌이 막고 있어요"
+          }
+        }
+      }
+    },
+    "no.together": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "别两个人一起进来：蜡一次只收一个"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not both at once: the wax takes one of you at a time"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ふたりいっしょには入れない：蝋はひとりずつ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "둘이 같이는 못 들어가요: 밀랍은 한 번에 한 사람"
           }
         }
       }
@@ -12481,6 +13471,36 @@
         }
       }
     },
+    "noun.s": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封蜡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sealing wax"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封蝋"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인 밀랍"
+          }
+        }
+      }
+    },
     "noun.u": {
       "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -12507,6 +13527,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "물"
+          }
+        }
+      }
+    },
+    "noun.w": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封住的蜡"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sealed wax"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封じた蝋"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인된 밀랍"
           }
         }
       }
@@ -13382,31 +14432,31 @@
       }
     },
     "paper.ch17": {
-      "comment": "UI. From fold-proto i18n.js.",
+      "comment": "UI. Native app only.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "回信笺。她那页写过字——极淡的竖行，读不出来。"
+            "value": "回信笺。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reply paper. Her page has been written on — faint vertical lines, not to be read."
+            "value": "Reply paper."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "返信の便箋。彼女のページには字が書いてある——薄い縦の行、読めはしない。"
+            "value": "返信の便箋。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "답장 편지지. 그녀의 페이지에는 글씨가 쓰여 있다—옅은 세로줄, 읽히지는 않는다."
+            "value": "답장 편지지."
           }
         }
       }
@@ -13441,6 +14491,36 @@
         }
       }
     },
+    "paper.ch19": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封笺。信口一滴朱红的蜡，还没按下去。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seal paper. A drop of vermilion wax at the mouth of the letter, not yet pressed."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封の便箋。手紙の口に朱の蝋がひとしずく、まだ押されていない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인 편지지. 편지 입구에 주홍 밀랍 한 방울, 아직 누르지 않았다."
+          }
+        }
+      }
+    },
     "paper.ch2": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -13467,6 +14547,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "쌀종이, 종이 조각이 일어설 수 있어요."
+          }
+        }
+      }
+    },
+    "paper.ch20": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寄笺。折了两次的信：第三页搭在右页上，蜡还在左页等着。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sending paper. A letter folded twice: the third page lies on the right page, the wax still waiting on the left."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寄の便箋。二度折った手紙：第三ページは右ページに重なり、蝋はまだ左ページで待っている。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "부침 편지지. 두 번 접은 편지: 셋째 장은 오른쪽 장 위에 겹치고, 밀랍은 아직 왼쪽 장에서 기다린다."
           }
         }
       }
@@ -14431,6 +15541,36 @@
         }
       }
     },
+    "reach.new": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多了几格能走"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "more squares are within reach"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歩ける枡が増えた"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "걸을 수 있는 칸이 늘었어요"
+          }
+        }
+      }
+    },
     "reset": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -15057,6 +16197,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "길이 열렸다"
+          }
+        }
+      }
+    },
+    "sealed": {
+      "comment": "UI. From fold-proto i18n.js. Placeholders: {a} {b}",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蜡封住了：{a}和{b}粘成一格"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The wax sealed: {a} and {b} are one square now"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝋が封じた：{a}と{b}がひとつのマスになった"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밀랍이 봉했어요: {a}과 {b}이 한 칸이 됐어요"
           }
         }
       }
@@ -17701,6 +18871,186 @@
         }
       }
     },
+    "slip.seal.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蜡是纸。第一次合上，蜡和正对的那格永久粘成一格：之后书开着，也能从蜡这里跨过折痕。你站在蜡上、她站在蜡粘住的那格，就算相遇——两个人同一拍往里走，谁也进不去：蜡一次只收一个，得有一个先到。封住的一叠从此不压、不印、不粘、鹤不飞；蜡遮光，封住的石头没有影子。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wax is paper. The first time the book closes, the wax sticks to the square facing it for good: from then on, even with the book open, you step across the crease at the wax. You on the wax and she on the square it is stuck to is a meeting — but the two of you stepping in on the same beat is refused: the wax takes one at a time, one of you must be there first. A sealed stack is never pressed again: no crush, no print, no glue, no crane; the wax shuts out the light, and a sealed stone casts no shadow."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝋は紙。はじめて閉じたとき、蝋は向かいのマスに永久に貼りつく：それからは本が開いていても、蝋のところで折り目を越えられる。きみが蝋の上、彼女が蝋の貼りついたマス——それが出会い。ふたりが同じ一拍で入ろうとすれば、どちらも入れない：蝋はひとりずつ、先にひとりが着いていなければ。封じた重なりはもう押されない：つぶれない、写らない、貼りつかない、鶴も飛ばない。蝋は光をさえぎり、封じた石に影はない。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밀랍은 종이예요. 처음 닫는 순간 밀랍은 맞은편 칸에 영영 붙어요: 그 뒤로는 책이 펼쳐져 있어도 밀랍에서 접는 선을 건너요. 네가 밀랍 위, 그녀가 밀랍이 붙은 칸—그게 만남이에요. 둘이 같은 박자에 들어서려 하면 아무도 못 들어가요: 밀랍은 한 번에 한 사람, 누군가 먼저 가 있어야 해요. 봉인된 겹은 다시 눌리지 않아요: 눌리지 않고, 찍히지 않고, 붙지 않고, 학도 날지 않아요. 밀랍은 빛을 막아, 봉인된 돌엔 그림자가 없어요."
+          }
+        }
+      }
+    },
+    "slip.seal.pic": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图：书开着，一道朱红的窄桥横过折痕，你从蜡上一步跨到对面。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture: the book open, a narrow vermilion bridge across the crease; you step from the wax straight onto the far square."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "図：本は開いたまま、朱の細い橋が折り目をまたぐ。きみは蝋から向かいのマスへ一歩で渡る。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그림: 책이 펼쳐진 채, 주홍 좁은 다리가 접는 선을 가로질러요. 너는 밀랍에서 맞은편 칸으로 한 걸음에 건너요."
+          }
+        }
+      }
+    },
+    "slip.seal.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인"
+          }
+        }
+      }
+    },
+    "slip.send.body": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第三页摊着时，每横走一步，折上来以后你们之间就多或少两叠。第三页折到右页上以后，走路改不了你们隔着几叠：得等。她走不动、等你一次，就变一叠——摊着、折着，等都值一叠。末关只合一次：第三页折上来之后的那一合，你在蜡上、她在蜡对面，书把你们封进同一叠。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A step sideways while the third page lies flat makes a difference of two stacks once it is folded. With the third page folded onto the right page, walking no longer changes how many stacks lie between you: only a wait does. Each time she cannot follow and waits, it changes by one stack, whether the third page is flat or folded. The last letter closes once: the close after the flap is folded, you on the wax and she on the square facing it, shuts the two of you into one stack."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第三ページが平らなうちに横へ一歩歩くと、折り重ねたときに重なり二つ分の差になる。第三ページを右ページに折り重ねたあとは、歩いてもふたりのあいだの重なりの数は変わらない。変えるのは待ちだけ。彼女が進めずに一度待つと、重なり一つ分変わる——平らでも、折ってあっても。最後の手紙は一度しか閉じない：折り重ねたあとのその一度、きみは蝋の上、彼女は蝋の向かい——本がふたりをひとつの重なりに封じる。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "셋째 장이 펼쳐져 있을 때 옆으로 한 걸음 걸으면, 접은 뒤에는 두 겹만큼 차이가 나요. 셋째 장을 오른쪽 장 위로 접고 나면, 걸어도 둘 사이의 겹 수는 변하지 않아요. 바꾸는 건 기다림뿐이에요. 그녀가 따라오지 못하고 한 번 기다리면 한 겹이 달라져요—펼쳐져 있든, 접혀 있든. 마지막 편지는 한 번만 닫혀요: 접은 뒤의 그 한 번, 너는 밀랍 위, 그녀는 밀랍 맞은편—책이 두 사람을 한 겹에 봉해요."
+          }
+        }
+      }
+    },
+    "slip.send.pic": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图：第三页折在右页上，左页的蜡正对着第三页的她；书合上，一叠里两个人。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture: the third page folded onto the right page; the wax on the left page faces her on the third page. The book closes: two people in one stack."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "図：第三ページが右ページに折り重なり、左ページの蝋が第三ページの彼女と向かい合う。本が閉じ、ひとつの重なりにふたり。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그림: 셋째 장이 오른쪽 장 위에 접히고, 왼쪽 장의 밀랍이 셋째 장의 그녀와 마주 봐요. 책이 닫히고, 한 겹에 두 사람."
+          }
+        }
+      }
+    },
+    "slip.send.title": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寄"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寄"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "부침"
+          }
+        }
+      }
+    },
     "slip.shadow.body": {
       "comment": "UI. Native app only. 物件笺 (fold-proto design-onboarding §2.4–2.5). ja/ko: TODO-native-check.",
       "extractionState": "manual",
@@ -18687,6 +20037,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "기울이면 그림자를 드리우고, 닫으면 {col:을} 눌러요"
+          }
+        }
+      }
+    },
+    "stop": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ". "
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ". "
           }
         }
       }
@@ -19862,31 +21242,31 @@
       }
     },
     "vol.5": {
-      "comment": "UI. From fold-proto i18n.js.",
+      "comment": "UI. Native app only.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "卷五"
+            "value": "回信"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Book Five"
+            "value": "Reply"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "第五巻"
+            "value": "返信"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "제5권"
+            "value": "답장"
           }
         }
       }
