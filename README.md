@@ -1,7 +1,7 @@
 # 折信 · Letterfold（iOS 原生版）
 
 一本合上才能读懂的书：把世界对折，两页就会相遇。
-网页原型和设计文档在 [fold-proto](https://github.com/clawchitu/fold-proto)（`docs/plan.md`）。本仓库是原生 iOS 版，当前进度 **M1：第一章的原生视觉与交互**（按 fold-proto `docs/design-spec.md`、`design-review-1.md`、`plan.md` §9–§11 和定稿效果图实现）。
+网页原型和设计文档在 [fold-proto](https://github.com/clawchitu/fold-proto)（`docs/plan.md`）。本仓库是原生 iOS 版：五卷二十章，120 关（其中 3 关是暗信），另有冬天的一张圣诞卡《半棵树》。关卡和规则跟着原型走，对应的提交写在 `tools/proto.lock`。
 
 ## 构建与运行
 
