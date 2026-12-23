@@ -26,6 +26,13 @@ struct CoverView: View {
     @State private var card = SeasonalCard.showsOnCover
     @State private var cardOut = 0.0
     @State private var cardOpening = false
+    /// 1.1.2: the card comes out by itself (CardOffer.swift), after the cover has been left alone for a moment.
+    @State private var offer = CardOffer()
+    @State private var idle: Task<Void, Never>?
+    @State private var peeking = false
+    @State private var lastTouch = Date.distantPast
+    @GestureState private var touching = false
+    @AccessibilityFocusState private var titleFocus: Bool
     @Environment(\.scenePhase) private var phase
 
     /// Reduce Motion — and Low Power / a hot device (§6) — draws the seven still petals.
@@ -51,7 +58,7 @@ struct CoverView: View {
                 // is lit, all there from the moment it goes out (350 ms)
                 innerPage
                 // the lower half stays on the table
-                CoverSheet(w: w, h: h, top: top, foldL: foldL, foldR: foldR, lampOn: lampOn, petals: petals, tagSlot: $tagSlot, card: card ? cardOut : nil)
+                CoverSheet(w: w, h: h, top: top, foldL: foldL, foldR: foldR, lampOn: lampOn, petals: petals, tagSlot: $tagSlot, card: card && !offer.offPage ? cardOut : nil, titleFocus: $titleFocus, silent: offer.on)
                     .clipShape(HalfPlane(y: hingeL, above: false))
                     .opacity(rmFade)
                 // the upper half is the page: it lifts toward you about the crease, turns its back, and comes down
@@ -64,7 +71,7 @@ struct CoverView: View {
                         LinearGradient(colors: [.black.opacity(0.10 * s), .black.opacity(0.02 * s)], startPoint: .top, endPoint: .bottom)
                             .frame(height: max(0, h - hingeL + 60)).offset(y: hingeL)
                             .allowsHitTesting(false)
-                        CoverSheet(w: w, h: h, top: top, foldL: foldL, foldR: foldR, lampOn: lampOn, petals: nil, tagSlot: nil, card: card ? cardOut : nil)
+                        CoverSheet(w: w, h: h, top: top, foldL: foldL, foldR: foldR, lampOn: lampOn, petals: nil, tagSlot: nil, card: card && !offer.offPage ? cardOut : nil)
                             .overlay {
                                 ZStack {
                                     // the face turning from the lamp, then the back: tracing paper, the face showing
@@ -90,6 +97,8 @@ struct CoverView: View {
                     .onGeometryChange(for: CGSize.self) { $0.size } action: { petals.marks.size = $0 }
                     // the stills fade with the lamp (the moving petals fade themselves, frame by frame)
                     .opacity(stillPetals ? (lampOn ? rmFade : 0) : 1)
+                    // no petal lies over the card as it leaves the page
+                    .opacity(offer.on && offer.stage != .back ? 0 : 1).animation(.easeInOut(duration: 0.4), value: offer.stage)
 
                 ZStack(alignment: .topLeading) {
                     Color.clear.allowsHitTesting(false)
@@ -97,14 +106,14 @@ struct CoverView: View {
                             onSpringBack: { springBack() }) { begin() }
                         .offset(x: tagSlot.minX, y: tagSlot.minY + 4)
                         .opacity(tagSlot == .zero ? 0 : 1)
-                        .allowsHitTesting(!closing && !cardOpening)
+                        .allowsHitTesting(!closing && !cardOpening).accessibilityHidden(offer.on)
                     if card {
                         let slot = CardPocket(w: w, foldL: foldL, foldR: foldR).target
                         CardPocketButton(out: $cardOut) { openCard() }
                             .frame(width: slot.width, height: slot.height)
                             .offset(x: slot.minX, y: slot.minY - top)
                             // it is on the page: gone from under the finger as soon as the page lifts
-                            .allowsHitTesting(cardAtRest).accessibilityHidden(!cardAtRest)
+                            .allowsHitTesting(cardAtRest).accessibilityHidden(!cardAtRest || offer.on)
                     }
                 }
                 .frame(width: w, height: h)
@@ -120,7 +129,7 @@ struct CoverView: View {
             }
         }
         // any touch wakes petals that idled to a stop (§7)
-        .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in petals.touch(); sway.touch() })
+        .simultaneousGesture(DragGesture(minimumDistance: 0).updating($touching) { _, on, _ in on = true }.onChanged { _ in petals.touch(); sway.touch(); touched() })
         .onAppear {
             tagPetalGone = false; closing = false
             card = SeasonalCard.showsOnCover; cardOut = 0; cardOpening = false
@@ -136,9 +145,14 @@ struct CoverView: View {
                     if angle > 0 { petals.fold = .hold(min(180, angle)); syncLamp(min(180, angle)) }
                 }
             }
+            offer.model = model; offer.router = router; offer.slide = { cardOut = $0 }
+            if phase == .active { awaitQuiet() }
         }
+        .onDisappear { idle?.cancel() }
         // left open over the first or the last night of the season
-        .onChange(of: phase) { _, p in if p == .active, cardAtRest { card = SeasonalCard.showsOnCover } }
+        .onChange(of: phase) { _, p in if p == .active, cardAtRest { card = SeasonalCard.showsOnCover }
+            if p == .active { offer.comeBack(); awaitQuiet() } else { idle?.cancel(); offer.leave() }
+        }
         .overlay(alignment: .topTrailing) {
             // settings (design-cover §6.1): a hairline gear, SF gearshape light 20 pt (grows with Dynamic Type, the
             // 44 pt hit area does not), ink; 60 % while pressed, no scale. Only the cover has it.
@@ -154,7 +168,66 @@ struct CoverView: View {
             // it belongs to the cover: it goes with the page, before the map's own corner shows under it
             .opacity(closing || petals.fold.animating ? 0 : 1 - min(1, petals.fold.to / 45))
             .animation(.easeInOut(duration: 0.2), value: petals.fold.animating)
+            .accessibilityHidden(offer.on)
         }
+        .overlay { if offer.on { CardOfferView(offer: offer) } }
+        .onChange(of: offer.stage) { was, s in
+            guard was == .back, s == .off else { return }
+            titleFocus = true
+            guard AppSettings.shared.voiceOver else { return }
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(600))
+                UIAccessibility.post(notification: .announcement, argument: L10n.speech(L10n.t("xmas.app.tucked")))
+            }
+        }
+    }
+
+    /// The cover lies still: after 0.8 s without a touch the card comes out by itself, if it is to (`SeasonalCard.comesOut`). A tag
+    /// pulled or a button pressed ends the wait until the cover is next seen.
+    private func awaitQuiet() {
+        idle?.cancel()
+        guard router.screen == .cover, !offer.on else { return }
+        Opening.seen()
+        #if DEBUG
+        // -cardOffer NO: never (the UI tests of everything else); YES: whatever has been played or seen
+        let d = UserDefaults.standard, forced = d.bool(forKey: "cardOffer")
+        if !forced && d.object(forKey: "cardOffer") != nil { return }
+        #else
+        let forced = false
+        #endif
+        let p = CardProgress.shared, season = SeasonalCard.season
+        let comes = season != nil && (forced || SeasonalCard.comesOut(season: season, offered: p.offered, played: p.played, firstOpening: Opening.isFirst))
+        guard comes || (card && Opening.isFirst && !peeked && !rm) else { return }
+        let from = Date()
+        idle = Task { @MainActor in
+            if comes { model?.haptics.prepare(); model?.sound.start() }
+            let still = (comes ? 0.8 : 1.2) * CardOffer.pace
+            while true {
+                let left = still - Date().timeIntervalSince(max(from, lastTouch))
+                guard left > 0 || touching else { break }
+                try? await Task.sleep(for: .seconds(max(0.05, left)))
+                if Task.isCancelled { return }
+            }
+            guard router.screen == .cover, !router.nightfall, cardAtRest, pull == 0, card else { return }
+            if comes { offer.start() } else { await peek() }
+        }
+    }
+
+    /// The first opening of a new install starts with the book: the card only looks out of the fold for a moment.
+    private func peek() async {
+        Self.peekedOnce = true; peeking = true
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { cardOut = 0.5 }
+        try? await Task.sleep(for: .seconds(1.05))
+        if peeking { peeking = false; withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { cardOut = 0 } }
+    }
+    private static var peekedOnce = false
+    private var peeked: Bool { Self.peekedOnce }
+
+    private func touched() {
+        lastTouch = Date()
+        guard peeking else { return }
+        peeking = false
+        withAnimation(.easeOut(duration: 0.15)) { cardOut = 0 }
     }
 
     /// The page lies flat and nothing is on its way.
@@ -162,7 +235,8 @@ struct CoverView: View {
 
     /// The blue card slides out of the fold, then opens. Reduce Motion: it opens where it is, a crossfade.
     private func openCard() {
-        guard cardAtRest else { return }
+        guard cardAtRest, !offer.on else { return }
+        idle?.cancel(); peeking = false
         cardOpening = true
         if rm { router.openCard(); return }
         withAnimation(.spring(response: 0.36, dampingFraction: 0.82)) { cardOut = 1 }
@@ -196,6 +270,7 @@ struct CoverView: View {
     /// The tag moved under the finger: the page follows it 1:1 (θ = pull · 90/64, 90° at the 64 pt threshold).
     private func dragged(_ v: CGFloat) {
         guard !closing else { return }
+        idle?.cancel()
         petals.pulled(v)
         let theta = min(180, Double(v) * 90 / 64)
         petals.fold = .hold(theta)
@@ -222,7 +297,8 @@ struct CoverView: View {
     /// where the finger left it), the lamp goes out as it passes 120°, the map behind comes up to full (350 ms),
     /// and only then the map takes over — a crossfade from a picture of itself.
     private func begin() {
-        guard !closing, !cardOpening else { return }
+        guard !closing, !cardOpening, !offer.on else { return }
+        idle?.cancel()
         closing = true
         if AppSettings.shared.hapticScale > 0 { UIImpactFeedbackGenerator(style: .medium).impactOccurred(intensity: AppSettings.shared.hapticScale) }
         // S3 slides off the tag with the Impact (§5.3): 400 ms, fading — the last pink on the screen
@@ -260,6 +336,9 @@ struct CoverSheet: View {
     let tagSlot: Binding<CGRect>?
     /// The Christmas card in the fold: how far it is out; nil out of season.
     var card: Double? = nil
+    var titleFocus: AccessibilityFocusState<Bool>.Binding? = nil
+    /// The card is out over the cover: nothing of it is read.
+    var silent = false
     let fonts = FontBook.shared
     @Environment(\.highContrast) private var hc
 
@@ -317,7 +396,8 @@ struct CoverSheet: View {
                     .environment(\.locale, Locale(identifier: "zh-Hans"))
                     .accessibilityLabel(L10n.t("brandSub"))
                     .accessibilityAddTraits(.isHeader)
-                    .accessibilityHidden(petals == nil)) { $0.title = $1 }
+                    .modifier(FocusedIf(focus: titleFocus))
+                    .accessibilityHidden(petals == nil || silent)) { $0.title = $1 }
                 // the italic subtitle under 《折信》: "Letterfold" in Chinese and English, the local title elsewhere
                 mark(Text(L10n.lang.hasPrefix("zh") || L10n.lang.hasPrefix("en") ? "Letterfold" : L10n.t("brandSub"))
                     .font(.system(.title2, design: .serif).italic()).foregroundStyle(Tok.ink700)
@@ -326,7 +406,7 @@ struct CoverSheet: View {
                 Spacer().frame(height: h * 0.06)
                 mark(Text(L10n.t("cover.tagline")).font(.body).foregroundStyle(Tok.ink900)
                     .multilineTextAlignment(.center).padding(.horizontal, 24)
-                    .accessibilityHidden(petals == nil)) { $0.tagline = $1 }
+                    .accessibilityHidden(petals == nil || silent)) { $0.tagline = $1 }
                 // 7-1 「拉线」: the thread ends in a vermilion tag. It is laid out here but drawn above the petals
                 // (layer order §2: … front petals → thread → tag → the petal on the tag).
                 Color.clear.frame(width: 88, height: 112)
@@ -345,6 +425,11 @@ struct CoverSheet: View {
             ThreadDrop(from: 0, to: h * 0.18, color: hc ? Tok.hcLine : Tok.thread).frame(width: w)
         }
     }
+}
+
+private struct FocusedIf: ViewModifier {
+    let focus: AccessibilityFocusState<Bool>.Binding?
+    func body(content: Content) -> some View { if let focus { content.accessibilityFocused(focus) } else { content } }
 }
 
 /// Everything above (or below) a horizontal line, reaching well past the view's bounds (the sheet ignores the safe area).
@@ -839,11 +924,12 @@ struct ChapterMapView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) { UIAccessibility.post(notification: .screenChanged, argument: nil) }
     }
 
-    /// The Christmas card, kept at the end of every volume's page by whoever has played it.
+    /// The Christmas card, at the end of every volume's page: in season for everybody, all year for whoever has played it. To somebody who has
+    /// not it says that it is free to open, across the whole width.
     @ViewBuilder private func cardLink(_ width: Double) -> some View {
         if SeasonalCard.showsOnMap {
             HStack {
-                MapCard { router.openCard() }.frame(width: typeSize.isAccessibilitySize ? width - 40 : (width - 64) / 2)
+                MapCard(free: !CardProgress.shared.played) { router.openCard() }.frame(width: typeSize.isAccessibilitySize || !CardProgress.shared.played ? width - 40 : (width - 64) / 2)
                 Spacer(minLength: 0)
             }
         }
