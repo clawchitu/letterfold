@@ -5851,6 +5851,36 @@
         }
       }
     },
+    "herFlewAway": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鹤把她带到了对页"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The crane carried her to the facing page"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鶴が彼女を向かいのページへ連れていった"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "학이 그녀를 맞은편 페이지로 데려갔어요"
+          }
+        }
+      }
+    },
     "herGlue": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -18758,25 +18788,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "她会走了。你走成一步，她在她那页走你那步的镜像：你朝折痕，她也朝折痕；合着的书里，她走和你同一叠步。她前面不是地——页边、折痕、石头、缺口、门——她就等着不动；你撞墙，她也不动。只有她等的那一步，你们之间的距离才变。相遇：合着同一叠，或开着同一格。"
+            "value": "她会走了。你走成一步，她在她那页走镜像的一步：你朝折痕，她也朝折痕；书合着，她和你往同一边走一叠。她前面走不了，就等着；折痕她不过。只有她等的那一步，你们的距离才变。相遇：合着同一叠，或开着同一格。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "She walks now. Each step you complete, she takes its mirror on her own page: you towards the hinge, she towards the hinge; in the shut book, the same stack step as yours. Where her square ahead is not ground — the page edge, the hinge, a stone, a gap, a door — she waits and does not move; when you bump a wall, she does not move either. Only a step she waits out changes the distance between you. Meeting: closed, the same stack; open, the same square."
+            "value": "She walks now. Each step you complete, she mirrors on her page: you towards the hinge, she towards the hinge; in the shut book, the same stack step as yours. When she cannot step ahead, she waits; she never crosses the hinge. Only a step she waits out changes the distance between you. Meeting: closed, the same stack; open, the same square."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "彼女が歩く。きみが一歩歩ききるたび、彼女は自分のページでその鏡の一歩を踏む：きみが折り目へ向かえば、彼女も折り目へ。閉じた本の中では、きみと同じ重なりの一歩。彼女の前が地面でなければ——ページの端、折り目、石、すき間、扉——彼女は待って動かない。きみが壁にぶつかっても、彼女は動かない。彼女が待ったその一歩だけが、ふたりの距離を変える。出会い：閉じて同じ重なり、開いて同じマス。"
+            "value": "彼女が歩く。きみが一歩歩ききるたび、彼女は自分のページで鏡の一歩を踏む：きみが折り目へ向かえば、彼女も折り目へ。閉じた本の中では、きみと同じ重なりの一歩。前へ進めなければ、彼女は待つ。折り目は越えない。彼女が待った一歩だけが、ふたりの距離を変える。出会い：閉じて同じ重なり、開いて同じマス。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "그녀가 걸어요. 네가 한 걸음을 다 걸을 때마다, 그녀는 자기 페이지에서 그 거울 걸음을 디뎌요: 네가 접힌 선 쪽으로 가면 그녀도 접힌 선 쪽으로. 닫힌 책 안에서는 너와 같은 겹 걸음을. 그녀 앞이 땅이 아니면—페이지 끝, 접힌 선, 돌, 틈, 문—그녀는 기다리고 움직이지 않아요. 네가 벽에 부딪혀도 그녀는 움직이지 않아요. 그녀가 기다린 그 한 걸음만이 둘 사이의 거리를 바꿔요. 만남: 닫혀서 같은 겹, 열려서 같은 칸."
+            "value": "그녀가 걸어요. 네가 한 걸음을 다 걸을 때마다, 그녀는 자기 페이지에서 그 거울 걸음을 디뎌요: 네가 접힌 선 쪽으로 가면 그녀도 접힌 선 쪽으로. 닫힌 책 안에서는 너와 같은 쪽으로 한 겹씩 걸어요. 앞으로 갈 수 없으면 그녀는 기다려요. 접힌 선은 넘지 않아요. 그녀가 기다린 걸음만이 둘 사이의 거리를 바꿔요. 만남: 닫혀서 같은 겹, 열려서 같은 칸."
           }
         }
       }
