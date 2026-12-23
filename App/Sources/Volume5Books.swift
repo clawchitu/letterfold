@@ -59,7 +59,8 @@ private struct SmallBook {
 // MARK: - 十八 · 渡
 
 /// 「你一斜，我就滑。」 The lamp is on your bank: your page leans with a stone on it, and the stone's shadow lies over the gap in hers. She steps
-/// onto it; the page leans a little further, and the shadow carries her one square.
+/// onto it; the page leans a little further, and the shadow carries her one square. Where it
+/// took her up a faint empty place is left.
 struct FerryBook: View {
     var body: some View { OpenerFilm(duration: 2.3) { FerryBookFrame(t: $0, hc: $1) } }
 }
@@ -81,6 +82,12 @@ struct FerryBookFrame: View {
                 b.sheet(hers: true, hc: hc)
                 // her page: a column of squares either side, nothing down the middle
                 ForEach([0.0, 2], id: \.self) { i in ForEach([-2.0, -1], id: \.self) { j in PathTile(size: s, paper: .reply).frame(width: s, height: s).position(b.at(i, j)) } }
+                // where the shadow took her up: an empty place and a little of her light, so that the last frame alone tells she was carried
+                ZStack {
+                    if !hc { Circle().fill(RadialGradient(colors: [Tok.lamp.opacity(0.6), Tok.lamp.opacity(0)], center: .center, startRadius: 0, endRadius: s * 0.62)).frame(width: s * 1.24, height: s * 1.24) }
+                    RoundedRectangle(cornerRadius: 3).stroke(hc ? Tok.hcInk : Tok.shade.opacity(0.55), style: StrokeStyle(lineWidth: hc ? 1.6 : 1, dash: [3, 2.6])).frame(width: s * 0.92, height: s * 0.92)
+                }
+                .opacity(ride).position(b.at(1, -1))
                 ShadeMark(size: s).position(shade)
                 Group {
                     let step = aboard > 0 && aboard < 1 ? 1 : 0
@@ -205,8 +212,8 @@ struct SealBookFrame: View {
 
 // MARK: - 二十 · 寄
 
-/// 「两个人、一滴蜡，书合上，再打开那一叠还封着。」 The three leaves of 三折's opener, edge on, with a drop of wax: the third leaf folds in, the book shuts,
-/// a flash of vermilion; it opens a little, and the wax still holds the two of you together.
+/// 「两个人、一滴蜡，书合上，再打开那一叠还封着。」 The three leaves of 三折's opener, edge on, with a drop of wax: the third leaf folds in, the book
+/// shuts and lies level, a flash of vermilion; it opens, and a bridge of wax still joins its two sides.
 struct SendBook: View {
     var body: some View { OpenerFilm(duration: 2.4) { SendBookFrame(t: $0, hc: $1) } }
 }
@@ -216,14 +223,13 @@ struct SendBookFrame: View {
     var hc = false
 
     var body: some View {
-        let flap = 180 * ease(t / 0.65), shut = ease((t - 0.75) / 0.6)
-        let phi = 166 * shut - 108 * ease((t - 1.75) / 0.6)
-        // folded in, the book is half as long: we come closer, so it ends as large as the other chapters'
-        let near = ease(t / 0.65)
+        // the third leaf stands already: so the two flat ones fill the width, and every moment is drawn at one size
+        let flap = 95 + 85 * ease((t - 0.1) / 0.55), shut = ease((t - 0.75) / 0.6)
+        let phi = 180 * shut - 130 * ease((t - 1.75) / 0.6), k = 1.55
         GeometryReader { g in
-            TrifoldBookFrame(phi: phi, flap: flap, hc: hc, wax: TrifoldWax(sealed: t >= 1.35, flash: t < 1.35 ? 0 : max(0, 1 - (t - 1.35) / 0.4)))
-                .scaleEffect(1 + 0.6 * near, anchor: .topLeading)
-                .offset(x: -0.04 * g.size.width * near, y: -0.42 * g.size.height * near)
+            TrifoldBookFrame(phi: phi, flap: flap, hc: hc, wax: TrifoldWax(sealed: t >= 1.35, flash: t < 1.35 ? 0 : max(0, 1 - (t - 1.35) / 0.4), scale: k))
+                .scaleEffect(k, anchor: .topLeading)
+                .offset(x: (0.5 - 0.40 * k) * g.size.width, y: (0.76 - 0.70 * k) * g.size.height)
         }
     }
 }
