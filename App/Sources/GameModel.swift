@@ -1982,7 +1982,8 @@ final class GameModel {
     private static func flapKey(_ why: Rules.FlapBlock?) -> String {
         switch why {
         case .cover: "tri.covered"
-        case .herStone, .herCover: "no.flapHer"
+        case .herStone: "no.flapHerStone"
+        case .herCover: "no.flapHerCover"
         case .stone, nil: "tri.blocked"
         }
     }
@@ -2161,7 +2162,7 @@ final class GameModel {
                 // say why (fold-proto e613f80): the glue pulled the stone below onto you, a stone came down on you, or
                 // the shadow you stood on slid away. On screen now; spoken at the end of the fold's announcement.
                 // ch. 12 'off': the book closed with the third page open, and she went over the edge with it
-                let text = L10n.t(drownedNow ? "melted" : offBook ? "fellOff" : crushed ? (rules.isRight(here.c) && !isTrifold ? "crushedGlue" : "crushed") : "fell")
+                let text = L10n.t((drownedNow ? "melted" : offBook ? "fellOff" : crushed ? (rules.isRight(here.c) && !isTrifold ? "crushedGlue" : "crushed") : "fell") + (level.isReply ? ".over" : ""))
                 drownedNow = false
                 show(text, speak: false)
                 pending.fell = text; pending.connected = false; pending.goal = false
@@ -2177,7 +2178,7 @@ final class GameModel {
                 // the turned-to page has a stone over her square: the level starts again (flipBook turns the book back after)
                 stopWalk(); stopRideFeel()
                 beginCrush(at: here)
-                let text = L10n.t(cause == .glue ? "crushedGlue" : "crushedFlip")
+                let text = L10n.t(cause == .glue ? (level.isReply ? "crushedGlue.over" : "crushedGlue") : "crushedFlip")
                 show(text, speak: false)
                 pending.fell = text; pending.connected = false; pending.goal = false
             case .deadEnd:
