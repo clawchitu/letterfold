@@ -22,7 +22,7 @@ final class Chapter18SlipUITests: PlaythroughUITests {
         XCTAssertTrue(slip.waitForExistence(timeout: 8), "18-1 introduces it")
         XCTAssertTrue(slip.label.contains("渡"), slip.label)
         let said = slip.value as? String ?? ""
-        XCTAssertTrue(said.contains("折只动一个人") && said.contains("你还站在原地"), said)
+        XCTAssertTrue(said.contains("折只动一个人") && said.contains("同格就是相遇"), said)
         for k in 0..<5 { Thread.sleep(forTimeInterval: 0.8); shot("slip-18-film\(k)") }
         app.terminate()
         start(first + 1)
