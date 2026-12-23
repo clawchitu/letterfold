@@ -282,6 +282,8 @@ final class GameModel {
     /// Where the drawn book's squares are on screen (global coordinates): the toast floats in the larger empty band
     /// above or below it and never covers a square.
     var boardRect: CGRect = .zero
+    /// The 「走」 ribbon has room beside the squares, at every fold; else it is a short tab in the top bar.
+    var ribbonFits = true
 
     // 「翻」 (vol. 2 ch. 6, design-ch6.md §2): turning the closed book over. BookView rotates the whole book by `flipTurn`
     // (0 → 180°, 0.6 s ease-in-out, around the vertical axis) and draws `shownFace`, which switches at the midpoint.
@@ -417,6 +419,12 @@ final class GameModel {
     var slides: [Cell: SlideFX] = [:]
     var sinks: [Cell: SinkFX] = [:]
     @ObservationIgnored var iceRestTask: Task<Void, Never>?
+    /// While a step makes the page rest first (`restBeforeStep`), what the rest says goes to `heldWords`, and then leads the step's own words.
+    @ObservationIgnored var heldWords: String?
+    @ObservationIgnored var leadWords: String?
+    @ObservationIgnored private var leadTask: Task<Void, Never>?
+    /// A step is landing the page that still turns: laid flat, the river freezes at once, and that is said with the step's words.
+    @ObservationIgnored private(set) var steppingNow = false
     /// The fall being handled is the ice melting under her (`.drowned` comes just before its `.fell`).
     @ObservationIgnored var drownedNow = false
     /// glue.pull (design-review-v2c1 §3): stones flying across the crease to the glue that took them, the faint mark
@@ -1161,7 +1169,8 @@ final class GameModel {
     func takeWayBack() {
         guard let n = wayBack else { return }
         wayBack = nil
-        if n > 0 { undo(moves: n) } else { restart() }
+        // further back than undo remembers: the beginning, but not the count's, as with any other way back
+        if n > 0 { undo(moves: n) } else { var folds = game.tally; folds.rebase(0); restart(); game.tally = folds }
         liveHint(follow: true)   // and on from there, which also shows where that is
     }
 
@@ -1610,15 +1619,32 @@ final class GameModel {
             withAnimation(rm ? nil : .timingCurve(0.5, 0, 0.75, 0.4, duration: 0.26)) { self.lossShown = 1 }
             try? await Task.sleep(for: .seconds(Self.lossHold * Self.hingeSlow))
             guard !Task.isCancelled else { return }
+            if !rm { await self.turnFlat() }
+            guard !Task.isCancelled else { return }
             self.layFlat()
         }
     }
 
-    /// The death has been seen: the page opens, and the two of you go back over it, as 「重新开始」 does.
+    /// The death has been seen: the page turns back from where it was, over the level as it began. The game itself lies flat already; only the
+    /// picture turns, frame by frame (a `withAnimation` between a shut book and an open one takes the old one away before the new one is there).
+    private func turnFlat() async {
+        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue()
+        lossShown = 0; sync()
+        aimCamera(at: 0)
+        let from = angle, t0 = CACurrentMediaTime(), time = 0.32 * max(0.4, from / 180) * Self.hingeSlow
+        while loss != nil, !Task.isCancelled {
+            let u = min(1, (CACurrentMediaTime() - t0) / time)
+            angle = from * (1 - u * u * (3 - 2 * u)); posture = config.posture(for: angle)
+            if u >= 1 { return }
+            try? await Task.sleep(for: .milliseconds(8))
+        }
+    }
+
+    /// The level lies as it began. Cut short (`cutLoss`) it does so at once; Reduce Motion fades.
     private func layFlat(settling: Bool = true) {
         lossTask?.cancel(); lossTask = nil
         rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue()
-        withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .easeInOut(duration: 0.3)) {
+        withAnimation(settings.motionReduced ? .linear(duration: 0.2) : nil) {
             loss = nil; lossShown = 0; angle = game.angle; sync()
         }
         if paper.backlit { setLamp(1, now: false) }
@@ -1827,6 +1853,7 @@ final class GameModel {
 
     /// Fold (dir > 0) or unfold one 15° step: no precision or timing needed (plan §9).
     func foldBy(_ dir: Int) {
+        if loss != nil { cutLoss(byTouch: true); return }   // a step from the angle of the death, which is over: only the end of the pause
         if isCard { foldTo(dir > 0 ? 180 : 0); return }
         let now = motionTarget ?? angle, s = Self.step
         let a = dir > 0 ? (now / s + 1e-6).rounded(.down) * s + s : (now / s - 1e-6).rounded(.up) * s - s
@@ -1989,8 +2016,9 @@ final class GameModel {
         if aha { finishAhaNow(); return }
         if won || reopening { return }
         stopWalk()
-        finishMotionNow()
+        steppingNow = true; finishMotionNow(); steppingNow = false
         if loss != nil { cutLoss(byTouch: true); return }   // aimed at a picture that is over: the level begins, no more
+        guard restBeforeStep() else { return }
         playTile(cell)
         if let key = flapWalkBlock { haptics.nope(); show(L10n.t(key)); return }
         // the guide's walk ends on one page of this shut stack: go there, on that page (the shortest route may end on
@@ -2075,8 +2103,9 @@ final class GameModel {
         tuckSlip()
         if won || reopening { return }
         stopWalk()
-        finishMotionNow()
+        steppingNow = true; finishMotionNow(); steppingNow = false
         if loss != nil { cutLoss(byTouch: true); return }
+        guard restBeforeStep() else { return }
         if let key = flapWalkBlock { haptics.nope(); show(L10n.t(key)); return }
         let page = posture == .closed ? Spread.Page.fixed : spread.page(of: char.c)
         let (dc, dr) = spread.delta(d, on: page)
@@ -2121,8 +2150,9 @@ final class GameModel {
             self.announce(([L10n.t("arrived", ["pos": self.spot(self.game.char)])] + self.herWalkWords() + (refused.map { [$0] } ?? [])).joined(separator: L10n.t("semi")))
         }
     }
-    func stopWalk() { if walking { herWalkCut() }; walkTask?.cancel(); walkTask = nil; walking = false }
+    func stopWalk() { if walking { leadWait(); herWalkCut() }; walkTask?.cancel(); walkTask = nil; walking = false }
     private func stopAll() {
+        leadWords = nil; leadTask?.cancel()
         autoCreaseTask?.cancel(); autoCreaseTask = nil
         cancelFlip()   // undo / restart / a new level: the turn being undone is not landed or announced
         stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel(); cardHintTask?.cancel(); stopLive(); roadTask?.cancel(); dropLateWords()
@@ -2764,7 +2794,8 @@ final class GameModel {
 
     func finishAha() {
         aha = false; quiet = false
-        let hers = (herWalkWords() + herFoldWords()).map { $0 + L10n.t("stop") }.joined()   // her last move, before the news it brought
+        let lead = leadWords.map { [$0] } ?? []; leadWords = nil   // the ice that went as the last step began
+        let hers = (lead + herWalkWords() + herFoldWords()).map { $0 + L10n.t("stop") }.joined()   // her last move, before the news it brought
         pending = Pending(); saidAngle = Int(angle.rounded())
         if isCard && index == pack.levels.count - 1 { cardDone = true; return }   // the closing picture says the rest
         withAnimation(.easeOut(duration: 0.3)) { showNext = true }
@@ -3153,12 +3184,31 @@ final class GameModel {
         }
     }
 
+    /// A walk cut short before it said the melt it began with: whatever is said next says it first (on its own, right before those words,
+    /// they would cut it off). If what cut the walk ends with nothing to say, the melt is said by itself, not kept for some later sentence.
+    /// A win's own words come at the end of its animation, and take the melt with them (`finishAha`).
+    private func leadWait() {
+        guard leadWords != nil, !won else { return }
+        leadTask?.cancel()
+        leadTask = Task { [weak self] in
+            repeat {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, !Task.isCancelled, !self.won, self.leadWords != nil else { return }
+            } while self?.walking == true || self?.dragging == true || self?.motionTarget != nil
+            guard let self, let words = self.leadWords else { return }
+            self.leadWords = nil
+            self.announce(words)
+        }
+    }
+
     /// `still`: asked when words that wait (more than a second) come to be spoken, whether they still hold. Those are dropped, too, by
     /// `dropLateWords`.
     func announce(_ text: String, delay: Double = 0.05, still: (() -> Bool)? = nil) {
         guard !text.isEmpty else { return }
-        let s = L10n.cap(text), late = delay > 1 ? lateWords : nil
-        if late == nil { lastAnnouncement = s }
+        let late = delay > 1 ? lateWords : nil
+        if late == nil, heldWords != nil { heldWords = text; return }
+        let s = L10n.cap(late == nil ? leadWords.map { $0 + L10n.t("semi") + text } ?? text : text)
+        if late == nil { leadWords = nil; lastAnnouncement = s }
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             if let late {
                 guard let self, late == self.lateWords, still?() != false else { return }

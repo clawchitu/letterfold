@@ -88,7 +88,7 @@ extension GameModel {
         guard !aha, !dragging else { return }
         switch game.restDue(afterUndo: afterUndo) {
         case .none: return
-        case .now: restIce(); return
+        case .now: if steppingNow { holdRest() } else { restIce() }; return
         case .afterPause: break
         }
         let at = angle
@@ -108,16 +108,38 @@ extension GameModel {
         if iceRestStart != nil { iceRestStart = nil }
     }
 
-    /// The rest lands: FoldGame melts (or freezes), and the model says and shows what happened.
-    func restIce() {
+    /// The page rested the moment it settled; the pause is only for the eye. So a step asked for inside it comes after the rest, with all
+    /// that the rest does. Returns false if that was a death: there is no walk then. (A new fold or 「翻」 inside the pause is
+    /// the page moving on: no rest. Nor under a finger that holds the page.)
+    func restBeforeStep() -> Bool {
+        guard iceRestTask != nil, !dragging, !won else { return true }
+        cancelIceRest()
+        return !holdRest()
+    }
+
+    /// A step waits for this rest: it is said together with where the step gets to (on its own, the step's words would cut it off), or
+    /// alone if it was a death. Returns whether it was.
+    @discardableResult
+    private func holdRest() -> Bool {
+        heldWords = ""
+        let died = restIce(), words = heldWords ?? ""
+        heldWords = nil
+        if died { announce(words) } else if !words.isEmpty { leadWords = words }
+        return died
+    }
+
+    /// The rest lands: FoldGame melts (or freezes), and the model says and shows what happened. Returns true if it was someone's death.
+    @discardableResult
+    func restIce() -> Bool {
         let wasPosture = posture, figure = char, herBefore = her
         let events = game.rest()
         iceRestStart = nil
         // ch. 16 spring (main.js rest): laid flat with water on the board, nothing freezes — say so
-        if events.isEmpty, board.thaw, game.angle == 0, !won, board.grid.contains(where: { $0.contains(.water) }) { noteThawed(); return }
-        guard !events.isEmpty else { return }
+        if events.isEmpty, board.thaw, game.angle == 0, !won, board.grid.contains(where: { $0.contains(.water) }) { noteThawed(); return false }
+        guard !events.isEmpty else { return false }
         if !(level.isReply && events.contains(.laidFlat)) { sync() }   // vol. 5: a death is seen first
         handleRest(events, from: wasPosture, at: figure, her: herBefore)
+        return events.contains { switch $0 { case .fell, .herFell: true; default: false } }
     }
 
     /// What would melt if the page rested here now (drawn as mist; said by VoiceOver on the square).
