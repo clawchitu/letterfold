@@ -20,10 +20,12 @@ struct HerNews {
     var flewTo: Cell?
     /// A loose stone would have rolled on if she had not stood in its way (ch. 18).
     var braked = false
-    /// Which page each of you was on as the book shut, true for the folding one; and, once it is open again, what that came to.
-    var sidesAtShut: (you: Bool, her: Bool)?
+    /// Which page each of you was on once the book had shut (and its cranes had flown), true for the folding one, and whether she has been
+    /// said to be on your page since; and, once it is open again, what that came to.
+    var sidesAtShut: SidesAtShut?
     var sides: Sides?
     enum Sides { case swapped, together }
+    struct SidesAtShut { var you: Bool, her: Bool, hereSaid = false }
 }
 
 /// How she is drawn between events (§4.0): she sets out 80 ms after you, and a wait shows for `herWaitPose`.
@@ -154,7 +156,9 @@ extension GameModel {
         if herNews.waits == 1 { out.append(Self.herWaitText(herNews.why)) }
         else if herNews.waits > 1 { out.append(L10n.t("her.waited", ["n": herNews.waits])) }
         if herNews.steps > 0 { out.append(L10n.t("her.stepped", ["pos": spot(her)])) }
-        if herNews.crossed && rules.isRight(her.c) == rules.isRight(char.c) { out.append(L10n.t("herHere")) }
+        let here = rules.isRight(her.c) == rules.isRight(char.c)
+        if herNews.crossed && here { out.append(L10n.t("herHere")) }
+        if let said = herNews.sidesAtShut?.hereSaid { herNews.sidesAtShut?.hereSaid = here && (said || herNews.crossed) }
         herNews.steps = 0; herNews.waits = 0; herNews.crossed = false
         return out
     }
@@ -172,7 +176,7 @@ extension GameModel {
         if herNews.braked { out.append(L10n.t("herBrake")) }
         switch herNews.sides {
         case .swapped: out.append(L10n.t("herSwapped"))
-        case .together: out.append(L10n.t("herHere"))
+        case .together: if herNews.sidesAtShut?.hereSaid != true { out.append(L10n.t("herHere")) }
         case nil: break
         }
         return out
