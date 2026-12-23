@@ -215,6 +215,9 @@ final class GameModel {
     /// Her lamp: out for a moment at either death; flaring as you meet.
     var herLampLit = true
     var herLampFlare = false
+    /// How she stands: which way she faces, walking, waiting (Her.swift).
+    var herPose = HerPose()
+    @ObservationIgnored var herPoseTask: Task<Void, Never>?
     /// Ch. 9: the stones the last crossing rolled, flying through the rest of the 75°–105° window (Chapter9Marks.swift).
     var rollFlight: RollFlight?
     /// Ch. 9: a filled gap's one-off ring, from when the ball finished sinking.
@@ -1939,11 +1942,12 @@ final class GameModel {
             for (i, n) in path.enumerated() {
                 if i > 0 { try? await Task.sleep(for: .milliseconds(240)) }
                 guard let self, !Task.isCancelled else { return }
+                let herBefore = self.her
                 let events = self.game.step(to: n)
                 if events == [.blocked] { break }
                 withAnimation(self.settings.motionReduced ? nil : .easeInOut(duration: 0.24)) { self.sync() }
                 if self.settings.soundMode { self.playTile(n) }
-                self.handle(events, from: self.posture)
+                self.handle(events, from: self.posture, her: herBefore)
                 if self.won { self.walking = false; return }
             }
             guard let self, !Task.isCancelled else { return }
@@ -2370,9 +2374,10 @@ final class GameModel {
             case .froze(let cells):
                 noteFroze(cells)
             case .herStepped(let to):   // vol. 5 (Her.swift)
-                herStepped(to: to)
-            case .herWaited(_, let why):
-                herWaited(why)
+                herStepped(from: hers ?? to, to: to)
+                hers = to
+            case .herWaited(let facing, let why):
+                herWaited(why, from: hers ?? facing, facing: facing)
             case .herSlid(let to):
                 if let from = hers { herSlid(from: from, to: to) }
                 hers = to
@@ -2780,7 +2785,8 @@ final class GameModel {
         if inFlight.contains(c) { return .glue }
         // ch. 12, face 2: the left page lies aside at visible −4…−1 (out of the view's board, drawn as it is)
         if c.c < 0, board.trifold, c.r >= 0, c.r < board.h, c.c + config.columnsPerPage >= 0 { return board.grid[c.r][c.c + config.columnsPerPage] }
-        return board[c]
+        // vol. 5: `G` is only where she starts; she is drawn as a figure (Chapter17Marks.swift)
+        return level.isReply && board[c] == .goal ? .paper : board[c]
     }
 
     /// 5-7's seal 「胶」 on her square (design-review-v2c1 ④): 24 pt, its centre 6 pt in from the square's top-right

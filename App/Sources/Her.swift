@@ -20,27 +20,68 @@ struct HerNews {
     var flewTo: Cell?
 }
 
+/// How she is drawn between events (§4.0): she sets out 80 ms after you, and a wait shows for `herWaitPose`.
+struct HerPose: Equatable {
+    /// The way she faces on screen; standing still she looks left, to your bank.
+    var right = false
+    /// Steps taken on this entry: what her walk's animation listens to, so that an undo or a death moves her at once.
+    var steps = 0
+    /// Her walking frame, 0 when she stands.
+    var frame = 0
+    var waiting = false
+}
+
 extension GameModel {
     /// How long her answer trails your step (§4.0: a real frame is too short to see).
     static let herDelay = 0.08
+    /// How long a wait stays in her pose; her next step ends it sooner, so a quick walk is not held up.
+    static let herWaitPose = 0.8
     /// Walks on which the screen says why she waits, on each entry to a level (the first wait of each); after that her pose says it. VoiceOver hears every one.
     static let herWaitCaptions = 2
 
     // MARK: events
 
-    func herStepped(to: Cell) {
+    func herStepped(from: Cell, to: Cell) {
         herNews.steps += 1
+        herTurns(from: from, toward: to)
+        herPose.steps += 1; herPose.waiting = false
+        if !settings.motionReduced { herPose.frame = herPose.frame == 1 ? 0 : 1 }
+        herPoseEnds(after: Self.herDelay + 0.24)
         let right = rules.isRight(to.c)
         if right != herOnRight { herOnRight = right; herNews.crossed = right == rules.isRight(char.c) }
         if settings.soundMode { sound.note(row: to.r, timbre: .bell, pan: pan(of: to), volume: 0.35, delay: Self.herDelay) }
     }
 
-    func herWaited(_ why: Rules.Block) {
+    func herWaited(_ why: Rules.Block, from: Cell, facing: Cell) {
+        herTurns(from: from, toward: facing)
+        herPose.waiting = true; herPose.frame = 0
+        herPoseEnds(after: Self.herWaitPose)
         herNews.waits += 1; herNews.why = why
         guard !herWaitedOnWalk else { return }
         herWaitedOnWalk = true; herWaitCount += 1
         guard herWaitCount <= Self.herWaitCaptions else { return }
         show(L10n.cap(Self.herWaitText(why)), speak: false)   // said by `herWords`, with where you got to
+    }
+
+    /// She turns to the side she walks to or is stopped at; `to` may lie off the board. Up and down the screen she keeps the way she faced.
+    private func herTurns(from: Cell, toward to: Cell) {
+        func x(_ c: Cell) -> Int {
+            if orientation == .horizontalCrease { return c.r }
+            // past 90° the folding page is seen from behind, over the other
+            return angle > 90 && c.c >= config.columnsPerPage ? rules.mirror(c.c) : c.c
+        }
+        if x(to) != x(from) { herPose.right = x(to) > x(from) }
+    }
+
+    /// Back to standing; under Reduce Motion a wait keeps its pose until she next moves.
+    private func herPoseEnds(after seconds: Double) {
+        herPoseTask?.cancel()
+        herPoseTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled, let self else { return }
+            self.herPose.frame = 0
+            if !self.settings.motionReduced { self.herPose.waiting = false }
+        }
     }
 
     func herSlid(from: Cell, to: Cell) {
@@ -72,7 +113,8 @@ extension GameModel {
     /// A new level, a restart, an undo: nothing of hers is left to say or to play.
     func clearHer() {
         herNews = HerNews()
-        herLampLit = true
+        herPoseTask?.cancel(); herPoseTask = nil
+        herLampLit = true; herPose = HerPose()
         herOnRight = her.map { rules.isRight($0.c) } ?? false
     }
 
