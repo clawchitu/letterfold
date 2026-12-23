@@ -113,15 +113,24 @@ final class HerFerryUITests: XCTestCase {
         XCTAssertEqual(times(here, in: "heard"), 1, f.probe("heard"))
     }
 
-    /// The shut that kills one of you is told whole, once the level lies flat: the crane that had no landing, the one that took you along.
+    /// A page that shuts, turns back before it has come to rest and shuts again: the death there is told whole, with the crane that had no
+    /// landing the first time, or the one that took you along. (In one shut the crush comes before the crane.) Slowly, for the buttons.
     func testTheCraneIsToldWithTheDeath() {
-        let one = { (words: String) in XCTAssertEqual(self.times(words), 1, self.f.probe("said")) }
-        launch("S.....x.|..h..x.G")
-        f.walk(1, 0, wait: 0.6); shut(); wait("loss", "1", exact: true); wait("loss", "0", exact: true, 8)
-        wait("said", "整关重来"); one("鹤飞不动"); one("整关重来")
-        launch(".Sh.....|.x.....G")
-        f.walk(2, 0, wait: 0.6); wait("her", "6,1", exact: true); shut(); wait("loss", "1", exact: true); wait("loss", "0", exact: true, 8)
-        wait("said", "整关重来"); one("鹤带你飞到了第6列"); XCTAssertEqual(times("鹤飞到了"), 0, f.probe("said"))
+        func until(_ what: String, _ ok: (Int) -> Bool, line: UInt = #line) {
+            let end = Date().addingTimeInterval(15)
+            while Date() < end { if let a = Int(f.probe("angle")), ok(a) { return }; usleep(40_000) }
+            XCTFail("\(what): \(f.probe("angle"))", line: line)
+        }
+        for (rows, to, crane, death) in [(".h..G..r|._S_..._", (2, 0), "落点被占了，鹤飞不动", "压住了你"), ("._r..Ghr|hS.rr_..", (0, 1), "鹤带你飞到了第8列", "石头压住了她")] {
+            launch(rows, ["-hingeSlow", "20"])
+            f.walk(to.0, to.1, wait: 1)
+            app.buttons["fold.close"].tap(); until("pressed", { $0 > 0 && $0 < 24 })
+            app.buttons["fold.open"].tap(); until("past upright", { $0 > 95 && $0 < 175 })
+            app.buttons["fold.close"].tap()
+            wait("loss", "1", exact: true, 15); wait("said", death, 40)
+            XCTAssertEqual(times(crane), 1, f.probe("said")); XCTAssertEqual(times("整关重来"), 1, f.probe("said"))
+            app.terminate()
+        }
     }
 
     /// A crane's words are enough: the book opens without saying it again. Taken off your page, she is on it once you have followed her there.
