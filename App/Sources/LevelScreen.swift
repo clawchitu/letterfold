@@ -219,6 +219,8 @@ private struct TopBar: View {
             }
             Button { model.hint() } label: {
                 Image(systemName: "questionmark.circle").font(.system(size: 22, weight: .regular)).foregroundStyle(Tok.ink900)
+                    .symbolEffect(.pulse, isActive: model.thinking && !AppSettings.shared.motionReduced)
+                    .opacity(model.thinking && AppSettings.shared.motionReduced ? 0.5 : 1)
                     .frame(width: 44, height: 44).contentShape(Rectangle())
             }
             // hint-skip: faint (30 %) and disabled from the start, so it is known to be there; full ink once the
