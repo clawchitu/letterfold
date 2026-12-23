@@ -15,10 +15,11 @@ import XCTest
         let latin = stretch(0x20...0x7E) + stretch(0xA1...0xFF).filter { $0.value != 0xAD } + Array("–—‘’“”…".unicodeScalars)
         let common = latin + stretch(0x3001...0x3011) + stretch(0x3041...0x3096) + stretch(0x30A1...0x30FC) + stretch(0xFF01...0xFF5E)
         var faces: [String: TitleWidths.Face] = [:]
-        for lang in TitleFitTests.langs { for bold in [true, false] {
-            let fonts = sizes.map { TopBarFit.font(lang, bold: bold, size: $0) }
+        for lang in TitleFitTests.langs + ["ui"] { for bold in [true, false] {
+            func font(_ size: Double) -> CTFont { lang == "ui" ? NSFont.systemFont(ofSize: size, weight: bold ? .semibold : .regular) as CTFont : TopBarFit.font(lang, bold: bold, size: size) }
+            let fonts = sizes.map(font)
             // a space alone at a line's end is still counted by CoreText; the ideographs are those of ISO 10646's first block, Hangul all of it
-            let chars = common + (lang == "ko" ? stretch(0xAC00...0xD7A3) : lang == "en" ? [] : stretch(0x4E00...0x9FFF))
+            let chars = common + (lang == "ui" ? Array("→⇋≥⫽〜".unicodeScalars) : []) + (lang == "ko" || lang == "ui" ? stretch(0xAC00...0xD7A3) : []) + (lang == "ko" || lang == "en" ? [] : stretch(0x4E00...0x9FFF))
             var groups: [[Double]: String] = [:], last: [[Double]: UInt32] = [:]
             for c in Set(chars).sorted(by: { $0.value < $1.value }) {
                 let w = zip(sizes, fonts).map { (wide(String(c), $1) / $0 * 1000).rounded() }
@@ -26,9 +27,9 @@ import XCTest
                 last[w] = c.value
             }
             var pairs: [String: Double] = [:]
-            let f = TopBarFit.font(lang, bold: bold, size: 14), alone = Dictionary(uniqueKeysWithValues: latin.map { ($0, wide(String($0), f)) })
+            let f = font(14), alone = Dictionary(uniqueKeysWithValues: latin.map { ($0, wide(String($0), f)) })
             for a in latin { for b in latin { let s = String(Character(a)) + String(Character(b)); let d = ((wide(s, f) - alone[a]! - alone[b]!) / 14 * 1000).rounded(); if abs(d) >= 2 { pairs[s] = d } } }
-            faces["\(lang) \(bold ? "bold" : "regular")"] = .init(font: TitleWidths.font(lang, bold: bold), groups: groups.map { .init(chars: $0.value, width: $0.key) }.sorted { $0.chars < $1.chars }, pairs: pairs, line: fonts.map { (Double(CTFontGetAscent($0) + CTFontGetDescent($0)) * 100).rounded() / 100 })
+            faces["\(lang) \(bold ? "bold" : "regular")"] = .init(font: lang == "ui" ? "system \(FooterFit.weight(boldText: bold))" : TitleWidths.font(lang, bold: bold), groups: groups.map { .init(chars: $0.value, width: $0.key) }.sorted { $0.chars < $1.chars }, pairs: pairs, line: fonts.map { (Double(CTFontGetAscent($0) + CTFontGetDescent($0)) * 100).rounded() / 100 })
         } }
         return TitleWidths(sizes: sizes, faces: faces)
     }
@@ -52,6 +53,39 @@ import XCTest
             XCTAssertTrue(pairs.isEmpty, "\(name): \(pairs.count) pairs: \(pairs.prefix(20))")
             XCTAssertTrue(zip(k.line, f.line).allSatisfy { abs($0 - $1) < 0.3 }, "\(name): the lines' height")
         }
+    }
+
+    /// The footer's words: the row the app sets (its own measure) is the row worked out from the table.
+    func testTheFootersWordsAreTheTables() throws {
+        let ruler = TitleRuler(try .load())
+        for lang in TitleFitTests.langs { for (row, words) in try FooterFitTests.rows(lang) { for window in [402.0, 375] { for size in [12.0, 13, 15] {
+            let room = FooterFit.room(window, count: words.count)
+            let app = FooterFit.set(words, lang: lang, room: room, size: size) { ($0 as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: $1)]).width }
+            let told = try FooterFitTests.set(words, lang, room: room, size: size, ruler)
+            XCTAssertEqual(app?.lines, told?.lines, "\(row) \(lang) \(Int(window)) \(size)"); XCTAssertEqual(app?.size ?? 0, told?.size ?? 0, accuracy: 0.5, "\(row) \(lang) \(Int(window)) \(size)")
+        } } } }
+    }
+
+    /// The rule line: broken as the table says, no line of it wider than its room, and no taller than reckoned.
+    func testTheRuleLinesAreTheTables() throws {
+        _ = NSApplication.shared
+        let ruler = TitleRuler(try .load())
+        for lang in TitleFitTests.langs { for (key, text) in try ToastFitTests.lines(lang) { for (size, width) in [(16.0, 295.0), (13, 143), (13, 335), (10.4, 280), (33, 335)] {
+            let at = "\(key) \(lang) \(size) in \(Int(width))", app = ToastFit.broken(text, lang: lang, size: size, width: width, boldText: false)
+            let told = try [-2.5, 0, 2.5].map { try ToastFitTests.count(text, lang, size, width + $0, ruler) }
+            if !told.contains(app?.count) { XCTFail("\(at): \(app?.count ?? 0) lines, the table says \(told)") }
+            guard let app else { continue }
+            func bare(_ s: String) -> String { s.filter { !$0.isWhitespace } }
+            XCTAssertEqual(bare(app.joined()), bare(text), at)
+            for l in app { XCTAssertLessThanOrEqual((l as NSString).size(withAttributes: [.font: ToastFit.font(size, boldText: false)]).width, width, "\(at): \(l)") }
+        } } }
+        for (lang, text) in [("zh-Hans", "先把书合上"), ("en", "Shut the big page"), ("ja", "本を閉じてから"), ("ko", "책을 접어요")] { for bold in [false, true] {
+            for size in ToastFitTests.texts.flatMap({ [$0.callout, $0.footnote, $0.footnote * 0.9, $0.footnote * 0.8] }) + ToastFit.steps { for n in [1, 3] {
+                let seen = Seen(), view = Text(Array(repeating: text, count: n).joined(separator: "\n")).font(Font(ToastFit.font(size, boldText: bold))).fixedSize().onGeometryChange(for: Double.self) { $0.size.height } action: { seen.height = $0 }
+                _ = ImageRenderer(content: view.environment(\.locale, Locale(identifier: lang))).cgImage
+                XCTAssertGreaterThan(seen.height, 0); XCTAssertLessThanOrEqual(seen.height, Double(n) * ToastFit.line(size), "\(lang) \(size) × \(n)")
+            } }
+        } }
     }
 
     private final class Seen { var cut: Bool?, lines = 0, height = 0.0 }

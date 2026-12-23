@@ -522,6 +522,7 @@ final class GameModel {
     var probeAngle: Double = 0
     /// UI tests: how much of the slip's text is still below its window (pt); 0 at its end, nil before a slip has said.
     var probeSlipBelow: Double?
+    var probeSlipLines = 0
     /// UI tests: the crease in hand's screen y (global points), ch. 12 only.
     var probeCreaseY: Double = 0
     /// UI tests: the book's crease screen x (global points) in the vertical-crease spread on the Duo's inner display.
@@ -879,12 +880,14 @@ final class GameModel {
             SavedProgress.saveSlips(slipsSeen)
             slipDue = []
         }
-        slipPages = pages; slipPage = 0
         // reading is not being stuck: the ghost hand, the 2-1 / 3-1 teaching and the 45 s 「?」 wait for the tuck
         if stuckTask != nil && !hintAvailable { stuckTask?.cancel(); stuckTask = nil; slipPaused.stuck = true }
         if teachTask != nil { teachTask?.cancel(); teachTask = nil; slipPaused.teach = true }
         if ghostTask != nil { stopGhost(); slipPaused.ghost = true }
-        withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .spring(response: 0.36, dampingFraction: 0.78)) { slipOut = true }
+        withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .spring(response: 0.36, dampingFraction: 0.78)) {
+            // all in one transaction: set before it, the pages were drawn at the moment `slipOut` changed, and SlipLayer missed that change
+            slipPages = pages; slipPage = 0; slipOut = true
+        }
         haptics.tick()
         sound.rub(volume: 0.18)
         // -slipThen next|tuck (screenshots): turn to the second page, or tuck, 1.5 s after it comes out
