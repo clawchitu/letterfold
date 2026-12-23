@@ -53,6 +53,7 @@
 		8F931C19A571D8EC3BBD5473 /* HerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 767FC424593E3173C142D1C6 /* HerUITests.swift */; };
 		940B2DA1796BB58F3B8FCFAD /* Chapter3UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33328FA03A6FDAE3C9019CD5 /* Chapter3UITests.swift */; };
 		95BDB217EE07141E153788C9 /* SlipUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EBA74BD18A4CCAC6C76307B /* SlipUITests.swift */; };
+		9723E266135B7B1E965506B1 /* Chapter20UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8A2D2F4F2344743FAEF4B2 /* Chapter20UITests.swift */; };
 		99273F2D8C732350A8BCA85B /* Screens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73CBDC31A0224AF98A0B8641 /* Screens.swift */; };
 		9B11B3E45713A193AA36B5AF /* Slip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BC0F961EF86FAC46A7C6FE8 /* Slip.swift */; };
 		A14167539C197C23C60606DD /* Chapter5UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59688079C7688C54335A73BD /* Chapter5UITests.swift */; };
@@ -133,6 +134,7 @@
 		4B5BC6A962BF940695C18366 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		578B23505A90DB23ECB3C2A4 /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
 		59688079C7688C54335A73BD /* Chapter5UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter5UITests.swift; sourceTree = "<group>"; };
+		5D8A2D2F4F2344743FAEF4B2 /* Chapter20UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter20UITests.swift; sourceTree = "<group>"; };
 		5DCB74D3A0DCC9D491D54DCD /* FoldCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FoldCore; path = Packages/FoldCore; sourceTree = SOURCE_ROOT; };
 		627F28738115E3DC874240A6 /* Chapter14UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter14UITests.swift; sourceTree = "<group>"; };
 		661C1BE741FF0CB5D1E9EE51 /* PlaythroughUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaythroughUITests.swift; sourceTree = "<group>"; };
@@ -224,6 +226,7 @@
 				361FA015C9FC7E7B73A88791 /* Chapter17UITests.swift */,
 				AF6BD0C05ADFC01C878C2953 /* Chapter18UITests.swift */,
 				E53FD1889CF22CB92B0FA5F0 /* Chapter19UITests.swift */,
+				5D8A2D2F4F2344743FAEF4B2 /* Chapter20UITests.swift */,
 				86874352C30014FFF456BE3E /* ContentsUITests.swift */,
 				DFA230EEF3170E4CA7BC8708 /* DuoUITests.swift */,
 				76E9A0EA14C15C6DF237AF47 /* FoldDriver.swift */,
@@ -506,6 +509,7 @@
 				29B4450246D284E58185D807 /* Chapter17UITests.swift in Sources */,
 				F10D5F9BD334DE4E954AB226 /* Chapter18UITests.swift in Sources */,
 				54907B5CFA60B4E10D94F9A7 /* Chapter19UITests.swift in Sources */,
+				9723E266135B7B1E965506B1 /* Chapter20UITests.swift in Sources */,
 				940B2DA1796BB58F3B8FCFAD /* Chapter3UITests.swift in Sources */,
 				AAC6885CD98A69713F89E05E /* Chapter4UITests.swift in Sources */,
 				A14167539C197C23C60606DD /* Chapter5UITests.swift in Sources */,

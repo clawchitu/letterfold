@@ -12,6 +12,8 @@ class ReplyUITests: PlaythroughUITests {
         /// Lean to a page angle inside the range where the rest of the solution holds (the hint's own angle is in it).
         case lean(Int, tol: Int, her: (Int, Int))
         case shut(her: (Int, Int)), open(her: (Int, Int))
+        /// The third page onto the right one, and off it again; the book's crease is in hand before and after.
+        case foldThird(her: (Int, Int)), unfoldThird(her: (Int, Int))
         /// The act that wins: she is on your square.
         case last(Int, Int), lastShut
     }
@@ -68,8 +70,12 @@ class ReplyUITests: PlaythroughUITests {
                 expect("her", her.0, her.1, what)
             case let .shut(her): shutBook(); XCTAssertEqual(f.phys(), 0, what); expect("her", her.0, her.1, what)
             case let .open(her):
-                if f.vertical { f.dragX(0.26, 0.97) } else { f.drag(0.78, 0.22) }
+                if hasThirdPage { pullUp() } else if f.vertical { f.dragX(0.26, 0.97) } else { f.drag(0.78, 0.22) }
                 XCTAssertEqual(f.phys(), 180, what); expect("her", her.0, her.1, what)
+            case let .foldThird(her): foldThird(what); expect("her", her.0, her.1, what)
+            case let .unfoldThird(her):
+                takeCrease("2", what); pullUp(); XCTAssertEqual(f.phys(), 180, what); takeCrease("0", what)
+                expect("her", her.0, her.1, what)
             case let .last(c, r): f.walk(c, r, wait: 0.2)
             case .lastShut: shutBook()
             }
