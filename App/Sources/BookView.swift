@@ -747,7 +747,7 @@ private struct TileItem: View {
         let shaded = model.shade[c] != nil && !t.isFloor && t != .gate && t != .mirror
         let turn = t == .mirror ? MirrorTurn(c, spread: geo.spread) : nil
         let face = TileFace(tile: t, size: geo.tile, paper: model.paper, inkPrint: model.isInkPrint(c), inkSpent: model.isInkSpent(c),
-                            mirrorAxisVertical: geo.horizontal, printedAt: model.inkPrintedAt[c], figureShift: model.meetShift(c, geo.tile),
+                            mirrorAxisVertical: geo.horizontal, seal: model.sealView(c), printedAt: model.inkPrintedAt[c], figureShift: model.meetShift(c, geo.tile),
                             inkVariant: model.inkVariant(c), bledAt: model.bledAt(c), gateStanding: Rules.gateStands(model.shade, c),
                             craneFX: model.craneFX[c], iceSeed: model.iceSeed(c), mirrorRising: turn?.rising ?? true)
         let r = RoundedRectangle(cornerRadius: 3, style: .continuous)
@@ -1326,7 +1326,7 @@ private struct StackTile: View {
     @ViewBuilder private func glyph(_ t: Tile, cell c: Cell) -> some View {
         if (t != .empty && t != .stone && t != .paper) || (t == .paper && model.craneFX[c] != nil) {
             TileFace(tile: t, size: size, paper: model.paper, inkPrint: model.isInkPrint(c), inkSpent: model.isInkSpent(c),
-                     mirrorAxisVertical: flipVertical, printedAt: model.inkPrintedAt[c], bare: true, figureShift: model.meetShift(c, size),
+                     mirrorAxisVertical: flipVertical, seal: model.sealView(c), printedAt: model.inkPrintedAt[c], bare: true, figureShift: model.meetShift(c, size),
                      inkVariant: model.inkVariant(c), bledAt: model.bledAt(c), craneFX: model.craneFX[c])
                 .frame(width: size, height: size)
         }

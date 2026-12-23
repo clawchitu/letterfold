@@ -2343,7 +2343,8 @@ final class GameModel {
         herOnRight = her.map { rules.isRight($0.c) } ?? false   // ch. 20: the columns in view have changed, she has not
         haptics.tick()
         sound.rub(volume: 0.35)
-        show(L10n.t(game.face == 2 ? "tri.onFlap" : game.face == 3 ? "tri.onBookFolded" : "tri.onBookFlat"))
+        // ch. 20: taking this crease can be the meeting (you on the wax, she on the square it is stuck to): then only that is said
+        if !events.contains(.won) { show(L10n.t(game.face == 2 ? "tri.onFlap" : game.face == 3 ? "tri.onBookFolded" : "tri.onBookFlat")) }
         if events.contains(.won) { handle(events, from: posture) }
     }
 

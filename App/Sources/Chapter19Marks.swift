@@ -144,13 +144,20 @@ extension GameModel {
 
 /// Sealing wax (§4.3): a round drop in the seals' red, 0.44 of the square, a small square print in its middle. Glue is a teardrop in amber:
 /// neither shape nor colour is shared. High contrast: a black ring, the square inside it. (`WaxDrop` is the chapter opener's, a drop alone.)
+/// On a trifold (ch. 20) sealed wax can be off the square it is stuck to: a bridge broken on either side of it. Or the square is the one under
+/// it, the third page folded in: the ring of a shut stack, no bridge.
 struct WaxTile: View {
     let size: Double
+    var seal: Rules.SealView?
+    /// The bridge would run up and down the screen (the crease lies across it).
+    var upright = true
     @Environment(\.highContrast) private var hc
 
     var body: some View {
         let d = size * 0.44
         ZStack {
+            if seal == .apart { stubs }
+            if seal == .below { WaxRingMark(size: size) }
             if hc {
                 Circle().fill(Tok.hcPaper).frame(width: d, height: d)
                 Circle().strokeBorder(Tok.hcInk, lineWidth: 3).frame(width: d, height: d)
@@ -165,6 +172,18 @@ struct WaxTile: View {
             }
         }
         .frame(width: size, height: size)
+    }
+    private var stubs: some View {
+        let bar = Path { p in
+            for (a, b) in [(0.06, 0.2), (0.8, 0.94)] {
+                p.move(to: upright ? CGPoint(x: size / 2, y: size * a) : CGPoint(x: size * a, y: size / 2))
+                p.addLine(to: upright ? CGPoint(x: size / 2, y: size * b) : CGPoint(x: size * b, y: size / 2))
+            }
+        }
+        return ZStack {
+            if hc { bar.stroke(Tok.hcPaper, style: StrokeStyle(lineWidth: 7)) }
+            bar.stroke(hc ? Tok.hcInk : Tok.sealMuted, style: StrokeStyle(lineWidth: hc ? 3 : max(2.4, size * 0.07)))
+        }
     }
 }
 
@@ -203,7 +222,7 @@ struct WaxLayer: View {
         ZStack(alignment: .topLeading) {
             if drops {
                 ForEach(all.filter { board[$0] == .wax || board[$0].isSeal }, id: \.self) { c in
-                    WaxTile(size: geo.tile).opacity(hc ? 1 : 0.75).position(geo.center(Cell(rules.mirror(c.c), c.r)))
+                    WaxTile(size: geo.tile, seal: model.sealView(c), upright: geo.horizontal).opacity(hc ? 1 : 0.75).position(geo.center(Cell(rules.mirror(c.c), c.r)))
                 }
             }
             ForEach(cells, id: \.self) { c in
@@ -243,6 +262,11 @@ func creaseEdge(_ geo: BookGeometry, _ at: CGPoint, fixed: Bool) -> (square: CGP
 }
 
 extension GameModel {
+    /// How the sealed wax at `c` is drawn; nil: none there. The left page lying aside faces no page.
+    func sealView(_ c: Cell) -> Rules.SealView? {
+        guard level.isReply else { return nil }
+        return c.c < 0 ? (shownTile(c).isSeal ? .apart : nil) : rules.sealView(board, c)
+    }
     /// Any wax on the board at all; the layers above are empty otherwise.
     var hasWax: Bool { board.grid.contains { $0.contains { $0 == .wax || $0.isSeal } } }
 }
