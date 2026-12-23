@@ -187,7 +187,7 @@ struct BookView: View {
         // more of the extra-large board below: under the pan, so a finger that comes down on it still turns the page or scrolls
         .overlay {
             let more = overflow > 0 && -scrollY < overflow - 4 && !model.won && !model.slipOut && !covered
-            MoreRows(rows: more ? Int(ceil((overflow + scrollY) / (geo.tile + geo.gap))) : nil, level: model.index, edge: 12 - globalLeft)
+            MoreRows(rows: more ? Int(ceil((overflow + scrollY) / (geo.tile + geo.gap))) : nil, level: model.index, foot: overflow > 0 && -scrollY >= overflow - 4, edge: 12 - globalLeft)
         }
         .contentShape(Rectangle())
         .gesture(BookPan(began: { loc, at in panBegan(loc, at, geo: geo, origin: CGPoint(x: x0, y: y0 + scrollY)) },
@@ -427,6 +427,8 @@ struct BookView: View {
 private struct MoreRows: View {
     let rows: Int?
     let level: Int
+    /// Scrolled to the last row: whoever comes back up has read it, and finds the mark.
+    let foot: Bool
     /// From this view's right edge to the mark's, 12 pt inside the screen's.
     let edge: Double
     @State private var whole = true
@@ -468,6 +470,7 @@ private struct MoreRows: View {
         }
         .padding(.bottom, 8)
         .onChange(of: level) { whole = true }
+        .onChange(of: foot) { if foot, !voiceOver { whole = false } }
         .task(id: Turn(level: level, shown: rows != nil, whole: whole, voiceOver: voiceOver)) {
             guard rows != nil, whole, !voiceOver else { return }
             try? await Task.sleep(for: .seconds(Self.time))

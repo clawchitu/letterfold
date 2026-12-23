@@ -304,7 +304,7 @@ struct SlipView: View {
                 let big = typeSize.isAccessibilitySize, room = size.height - 24 - 10
                 let k = min(1, max(big ? 0.25 : 0.4, (room - max(big ? need - 24 : 130, Self.textRoom(text, width: size.width - 26))) / tall))
                 VStack(alignment: .leading, spacing: 10) {
-                    if !big || tall * k <= size.height - need - 10 { beats.scaleEffect(k, anchor: .top).frame(height: tall * k, alignment: .top).frame(maxWidth: .infinity) }
+                    if !big || tall * k <= size.height - need - 10 + 0.5 { beats.scaleEffect(k, anchor: .top).frame(height: tall * k, alignment: .top).frame(maxWidth: .infinity) }
                     column(text, last: last)
                 }
             } else if horizontal && !stacked {
