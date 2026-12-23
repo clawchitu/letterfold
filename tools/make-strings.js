@@ -245,6 +245,7 @@ const NATIVE = {
   // 1.2: 卷五《回信》. 'vol.5' is the volume's NAME here (as 'vol.3' and 'vol.4'); fold-proto's (卷五) is the book number, map.book5
   'ch.17': ['应', 'Answer', '応', '응답'],
   'ch.18': ['渡', 'Ferry', '渡', '건너'],
+  'ch.19': ['封', 'Seal', '封', '봉인'],
   'vol.5': ['回信', 'Reply', '返信', '답장'],
   'map.book5': ['卷五', 'Book Five', '第五巻', '제5권'],
   'map.toBook5': ['下一页：卷五《回信》', 'Next page: Book Five, Reply', '次の頁：第五巻『返信』', '다음 페이지: 제5권 《답장》'],

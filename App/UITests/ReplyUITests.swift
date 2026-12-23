@@ -1,6 +1,6 @@
 import XCTest
 
-/// Vol. 5's levels played by hand: real one-finger drags and real taps, both figures checked after every act (chapters 17 and 18; the
+/// Vol. 5's levels played by hand: real one-finger drags and real taps, both figures checked after every act (chapters 17 to 19; the
 /// acts are written out in Chapter17UITests, generated in ReplyPlan.swift). Shots: TEST_RUNNER_LF_SHOTS=/dir.
 class ReplyUITests: PlaythroughUITests {
     override func testPlaythroughAllLevels() {}
@@ -46,7 +46,11 @@ class ReplyUITests: PlaythroughUITests {
         run(id, acts, shots: shots)
         XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8), "\(id) is won")
         let you = app.descendants(matching: .any)["figure"], her = app.descendants(matching: .any)["figure.her"]
-        if you.exists && her.exists { XCTAssertNotEqual(you.frame.midX, her.frame.midX, accuracy: 4, "\(id): side by side, not one on the other") }
+        // on one square they stand side by side; over the wax (ch. 19) each on a half of it, across the crease from one another
+        if you.exists && her.exists {
+            let dx = abs(you.frame.midX - her.frame.midX), dy = abs(you.frame.midY - her.frame.midY)
+            XCTAssertGreaterThan(max(dx, dy), 4, "\(id): not one on the other")
+        }
     }
     func run(_ id: String, _ acts: [Act], shots: Set<Int> = []) {
         for (k, act) in acts.enumerated() {

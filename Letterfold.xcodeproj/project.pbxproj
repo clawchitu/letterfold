@@ -34,6 +34,7 @@
 		487D950A11A3AAA147002881 /* Chapter12UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E36B0909E3FBA8D453FDC2A5 /* Chapter12UITests.swift */; };
 		4E042B49889CAFAFFA62FB4A /* Levels.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 93CA716983C6FD7D2F2CB18E /* Levels.xcstrings */; };
 		544388A28D6482FC92BCCBA5 /* CardDebug.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FECC6F9D4A8D1F3D8F97879 /* CardDebug.swift */; };
+		54907B5CFA60B4E10D94F9A7 /* Chapter19UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E53FD1889CF22CB92B0FA5F0 /* Chapter19UITests.swift */; };
 		58837033FE16E841B7A348AF /* Chapter15Marks.swift in Sources */ = {isa = PBXBuildFile; fileRef = C573C5751377201C451D8A8E /* Chapter15Marks.swift */; };
 		5DE4B513E3324863AE8D5C2D /* ReplyPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4721E4B852436DFA5945A56D /* ReplyPlan.swift */; };
 		62D5404C1817B37DCB26D633 /* MusicUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB4F047FF96EB1C56C27E68 /* MusicUITests.swift */; };
@@ -179,6 +180,7 @@
 		D8FF8C2C6BDE8074179A5B56 /* Chapter7UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter7UITests.swift; sourceTree = "<group>"; };
 		DFA230EEF3170E4CA7BC8708 /* DuoUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuoUITests.swift; sourceTree = "<group>"; };
 		E36B0909E3FBA8D453FDC2A5 /* Chapter12UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter12UITests.swift; sourceTree = "<group>"; };
+		E53FD1889CF22CB92B0FA5F0 /* Chapter19UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter19UITests.swift; sourceTree = "<group>"; };
 		E9F822755DBEBCE1CCD84DD5 /* Chapter13Marks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter13Marks.swift; sourceTree = "<group>"; };
 		EABD85E9AF4932093EFF07E7 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		EF748F41958AB1E89B0C34D9 /* Petals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Petals.swift; sourceTree = "<group>"; };
@@ -217,6 +219,7 @@
 				1A1359E62AE612606C6ED47A /* Chapter16UITests.swift */,
 				361FA015C9FC7E7B73A88791 /* Chapter17UITests.swift */,
 				AF6BD0C05ADFC01C878C2953 /* Chapter18UITests.swift */,
+				E53FD1889CF22CB92B0FA5F0 /* Chapter19UITests.swift */,
 				86874352C30014FFF456BE3E /* ContentsUITests.swift */,
 				DFA230EEF3170E4CA7BC8708 /* DuoUITests.swift */,
 				76E9A0EA14C15C6DF237AF47 /* FoldDriver.swift */,
@@ -495,6 +498,7 @@
 				148E02BB0DE3CE695D531787 /* Chapter16UITests.swift in Sources */,
 				29B4450246D284E58185D807 /* Chapter17UITests.swift in Sources */,
 				F10D5F9BD334DE4E954AB226 /* Chapter18UITests.swift in Sources */,
+				54907B5CFA60B4E10D94F9A7 /* Chapter19UITests.swift in Sources */,
 				940B2DA1796BB58F3B8FCFAD /* Chapter3UITests.swift in Sources */,
 				AAC6885CD98A69713F89E05E /* Chapter4UITests.swift in Sources */,
 				A14167539C197C23C60606DD /* Chapter5UITests.swift in Sources */,

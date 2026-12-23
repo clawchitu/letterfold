@@ -78,7 +78,7 @@ struct Chapter: Identifiable {
         #endif
         return lastReady
     }()
-    static let lastReady = 18
+    static let lastReady = 19
 
     /// The levels the app plays.
     static let book: LevelPack = try! LevelPack.bundled().through(chapter: lastShown)
