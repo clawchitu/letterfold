@@ -10,8 +10,9 @@ final class LiveGuideTests: XCTestCase {
     private func follow(_ g: FoldGame, _ step: Guide.Kind) {
         switch step {
         case let .walk(cells): g.step(to: cells[1])
-        case let .fold(a): lean(g, to: a)
         case .turn: g.flip()
+        case let .fold(a) where g.board.face == 2 && (a == 0 || a >= g.config.foldMin): XCTFail("the third page's view is left by its crease, not \(a)")
+        case let .fold(a): lean(g, to: a)
         case let .face(on, a):   // ch. 12: 2 is the third page on its own crease, 3 the book with it folded, 0 laid out
             if g.board.face != 2 { g.switchCrease() }
             if on == 2 { if let a { lean(g, to: a) } } else { lean(g, to: on == 3 ? 180 : 0); if g.board.face == 2 { g.switchCrease() } }
@@ -222,6 +223,7 @@ final class LiveGuideTests: XCTestCase {
     private func randomMove(_ g: FoldGame, _ rng: inout Rng) { var e: [GameEvent] = []; randomMove(g, &rng, &e) }
     private func randomMove(_ g: FoldGame, _ rng: inout Rng, _ events: inout [GameEvent]) {
         let ns = g.neighbours
+        if g.level.isTrifold, g.creaseBlock == nil, rng.next(10) < 2 { events = g.switchCrease(); return }
         if !ns.isEmpty, rng.next(10) < 7 { events = g.step(to: ns[rng.next(ns.count)]) }
         else { events = lean(g, to: [0, 90, 100, 110, 118, 125, 133, 140, 147, 180][rng.next(10)]) }
     }

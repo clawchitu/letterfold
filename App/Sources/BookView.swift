@@ -1677,7 +1677,7 @@ private struct CameraBook: View {
                 // out along the leaf (its front up to 90°, its bare back beyond — shut, it lies past the left page)
                 if tri == 0 {
                     if showBack {
-                        TrifoldPage(model: model, geo: geo, rotorSpace: rotorSpace, part: .thirdBack)
+                        TrifoldPage(model: model, geo: geo, rotorSpace: rotorSpace, part: .thirdBack, angle: th)
                             .frame(width: page.width, height: page.height)
                             .projectionEffect(cam.transform(o: edge0 + H * fold, eu: ex, ev: fold))
                     } else {
