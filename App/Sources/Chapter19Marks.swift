@@ -10,7 +10,9 @@ struct WaxNews {
     /// Both halves of what the last press sealed, from the press until the seal is down on them: nothing shows there before.
     var due: Set<Cell> = []
     /// The press is over but the seal has not started: what to say with it, and not before when. It waits for the page (`startSeal`).
-    var waiting: (words: String, from: Date)?
+    var waiting: (words: String, from: Date, press: Date)?
+    /// What it sealed, for as long as the caption may be up: a move taken back that was not the press leaves all of it alone.
+    var cells: Set<Cell> = []
     /// When the seal started to come down on them.
     var pressed: [Cell: Date] = [:]
     /// How many seals have come down since the last undo, for the tests; the caption of the last, to take it away again.
@@ -26,7 +28,7 @@ extension GameModel {
     /// The seal: down in 180 ms, settled in 90, as every seal in the book. The old shadow: seen for 250 ms, gone in 300.
     static let sealDown = 0.18, sealSettle = 0.09, shadeHold = 0.25, shadeFade = 0.3
     /// The seal starts as the page comes to lie on the other (the press itself is at foldMin, the paper still in the air), or, if it turns
-    /// back before that, on the two open squares.
+    /// back before that, on the two open squares. Or where the page comes to rest between the two (a button's 15° step, a finger that let go).
     static let sealFrom = 172.0, sealBack = 150.0
     /// `sealed` stays this long, whatever is to be said next.
     static let sealCaption = 1.8
@@ -36,13 +38,14 @@ extension GameModel {
     /// `later`: the same press printed, glued or opened something. The wax comes last then, on screen as in the rules.
     func noteSealed(_ cells: [Cell], later: Bool) {
         guard cells.count == 2 else { return }
-        wax.due.formUnion(cells)
+        if wax.waiting == nil && wax.due.isEmpty { wax.cells = [] }
+        wax.due.formUnion(cells); wax.cells.formUnion(cells)
         if cells.contains(where: { game.board[$0].isOpaque }) { wax.shadeOwed = true }
-        if wax.waiting == nil { wax.waiting = (sealedWords(cells), .now.addingTimeInterval(later && !settings.motionReduced ? 0.36 : 0)) }   // several drops, one beat
+        if wax.waiting == nil { wax.waiting = (sealedWords(cells), .now.addingTimeInterval(later && !settings.motionReduced ? 0.36 : 0), .now) }   // several drops, one beat
     }
-    /// After every move of the hinge.
-    func startSeal() {
-        guard let next = wax.waiting, angle >= Self.sealFrom || angle < Self.sealBack else { return }
+    /// After every move of the hinge, and once the page rests (`rested`): it will not come any nearer then.
+    func startSeal(rested: Bool = false) {
+        guard let next = wax.waiting, rested || angle >= Self.sealFrom || angle < Self.sealBack else { return }
         wax.waiting = nil
         let rm = settings.motionReduced, start = max(Date.now, next.from)
         for c in wax.due { wax.pressed[c] = start }
@@ -50,7 +53,7 @@ extension GameModel {
         waxTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(max(0, start.timeIntervalSinceNow)))
             guard !Task.isCancelled, let self else { return }
-            if !self.won { self.wax.caption = next.words; self.show(next.words, speak: false, hold: Self.sealCaption) }
+            if !self.won { self.wax.caption = next.words; self.show(next.words, speak: false, hold: Self.sealCaption, since: next.press) }
             try? await Task.sleep(for: .seconds(rm ? 0 : Self.sealDown))
             guard !Task.isCancelled else { return }
             self.haptics.seal(); self.sound.seal()
@@ -59,6 +62,12 @@ extension GameModel {
             try? await Task.sleep(for: .seconds(1))
             if !Task.isCancelled { self.wax.pressed = [:] }
         }
+    }
+    /// A death: why comes at once, before anything still to be said of a seal, and nothing of it comes after.
+    func dropSealWords() {
+        guard wax.waiting != nil || !wax.due.isEmpty else { return }
+        wax.waiting = nil
+        waxTask?.cancel()
     }
     func sealedWords(_ cells: [Cell]) -> String {
         let cols = cells.map { L10n.t("col", ["c": mapCol($0.c, $0.r) + 1]) }   // ch. 20: the third page's own column
@@ -170,8 +179,15 @@ extension GameModel {
     }
 
     /// A new level, a restart, an undo, a drag called off, a death: nothing of the wax is still under way, nor is it said to be sealed.
-    func clearWax() {
-        waxTask?.cancel(); waxShadeTask?.cancel(); waxLeanTask?.cancel()
+    /// `back`: one move was taken back; if the wax is still sealed after it, its seal comes down and its caption stays.
+    func clearWax(back: Bool = false) {
+        waxShadeTask?.cancel(); waxLeanTask?.cancel()
+        if back && !wax.cells.isEmpty && wax.cells.allSatisfy({ rules.sealedAt(board, $0) }) {
+            wax.refused = nil; wax.lean = 0; wax.shadeFrom = nil
+            startSeal(rested: true)
+            return
+        }
+        waxTask?.cancel()
         if let said = wax.caption { dropToast(said) }
         wax = WaxNews()
     }

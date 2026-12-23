@@ -686,11 +686,12 @@ public final class FoldGame {
 
     /// The player's 「重新开始」: the level as it began (grids and face, the figure on the start, the trail, the book
     /// flat) — but undoable: the state before is pushed first, so one undo steps back to before the restart and the
-    /// older history is still there under it.
-    public func restart(goingTo: Double? = nil) {
+    /// older history is still there under it. `keepingFolds`: not a new try but the longest way back there is (further than undo remembers);
+    /// like any undo it gives no fold back.
+    public func restart(goingTo: Double? = nil, keepingFolds: Bool = false) {
         pushUndo(goingTo: goingTo)
         undoStack[undoStack.count - 1].tally = tally
-        tally = FoldTally(restAngle: 0)
+        if keepingFolds { tally.rebase(0) } else { tally = FoldTally(restAngle: 0) }
         board = try! Board(level: level, columnsPerPage: config.columnsPerPage)
         char = board.start; trail = [board.start]; lastCloseStep = 0; angle = 0; posture = rules.posture(0); shade = rules.shadows(board, 0)
         rideSrc = nil; herRideSrc = nil; won = false; closedOnce = false; stuck = false; pressed = false; rested = true

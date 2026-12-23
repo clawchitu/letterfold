@@ -546,7 +546,7 @@ private struct MiniPage: View {
             } else {
                 if !hc { frame.fill(dashed ? paper.tileFace.opacity(0.35) : paper.tileFace.opacity(0.85)) } else if !dashed { frame.fill(.white) }
                 frame.stroke(edge, style: StrokeStyle(lineWidth: lw, dash: dashed ? [3, 2] : []))
-                if sealedPair(c) { MiniWax(down: side == .front, atCrease: c.c == 3 || c.c == 4, shut: closed) }   // ch. 19
+                if sealedPair(c) { MiniWax(down: side == .front, atCrease: c.c == 3 || c.c == 4, shut: closed, drop: state.board[c].isSeal) }   // ch. 19
                 // a mirror's face is page geometry (it turns with the page), the other glyphs stay upright
                 glyph(t, c).rotationEffect(.degrees(sideways && t != .mirror ? -90 : 0))
             }

@@ -7,10 +7,10 @@ final class HerWaxUITests: XCTestCase {
     var f: FoldDriver!
     override func setUp() { continueAfterFailure = false }
 
-    func launch(_ rows: String, _ extra: [String] = []) {
+    func launch(_ rows: String?, _ extra: [String] = [], level: Int = 97) {
         app = XCUIApplication()
-        app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "97", "-levelMap", rows, "-levelReply", "YES",
-                               "-buttonControl", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + extra
+        app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "\(level)"]
+                            + (rows.map { ["-levelMap", $0, "-levelReply", "YES"] } ?? []) + ["-buttonControl", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + extra
         app.launchQuietly()
         f = FoldDriver(app: app)
         XCTAssertTrue(f.fold.waitForExistence(timeout: 8))
@@ -116,5 +116,59 @@ final class HerWaxUITests: XCTestCase {
         label(2, 0, "合上会和第6列粘成一格")
         // the book opened, shut again: it was sealed long ago
         shut(); wait("seals", "1", exact: true); open(); shut(); Thread.sleep(forTimeInterval: 1); XCTAssertEqual(f.probe("seals"), "1")
+    }
+
+    /// Folded a step at a time the page rests at 15° (physical): the wax has stuck by then, so the seal comes down there, not when the book is shut
+    /// at last. A step back up, and the way across is on the page.
+    func testTheSealComesDownWhereTheStepsStop() {
+        launch(".Ss....G|.xs.....")
+        app.buttons["fold.lean"].tap(); wait("angle", "50", exact: true)
+        for a in ["45", "30"] { app.buttons["fold.more"].tap(); wait("angle", a, exact: true) }
+        XCTAssertEqual(f.probe("seals"), "0"); XCTAssertEqual(f.probe("wax"), "")
+        app.buttons["fold.more"].tap(); wait("angle", "15", exact: true)
+        wait("seals", "1", exact: true); wait("toast", "蜡封住了：第3列和第6列粘成一格"); wait("said", "蜡封住了"); wait("wax", "2,0r")
+        shot("wax-rest-15")
+        app.buttons["fold.less"].tap(); wait("angle", "30", exact: true); wait("wax", "2,0rb")
+        XCTAssertEqual(f.probe("seals"), "1")
+        shot("wax-rest-30")
+    }
+
+    /// 19-3 another way, where the fold that meets is the one that seals: the seal comes down all the same, and what it holds is seen.
+    func testTheFoldThatMeetsSealsToo() {
+        launch(nil, level: 109)
+        f.walk(0, 3, wait: 0.6); f.walk(3, 3, wait: 1.2); wait("me", "3,3", exact: true)
+        XCTAssertLessThanOrEqual(abs(f.creep(to: 50, tol: 8) - 50), 8)
+        f.walk(3, 0, wait: 1.2); wait("me", "3,0", exact: true)
+        XCTAssertLessThanOrEqual(abs(f.creep(to: 40, tol: 4) - 40), 4)
+        f.walk(0, 0, wait: 1.2); wait("me", "0,0", exact: true); XCTAssertEqual(f.probe("seals"), "0")
+        shut()
+        XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8))
+        wait("wax", "2,2r 5,2s", exact: true); wait("seals", "1", exact: true)
+        shot("wax-met-19-3")
+        // a touch while the page is still on its way
+        launch("S.s....G|.x......", ["-hingeSlow", "6"])
+        app.buttons["fold.close"].tap(); wait("aha", "1", exact: true, 20)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 3))
+        wait("seals", "1", exact: true); wait("wax", "2,0r")
+    }
+
+    /// Reduce Motion, 19-7: the fold that seals also carries her, and all of it is there at once. The seal is said first, then her ride.
+    func testTheRideIsSaidAfterTheSeal() {
+        launch(nil, ["-reduceMotion", "YES"], level: 113)
+        f.walk(1, 1, wait: 0.8)
+        XCTAssertLessThanOrEqual(abs(f.creep(to: 55, tol: 8) - 55), 8)
+        f.walk(2, 2, wait: 1.2); wait("her", "4,1", exact: true)
+        app.buttons["fold.close"].tap()
+        wait("toast", "蜡封住了"); wait("toast", "影子载着她"); wait("her", "5,1", exact: true)
+    }
+
+    /// A step taken back is not the seal taken back: that stays as it is. (Its caption too; the count goes to 0 with it.)
+    func testAnotherMoveUndoneLeavesTheSeal() {
+        launch(".Ss.....|.xs...G.")
+        shut(); wait("seals", "1", exact: true)
+        f.walk(0, 0, wait: 0.6); wait("me", "0,0", exact: true)
+        app.buttons["undo"].tap(); wait("said", "已撤销"); wait("me", "1,0", exact: true)
+        XCTAssertEqual(f.probe("seals"), "1"); XCTAssertNotEqual(f.probe("wax"), "")
     }
 }

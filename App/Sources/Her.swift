@@ -123,8 +123,8 @@ extension GameModel {
     }
 
     /// A new level, a restart, an undo: nothing of hers is left to say or to play.
-    func clearHer() {
-        clearWax()   // ch. 19
+    func clearHer(back: Bool = false) {
+        clearWax(back: back)   // ch. 19
         herNews = HerNews()
         herPoseTask?.cancel(); herPoseTask = nil
         herLampLit = true; herPose = HerPose()
@@ -180,7 +180,9 @@ extension GameModel {
         if herNews.braked { out.append(L10n.t("herBrake")) }
         switch herNews.sides {
         case .swapped: out.append(L10n.t("herSwapped"))
-        case .together: if herNews.sidesAtShut?.hereSaid != true { out.append(L10n.t("herHere")) }
+        case .together:
+            if herNews.sidesAtShut?.hereSaid != true { out.append(L10n.t("herHere")) }
+            herNews.sidesAtShut?.hereSaid = true
         case nil: break
         }
         return out
