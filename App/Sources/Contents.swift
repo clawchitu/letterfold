@@ -559,7 +559,7 @@ struct ObjectsView: View {
                 let long = SlipView.longHeight([id], width: w, horizontal: true)   // 应笺: as tall as its text
                 let h = id == .crane ? min(g.size.height - 24, CraneSlipPicture.height + 24 + 10 + 290)
                     : id == .fro ? min(g.size.height - 24, FroSlipPicture.height + 24 + 10 + 290)
-                    : id == .send ? min(g.size.height - 24, TrifoldSlipPicture.height + 24 + 10 + 290)
+                    : id == .send || id == .trifold ? min(g.size.height - 24, TrifoldSlipPicture.height + 24 + 10 + 290)
                     : id == .roll ? min(g.size.height - 24, RollSlipPicture.height + 24 + 10 + 200)
                     : long.map { min(g.size.height - 24, max(MiniBook.size.height + 24, $0)) } ?? min(g.size.height * 0.62, MiniBook.size.height + 24)
                 ZStack(alignment: .bottom) {

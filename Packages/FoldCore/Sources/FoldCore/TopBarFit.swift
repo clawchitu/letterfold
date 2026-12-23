@@ -204,10 +204,10 @@ extension TopBarFit {
 
     /// Do the name and the line go into two lines of `width`, full size or shrunk as far as they may? With a point to spare: SwiftUI
     /// measures for itself, and may come out a hair wider.
-    public static func twoLines(name: String, size: Double, line: String, lineSize: Double, lang: String, width: Double) -> Bool {
+    public static func twoLines(name: String, size: Double, line: String, lineSize: Double, lang: String, width: Double, boldText: Bool = false) -> Bool {
         let least = Step.two.smallest(window: .infinity), small = lineSize * least
         let run = NSMutableAttributedString(string: name + " ", attributes: [.font: font(lang, bold: true, size: size * least)])
-        let rest = NSMutableAttributedString(string: line, attributes: [.font: font(lang, bold: false, size: small)])
+        let rest = NSMutableAttributedString(string: line, attributes: [.font: font(lang, bold: boldText, size: small)])
         if lang.hasPrefix("zh") {   // as L10n.tight sets it
             for (i, c) in line.utf16.enumerated() where i < line.utf16.count - 1 && "，、；：。".utf16.contains(c) {
                 rest.addAttribute(.kern, value: -small * 0.42, range: NSRange(location: i, length: 1))

@@ -45,16 +45,16 @@ final class TitleFitTests: XCTestCase {
     // MARK: the check
 
     /// How the top bar sets a title, and how far it is shrunk; nil if it has to be cut. A point is left to spare (TopBarFit.twoLines).
-    static func set(_ t: Title, _ lang: String, _ size: (tag: String, name: Double, line: Double), window: Double, right: Int, gap: Double, _ ruler: TitleRuler) throws -> (step: TopBarFit.Step, scale: Double)? {
+    static func set(_ t: Title, _ lang: String, _ size: (tag: String, name: Double, line: Double), window: Double, right: Int, gap: Double, boldText: Bool = false, _ ruler: TitleRuler) throws -> (step: TopBarFit.Step, scale: Double)? {
         let room = TopBarFit.room(window: window, right: right), two = TopBarFit.Step.two.smallest(window: window)
-        let run = [TitleRuler.Piece(text: t.name + " ", bold: true, size: size.name), .init(text: t.line, bold: false, size: size.line)]
+        let run = [TitleRuler.Piece(text: t.name + " ", bold: true, size: size.name), .init(text: t.line, bold: boldText, size: size.line)]
         let step = try { () throws -> TopBarFit.Step in
             let beside = try ruler.lines(run, lang, width: room - gap - 1, scale: two) <= 2, across = try ruler.lines(run, lang, width: room - 1, scale: two) <= 2
             return TopBarFit.step(gap: gap > 0) { $0 ? beside : across }
         }()
         let width = room - (step == .twoBesideGap ? gap : 0) - 1
         for k in stride(from: 1.0, through: step.smallest(window: window) - 1e-9, by: -0.01) {
-            let n = try ruler.lines(run, lang, width: width, scale: k), tall = max(ruler.lineHeight(lang, bold: true, size.name * k), ruler.lineHeight(lang, bold: false, size.line * k))
+            let n = try ruler.lines(run, lang, width: width, scale: k), tall = max(ruler.lineHeight(lang, bold: true, size.name * k), ruler.lineHeight(lang, bold: boldText, size.line * k))
             if n <= step.lines, Double(n) * tall <= TopBarFit.height { return (step, k) }
         }
         return nil
@@ -100,6 +100,14 @@ final class TitleFitTests: XCTestCase {
             }
         }
         for (window, s) in smallest.sorted(by: { $0.key > $1.key }) { print("smallest sentence at \(Int(window)) pt wide: \((s.0 * 10).rounded() / 10) pt, \(s.1)") }
+    }
+
+    /// Under the system's Bold Text the sentence is in the bold face: whole all the same.
+    func testEveryTitleIsWholeInBoldText() throws {
+        let ruler = TitleRuler(try .load())
+        for lang in Self.langs { for t in try Self.titles(lang) { for window in Self.windows { for buttons in [false, true] { for size in Self.sizes.dropLast() {
+            if try Self.set(t, lang, size, window: window, right: buttons && t.restart ? 3 : 2, gap: buttons ? 0 : TopBarFit.gap, boldText: true, ruler) == nil { XCTFail("\(t.tag) \(lang) \(Int(window)) pt\(buttons ? ", button control" : ""), \(size.tag): cut") }
+        } } } } }
     }
 
     /// The Christmas card has its own top (CardLevel): the name on one line at no less than half its size, the sentence under it, at most

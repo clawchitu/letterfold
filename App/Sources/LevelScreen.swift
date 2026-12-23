@@ -327,20 +327,22 @@ private struct LongTitle: View {
         let title: LongTitle
         @ScaledMetric(relativeTo: .subheadline) private var size = TopBarFit.manyLines.name
         @ScaledMetric(relativeTo: .subheadline) private var small = TopBarFit.manyLines.line
+        /// The system's Bold Text: the sentence is measured and drawn in the bold face, not made bolder afterwards.
+        @Environment(\.legibilityWeight) private var weight
         var body: some View {
             let _ = FontBook.shared.songtiReady   // set anew once Songti is there
             // measured, not left to ViewThatFits: a text that may wrap and shrink fits any width in its eyes
             let step = TopBarFit.step(gap: title.gap > 0) {
-                TopBarFit.twoLines(name: title.name, size: size, line: title.line, lineSize: small, lang: L10n.lang, width: title.width - ($0 ? title.gap : 0))
+                TopBarFit.twoLines(name: title.name, size: size, line: title.line, lineSize: small, lang: L10n.lang, width: title.width - ($0 ? title.gap : 0), boldText: weight == .bold)
             }
-            Text(run).multilineTextAlignment(.center).lineLimit(step.lines).minimumScaleFactor(step.smallest(window: title.window))
+            Text(run).environment(\.legibilityWeight, .regular).multilineTextAlignment(.center).lineLimit(step.lines).minimumScaleFactor(step.smallest(window: title.window))
                 .accessibilityRepresentation { HStack { Text(title.name); Text(title.line) } }   // read as the two texts of one line are, joined the language's way
                 .modifier(TitleElement(faded: title.faded))
                 .padding(.leading, step == .twoBesideGap ? title.gap : 0)
         }
         private var run: AttributedString {
             var n = AttributedString(title.name + " "), l = L10n.tight(title.line, size: small)
-            n.font = Font(TopBarFit.font(L10n.lang, bold: true, size: size)); l.font = Font(TopBarFit.font(L10n.lang, bold: false, size: small))
+            n.font = Font(TopBarFit.font(L10n.lang, bold: true, size: size)); l.font = Font(TopBarFit.font(L10n.lang, bold: weight == .bold, size: small))
             return n + l
         }
     }
@@ -554,7 +556,7 @@ private struct FooterButton: View {
         Button(action: action) {
             VStack(spacing: word?.text.contains("\n") == true ? 0 : 2) {
                 sign(word == nil ? 30 : 17).frame(height: word == nil ? 36 : 20.5)
-                if let word { Text(word.text).font(word.font).multilineTextAlignment(.center).lineLimit(2).fixedSize() }
+                if let word { Text(word.text).font(word.font).environment(\.legibilityWeight, .regular).multilineTextAlignment(.center).lineLimit(2).fixedSize() }
             }
             .foregroundStyle(Tok.ink900.opacity(enabled ? 1 : 0.35))
             .frame(maxWidth: .infinity, minHeight: FooterFit.button, maxHeight: FooterFit.button)
@@ -927,7 +929,7 @@ private struct ToastBand: View {
             }
             let pad = ToastFit.padding(compact: at.compact), wide = g.size.width - at.left - at.right
             let lines = ToastFit.broken(text, lang: L10n.lang, size: at.size, width: wide - 2 * pad.h, boldText: bold) ?? [text]
-            Text(lines.joined(separator: "\n")).font(Font(ToastFit.font(at.size, boldText: bold))).foregroundStyle(Tok.paperNew).multilineTextAlignment(.center)
+            Text(lines.joined(separator: "\n")).font(Font(ToastFit.font(at.size, boldText: bold))).environment(\.legibilityWeight, .regular).foregroundStyle(Tok.paperNew).multilineTextAlignment(.center)
                 .fixedSize()
                 .padding(.horizontal, pad.h).frame(height: at.height)
                 .background(RoundedRectangle(cornerRadius: at.compact ? 10 : 14).fill(Tok.ink900.opacity(0.94)))

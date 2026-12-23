@@ -300,12 +300,11 @@ struct SlipView: View {
                 // never more than the slip can hold above at least ~130 pt of text: a short slip scales the beats down
                 let tall = Self.pictureHeight(id)
                 // a long body (三折笺's runs ~11 lines) gets the room its lines need, the beats scaling down for it
-                // at the largest sizes two lines of it with the title row and 「收起」 come first: the beats go as small as that takes, and
-                // where they would be too small to read there are none
+                // at the largest sizes too, down to a quarter; and where that leaves less than two lines of it there are no beats
                 let big = typeSize.isAccessibilitySize, room = size.height - 24 - 10
-                let k = big ? min(1, (size.height - need - 10) / tall) : min(1, max(0.4, (room - max(130, Self.textRoom(text, width: size.width - 26))) / tall))
+                let k = min(1, max(big ? 0.25 : 0.4, (room - max(big ? need - 24 : 130, Self.textRoom(text, width: size.width - 26))) / tall))
                 VStack(alignment: .leading, spacing: 10) {
-                    if k >= 0.25 { beats.scaleEffect(k, anchor: .top).frame(height: tall * k, alignment: .top).frame(maxWidth: .infinity) }
+                    if !big || tall * k <= size.height - need - 10 { beats.scaleEffect(k, anchor: .top).frame(height: tall * k, alignment: .top).frame(maxWidth: .infinity) }
                     column(text, last: last)
                 }
             } else if horizontal && !stacked {
