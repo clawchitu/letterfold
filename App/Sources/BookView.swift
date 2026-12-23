@@ -169,10 +169,12 @@ struct BookView: View {
         }
         .frame(width: available.width, height: available.height, alignment: .topLeading)
         .onGeometryChange(for: Double.self) { Double($0.frame(in: .global).minX) } action: { globalLeft = $0 }
-        // the 「走」 ribbon hangs on the screen's edge (the margins are equal on both sides) while no square ever comes there
+        // the 「走」 ribbon hangs on the screen's edge (the margins are equal on both sides) while no square ever comes there. Never on
+        // a phone: some boards would have room and others not, and 「走」 keeps one place from level to level
         .onChange(of: [geo.tile, geo.pad, Double(geo.leaves), Double(model.board.h), x0, globalLeft, available.width, settings.motionReduced ? 1 : 0], initial: true) {
-            model.ribbonFits = globalLeft + x0 + geo.reach(reduceMotion: settings.motionReduced, large: settings.largeGrid)
-                <= available.width + 2 * globalLeft - Double(WalkBookmark.width)
+            let window = available.width + 2 * globalLeft
+            model.ribbonFits = TopBarFit.ribbonHangs(window: window, reach: globalLeft + x0 + geo.reach(reduceMotion: settings.motionReduced, large: settings.largeGrid),
+                                                     ribbon: Double(WalkBookmark.width))
         }
         .clipped()
         .contentShape(Rectangle())

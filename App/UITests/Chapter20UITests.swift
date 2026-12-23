@@ -6,10 +6,13 @@ import XCTest
 /// Her on the third page, on boards that stay put, is in HerSendUITests. Shots: TEST_RUNNER_LF_SHOTS=/dir, one an act with TEST_RUNNER_LF_EVERY=1.
 final class Chapter20UITests: ReplyUITests {
     static let letters = plans.filter { $0.chapter == 20 }
+    /// Every letter before 20-7 delivered: volume five is on the map.
+    static let allButTheLast = ["-fold.doneIDs", "(\(Chapter16UITests.allButRiver),river,turn17,ride17,shut17,over17,kept17,"
+        + (Chapter18UITests.letters + Chapter19UITests.letters + letters.dropLast()).map(\.id).joined(separator: ",") + ")"]
 
     private func start(_ p: Plan, inner: Bool = false, _ extra: [String] = [], reset: Bool = true) {
         launch(p.n, inner: inner, extra, reset: reset)
-        XCTAssertTrue(app.descendants(matching: .any)["level.name"].label.contains("20-\(p.n - Self.letters[0].n + 1)"))
+        titled("20-\(p.n - Self.letters[0].n + 1) ")
     }
     func testEveryLetterButTheLast() {
         XCTAssertEqual(Self.letters.count, 7)
@@ -22,8 +25,8 @@ final class Chapter20UITests: ReplyUITests {
 
     /// The end of volume five: the last letter won, the reply from both banks, 「卷五《回信》完。」, and its page of the map, all four chapters sealed.
     func testTheEndOfTheVolume() {
-        let last = Self.letters[6], before = (Chapter18UITests.letters + Chapter19UITests.letters + Self.letters.dropLast()).map(\.id).joined(separator: ",")
-        start(last, ["-fold.doneIDs", "(\(Chapter16UITests.allButRiver),river,turn17,ride17,shut17,over17,kept17,\(before))"])
+        let last = Self.letters[6]
+        start(last, Self.allButTheLast)
         shot("\(last.id)-start")
         play(last.id, last.acts)
         XCTAssertEqual(f.phys(), 0, "won shut, it stays shut")
@@ -63,7 +66,7 @@ final class Chapter20UITests: ReplyUITests {
     /// Out to the map while the last letter is still arriving, and back in: it is delivered, and the level begins as any other.
     func testLeavingWhileTheLastLetterArrives() {
         let last = Self.letters[6]
-        start(last); run(last.id, last.acts)
+        start(last, Self.allButTheLast); run(last.id, last.acts)
         until("aha", "1"); app.buttons["nav.book"].tap()
         let map = app.buttons["chapter-20"]
         XCTAssertTrue(map.waitForExistence(timeout: 6)); map.tap()

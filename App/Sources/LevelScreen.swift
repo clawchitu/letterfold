@@ -195,21 +195,19 @@ private struct TopBar: View {
             }
             .accessibilityLabel(L10n.t("nav.bookLabel"))
             .accessibilityIdentifier("nav.book")
-            if model.restartInTopBar { Color.clear.frame(width: 44, height: 44).accessibilityHidden(true) }   // balances 「重新开始」
-            Spacer(minLength: 4)
-            if inline {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(model.titleText)
-                        .font(FontBook.shared.songti(.semibold, 17, relativeTo: .headline))
-                    Text(L10n.tight(model.levelText.line, size: 15)).font(FontBook.shared.songti(.regular, 15, relativeTo: .subheadline))
+            // one line at full size, else two; centred with a gap on the left that balances 「重新开始」 (not beside the short tab), which a
+            // title too long for two lines gives up
+            GeometryReader { g in
+                if inline {
+                    let gap: CGFloat = model.restartInTopBar && !shortTab ? 48 : 0
+                    ViewThatFits(in: .horizontal) {
+                        oneLine.modifier(TitleElement(faded: nameFaded)).padding(.leading, gap)
+                        TwoLineTitle(name: model.titleText, line: model.levelText.line, width: g.size.width - 16, gap: gap, faded: nameFaded)
+                    }
+                    .padding(.horizontal, 8).frame(width: g.size.width, height: g.size.height)
+                    .modifier(TitleProbe())
                 }
-                .foregroundStyle(Tok.ink900.opacity(nameFaded ? 0.4 : 1))
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("level.name")
             }
-            Spacer(minLength: 4)
             // 「重新开始」 without the button footer (which has its own): a quiet icon beside 「?」, shown once a move
             // has been made (0.1 (17), Haoqiang 10/25: some moves cannot be walked back without leaving the level)
             if model.restartInTopBar {
@@ -224,11 +222,11 @@ private struct TopBar: View {
                 .accessibilityIdentifier("restart")
                 .keyboardShortcut("r", modifiers: [])
             }
-            // no room for the ribbon beside the squares (extra-large squares, a wide board): 「走」 is a short tab up here
-            // (won, it only keeps its place, or the title would shift)
-            if AppSettings.shared.showButtons && !model.ribbonFits {
-                WalkBookmark(open: $walkOpen, short: true)
-                    .opacity(model.won ? 0 : 1).disabled(model.won).allowsHitTesting(!model.won).accessibilityHidden(model.won)
+            // 「走」 as a short tab: on a phone always, on a wide window when the ribbon has no room (won, it only keeps its place, or
+            // the title would shift)
+            if shortTab {
+                if model.won { Color.clear.frame(width: WalkBookmark.width, height: 44).accessibilityHidden(true) }
+                else { WalkBookmark(open: $walkOpen, short: true) }
             }
             Button { model.hint() } label: {
                 Image(systemName: "questionmark.circle").font(.system(size: 22, weight: .regular)).foregroundStyle(Tok.ink900)
@@ -247,6 +245,72 @@ private struct TopBar: View {
         }
         .padding(.horizontal, 8)
         .frame(height: Self.height)
+    }
+
+    /// 「走」 is up here (won: its place still is, so the title does not change).
+    private var shortTab: Bool { AppSettings.shared.showButtons && !model.ribbonFits }
+    private var oneLine: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(model.titleText)
+                .font(FontBook.shared.songti(.semibold, 17, relativeTo: .headline))
+            Text(L10n.tight(model.levelText.line, size: 15)).font(FontBook.shared.songti(.regular, 15, relativeTo: .subheadline))
+        }
+        .lineLimit(1)
+    }
+}
+
+/// The level's name and line as one run of text over two lines, centred, inside the top bar's 48 pt.
+private struct TwoLineTitle: View {
+    let name: String, line: String, width: CGFloat, gap: CGFloat, faded: Bool
+    var body: some View { Sized(title: self).dynamicTypeSize(...DynamicTypeSize.xLarge) }
+
+    /// Inside the cap, so that the sizes stop growing with it.
+    private struct Sized: View {
+        let title: TwoLineTitle
+        @ScaledMetric(relativeTo: .subheadline) private var size = 15.0
+        @ScaledMetric(relativeTo: .subheadline) private var small = 14.0
+        var body: some View {
+            let _ = FontBook.shared.songtiReady   // set anew once Songti is there
+            // measured, not left to ViewThatFits: a text that may wrap and shrink fits any width in its eyes
+            let balanced = title.gap > 0 && TopBarFit.twoLines(name: title.name, size: size, line: title.line, lineSize: small, lang: L10n.lang, width: title.width - title.gap)
+            Text(run).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(TopBarFit.smallest)
+                .accessibilityLabel("\(title.name), \(title.line)")   // as the two texts of one line are read
+                .modifier(TitleElement(faded: title.faded))
+                .padding(.leading, balanced ? title.gap : 0)
+        }
+        private var run: AttributedString {
+            var n = AttributedString(title.name + " "), l = L10n.tight(title.line, size: small)
+            n.font = Font(TopBarFit.font(L10n.lang, bold: true, size: size)); l.font = Font(TopBarFit.font(L10n.lang, bold: false, size: small))
+            return n + l
+        }
+    }
+}
+
+/// The title, on one line or two: its ink, and one heading to VoiceOver.
+private struct TitleElement: ViewModifier {
+    let faded: Bool
+    func body(content: Content) -> some View {
+        content.foregroundStyle(Tok.ink900.opacity(faded ? 0.4 : 1))
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("level.name")
+    }
+}
+
+/// Under `-probe YES` an element `probe.title` says how the title is drawn: whole or cut short with 「…」 (its label is whole always), on how
+/// many lines, and how tall its letters are.
+private struct TitleProbe: ViewModifier {
+    func body(content: Content) -> some View {
+        if UserDefaults.standard.bool(forKey: "probe") {
+            content.overlayPreferenceValue(Text.LayoutKey.self, alignment: .topLeading) { texts in
+                Color.clear.frame(width: 2, height: 2).accessibilityElement().accessibilityIdentifier("probe.title")
+                    .accessibilityValue(Self.said(texts.map(\.layout)))
+            }
+        } else { content }
+    }
+    private static func said(_ texts: [Text.Layout]) -> String {
+        let ink = texts.first?.first?.typographicBounds.ascent ?? 0
+        return "\(texts.contains(where: \.isTruncated) ? "cut" : "whole");lines=\(texts.map(\.count).max() ?? 0);ascent=\(String(format: "%.1f", ink))"
     }
 }
 

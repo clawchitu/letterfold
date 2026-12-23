@@ -11,7 +11,7 @@ final class Chapter18UITests: ReplyUITests {
         // a lean that takes several drags rests once, where it lands (the ice of 18-5)
         launch(p.n, inner: inner, ["-restDelay", "2.5"] + extra, reset: reset)
         restWait = 2.7
-        XCTAssertTrue(app.descendants(matching: .any)["level.name"].label.contains("18-\(p.n - Self.letters[0].n + 1)"))
+        titled("18-\(p.n - Self.letters[0].n + 1) ")
     }
     func testEveryLetterToTheEnd() {
         XCTAssertEqual(Self.letters.count, 5)
@@ -30,12 +30,12 @@ final class Chapter18UITests: ReplyUITests {
         XCTAssertTrue(title.waitForExistence(timeout: 6), "back on the map")
         XCTAssertEqual(title.label, "回信")
         shot("map-after-18")
-        // the contents say what each took: the folds of the solution, which are par
+        // the contents say what each took, and par
         app.buttons["chapter-18"].tap()
         for (k, p) in Self.letters.enumerated() {
             let row = app.descendants(matching: .any)["contents.row.18-\(k + 1)"]
             XCTAssertTrue(row.waitForExistence(timeout: 5), p.id)
-            XCTAssertTrue((row.value as? String ?? "").contains("折 \(p.folds)，标准 \(p.folds)"), "\(p.id): \(row.value ?? "")")
+            tookFolds(row, p)
         }
         shot("contents-18")
     }

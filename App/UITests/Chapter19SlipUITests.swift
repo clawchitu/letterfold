@@ -16,8 +16,9 @@ final class Chapter19SlipUITests: PlaythroughUITests {
     private func any(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
 
     func testItComesInTheFirstLetterAndOnlyOnce() {
-        let slip = any("slip"), first = ReplyUITests.plans.first { $0.chapter == 19 }!.n
+        let first = ReplyUITests.plans.first { $0.chapter == 19 }!.n
         start(first)
+        var slip = any("slip")
         XCTAssertTrue(slip.waitForExistence(timeout: 8), "19-1 introduces it")
         XCTAssertTrue(slip.label.contains("封"), slip.label)
         let said = slip.value as? String ?? ""
@@ -25,6 +26,7 @@ final class Chapter19SlipUITests: PlaythroughUITests {
         for k in 0..<5 { Thread.sleep(forTimeInterval: 0.8); shot("slip-19-film\(k)") }
         app.terminate()
         start(first + 1, seen: Self.seen.replacingOccurrences(of: ")", with: ",seal)"))
+        slip = any("slip")
         XCTAssertTrue(fold.waitForExistence(timeout: 8))
         XCTAssertFalse(slip.waitForExistence(timeout: 3), "19-2: met already")
     }

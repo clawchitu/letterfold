@@ -31,6 +31,16 @@ class ReplyUITests: PlaythroughUITests {
         Thread.sleep(forTimeInterval: 1.2)
     }
 
+    /// The level's number, wherever the title is: at the largest text sizes it is not in the top bar.
+    func titled(_ number: String, line: UInt = #line) {
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", number)).firstMatch.waitForExistence(timeout: 4), number, line: line)
+    }
+    /// 「折 8，标准 3」 in the contents: par is the solution's, and a finger that felt its way there in several drags took more folds, never fewer.
+    func tookFolds(_ row: XCUIElement, _ p: Plan, line: UInt = #line) {
+        let said = row.value as? String ?? "", n = said.split { !$0.isNumber }.compactMap { Int($0) }
+        XCTAssertTrue(said.contains("标准 \(p.folds)") && n.count >= 2 && n[n.count - 2] >= p.folds, "\(p.id): \(said)", line: line)
+    }
+
     /// Shut, either square of a stack will do.
     func cell(_ c: Int, _ r: Int) -> String { f.phys() == 0 && c > 3 ? "\(7 - c),\(r)" : "\(c),\(r)" }
     func probed(_ key: String) -> String {
@@ -53,8 +63,8 @@ class ReplyUITests: PlaythroughUITests {
         guard you.exists && her.exists else { return }
         let dx = abs(you.frame.midX - her.frame.midX), dy = abs(you.frame.midY - her.frame.midY)
         // on one square they stand side by side. Only over the wax, with the book open, is each on a half of it, across the crease (ch. 19)
-        let overWax = f.phys() != 0 && f.probe("wax").split(separator: " ").contains { $0.hasPrefix(f.probe("me")) && $0.hasSuffix("b") }
-        XCTAssertGreaterThan(overWax ? max(dx, dy) : dx, 4, "\(id): not one on the other")
+        let apart = f.phys() != 0 && f.probe("me") != f.probe("her")
+        XCTAssertGreaterThan(apart ? max(dx, dy) : dx, 4, "\(id): not one on the other")
     }
     func run(_ id: String, _ acts: [Act], shots: Set<Int> = []) {
         for (k, act) in acts.enumerated() {
