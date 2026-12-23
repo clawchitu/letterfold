@@ -68,7 +68,7 @@ private struct ReplyBrush {
     mutating func lift() { last = nil }
 
     mutating func character(_ r: CGRect) {
-        let parts = r.height < 10 ? 1 : rng.next() < 0.7 ? 2 : 3
+        let parts = r.height < 11 || rng.next() < 0.6 ? 2 : 3   // never one: alone, a gesture can pass for a kana or a 人
         var y = r.minY
         for i in 0..<parts {
             let h = i == parts - 1 ? r.maxY - y : (r.maxY - y) / Double(parts - i) * (0.7 + 0.6 * rng.next())
@@ -76,9 +76,8 @@ private struct ReplyBrush {
             let w = r.width * (0.62 + 0.5 * rng.next()), x = r.midX - w / 2 + (rng.next() - 0.5) * r.width * 0.3
             var kind = Int(rng.next() * 6)
             if kind == before { kind = (kind + 1 + Int(rng.next() * 4)) % 6 }
-            if parts == 1 && kind == 2 { kind = 0 }   // a loop on its own is a letter Q
             before = kind
-            gesture(kind, CGRect(x: x, y: y, width: w, height: h * 1.12), joined: i > 0 ? 0.8 : 0.3)
+            gesture(kind, CGRect(x: x, y: y, width: w, height: h * 1.4), joined: i > 0 ? 1 : 0.3)
             y += h
         }
     }
@@ -101,7 +100,7 @@ private struct ReplyBrush {
     private mutating func gesture(_ kind: Int, _ r: CGRect, joined: Double) {
         switch kind {
         case 0: line(r, [(0.1, 0.2), (0.92, 0.1), (0.2, 0.62), (0.9, 0.95)], [2, 0, 2], joined: joined)                          // a turn back and out
-        case 1: line(r, [(0.7, 0), (0.45, 0.45), (0, 0.85), (0.4, 0.8), (1, 0.98)], [1, 2, 0, 2], joined: joined)                // down to the left, out to the right
+        case 1: line(r, [(0.8, 0), (0.16, 0.42), (0.7, 0.4), (0.3, 0.98), (0.9, 0.84)], [2, 0, 1, 0], joined: joined)               // down to the left, twice
         case 2: line(r, [(0.3, 0.3), (0.75, 0.08), (0.9, 0.5), (0.4, 0.86), (0.18, 0.5), (0.6, 0.34), (1, 0.8)], [1, 2, 1, 0, 0, 1], joined: joined)   // a loop
         case 3: line(r, [(0, 0.3), (0.6, 0.22), (0.98, 0.3), (0.72, 0.7), (0.5, 1), (0.36, 0.78)], [1, 2, 2, 1, 0], joined: joined)   // over the shoulder, a hook
         case 4:   // two ticks and the stroke that gathers them
