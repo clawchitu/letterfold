@@ -1,0 +1,105 @@
+import XCTest
+
+/// The 「走」 ribbon and the rule line keep off the squares: on the phone and the Duo's inner layout, every width of board, the
+/// largest text and the extra-large squares, flat and while the page turns; and a square of the outermost column takes a tap.
+/// Where the ribbon has no room beside the board it is a short tab in the top bar. Shots: TEST_RUNNER_LF_SHOTS=/dir.
+final class RibbonUITests: XCTestCase {
+    var app: XCUIApplication!
+    var f: FoldDriver!
+    /// Two to six rows of squares (the widest squares are on the shortest boards), a third page, the trifold.
+    static let boards = [43, 73, 2, 99, 16, 36, 32]
+
+    override func setUp() { continueAfterFailure = true }
+
+    func launch(_ n: Int, _ extra: [String], _ lang: (String, String) = ("zh-Hans", "zh_CN")) {
+        app = XCUIApplication()
+        app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-buttonControl", "YES",
+                               "-startLevel", "\(n)", "-AppleLanguages", "(\(lang.0))", "-AppleLocale", lang.1] + extra
+        app.launch()
+        f = FoldDriver(app: app, vertical: extra.contains("-duoInnerSim"))
+        XCTAssertTrue(app.buttons["walk.tab"].waitForExistence(timeout: 8), "\(n)")
+        Thread.sleep(forTimeInterval: 1.2)
+    }
+    func squares() -> [(String, CGRect)] {
+        app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'tile-'")).allElementsBoundByIndex
+            .filter { $0.exists && !$0.frame.isEmpty }.map { ($0.identifier, $0.frame) }
+    }
+    /// The squares a finger can reach now: extra-large squares run on under the title and the footer (two fingers scroll the book), and
+    /// the inner layout, squeezed into a phone's window, runs past the window's safe edge.
+    func inView() -> [(String, CGRect)] {
+        let bar = app.buttons["hint"].frame, foot = app.buttons["fold.more"].frame.minY - 12
+        return squares().filter { $0.1.maxX < bar.maxX - 12 && $0.1.midY > bar.maxY && $0.1.midY < foot }
+    }
+    func shot(_ name: String) {
+        guard let dir = ProcessInfo.processInfo.environment["LF_SHOTS"], !dir.isEmpty else { return }
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("ribbon-\(name).png"))
+    }
+    func clear(_ id: String, _ what: String) {
+        let r = app.descendants(matching: .any).matching(identifier: id).firstMatch.frame
+        for (k, s) in squares() where s.insetBy(dx: 1, dy: 1).intersects(r) { return XCTFail("\(what): \(id) \(r) is over \(k) \(s)") }
+    }
+
+    func check(_ name: String, _ extra: [String]) {
+        for n in Self.boards {
+            launch(n, extra)
+            let what = "\(name) \(n)"
+            // a button, with its name, on the screen, and nothing in front of it to the accessibility tree
+            let tab = app.buttons["walk.tab"]
+            XCTAssertEqual(tab.label, "走", what); XCTAssertTrue(app.frame.contains(tab.frame), "\(what): \(tab.frame)")
+            XCTAssertTrue(tab.isHittable, what); XCTAssertTrue(app.buttons["fold.more"].isHittable, "\(what): footer")
+            clear("walk.tab", what)
+            shot("\(name)-\(n)")
+            // the outermost column, by its outer edge: the tap reaches the board, which walks or says why not
+            let before = f.probe("said") + f.probe("me")
+            let right = inView().max { ($0.1.maxX, -$0.1.minY) < ($1.1.maxX, -$1.1.minY) }!
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: right.1.maxX - 5, dy: right.1.midY)).tap()
+            Thread.sleep(forTimeInterval: 0.7)
+            XCTAssertNotEqual(f.probe("said") + f.probe("me"), before, "\(what): \(right.0) takes the tap")
+            if app.descendants(matching: .any)["toast.bubble"].exists { shot("\(name)-\(n)-line"); clear("toast.bubble", what) }
+            // while the page turns
+            for k in 1...6 where app.buttons["fold.more"].isEnabled {
+                app.buttons["fold.more"].tap()
+                Thread.sleep(forTimeInterval: 0.6)
+                clear("walk.tab", "\(what), turned \(k)")
+            }
+            app.terminate()
+        }
+    }
+
+    private static let largest = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+    func testPhone() { check("phone", []) }
+    func testLargestText() { check("text", Self.largest) }
+    func testLargeSquares() { check("squares", ["-largeGrid", "YES"]) }
+    func testLargeSquaresAndText() { check("both", ["-largeGrid", "YES"] + Self.largest) }
+    func testInnerDisplay() { check("inner", ["-duoInnerSim", "YES"]) }
+
+    /// The longest thing a level says (her death on glue), in every language: all of it on screen, over no square, shut and laid flat again.
+    func testTheLongestLineIsAllThere() {
+        for (lang, locale, whole) in [("zh-Hans", "zh_CN", "整关重来"), ("en", "en_US", "The level starts over."), ("ja", "ja_JP", "このステージは最初から"), ("ko", "ko_KR", "처음부터 다시 해요")] {
+            for (name, extra) in [("phone", []), ("text", Self.largest), ("squares", ["-largeGrid", "YES"]), ("inner", ["-duoInnerSim", "YES"])] as [(String, [String])] {
+                launch(15, ["-levelMap", "Gg....x.|...S....|........|........|........", "-levelReply", "YES"] + extra, (lang, locale))
+                app.descendants(matching: .any)["tile-2-1"].firstMatch.tap()
+                Thread.sleep(forTimeInterval: 0.8)
+                app.buttons["fold.close"].tap()
+                let what = "\(lang) \(name)", bubble = app.descendants(matching: .any).matching(identifier: "toast.bubble").firstMatch
+                XCTAssertTrue(bubble.waitForExistence(timeout: 4), what)
+                XCTAssertTrue(f.probe("toast").contains(whole), "\(what): \(f.probe("toast"))")
+                let end = Date().addingTimeInterval(3)
+                while f.probe("loss") == "1", Date() < end { usleep(80_000) }
+                Thread.sleep(forTimeInterval: 0.3)
+                XCTAssertTrue(app.frame.insetBy(dx: -1, dy: -1).contains(bubble.frame), "\(what): \(bubble.frame)")
+                shot("long-\(lang)-\(name)")
+                clear("toast.bubble", what)
+                app.terminate()
+            }
+        }
+    }
+
+    /// The short tab in the top bar opens the same panel.
+    func testTheShortTabOpensThePanel() {
+        launch(99, ["-largeGrid", "YES"])
+        app.buttons["walk.tab"].tap()
+        XCTAssertTrue(app.buttons["step.up"].waitForExistence(timeout: 2))
+        shot("panel")
+    }
+}
