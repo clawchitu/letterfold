@@ -117,15 +117,13 @@ final class RibbonUITests: XCTestCase {
             clear("walk.tab", "turned \(k)"); XCTAssertEqual(tab.frame, place, "turned \(k): it stays")
         }
         app.buttons["fold.open"].tap(); Thread.sleep(forTimeInterval: 1)
-        tab.tap()
-        XCTAssertTrue(app.buttons["step.up"].waitForExistence(timeout: 2), "the panel opens")
+        let me = f.probe("me"), finger = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.midX, dy: place.midY))
+        finger.tap()
+        XCTAssertTrue(app.buttons["step.right"].waitForExistence(timeout: 2), "the panel opens")
         shot("wide-panel")
-        let me = f.probe("me")
-        for way in ["step.up", "step.right", "step.down", "step.left"] where f.probe("me") == me {
-            app.buttons[way].tap(); Thread.sleep(forTimeInterval: 0.7)
-        }
+        app.buttons["step.right"].tap(); Thread.sleep(forTimeInterval: 0.7)
+        finger.tap(); XCTAssertTrue(app.buttons["step.right"].waitForNonExistence(timeout: 2), "and shuts")
         XCTAssertNotEqual(f.probe("me"), me, "a step from the panel")
-        tab.tap(); XCTAssertTrue(app.buttons["step.up"].waitForNonExistence(timeout: 2), "and shuts")
     }
 
     /// The longest thing a level says (her death on glue), in every language: all of it on screen, over no square, shut and laid flat again.
