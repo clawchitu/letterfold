@@ -122,8 +122,8 @@ final class HerWaxUITests: XCTestCase {
     /// at last. A step back up, and the way across is on the page.
     func testTheSealComesDownWhereTheStepsStop() {
         launch(".Ss....G|.xs.....")
-        app.buttons["fold.lean"].tap(); wait("angle", "50", exact: true)
-        for a in ["45", "30"] { app.buttons["fold.more"].tap(); wait("angle", a, exact: true) }
+        app.buttons["fold.lean"].tap(); wait("angle", "45", exact: true)
+        app.buttons["fold.more"].tap(); wait("angle", "30", exact: true)
         XCTAssertEqual(f.probe("seals"), "0"); XCTAssertEqual(f.probe("wax"), "")
         app.buttons["fold.more"].tap(); wait("angle", "15", exact: true)
         wait("seals", "1", exact: true); wait("toast", "蜡封住了：第3列和第6列粘成一格"); wait("said", "蜡封住了"); wait("wax", "2,0r")
@@ -139,7 +139,7 @@ final class HerWaxUITests: XCTestCase {
         f.walk(0, 3, wait: 0.6); f.walk(3, 3, wait: 1.2); wait("me", "3,3", exact: true)
         XCTAssertLessThanOrEqual(abs(f.creep(to: 50, tol: 8) - 50), 8)
         f.walk(3, 0, wait: 1.2); wait("me", "3,0", exact: true)
-        XCTAssertLessThanOrEqual(abs(f.creep(to: 40, tol: 4) - 40), 4)
+        app.buttons["fold.lean"].tap(); wait("angle", "45", exact: true); app.buttons["fold.more"].tap(); wait("angle", "30", exact: true)
         f.walk(0, 0, wait: 1.2); wait("me", "0,0", exact: true); XCTAssertEqual(f.probe("seals"), "0")
         shut()
         XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8))

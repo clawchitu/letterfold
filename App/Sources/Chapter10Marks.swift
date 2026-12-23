@@ -341,9 +341,14 @@ extension GameModel {
         }
     }
 
-    func clearCraneFX() {
+    /// Nothing of a crane moves or is felt any more; what is still to be said of it waits for the page to rest.
+    func stopCraneFX() {
         craneFXTask?.cancel(); craneFXTask = nil; craneGhostTask?.cancel(); craneGhostTask = nil
-        craneFX = [:]; craneStuckToSay = false; craneFlewThisPress = false; craneShrugThisPress = false; craneCarriedTo = nil
+        craneFX = [:]
+    }
+    func clearCraneFX() {
+        stopCraneFX()
+        craneStuckToSay = false; craneFlewThisPress = false; craneShrugThisPress = false; craneCarriedTo = nil
     }
 
     /// The crane she stood on carried her to its landing on the other page (logic.js `carried`, main.js toast `carried`).
