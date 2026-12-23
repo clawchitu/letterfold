@@ -26,7 +26,7 @@ extension GameModel {
     /// The seal: down in 180 ms, settled in 90, as every seal in the book. The old shadow: seen for 250 ms, gone in 300.
     static let sealDown = 0.18, sealSettle = 0.09, shadeHold = 0.25, shadeFade = 0.3
     /// The seal starts as the page comes to lie on the other (the press itself is at foldMin, the paper still in the air), or, if it turns
-    /// back before that, on the two open squares.
+    /// back before that, on the two open squares. Or where the page comes to rest between the two (a button's 15° step, a finger that let go).
     static let sealFrom = 172.0, sealBack = 150.0
     /// `sealed` stays this long, whatever is to be said next.
     static let sealCaption = 1.8
@@ -40,9 +40,9 @@ extension GameModel {
         if cells.contains(where: { game.board[$0].isOpaque }) { wax.shadeOwed = true }
         if wax.waiting == nil { wax.waiting = (sealedWords(cells), .now.addingTimeInterval(later && !settings.motionReduced ? 0.36 : 0)) }   // several drops, one beat
     }
-    /// After every move of the hinge.
-    func startSeal() {
-        guard let next = wax.waiting, angle >= Self.sealFrom || angle < Self.sealBack else { return }
+    /// After every move of the hinge, and once the page rests (`rested`): it will not come any nearer then.
+    func startSeal(rested: Bool = false) {
+        guard let next = wax.waiting, rested || angle >= Self.sealFrom || angle < Self.sealBack else { return }
         wax.waiting = nil
         let rm = settings.motionReduced, start = max(Date.now, next.from)
         for c in wax.due { wax.pressed[c] = start }
@@ -59,6 +59,12 @@ extension GameModel {
             try? await Task.sleep(for: .seconds(1))
             if !Task.isCancelled { self.wax.pressed = [:] }
         }
+    }
+    /// A death: why comes at once, before anything still to be said of a seal, and nothing of it comes after.
+    func dropSealWords() {
+        guard wax.waiting != nil || !wax.due.isEmpty else { return }
+        wax.waiting = nil
+        waxTask?.cancel()
     }
     func sealedWords(_ cells: [Cell]) -> String {
         let cols = cells.map { L10n.t("col", ["c": mapCol($0.c, $0.r) + 1]) }   // ch. 20: the third page's own column
