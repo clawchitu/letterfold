@@ -7,9 +7,15 @@ import FoldCore
 // MARK: - what the model remembers of it
 
 struct WaxNews {
-    /// Both halves of what the last press sealed, and when the seal starts to come down on them.
+    /// Both halves of what the last press sealed, from the press until the seal is down on them: nothing shows there before.
+    var due: Set<Cell> = []
+    /// The press is over but the seal has not started: what to say with it, and not before when. It waits for the page (`startSeal`).
+    var waiting: (words: String, from: Date)?
+    /// When the seal started to come down on them.
     var pressed: [Cell: Date] = [:]
-    /// A stone was sealed and the lamp has not been lit since; then, when it was: its old shadow is still there for a moment, and goes.
+    /// How many seals have come down since the last undo, for the tests; the caption of the last, to take it away again.
+    var beats = 0, caption: String?
+    /// A stone was sealed and no gap has been without its shadow yet; then, when one is: it is still there for a moment, and goes.
     var shadeOwed = false, shadeFrom: Date?
     /// The wax would have taken you both: the half each of you leant towards, and how far you lean (0 … 1).
     var refused: (yours: Cell, hers: Cell)?
@@ -17,25 +23,39 @@ struct WaxNews {
 }
 
 extension GameModel {
-    /// The seal: down in 180 ms, settled in 90, as every seal in the book. The old shadow: seen for 150 ms, gone in 200.
-    static let sealDown = 0.18, sealSettle = 0.09, shadeHold = 0.15, shadeFade = 0.2
+    /// The seal: down in 180 ms, settled in 90, as every seal in the book. The old shadow: seen for 250 ms, gone in 300.
+    static let sealDown = 0.18, sealSettle = 0.09, shadeHold = 0.25, shadeFade = 0.3
+    /// The seal starts as the page comes to lie on the other (the press itself is at foldMin, the paper still in the air), or, if it turns
+    /// back before that, on the two open squares.
+    static let sealFrom = 172.0, sealBack = 150.0
+    /// `sealed` stays this long, whatever is to be said next.
+    static let sealCaption = 1.8
 
     // MARK: the press that seals
 
     /// `later`: the same press printed, glued or opened something. The wax comes last then, on screen as in the rules.
     func noteSealed(_ cells: [Cell], later: Bool) {
         guard cells.count == 2 else { return }
-        let first = wax.pressed.isEmpty, rm = settings.motionReduced
-        let start = Date.now.addingTimeInterval(rm ? 0 : later ? 0.36 : 0.12)
-        for c in cells { wax.pressed[c] = start }
+        wax.due.formUnion(cells)
         if cells.contains(where: { game.board[$0].isOpaque }) { wax.shadeOwed = true }
-        guard first else { return }   // several drops, one beat
-        show(sealedWords(cells), speak: false)
+        if wax.waiting == nil { wax.waiting = (sealedWords(cells), .now.addingTimeInterval(later && !settings.motionReduced ? 0.36 : 0)) }   // several drops, one beat
+    }
+    /// After every move of the hinge.
+    func startSeal() {
+        guard let next = wax.waiting, angle >= Self.sealFrom || angle < Self.sealBack else { return }
+        wax.waiting = nil
+        let rm = settings.motionReduced, start = max(Date.now, next.from)
+        for c in wax.due { wax.pressed[c] = start }
         waxTask?.cancel()
         waxTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(max(0, start.timeIntervalSinceNow) + (rm ? 0 : Self.sealDown)))
+            try? await Task.sleep(for: .seconds(max(0, start.timeIntervalSinceNow)))
             guard !Task.isCancelled, let self else { return }
+            if !self.won { self.wax.caption = next.words; self.show(next.words, speak: false, hold: Self.sealCaption) }
+            try? await Task.sleep(for: .seconds(rm ? 0 : Self.sealDown))
+            guard !Task.isCancelled else { return }
             self.haptics.seal(); self.sound.seal()
+            self.wax.beats += 1
+            withAnimation(.easeOut(duration: 0.15)) { self.wax.due = [] }
             try? await Task.sleep(for: .seconds(1))
             if !Task.isCancelled { self.wax.pressed = [:] }
         }
@@ -47,9 +67,11 @@ extension GameModel {
 
     // MARK: a sealed stone has no shadow
 
-    /// The lamp is lit for the first time since a stone was sealed: what it would have cast is shown once more, going.
+    /// The first time since a stone was sealed that a gap lies in the lamp without the shadow it would have had: it is shown once more, going.
     func noteSealedShade() {
         guard wax.shadeOwed, rules.lit(angle) else { return }
+        let was = softShade()
+        guard was.keys.contains(where: { lostShade($0, was) }) else { return }
         wax.shadeOwed = false; wax.shadeFrom = .now
         waxShadeTask?.cancel()
         waxShadeTask = Task { [weak self] in
@@ -57,12 +79,17 @@ extension GameModel {
             if !Task.isCancelled { self?.wax.shadeFrom = nil }
         }
     }
-    /// The gap `c` was a sealed stone's to shade: asked of the engine, with the wax still soft.
-    func sealedShade(_ c: Cell) -> Bool {
-        guard wax.shadeFrom != nil, shade[c] == nil, isGap(c) else { return false }
+    /// The gap `c` was a sealed stone's to shade.
+    func sealedShade(_ c: Cell) -> Bool { wax.shadeFrom != nil && lostShade(c, softShade()) }
+    /// The shadows as they would be with the wax still soft: the engine's own.
+    private func softShade() -> [Cell: Int] {
         var soft = board
         for r in 0..<soft.h { for q in 0..<soft.w where soft[q, r].isSeal { soft[q, r] = .wax } }
-        return rules.shadows(soft, angle)[c].map { $0 >= 0 && rules.sealedAt(board, Cell($0, c.r)) } ?? false
+        return rules.shadows(soft, angle)
+    }
+    private func lostShade(_ c: Cell, _ was: [Cell: Int]) -> Bool {
+        guard shade[c] == nil, isGap(c), let from = was[c], from >= 0 else { return false }
+        return rules.sealedAt(board, Cell(from, c.r))
     }
 
     // MARK: 「别两个人一起进来」
@@ -87,11 +114,15 @@ extension GameModel {
     }
     /// A step onto the wax next to you that it would not take: felt, seen and said. false: that is not why.
     func refusedStep(to c: Cell) -> Bool {
-        guard abs(c.c - char.c) + abs(c.r - char.r) == 1, let hers = rules.together(board, char, c, posture, shade) else { return false }
+        guard let hers = refusal(c) else { return false }
         refusedAtWax(yours: c, hers: hers)
         show(L10n.t("no.together"))
         return true
     }
+    /// Her half, if a step onto `c` beside you is one the wax would not take.
+    private func refusal(_ c: Cell) -> Cell? { abs(c.c - char.c) + abs(c.r - char.r) == 1 ? rules.together(board, char, c, posture, shade) : nil }
+    /// A touch where two pages overlap on screen is meant for this square: you can go there, or are told why the wax will not have you.
+    func answersTap(_ c: Cell) -> Bool { canReach(c) || refusal(c) != nil }
     /// Where one of you is drawn, `at` giving the squares' places; Reduce Motion: nobody moves, you both dim (`refusedDim`).
     func leant(_ c: Cell, you: Bool, _ at: (Cell) -> CGPoint) -> CGPoint {
         let a = at(c)
@@ -103,8 +134,13 @@ extension GameModel {
 
     // MARK: the way across
 
-    /// Standing on `c` you can step over the wax: not out of the stone it is stuck to, nor out of a gap with no shadow in it.
-    func crossesFrom(_ c: Cell) -> Bool { rules.bridge(board, c) != nil && (board[c].isFloor || shade[c] != nil && !board[c].isBlock) }
+    /// Standing on `c` you could step over the wax: the engine's own answer, whoever may be in your way at the moment (a refused step does
+    /// not take the way across off the page).
+    func crossesFrom(_ c: Cell) -> Bool {
+        var ground = board
+        ground.her = nil
+        return posture == .closed ? rules.crossesSeal(ground, c, .open, [:]) : rules.crossesSeal(ground, c, posture, shade)
+    }
     /// The book has a sealed pair to cross from the page below, so the lifted page can be walked onto while it leans.
     var waxLeadsUp: Bool { level.isReply && hasWax && (0..<board.h).contains { r in (0..<config.columnsPerPage).contains { crossesFrom(Cell($0, r)) } } }
 
@@ -133,9 +169,10 @@ extension GameModel {
         }
     }
 
-    /// A new level, a restart, an undo, a death: nothing of the wax is still under way.
+    /// A new level, a restart, an undo, a drag called off, a death: nothing of the wax is still under way, nor is it said to be sealed.
     func clearWax() {
         waxTask?.cancel(); waxShadeTask?.cancel(); waxLeanTask?.cancel()
+        if let said = wax.caption { dropToast(said) }
         wax = WaxNews()
     }
 }
@@ -144,7 +181,7 @@ extension GameModel {
 
 /// Sealing wax (§4.3): a round drop in the seals' red, 0.44 of the square, a small square print in its middle. Glue is a teardrop in amber:
 /// neither shape nor colour is shared. High contrast: a black ring, the square inside it. (`WaxDrop` is the chapter opener's, a drop alone.)
-/// On a trifold (ch. 20) sealed wax can be off the square it is stuck to: a bridge broken on either side of it. Or the square is the one under
+/// On a trifold (ch. 20) sealed wax can be off the square it is stuck to: ringed all the same, a bridge broken on either side of it. Or the square is the one under
 /// it, the third page folded in: the ring of a shut stack, no bridge.
 struct WaxTile: View {
     let size: Double
@@ -157,7 +194,7 @@ struct WaxTile: View {
         let d = size * 0.44
         ZStack {
             if seal == .apart { stubs }
-            if seal == .below { WaxRingMark(size: size) }
+            if seal == .apart || seal == .below { WaxRingMark(size: size, open: seal == .apart) }
             if hc {
                 Circle().fill(Tok.hcPaper).frame(width: d, height: d)
                 Circle().strokeBorder(Tok.hcInk, lineWidth: 3).frame(width: d, height: d)
@@ -175,7 +212,7 @@ struct WaxTile: View {
     }
     private var stubs: some View {
         let bar = Path { p in
-            for (a, b) in [(0.06, 0.2), (0.8, 0.94)] {
+            for (a, b) in [(0.03, 0.17), (0.83, 0.97)] {
                 p.move(to: upright ? CGPoint(x: size / 2, y: size * a) : CGPoint(x: size * a, y: size / 2))
                 p.addLine(to: upright ? CGPoint(x: size / 2, y: size * b) : CGPoint(x: size * b, y: size / 2))
             }
@@ -203,40 +240,68 @@ nonisolated struct WaxBlob: Shape {
 
 // MARK: - the pair, with the book open
 
-/// On an open page (§4.3): where you can step over a sealed pair, a short bar on the half from the square towards the crease, and a red dot on
-/// the page's edge at the crease, in that row: the halves may lie far apart, and the dots say that this row is open. A sealed stone has
-/// a spot of wax instead. `back`: the lifted page seen from behind, laid out on the page under it.
+/// What an open page shows of a sealed pair (§4.3). A ring round the drop: it is sealed. On the square facing it, when that is no ground, what
+/// it is stuck to: a spot of wax on the stone, a dashed ring in a gap. A bridge, from either half to the crease: here you can step across.
+enum WaxMark: String { case ring = "r", stone = "s", gap = "g", bridge = "b" }
+
+extension GameModel {
+    func waxMarks(_ c: Cell) -> [WaxMark] {
+        guard rules.sealedAt(board, c), !wax.due.contains(c) || wax.pressed[c] != nil else { return [] }
+        let drop = rules.sealed(board, c), down = !wax.due.contains(c)
+        var out: [WaxMark] = drop ? [.ring] : []
+        guard down else { return out }
+        if crossesFrom(c) { out.append(.bridge) }
+        else if !drop { if board[c].isBlock { out.append(.stone) } else if !board[c].isFloor { out.append(.gap) } }
+        return out
+    }
+    /// For the tests: every square's, e.g. "2,0rb 5,0b".
+    var waxProbe: String {
+        guard hasWax else { return "" }
+        return (0..<board.h).flatMap { r in (0..<2 * config.columnsPerPage).map { Cell($0, r) } }.compactMap { c in
+            let m = waxMarks(c).map(\.rawValue).joined()
+            return m.isEmpty ? nil : "\(c.c),\(c.r)\(m)"
+        }.joined(separator: " ")
+    }
+}
+
+/// These marks on an open page. `back`: the lifted page seen from behind, laid out on the page under it and faint, as glue is through the
+/// lit sheet; nothing is drawn round its gaps then.
 struct WaxLayer: View {
     let model: GameModel
     let geo: BookGeometry
     let page: Spread.Page
     var back = false
-    /// The drops too, faint as glue is through the lit sheet: `LiftedSquares` draws no objects.
+    /// The drops too: `LiftedSquares` draws no objects.
     var drops = false
     @Environment(\.highContrast) private var hc
+    @Environment(\.skin) private var skin
 
     var body: some View {
         let rules = model.rules, board = model.board, n = model.config.columnsPerPage
         let all = !model.hasWax ? [] : (0..<board.h).flatMap { r in (page == .fixed ? 0..<n : n..<2 * n).map { Cell($0, r) } }
-        let cells = all.filter { rules.sealedAt(board, $0) }
         ZStack(alignment: .topLeading) {
             if drops {
                 ForEach(all.filter { board[$0] == .wax || board[$0].isSeal }, id: \.self) { c in
-                    WaxTile(size: geo.tile, seal: model.sealView(c), upright: geo.horizontal).opacity(hc ? 1 : 0.75).position(geo.center(Cell(rules.mirror(c.c), c.r)))
+                    WaxTile(size: geo.tile, seal: model.sealView(c), upright: geo.horizontal).position(geo.center(Cell(rules.mirror(c.c), c.r)))
                 }
             }
-            ForEach(cells, id: \.self) { c in
-                let at = geo.center(back ? Cell(rules.mirror(c.c), c.r) : c)
-                if model.crossesFrom(c) { half(at, fromDrop: rules.sealed(board, c)) }
-                else if board[c].isOpaque { spot.position(x: at.x + geo.tile * 0.19, y: at.y + geo.tile * 0.12) }
+            ForEach(all.filter { rules.sealedAt(board, $0) }, id: \.self) { c in
+                let at = geo.center(back ? Cell(rules.mirror(c.c), c.r) : c), marks = model.waxMarks(c)
+                if marks.contains(.bridge) { half(at, fromDrop: rules.sealed(board, c)) }
+                if marks.contains(.stone) { spot(board[c].isOpaque).position(at) }
+                if marks.contains(.gap) && !back { inGap.position(at) }
+                if marks.contains(.ring) || model.wax.pressed[c] != nil {
+                    WaxRing(model: model, cell: c, size: geo.tile, stays: rules.sealed(board, c), open: true).position(at)
+                }
             }
         }
+        .opacity(back && !hc ? 0.75 : 1)
         .frame(width: geo.pageSize.width, height: geo.pageSize.height, alignment: .topLeading)
         .allowsHitTesting(false).accessibilityHidden(true)
     }
 
     @ViewBuilder private func half(_ at: CGPoint, fromDrop: Bool) -> some View {
-        let edge = creaseEdge(geo, at, fixed: page == .fixed || back), a = fromDrop ? 0.44 : 0.0   // the bar leaves the drop at its rim
+        let edge = creaseEdge(geo, at, fixed: page == .fixed || back), a = fromDrop ? 0.66 : 0.0   // the bar leaves the drop at its ring
         let from = CGPoint(x: at.x + (edge.square.x - at.x) * a, y: at.y + (edge.square.y - at.y) * a)
         let bar = Path { p in p.move(to: from); p.addLine(to: edge.square) }
         if hc {
@@ -248,9 +313,25 @@ struct WaxLayer: View {
             Circle().fill(Tok.sealMuted).frame(width: 5.5, height: 5.5).position(edge.crease)
         }
     }
-    private var spot: some View {
-        Circle().fill(hc ? Tok.hcPaper : Tok.sealMuted).overlay(Circle().stroke(hc ? Tok.hcInk : Tok.paperNew.opacity(0.8), lineWidth: hc ? 2.5 : 1))
-            .frame(width: geo.tile * 0.2, height: geo.tile * 0.2)
+    /// The wax that holds a stone, in the middle of its top, a small print in it.
+    private func spot(_ stone: Bool) -> some View {
+        let d = geo.tile * 0.24, p = geo.tile * 0.09
+        return Circle().fill(hc ? Tok.hcPaper : Tok.sealMuted)
+            .overlay { if hc { Circle().stroke(Tok.hcInk, lineWidth: 2.5) } }
+            .overlay { Rectangle().stroke(hc ? Tok.hcInk : Tok.paperNew, lineWidth: hc ? 1.5 : 1).frame(width: p, height: p) }
+            .frame(width: d, height: d)
+            // the paperweight's face, or the block's top facet
+            .offset(x: stone && skin != .letter ? geo.tile * 0.03 : 0, y: !stone ? 0 : skin == .letter ? geo.tile * 0.1625 : -geo.tile * 0.074)
+    }
+    /// It is stuck to nothing here: hollow, until a shadow lies in the gap and it can be crossed.
+    private var inGap: some View {
+        let d = geo.tile * 0.44
+        return ZStack {
+            if hc {
+                Circle().stroke(Tok.hcPaper, lineWidth: 5)
+                Circle().stroke(Tok.hcInk, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
+            } else { Circle().stroke(Tok.sealMuted.opacity(0.6), style: StrokeStyle(lineWidth: 1.2, dash: [3, 3])) }
+        }.frame(width: d, height: d)
     }
 }
 
@@ -273,16 +354,20 @@ extension GameModel {
 
 // MARK: - the pair, shut, and the beat that seals it
 
-/// The shut stack of a sealed pair: a closed ring round the drop (which its square draws), coming down with the press that made it.
+/// The ring round the drop (which its square draws), shut and open, coming down after the press that made it.
 struct WaxRing: View {
     let model: GameModel
     let cell: Cell
     let size: Double
+    /// Open, the seal comes down on both squares, and only the drop keeps its ring.
+    var stays = true, open = false
 
     var body: some View {
         if let start = model.wax.pressed[cell] {
-            TimelineView(.animation) { ctx in WaxRingMark(size: size, t: ctx.date.timeIntervalSince(start), fades: AppSettings.shared.motionReduced) }
-        } else { WaxRingMark(size: size) }
+            TimelineView(.animation) { ctx in
+                WaxRingMark(size: size, t: ctx.date.timeIntervalSince(start), fades: AppSettings.shared.motionReduced, stays: stays, open: open)
+            }
+        } else if stays && !model.wax.due.contains(cell) { WaxRingMark(size: size, open: open) }
     }
 }
 
@@ -290,18 +375,18 @@ struct WaxRing: View {
 struct WaxRingMark: View {
     let size: Double
     var t = 60.0
-    var fades = false
+    var fades = false, stays = true, open = false
     @Environment(\.highContrast) private var hc
 
     var body: some View {
         let down = GameModel.sealDown, u = max(0, min(1, t / down)), e = 1 - (1 - u) * (1 - u)
         let scale = fades ? 1 : t < down ? 1.6 - 0.58 * e : 1.02 - 0.02 * max(0, min(1, (t - down) / GameModel.sealSettle))
-        let seen = fades ? max(0, min(1, t / 0.2)) : t < 0 ? 0 : min(1, u * 1.6)
+        let seen = (fades ? max(0, min(1, t / 0.2)) : t < 0 ? 0 : min(1, u * 1.6)) * (stays ? 1 : max(0, min(1, 1 - (t - down) / 0.5)))
         // the one vermilion beat of the volume: the whole square takes the seal's colour, and lets it go
         let flash = fades || t < down ? 0 : max(0, 1 - (t - down) / 0.5)
         ZStack {
             if flash > 0 && !hc { RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Tok.cinnabar.opacity(0.5 * flash)).padding(size * 0.04) }
-            Circle().stroke(hc ? Tok.hcInk : Tok.sealMuted, lineWidth: hc ? 3 : max(1.6, size * 0.045)).frame(width: size * 0.66, height: size * 0.66)
+            Circle().stroke(hc ? Tok.hcInk : Tok.sealMuted, lineWidth: hc ? (open ? 2 : 3) : max(1.6, size * 0.045)).frame(width: size * 0.66, height: size * 0.66)
                 .scaleEffect(scale).opacity(seen)
         }
         .frame(width: size, height: size)

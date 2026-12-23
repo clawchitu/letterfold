@@ -208,6 +208,8 @@ final class GameModel {
     @ObservationIgnored private var lossBegan = 0.0
     /// What she did that has not been said yet, the page she was last seen on, her waits on this entry (Her.swift).
     @ObservationIgnored var herNews = HerNews()
+    /// Beside each position to go back to, what `herNews.sidesAtShut` was there.
+    @ObservationIgnored var sidesBehind: [HerNews.SidesAtShut?] = []
     @ObservationIgnored var herOnRight = false
     @ObservationIgnored var herWaitCount = 0
     /// She has waited on this walk already: one tap is one caption, however often she waits on the way.
@@ -479,6 +481,9 @@ final class GameModel {
     @ObservationIgnored private var motionTask: Task<Void, Never>?
     @ObservationIgnored private var walkTask: Task<Void, Never>?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
+    /// Until when the toast on screen stays whatever comes, and what has come meanwhile: one, the last.
+    @ObservationIgnored private var toastHeld: Date?
+    @ObservationIgnored private var toastNext: String?
     @ObservationIgnored private var settleTask: Task<Void, Never>?
     @ObservationIgnored var ahaTask: Task<Void, Never>?
     @ObservationIgnored private var stuckTask: Task<Void, Never>?
@@ -1002,7 +1007,7 @@ final class GameModel {
         }
         let going = isCard ? nil : motionTarget
         stopAll()
-        game.restart(goingTo: going)
+        rememberSides(); game.restart(goingTo: going)
         clearTransient()
         haptics.undo()
         sound.rub(volume: 0.3)
@@ -1030,7 +1035,7 @@ final class GameModel {
         threadProgress = 1; press = 0; glow = 0; rubber = 0; shake = [:]; inkPrintedAt = [:]; inkBledAt = [:]; clearCraneFX()
         pending = Pending(); nopes = 0
         rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]   // a roll belongs to the board it happened on (Codex review 21 #1)
-        toastTask?.cancel(); toastTask = nil; toast = nil
+        toastTask?.cancel(); toastTask = nil; toast = nil; toastHeld = nil; toastNext = nil
         clearGlue()
         cameraTask?.cancel(); cameraTask = nil
         setLamp(1, now: true)
@@ -1222,6 +1227,7 @@ final class GameModel {
     private func pauseGuide(after k: Int) {
         guideTask?.cancel(); guideTask = nil
         guideResumeFrom = guideSteps[k].to; guidePausedAt = guideNow
+        if toastNext == guideCaption { toastNext = nil }
         if toast == guideCaption { toastTask?.cancel(); toastTask = nil; withAnimation(.easeOut(duration: 0.3)) { toast = nil } }
         withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .easeInOut(duration: 0.35)) {
             guideAt = nil; guideOff = false; guideFold = nil
@@ -1443,6 +1449,7 @@ final class GameModel {
             if paper.backlit && before < 91 && angle >= 91 && angle < config.foldMin { pending.lit = true }
             gateCheck(from: before)
             lockCheck(from: before)
+            startSeal()   // ch. 19
         }
         if paper.ballsUpright { settleRollFlight() }
     }
@@ -1930,7 +1937,7 @@ final class GameModel {
         stopMotion(); stopWalk(); stopGhost(); hasFolded = true
         freezeCamera(); probeAngle = 0
         cancelIceRest()
-        game.pushUndo(goingTo: dragGoing); canUndo = game.canUndo
+        rememberSides(); game.pushUndo(goingTo: dragGoing); canUndo = game.canUndo
         dragging = true; dragFrom = angle; uprightSlack = UprightSlack(from: angle); uprightOffset = 0
         hintFadeTask?.cancel()
         angleHint = true
@@ -2001,7 +2008,7 @@ final class GameModel {
             }
         }
         uprightOffset = 0
-        clearHer(); dragGoing = nil
+        toastNext = nil; clearHer(); recallSides(); dragGoing = nil
         pending = Pending(); saidAngle = Int(angle.rounded())
         forgetMotion()
         clearCrush(); stopRideFeel()
@@ -2408,7 +2415,7 @@ final class GameModel {
     // MARK: undo
 
     /// A turn cut short by this move (`goingTo`) is finished by its undo: the page was only passing through.
-    func pushUndo() { game.pushUndo(goingTo: isCard ? nil : motionTarget); canUndo = game.canUndo }
+    func pushUndo() { rememberSides(); game.pushUndo(goingTo: isCard ? nil : motionTarget); canUndo = game.canUndo }
 
     /// The position just taken back was one the page was passing through: let it go on to where it was going. Not into a death (an undo has
     /// gone further back then; a called-off drag stays where the finger came down).
@@ -2443,7 +2450,7 @@ final class GameModel {
         aimCamera(at: angle)
         hintAvailable = true
         saidAngle = Int(angle.rounded()); pending = Pending()
-        clearHer()
+        toastNext = nil; clearHer(); recallSides()
         announce(L10n.t("undone", ["pos": spot(game.char), "a": game.goingTo.map { Int((180 - $0).rounded()) } ?? shownAngle])
                  + (herAt.map { L10n.t("semi") + $0 } ?? "") + (unsaid && game.stuck ? L10n.t("semi") + L10n.t("lost") : ""))   // still the broken board, and nobody has heard so
         resyncGuide(auto: true)
@@ -2475,13 +2482,13 @@ final class GameModel {
         var pulled: [(Cell, Cell)] = []
         defer { if !pulled.isEmpty { startGlue(pulled) } }
         // ch. 10: the crane moves last — after the ink, the doors and the glue of the same press (T_c 560, else 340)
-        var inkFirst = false, closedNow = false, cranePress = false, landed: Set<Cell> = []
+        var inkFirst = false, closedNow = false, openedNow = false, cranePress = false, landed: Set<Cell> = []
         var offBook = false
         for e in events {
             switch e {
             case .postureChanged(let was, let to):
                 pending.mode = true
-                noteSides(shut: to == .closed, opened: was == .closed, you: here, her: hers)   // ch. 18
+                if was == .closed { openedNow = true }
                 if to == .closed { closedNow = true } else if was == .closed { noteCraneOpened() }
                 if to == .closed && !game.won {
                     // three-page books: how the layers work, once (playtest-ch6 §2 #1); else the gap rule
@@ -2620,6 +2627,7 @@ final class GameModel {
                 settleSoon()
             }
         }
+        if gone == nil { noteSides(shut: closedNow, opened: openedNow, you: here, her: hers) }   // ch. 18
         if closedNow && board.first(.crane) != nil {
             if !cranePress { beginCranePress() }
             noteCranesStuck(landed: landed, inkFirst: inkFirst)
@@ -3183,14 +3191,30 @@ final class GameModel {
 
     // MARK: messages
 
-    func show(_ text: String, speak: Bool = true) {
+    /// `hold`: it is not replaced sooner; what is shown meanwhile comes after it.
+    func show(_ text: String, speak: Bool = true, hold: Double? = nil) {
         if speak { announce(text) }
+        if let toastHeld, Date.now < toastHeld, toast != nil { toastNext = text; return }
+        toastHeld = hold.map { Date.now.addingTimeInterval($0) }; toastNext = nil
         withAnimation(.easeOut(duration: 0.2)) { toast = text }
         toastTask?.cancel()
         toastTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(4.2))
+            if let hold {
+                try? await Task.sleep(for: .seconds(hold))
+                guard !Task.isCancelled, let self else { return }
+                self.toastHeld = nil
+                if let next = self.toastNext { self.show(next, speak: false); return }
+            }
+            try? await Task.sleep(for: .seconds(4.2 - (hold ?? 0)))
             if !Task.isCancelled { withAnimation(.easeOut(duration: 0.3)) { self?.toast = nil } }
         }
+    }
+    /// Take this one off the screen, if it is there, before its time: it is no longer true. What waited behind it comes.
+    func dropToast(_ text: String) {
+        guard toast == text else { return }
+        let next = toastNext
+        toastHeld = nil; toastNext = nil; toastTask?.cancel(); toastTask = nil
+        if let next { show(next, speak: false) } else { withAnimation(.easeOut(duration: 0.2)) { toast = nil } }
     }
 
     /// A walk cut short before it said the melt it began with: whatever is said next says it first (on its own, right before those words,

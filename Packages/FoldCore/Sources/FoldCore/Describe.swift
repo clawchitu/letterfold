@@ -92,7 +92,7 @@ extension Rules {
 
     /// Someone can stand on `x`, half of a sealed pair, and step from there onto the other half: never out of a stone or a bare gap, nor onto one.
     /// A gap with a shadow in it is ground to leave, but not to enter over the wax (`bridge`), so its two halves may differ.
-    func crossesSeal(_ b: Board, _ x: Cell, _ p: Posture, _ sh: [Cell: Int]) -> Bool {
+    public func crossesSeal(_ b: Board, _ x: Cell, _ p: Posture, _ sh: [Cell: Int]) -> Bool {
         guard let over = bridge(b, x), b[x].isFloor || (sh[x] != nil && !b[x].isBlock) else { return false }
         return neighbours(b, x, p, sh).contains(over)
     }
