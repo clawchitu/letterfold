@@ -21,7 +21,7 @@ final class Chapter20SlipUITests: PlaythroughUITests {
         XCTAssertTrue(slip.waitForExistence(timeout: 8), "20-1 introduces it")
         XCTAssertTrue(slip.label.contains("寄"), slip.label)
         let said = slip.value as? String ?? ""
-        XCTAssertTrue(said.contains("第三页摊着时") && said.contains("末关只合一次"), said)
+        XCTAssertTrue(said.contains("第三页摊着时") && said.contains("要合，先折"), said)
         Thread.sleep(forTimeInterval: 0.8); shot("slip-20-first")
         app.terminate()
         start(first + 1, seen: Self.seen.replacingOccurrences(of: ")", with: ",seal,send)"))
