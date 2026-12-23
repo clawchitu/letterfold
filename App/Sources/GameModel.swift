@@ -412,6 +412,12 @@ final class GameModel {
     var slides: [Cell: SlideFX] = [:]
     var sinks: [Cell: SinkFX] = [:]
     @ObservationIgnored var iceRestTask: Task<Void, Never>?
+    /// While a step makes the page rest first (`restBeforeStep`), what the rest says goes to `heldWords`, and then leads the step's own words.
+    @ObservationIgnored var heldWords: String?
+    @ObservationIgnored var leadWords: String?
+    @ObservationIgnored private var leadTask: Task<Void, Never>?
+    /// A step is landing the page that still turns: laid flat, the river freezes at once, and that is said with the step's words.
+    @ObservationIgnored private(set) var steppingNow = false
     /// The fall being handled is the ice melting under her (`.drowned` comes just before its `.fell`).
     @ObservationIgnored var drownedNow = false
     /// glue.pull (design-review-v2c1 §3): stones flying across the crease to the glue that took them, the faint mark
@@ -1982,8 +1988,9 @@ final class GameModel {
         if aha { finishAhaNow(); return }
         if won || reopening { return }
         stopWalk()
-        finishMotionNow()
+        steppingNow = true; finishMotionNow(); steppingNow = false
         if loss != nil { cutLoss(byTouch: true); return }   // aimed at a picture that is over: the level begins, no more
+        guard restBeforeStep() else { return }
         playTile(cell)
         if let key = flapWalkBlock { haptics.nope(); show(L10n.t(key)); return }
         // the guide's walk ends on one page of this shut stack: go there, on that page (the shortest route may end on
@@ -2064,8 +2071,9 @@ final class GameModel {
         tuckSlip()
         if won || reopening { return }
         stopWalk()
-        finishMotionNow()
+        steppingNow = true; finishMotionNow(); steppingNow = false
         if loss != nil { cutLoss(byTouch: true); return }
+        guard restBeforeStep() else { return }
         if let key = flapWalkBlock { haptics.nope(); show(L10n.t(key)); return }
         let page = posture == .closed ? Spread.Page.fixed : spread.page(of: char.c)
         let (dc, dr) = spread.delta(d, on: page)
@@ -2102,8 +2110,9 @@ final class GameModel {
             self.announce(([L10n.t("arrived", ["pos": self.spot(self.game.char)])] + self.herWalkWords()).joined(separator: L10n.t("semi")))
         }
     }
-    func stopWalk() { if walking { herWalkCut() }; walkTask?.cancel(); walkTask = nil; walking = false }
+    func stopWalk() { if walking { leadWait(); herWalkCut() }; walkTask?.cancel(); walkTask = nil; walking = false }
     private func stopAll() {
+        leadWords = nil; leadTask?.cancel()
         autoCreaseTask?.cancel(); autoCreaseTask = nil
         cancelFlip()   // undo / restart / a new level: the turn being undone is not landed or announced
         stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel(); cardHintTask?.cancel(); stopLive(); roadTask?.cancel(); dropLateWords()
@@ -2396,7 +2405,9 @@ final class GameModel {
 
     // MARK: events -> haptics, sound, VoiceOver
 
-    private func sync() {
+    /// Not private: from another file `sync()` would then be the C library's, and the model would keep the old board (the ice that a rest had
+    /// melted stayed ice, and she stood on it, until the next move).
+    func sync() {
         board = game.board; char = game.char; her = game.her; trail = game.trail; lastCloseStep = game.lastCloseStep; posture = game.posture; shade = game.shade; canUndo = game.canUndo
         // mid-turn the tiles stay on the face still showing; they swap at 90° (flipBook sets shownFace at the midpoint)
         if flipping { board.face = shownFace } else { shownFace = game.face }
@@ -2740,7 +2751,8 @@ final class GameModel {
 
     func finishAha() {
         aha = false; quiet = false
-        let hers = (herWalkWords() + herFoldWords()).map { $0 + L10n.t("stop") }.joined()   // her last move, before the news it brought
+        let lead = leadWords.map { [$0] } ?? []; leadWords = nil   // the ice that went as the last step began
+        let hers = (lead + herWalkWords() + herFoldWords()).map { $0 + L10n.t("stop") }.joined()   // her last move, before the news it brought
         pending = Pending(); saidAngle = Int(angle.rounded())
         if isCard && index == pack.levels.count - 1 { cardDone = true; return }   // the closing picture says the rest
         withAnimation(.easeOut(duration: 0.3)) { showNext = true }
@@ -3130,12 +3142,31 @@ final class GameModel {
         }
     }
 
+    /// A walk cut short before it said the melt it began with: whatever is said next says it first (on its own, right before those words,
+    /// they would cut it off). If what cut the walk ends with nothing to say, the melt is said by itself, not kept for some later sentence.
+    /// A win's own words come at the end of its animation, and take the melt with them (`finishAha`).
+    private func leadWait() {
+        guard leadWords != nil, !won else { return }
+        leadTask?.cancel()
+        leadTask = Task { [weak self] in
+            repeat {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, !Task.isCancelled, !self.won, self.leadWords != nil else { return }
+            } while self?.walking == true || self?.dragging == true || self?.motionTarget != nil
+            guard let self, let words = self.leadWords else { return }
+            self.leadWords = nil
+            self.announce(words)
+        }
+    }
+
     /// `still`: asked when words that wait (more than a second) come to be spoken, whether they still hold. Those are dropped, too, by
     /// `dropLateWords`.
     func announce(_ text: String, delay: Double = 0.05, still: (() -> Bool)? = nil) {
         guard !text.isEmpty else { return }
-        let s = L10n.cap(text), late = delay > 1 ? lateWords : nil
-        if late == nil { lastAnnouncement = s }
+        let late = delay > 1 ? lateWords : nil
+        if late == nil, heldWords != nil { heldWords = text; return }
+        let s = L10n.cap(late == nil ? leadWords.map { $0 + L10n.t("semi") + text } ?? text : text)
+        if late == nil { leadWords = nil; lastAnnouncement = s }
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             if let late {
                 guard let self, late == self.lateWords, still?() != false else { return }
