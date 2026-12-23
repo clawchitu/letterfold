@@ -82,8 +82,10 @@ struct FoldDriver {
             let delta = Double(phys() - target)
             if abs(delta) <= Double(tol) { return phys() }
             let want = delta * (abs(delta) > 12 ? 0.5 : 0.7)
-            let moved = pull(want * k)
-            if moved != 0 && (moved > 0) == (want > 0) { k = min(0.012, max(0.0008, k * want / Double(moved) * 0.9)) }
+            let from = phys(), moved = pull(want * k)
+            // side-on, as in `lean`: a page that left a detent, or fell into one, says nothing about the gain (90 → 87 taught it 5 times too much)
+            if vertical && moved != 0 && ([0, 90, 180].contains(from) || [0, 90, 180].contains(phys())) { k = min(k, 0.0022) }
+            else if moved != 0 && (moved > 0) == (want > 0) { k = min(0.012, max(0.0008, k * want / Double(moved) * 0.9)) }
             else if moved == 0 { k = min(0.012, k * 1.5) }
             print("CREEP to \(target): now \(phys()) k=\(k)")
         }
