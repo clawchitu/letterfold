@@ -10,6 +10,7 @@ struct LevelScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var nameFaded = false
     @State private var walkOpen = false
+    @AccessibilityFocusState private var walkFocus: WalkFocus?
     /// The height of the large title above the board (accessibility sizes, extra-large squares).
     @State private var bigTitle: CGFloat = 0
     @State private var opener = false
@@ -25,8 +26,10 @@ struct LevelScreen: View {
 
     var body: some View {
         let big = typeSize.isAccessibilitySize || settings.largeGrid
+        // a wide window: the panel beside the book, which steps aside for it; the panel takes the ribbon's place
+        let panel = walkOpen && !model.won, aside = panel ? model.walkPlace?.aside ?? 0 : 0
         VStack(spacing: 0) {
-            TopBar(model: model, router: router, nameFaded: nameFaded && !big && !settings.contrastHigh, inline: !big, walkOpen: $walkOpen)
+            TopBar(model: model, router: router, nameFaded: nameFaded && !big && !settings.contrastHigh, inline: !big, walkOpen: $walkOpen, walkFocus: $walkFocus)
             if big {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(model.titleText)
@@ -42,10 +45,12 @@ struct LevelScreen: View {
             }
             ZStack(alignment: .top) {
                 GeometryReader { g in
-                    BookView(model: model, available: g.size)
+                    BookView(model: model, available: g.size, globalLeft: Double(g.frame(in: DuoScreen.space).minX))
                         // 物件笺: the first touch on the board tucks the slip away and still lands (design-onboarding §2.2)
                         .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in model.tuckSlip() })
                         .overlay(alignment: .topLeading) { SlipLayer(model: model, size: g.size, margin: settings.largeGrid ? 0 : 20) }
+                        // the whole book at once, touches and slips with it: nothing inside knows of it
+                        .animation(settings.motionReduced ? nil : .easeInOut(duration: 0.25)) { $0.offset(x: aside) }
                 }
                 .padding(.horizontal, settings.largeGrid ? 0 : 20)
                 // 「信，送到了。」 in the space the top page left when it closed (frame v2-4); it steps aside as the book
@@ -68,15 +73,22 @@ struct LevelScreen: View {
                     .accessibilityHidden(true)
                     .allowsHitTesting(false)
                 }
-                if settings.showButtons && !model.won && model.ribbonFits {
-                    HStack { Spacer(); WalkBookmark(open: $walkOpen) }
+                if settings.showButtons && !model.won && model.ribbonFits && !panel {
+                    HStack { Spacer(); WalkBookmark(open: $walkOpen).accessibilityFocused($walkFocus, equals: .tab) }
                         .padding(.top, 140)
                 }
-                if walkOpen && !model.won {
-                    WalkPanel(model: model, open: $walkOpen)
-                        .padding(.top, model.ribbonFits ? 120 : 4)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .padding(.trailing, model.ribbonFits ? 50 : 8)
+                if panel {
+                    if let place = model.walkPlace {
+                        WalkPanel(model: model, open: $walkOpen, narrow: true, focus: $walkFocus)
+                            .frame(width: WalkPanelPlace.width)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: place.onLeft ? .leading : .trailing)
+                            .padding(.horizontal, WalkPanelPlace.margin)
+                    } else {
+                        WalkPanel(model: model, open: $walkOpen, focus: $walkFocus)
+                            .padding(.top, 4)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .padding(.trailing, 8)
+                    }
                 }
             }
             .frame(maxHeight: .infinity)
@@ -151,6 +163,13 @@ struct LevelScreen: View {
             }
         }
         .onAppear { fadeName(); checkOpener() }
+        // a wide window: VoiceOver goes to the panel as it opens and back to 「走」 as it shuts, once each is in the tree
+        .onChange(of: walkOpen) { _, open in
+            guard model.walkPlace != nil, !model.won, UIAccessibility.isVoiceOverRunning else { return }
+            Task { try? await Task.sleep(for: .milliseconds(350)); if walkOpen == open { walkFocus = open ? .panel : .tab } }
+        }
+        // delivered: the panel shuts for good, or it would open by itself on the next level
+        .onChange(of: model.won) { _, won in if won { walkOpen = false } }
         // the finale: 1.5 s after 「信，到了。」 the fourth letter opens (design-review-ch4 §4.5)
         .onChange(of: model.finaleLetter) { _, go in if go { router.go(.letter) } }
         .onChange(of: model.index) { _, _ in fadeName(); checkOpener() }
@@ -180,12 +199,16 @@ struct LevelScreen: View {
     }
 }
 
+/// Where VoiceOver goes as 「走」's panel opens and shuts.
+enum WalkFocus { case panel, tab }
+
 private struct TopBar: View {
     let model: GameModel
     let router: Router
     let nameFaded: Bool
     let inline: Bool
     @Binding var walkOpen: Bool
+    let walkFocus: AccessibilityFocusState<WalkFocus?>.Binding
     static let height: CGFloat = 48
     var body: some View {
         HStack(spacing: 4) {
@@ -226,7 +249,7 @@ private struct TopBar: View {
             // the title would shift)
             if shortTab {
                 if model.won { Color.clear.frame(width: WalkBookmark.width, height: 44).accessibilityHidden(true) }
-                else { WalkBookmark(open: $walkOpen, short: true) }
+                else { WalkBookmark(open: $walkOpen, short: true).accessibilityFocused(walkFocus, equals: .tab) }
             }
             Button { model.hint() } label: {
                 Image(systemName: "questionmark.circle").font(.system(size: 22, weight: .regular)).foregroundStyle(Tok.ink900)
@@ -506,10 +529,15 @@ nonisolated struct BookmarkShape: Shape {
 struct WalkPanel: View {
     let model: GameModel
     @Binding var open: Bool
+    /// Beside the book in a wide window: 200 pt across, and a title that keeps to its line.
+    var narrow = false
+    var focus: AccessibilityFocusState<WalkFocus?>.Binding?
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(L10n.t("walk.title")).font(.subheadline.weight(.semibold)).foregroundStyle(Tok.ink900)
+                    .lineLimit(narrow ? 1 : nil).minimumScaleFactor(narrow ? 0.6 : 1)
+                    .modifier(WalkFocused(focus: focus))
                 Spacer(minLength: 8)
                 // a visible way out of the panel for Switch Control and touch (not only the escape gesture)
                 Button { open = false } label: {
@@ -535,10 +563,18 @@ struct WalkPanel: View {
                 panelButton(L10n.t("bb.where"), L10n.t("bb.whereLabel"), "walk.where") { model.whereAmI() }
             }
         }
+        .dynamicTypeSize(...(narrow ? DynamicTypeSize.accessibility1 : .accessibility5))   // larger words do not fit 200 pt
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 14).fill(Tok.panel).shadow(color: .black.opacity(0.15), radius: 12, y: 4))
+        .overlay(alignment: .topLeading) {
+            if UserDefaults.standard.bool(forKey: "probe") {   // the panel is modal: the UI tests see the book behind it only from here
+                Color.clear.frame(width: 2, height: 2).accessibilityElement().accessibilityIdentifier("probe.panel")
+                    .accessibilityValue(String(format: "%.1f %.1f %.1f %.1f \(model.shownAngle) \(model.loss == nil ? 0 : 1)", model.boardRect.minX, model.boardRect.minY, model.boardRect.maxX, model.boardRect.maxY))
+            }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
+        .accessibilityIdentifier("walk.panel")
         .accessibilityAction(.escape) { open = false }
     }
 
@@ -563,6 +599,11 @@ struct WalkPanel: View {
         .accessibilityLabel(L10n.spokenText(label))   // 听一行: 行 read háng (IPA hint)
         .accessibilityIdentifier(id)
     }
+}
+
+private struct WalkFocused: ViewModifier {
+    let focus: AccessibilityFocusState<WalkFocus?>.Binding?
+    func body(content: Content) -> some View { if let focus { content.accessibilityFocused(focus, equals: .panel) } else { content } }
 }
 
 /// Sound mode, for a sighted helper (frame a11y-d, basic): the last announcement as a caption.

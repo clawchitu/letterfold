@@ -10,6 +10,20 @@ final class TopBarFitTests: XCTestCase {
         XCTAssertTrue(TopBarFit.ribbonHangs(window: 951, reach: 835, ribbon: 44))
     }
 
+    /// The Duo's inner display, 951 pt: two pages, the trifold, extra-large squares.
+    func testTheBookStepsAsideForThePanel() {
+        let two = WalkPanelPlace(window: 951, flat: 133.5...817.5, sweep: 115.6...835.4)
+        XCTAssertFalse(two.onLeft); XCTAssertEqual(two.aside, -100.4, accuracy: 0.01)
+        XCTAssertEqual(835.4 + two.aside, 951 - 200 - 8 - 8, accuracy: 0.01, "the farthest square, 8 pt off the panel")
+        let room = WalkPanelPlace(window: 1400, flat: 400...1000, sweep: 380...1020)
+        XCTAssertEqual(room.aside, 0, "room enough: the book stays")
+        let three = WalkPanelPlace(window: 951, flat: 277.5...877.5, sweep: -43...994)
+        XCTAssertTrue(three.onLeft); XCTAssertEqual(three.aside, 0, "nowhere to go; laid open it is clear of the panel")
+        let large = WalkPanelPlace(window: 951, flat: 85.5...865.5, sweep: 65...886)
+        XCTAssertEqual(large.aside, -57, "as far as the other edge allows, though the panel still covers some")
+        XCTAssertFalse(WalkPanelPlace(window: 951, flat: 133.6...817.5, sweep: 115...836).onLeft, "a hair does not change the side")
+    }
+
     #if canImport(AppKit)
     /// The title's room without the short tab, on phones 402 and 375 pt wide: centred with a gap on the left, and without the gap.
     /// The words are written out here: a new text in the app does not change what is measured.
