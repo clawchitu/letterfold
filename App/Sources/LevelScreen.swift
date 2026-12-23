@@ -568,7 +568,11 @@ private struct ChapterOpener: View {
                 // 十四 · 滑: the stone slides the length of the ice and sinks in the water, which is paper (Chapter14Marks.swift)
                 // 十五 · 镜: the shadow lands on the mirror and the column goes dark at once; 十六 · 融: the river thaws (Chapter15Marks.swift)
                 // 十七 · 应: you take one step away, and the lamp on the far bank moves (Chapter17Book.swift)
-                if chapter.id == 17 { ReplyBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
+                // 十八 · 渡, 十九 · 封, 二十 · 寄: her on the shadow, the wax, the wax that holds (Volume5Books.swift)
+                if chapter.id == 20 { SendBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
+                else if chapter.id == 19 { SealBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
+                else if chapter.id == 18 { FerryBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
+                else if chapter.id == 17 { ReplyBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
                 else if chapter.id == 16 { SpringBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
                 else if chapter.id == 15 { MirrorBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
                 else if chapter.id == 14 { SlideBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
