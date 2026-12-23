@@ -18,13 +18,16 @@ final class LiveGuideTests: XCTestCase {
             if on == 2 { if let a { lean(g, to: a) } } else { lean(g, to: on == 3 ? 180 : 0); if g.board.face == 2 { g.switchCrease() } }
         }
     }
+    /// The third page falls back to 30° each time it is pushed further onto a figure under it.
+    private func stopped(_ events: [GameEvent]) -> Bool { events.contains { if case .flapRefused = $0 { true } else { false } } }
     @discardableResult private func lean(_ g: FoldGame, to a: Double) -> [GameEvent] {
         var events: [GameEvent] = []
         func turn(_ to: Double) {
             while g.angle != to && !g.won {
                 let was = g.angle
-                events += g.setAngle(abs(to - was) <= 1 ? to : was + (to > was ? 1 : -1))
-                if g.angle == was || events.contains(.laidFlat) { return }
+                let now = g.setAngle(abs(to - was) <= 1 ? to : was + (to > was ? 1 : -1))
+                events += now
+                if g.angle == was || events.contains(.laidFlat) || stopped(now) { return }
             }
         }
         turn(a)
@@ -113,7 +116,12 @@ final class LiveGuideTests: XCTestCase {
                         let to = [0.0, 180][rng.next(2)], at = [40.0, 95, 105, 115, 125, 135, 145][rng.next(7)]
                         g.pushUndo()
                         var dead = false
-                        while g.angle != at, !dead { dead = g.setAngle(abs(at - g.angle) <= 1 ? at : g.angle + (at > g.angle ? 1 : -1)).contains(.laidFlat) }
+                        while g.angle != at, !dead {
+                            let was = g.angle
+                            let now = g.setAngle(abs(at - was) <= 1 ? at : was + (at > was ? 1 : -1))
+                            dead = now.contains(.laidFlat)
+                            if stopped(now) { break }
+                        }
                         if dead { continue }
                         g.pushUndo(goingTo: to)
                     } else { g.pushUndo() }
@@ -228,4 +236,33 @@ final class LiveGuideTests: XCTestCase {
         else { events = lean(g, to: [0, 90, 100, 110, 118, 125, 133, 140, 147, 180][rng.next(10)]) }
     }
     private struct Rng { var s: UInt64; init(_ n: UInt64) { s = n }; mutating func next(_ n: Int) -> Int { s = s &* 6364136223846793005 &+ 1442695040888963407; return Int((s >> 33) % UInt64(n)) } }
+}
+
+/// Ch. 20: the third page's own crease in hand, and the way out is on the book's.
+extension LiveGuideTests {
+    private func steps(_ g: FoldGame) throws -> [Guide.Step] { Guide.steps(try XCTUnwrap(g.live.route()), trifold: true, oneByOne: true) }
+
+    func testTheOtherCreaseInHandIsPutDownFirst() throws {
+        for lv in try LevelPack.bundled().levels where lv.isReply && lv.isTrifold {
+            // laid flat
+            let g = try FoldGame(level: lv), book = try steps(g)
+            g.switchCrease()
+            guard !g.won else { continue }
+            let route = try XCTUnwrap(g.live.route()), first = Guide.State(route[0])
+            XCTAssertEqual(first, Guide.State(cell: g.char, angle: 0, face: 2, her: g.her), "\(lv.id): it begins where they stand, in this view")
+            let there = Guide.steps(route, trifold: true, oneByOne: true)
+            if case .face = book[0].kind { XCTAssertEqual(there.count, book.count, lv.id) }
+            else { XCTAssertEqual(there[0].kind, .face(0, nil), lv.id); XCTAssertEqual(there.dropFirst().map(\.kind), book.map(\.kind), lv.id) }
+            // folded all the way, before it lets go by itself
+            guard g.creaseBlock == nil else { continue }
+            _ = g.setAngle(180)
+            guard g.board.face == 2, g.angle == 180, !g.won, let folded = g.live.route() else { continue }
+            XCTAssertEqual(Guide.State(folded[0]).face, 2, lv.id)
+            let k = Guide.steps(folded, trifold: true, oneByOne: true)[0].kind
+            if case let .face(f, _) = k { XCTAssertTrue([0, 3].contains(f), lv.id) } else if case let .fold(a) = k { XCTAssertTrue(a > 0 && a < 180, lv.id) } else { XCTFail("\(lv.id): \(k)") }
+            // half way: down or flat, never an angle of the book's
+            _ = g.setAngle(125)
+            if let half = g.live.route(), g.angle == 125 { XCTAssertEqual(Guide.State(half[0]).face, 2, lv.id) }
+        }
+    }
 }
