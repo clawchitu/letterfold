@@ -107,10 +107,15 @@ final class RibbonUITests: XCTestCase {
 
     /// The inner display at its real size (-stage): the ribbon hangs at the edge, off the squares at every fold, and its panel walks.
     func testTheRibbonOnTheWideInnerDisplay() {
+        // the stage is as wide as the window's safe area lets it be: its scale and its right edge, from 「书」 and 「?」, 8 pt inside its edges
+        func stage() -> (scale: Double, right: Double) {
+            let l = app.buttons["nav.book"].frame.minX, r = app.buttons["hint"].frame.maxX, k = (r - l) / (951 - 16)
+            return (k, r + 8 * k)
+        }
         launch(43, ["-stage", "951x669", "-levelMap", "S.......|......G."])
         let tab = app.buttons["walk.tab"], place = tab.frame
         XCTAssertGreaterThan(place.height, place.width * 3, "the ribbon, not the short tab: \(place)")
-        XCTAssertEqual(place.maxX, app.frame.maxX, accuracy: 1, "on the window's edge")
+        XCTAssertEqual(place.maxX, stage().right, accuracy: 1, "on the window's edge")
         clear("walk.tab", "flat"); shot("wide-2-rows")
         for k in 1...8 where app.buttons["fold.more"].isEnabled {
             app.buttons["fold.more"].tap(); Thread.sleep(forTimeInterval: 0.6)
@@ -127,7 +132,7 @@ final class RibbonUITests: XCTestCase {
         app.terminate()
         // the trifold's third page swings out over the edge: no room, the short tab
         launch(73, ["-stage", "951x669"])
-        shortTab("the trifold", scale: app.frame.width / 951); clear("walk.tab", "the trifold"); shot("wide-trifold")
+        shortTab("the trifold", scale: stage().scale); clear("walk.tab", "the trifold"); shot("wide-trifold")
     }
 
     /// The longest thing a level says (her death on glue), in every language: all of it on screen, over no square, shut and laid flat again.

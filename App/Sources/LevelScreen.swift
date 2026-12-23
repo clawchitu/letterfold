@@ -270,7 +270,7 @@ private struct TwoLineTitle: View {
         @ScaledMetric(relativeTo: .subheadline) private var scale = 1.0
         var body: some View {
             Text(run).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
-                .accessibilityLabel("\(name), \(line)")   // as the two texts of one line are read
+                .accessibilityRepresentation { HStack { Text(name); Text(line) } }   // read as the two texts of one line are, joined the language's way
         }
         private var run: AttributedString {
             var n = AttributedString(name + " "), l = L10n.tight(line, size: 14 * scale)
