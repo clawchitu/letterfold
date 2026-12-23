@@ -93,6 +93,29 @@ final class LayoutStabilityUITests: PlaythroughUITests {
         }
     }
 
+    /// Extra-large squares: the book is longer than the room as it is laid out and shorter as it is drawn. No row is cut off under the title,
+    /// and none runs off the foot of the screen but where there is more to scroll to (19-6).
+    func testTheLargeGridIsNotCutAtTheTop() {
+        func title() -> CGRect { app.descendants(matching: .any)["level.title"].firstMatch.frame }
+        for (level, name, extra) in [(3, "1-3", []), (45, "7-3", []), (99, "17-3", []), (112, "19-6", []), (45, "corners", ["-levelMap", "G......S|........|........|........"])] as [(Int, String, [String])] {
+            launch(level, ["-noSlips", "YES", "-largeGrid", "YES"] + extra)
+            save("large-\(name)")
+            let all = frames(), more = app.buttons["grid.more"].exists || app.buttons["grid.moreMark"].exists
+            XCTAssertGreaterThan(all.count, 10, name); XCTAssertEqual(more, name == "19-6", "\(name): scrolls")
+            for (k, t) in all {
+                XCTAssertGreaterThanOrEqual(t.minY, title().maxY - 0.5, "\(name): \(k) \(t) under the title")
+                if !more { XCTAssertLessThanOrEqual(t.maxY, app.frame.maxY - 34, "\(name): \(k) \(t) off the screen") }
+            }
+            if name == "corners" {   // she stands in the top row: a tap walks her, a drag turns the page
+                XCTAssertEqual(f.probe("me"), "7,0")
+                tile(5, 0).tap(); Thread.sleep(forTimeInterval: 1.2); XCTAssertEqual(f.probe("me"), "5,0", "a tap on the square it is drawn on")
+                tile(7, 0).tap(); Thread.sleep(forTimeInterval: 1.2); XCTAssertEqual(f.probe("me"), "7,0", "and on the topmost")
+                let open = f.phys(); f.drag(0.3, 0.62); Thread.sleep(forTimeInterval: 0.8); XCTAssertNotEqual(f.phys(), open, "the page turns"); save("large-corners-turned")
+            }
+            app.terminate()
+        }
+    }
+
     /// High contrast: the thread does not age (4pt over white everywhere).
     func testHighContrastThread() {
         launch(12, ["-highContrast", "YES"])

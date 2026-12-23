@@ -156,7 +156,8 @@ struct BookView: View {
         let overflow = orientation == .horizontalCrease
             ? max(0, BookCamera.flatHeight(page: geo.pageSize, container: book, reduceMotion: settings.motionReduced, large: settings.largeGrid, tri: model.trifoldFace) + 8 - available.height)
             : max(0, book.height - available.height)
-        let y0: Double = overflow > 0 ? 0 : (available.height - book.height) / 2
+        // no higher than the room: a book that fits as it is drawn may still be longer as it is laid out, and centred by that its top was cut off
+        let y0: Double = overflow > 0 ? 0 : max(0, (available.height - book.height) / 2)
         // the book's crease (left | right) sits at book x = one page in every face (face 2 included: the left page
         // aside at 0, the crease in hand one page further), so it lands on the hinge line
         let x0 = hingeX.map { $0 - globalLeft - Double(geo.pageSize.width) } ?? (available.width - book.width) / 2
