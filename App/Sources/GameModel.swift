@@ -78,7 +78,7 @@ struct Chapter: Identifiable {
         #endif
         return lastReady
     }()
-    static let lastReady = 19
+    static let lastReady = 20
 
     /// The levels the app plays.
     static let book: LevelPack = try! LevelPack.bundled().through(chapter: lastShown)
@@ -474,6 +474,8 @@ final class GameModel {
     /// The camera's pitch in degrees (design-review-3 §3): 12° in the hand (flat, shut, 50°, every drag and hinge
     /// motion), 40° looking at the wall once the page has snapped to 90° with no finger on it. Frozen while driven.
     private(set) var cameraPitch: Double = GameModel.handPitch
+    /// How far up the screen the crease has moved for it, in page heights (ch. 20: `restLift`).
+    private(set) var cameraLift = 0.0
     static let handPitch = 12.0, wallPitch = 40.0
     @ObservationIgnored private var cameraTask: Task<Void, Never>?
     /// UI tests (-probe YES): how far the top page's free edge rose on screen during the last drag (pt, + = up).
@@ -619,7 +621,7 @@ final class GameModel {
         }
         if d.object(forKey: "startAngle") != nil {
             m.setAngle(d.double(forKey: "startAngle")); m.pending = Pending(); m.saidAngle = Int(m.angle)
-            m.cameraPitch = m.restPitch(m.angle)
+            m.cameraPitch = m.restPitch(m.angle); m.cameraLift = m.restLift(m.angle)
         }
         if d.object(forKey: "cameraPitch") != nil { m.cameraPitch = d.double(forKey: "cameraPitch") }   // screenshots: a mid-drag frame
         if d.bool(forKey: "autoplay") { m.autoplay() }
@@ -741,7 +743,7 @@ final class GameModel {
         skipTask?.cancel(); skipTask = nil; skipOffered = false; solutionSeen = false; completedChapterNow = false
         clearGuide()
         angle = 0
-        cameraPitch = Self.handPitch
+        cameraPitch = Self.handPitch; cameraLift = 0
         sync()
         clearHer(); herWaitCount = 0
         sound.figureMotif = goalIsFigure || level.isReply
@@ -1456,11 +1458,12 @@ final class GameModel {
 
     // MARK: a death where she answers (vol. 5)
 
-    struct Loss: Equatable { var yours: Bool, crushed: Bool }
+    struct Loss: Equatable { var yours: Bool, crushed: Bool, off = false }
     /// How long it stays before the page is laid flat, from the moment the stone lands or the figure starts to fall.
     private static let lossHold = 0.85
 
     /// Under a stone the page goes the rest of the way down and the figure is flattened with the slap; else the figure sinks out of sight.
+    /// Thrown off with the third page (`off`), it goes the rest of the way down too, and whoever was on it goes over the edge.
     /// With the reason on screen that stays a moment, then the level lies as it began. Reduce Motion: the same, without the movement.
     private func mourn(_ l: Loss) {
         let rm = settings.motionReduced
@@ -1469,13 +1472,14 @@ final class GameModel {
         lossTask = Task { [weak self] in
             // frame by frame, as the page always turns: a `withAnimation` would fade from the leaning book to the shut one
             let from = self?.angle ?? 180, t0 = CACurrentMediaTime()
-            while l.crushed, !Task.isCancelled, let self, self.angle < 180 {
+            while l.crushed || l.off, !Task.isCancelled, let self, self.angle < 180 {
                 let u = rm ? 1 : min(1, (CACurrentMediaTime() - t0) / 0.09)
                 self.angle = from + (180 - from) * u * u
                 if u < 1 { try? await Task.sleep(for: .milliseconds(8)) }
             }
             guard let self, !Task.isCancelled else { return }
-            if l.crushed { self.haptics.crush(); self.sound.slap(CloseFeel(speed: self.closingSpeed)) } else { self.haptics.fall() }
+            if l.crushed { self.haptics.crush(); self.sound.slap(CloseFeel(speed: self.closingSpeed)) }
+            else { if l.off { self.sound.slap(CloseFeel(speed: self.closingSpeed)) }; self.haptics.fall() }
             withAnimation(rm ? nil : .timingCurve(0.5, 0, 0.75, 0.4, duration: 0.26)) { self.lossShown = 1 }
             try? await Task.sleep(for: .seconds(Self.lossHold * Self.hingeSlow))
             guard !Task.isCancelled else { return }
@@ -1615,7 +1619,8 @@ final class GameModel {
     func aimCamera(at target: Double) {
         let goal = restPitch(target)
         cameraTask?.cancel(); cameraTask = nil
-        guard goal != cameraPitch else { return }
+        let lift = restLift(target), low = cameraLift
+        guard goal != cameraPitch || lift != low else { return }
         let from = cameraPitch, t0 = CACurrentMediaTime(), rm = settings.motionReduced
         let duration = rm ? 0.2 : 0.32
         cameraTask = Task { [weak self] in
@@ -1624,6 +1629,7 @@ final class GameModel {
                 let e = rm ? u : Curve.cubic(u, 0.42, 0, 0.58, 1)
                 guard let self else { return }
                 self.cameraPitch = from + (goal - from) * e
+                self.cameraLift = low + (lift - low) * e
                 if u >= 1 { self.cameraTask = nil; return }
                 try? await Task.sleep(for: .milliseconds(8))
             }
@@ -2160,7 +2166,8 @@ final class GameModel {
     private static func flapKey(_ why: Rules.FlapBlock?) -> String {
         switch why {
         case .cover: "tri.covered"
-        case .herStone, .herCover: "no.flapHer"
+        case .herStone: "no.flapHerStone"
+        case .herCover: "no.flapHerCover"
         case .stone, nil: "tri.blocked"
         }
     }
@@ -2200,6 +2207,7 @@ final class GameModel {
         forgetMotion()
         aimCamera(at: angle)
         saidAngle = Int(angle.rounded()); pending = Pending()
+        herOnRight = her.map { rules.isRight($0.c) } ?? false   // ch. 20: the columns in view have changed, she has not
         haptics.tick()
         sound.rub(volume: 0.35)
         show(L10n.t(game.face == 2 ? "tri.onFlap" : game.face == 3 ? "tri.onBookFolded" : "tri.onBookFlat"))
@@ -2356,13 +2364,13 @@ final class GameModel {
             case .fell(let crushed):
                 // crushed: the closing goes on to the slap (stopping it left the book at ~155°, Codex review 5)
                 stopWalk(); stopRideFeel()
-                if level.isReply { gone = Loss(yours: true, crushed: crushed) }   // `.laidFlat` is next, and stops the page
+                if level.isReply { gone = Loss(yours: true, crushed: crushed, off: offBook) }   // `.laidFlat` is next, and stops the page
                 else if crushed { beginCrush(at: here) } else { stopMotion(); haptics.fall() }
                 herSentHome()
                 // say why (fold-proto e613f80): the glue pulled the stone below onto you, a stone came down on you, or
                 // the shadow you stood on slid away. On screen now; spoken at the end of the fold's announcement.
                 // ch. 12 'off': the book closed with the third page open, and she went over the edge with it
-                let text = L10n.t(drownedNow ? "melted" : offBook ? "fellOff" : crushed ? (rules.isRight(here.c) && !isTrifold ? "crushedGlue" : "crushed") : "fell")
+                let text = L10n.t((drownedNow ? "melted" : offBook ? "fellOff" : crushed ? (rules.isRight(here.c) && !isTrifold ? "crushedGlue" : "crushed") : "fell") + (level.isReply ? ".over" : ""))
                 drownedNow = false
                 show(text, speak: false)
                 pending.fell = text; pending.connected = false; pending.goal = false
@@ -2378,7 +2386,7 @@ final class GameModel {
                 // the turned-to page has a stone over her square: the level starts again (flipBook turns the book back after)
                 stopWalk(); stopRideFeel()
                 beginCrush(at: here)
-                let text = L10n.t(cause == .glue ? "crushedGlue" : "crushedFlip")
+                let text = L10n.t(cause == .glue ? (level.isReply ? "crushedGlue.over" : "crushedGlue") : "crushedFlip")
                 show(text, speak: false)
                 pending.fell = text; pending.connected = false; pending.goal = false
             case .deadEnd:
@@ -2399,6 +2407,7 @@ final class GameModel {
                 if !flapRefusedSaid {
                     flapRefusedSaid = true
                     haptics.nope(); if settings.soundMode { sound.hollow() }
+                    if why.isHers { herLampSwings() }   // ch. 20
                     show(L10n.t(Self.flapKey(why)))
                 }
             case .offBook:
@@ -2423,7 +2432,7 @@ final class GameModel {
                 herFlew(to: to)
             case .herFell(let cause, at: _):   // as your own `.fell`: the level begins again right after it (`.laidFlat`)
                 stopWalk(); stopRideFeel()
-                gone = Loss(yours: false, crushed: cause == .stone || cause == .glue)
+                gone = Loss(yours: false, crushed: cause == .stone || cause == .glue, off: cause == .off)
                 herSentHome()
                 let text = L10n.t(Self.herFellKey(cause))
                 show(text, speak: false)
@@ -2669,7 +2678,7 @@ final class GameModel {
             return
         }
         setAngle(0); rubber = 0; press = 0; glow = 0
-        cameraTask?.cancel(); cameraTask = nil; cameraPitch = Self.handPitch
+        cameraTask?.cancel(); cameraTask = nil; cameraPitch = Self.handPitch; cameraLift = 0
         caption = isCard; threadProgress = 1; sealShown = chapter.id == 1; sealSettled = true
         finishAha()
     }
@@ -2935,10 +2944,10 @@ final class GameModel {
         if posture != .closed && isCrushedIce(Cell(c, r)) { parts.append(L10n.t("ice.shards")) }
         if f.goalInStack && !plainG { parts.append(kind(.goal)) }
         if case .you(let onTop)? = f.here {
-            parts.append(onTop.map { L10n.t("hereOnPage", ["page": L10n.t($0 ? "page.folding" : "page.fixed")]) } ?? L10n.t("hereYou"))
+            parts.append(onTop.map { L10n.t("hereOnPage", ["page": pageWord(Cell($0 ? rules.mirror(rules.proj(c)) : rules.proj(c), r))]) } ?? L10n.t("hereYou"))
         }
         if let h = her {
-            if posture == .closed, Cell(rules.proj(h.c), h.r) == at { parts.append(L10n.t("her.hereOnPage", ["page": L10n.t(rules.isRight(h.c) ? "page.folding" : "page.fixed")])) }
+            if posture == .closed, Cell(rules.proj(h.c), h.r) == at { parts.append(L10n.t("her.hereOnPage", ["page": pageWord(h)])) }
             else if posture != .closed, h == Cell(c, r) { parts.append(L10n.t("her.here")) }
         }
         let extra: String

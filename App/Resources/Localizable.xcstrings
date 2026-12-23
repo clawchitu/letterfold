@@ -1411,6 +1411,36 @@
         }
       }
     },
+    "ch.20": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寄"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寄"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "부침"
+          }
+        }
+      }
+    },
     "ch.20.line": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -3391,6 +3421,36 @@
         }
       }
     },
+    "crushed.over": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对页的石头合下来压住了你，整关重来"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A stone on the closing page came down on you. The level starts over."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じたページの石が落ちてきて、押しつぶされた。このステージは最初から"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫히는 페이지의 돌이 내려와 눌렸어요. 이 단계는 처음부터 다시 해요"
+          }
+        }
+      }
+    },
     "crushedFlip": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -3447,6 +3507,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "풀 위에 서 있었어요. 닫는 순간 풀이 맞은편 돌을 이 칸으로 끌어와 눌렸어요. 처음부터"
+          }
+        }
+      }
+    },
+    "crushedGlue.over": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你站在胶上：合上时胶把对面的石头粘到你这格，压住了你。整关重来"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You stood on the glue: closing pulled the stone opposite onto your square and crushed you. The level starts over."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "糊の上に立っていた。閉じると糊が向かいの石をこのマスに引き寄せ、押しつぶされた。このステージは最初から"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "풀 위에 서 있었어요. 닫는 순간 풀이 맞은편 돌을 이 칸으로 끌어와 눌렸어요. 이 단계는 처음부터 다시 해요"
           }
         }
       }
@@ -4261,6 +4351,36 @@
         }
       }
     },
+    "fell.over": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影子走了，纸人掉了下去，整关重来"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shadow slipped away, and the paper figure fell. The level starts over."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影が去って、紙の人形は落ちた。このステージは最初から"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그림자가 떠나고, 종이 인형이 떨어졌어요. 이 단계는 처음부터 다시 해요"
+          }
+        }
+      }
+    },
     "fellOff": {
       "comment": "UI. From fold-proto i18n.js. ja/ko: TODO-native-check.",
       "extractionState": "manual",
@@ -4287,6 +4407,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "셋째 페이지를 편 채로 책을 닫았어요. 셋째 페이지가 왼쪽 페이지 밖으로 넘어가 책상에 엎어지고, 나도 함께 떨어졌어요. 처음부터, 편지를 다시 펼쳐요"
+          }
+        }
+      }
+    },
+    "fellOff.over": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "书合上时第三页还摊着，它甩出左页外沿扣在桌上——你也跟着掉下去了。整关重来"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The book closed with the third page still open: it swung out past the left page onto the table, with you on it. The level starts over."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三枚目を開いたまま本を閉じた。三枚目は左ページの外へ振り出されて机に伏せ、あなたも一緒に落ちた。このステージは最初から"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "셋째 페이지를 편 채로 책을 닫았어요. 셋째 페이지가 왼쪽 페이지 밖으로 넘어가 책상에 엎어지고, 나도 함께 떨어졌어요. 이 단계는 처음부터 다시 해요"
           }
         }
       }
@@ -5708,25 +5858,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "石头压住了她。重来"
+            "value": "石头压住了她。整关重来"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A stone came down on her. Again"
+            "value": "A stone came down on her. The level starts over."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "石が彼女の上に落ちた。やり直し"
+            "value": "石が彼女の上に落ちた。このステージは最初から"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "돌이 그녀 위로 떨어졌어요. 다시"
+            "value": "돌이 그녀 위로 떨어졌어요. 이 단계는 처음부터 다시 해요"
           }
         }
       }
@@ -5738,25 +5888,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "她脚下的影子滑走了。重来"
+            "value": "她脚下的影子滑走了。整关重来"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The shadow under her slid away. Again"
+            "value": "The shadow under her slid away. The level starts over."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "彼女の足もとの影が滑り去った。やり直し"
+            "value": "彼女の足もとの影が滑り去った。このステージは最初から"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "그녀 발밑의 그림자가 미끄러져 갔어요. 다시"
+            "value": "그녀 발밑의 그림자가 미끄러져 갔어요. 이 단계는 처음부터 다시 해요"
           }
         }
       }
@@ -5828,25 +5978,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "她站在胶上：合上时对面的石头粘到了她那格。重来"
+            "value": "她站在胶上：合上时对面的石头粘到了她那格。整关重来"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "She stood on glue: closing pulled the stone opposite onto her square. Again"
+            "value": "She stood on glue: closing pulled the stone opposite onto her square. The level starts over."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "彼女は糊の上に立っていた。閉じると向かいの石が彼女のマスへ。やり直し"
+            "value": "彼女は糊の上に立っていた。閉じると向かいの石が彼女のマスへ。このステージは最初から"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "그녀가 풀 위에 서 있었어요. 닫는 순간 맞은편 돌이 그녀 칸으로. 다시"
+            "value": "그녀가 풀 위에 서 있었어요. 닫는 순간 맞은편 돌이 그녀 칸으로. 이 단계는 처음부터 다시 해요"
           }
         }
       }
@@ -5888,25 +6038,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "她脚下的冰化了。重来"
+            "value": "她脚下的冰化了。整关重来"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The ice under her melted. Again"
+            "value": "The ice under her melted. The level starts over."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "彼女の足もとの氷が溶けた。やり直し"
+            "value": "彼女の足もとの氷が溶けた。このステージは最初から"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "그녀 발밑의 얼음이 녹았어요. 다시"
+            "value": "그녀 발밑의 얼음이 녹았어요. 이 단계는 처음부터 다시 해요"
           }
         }
       }
@@ -5918,25 +6068,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "书合上时第三页还摊着，她跟着它甩出了书外。重来"
+            "value": "书合上时第三页还摊着，她跟着它甩出了书外。整关重来"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The book closed with the third page still open: it swung out past the left page, with her on it. Again"
+            "value": "The book closed with the third page still open: it swung out past the left page, with her on it. The level starts over."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "三枚目を開いたまま本を閉じた。彼女は三枚目と一緒に本の外へ振り出された。やり直し"
+            "value": "三枚目を開いたまま本を閉じた。彼女は三枚目と一緒に本の外へ振り出された。このステージは最初から"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "셋째 페이지를 편 채로 책을 닫았어요. 그녀가 셋째 페이지와 함께 책 밖으로 넘어갔어요. 다시"
+            "value": "셋째 페이지를 편 채로 책을 닫았어요. 그녀가 셋째 페이지와 함께 책 밖으로 넘어갔어요. 이 단계는 처음부터 다시 해요"
           }
         }
       }
@@ -12511,6 +12661,36 @@
         }
       }
     },
+    "melted.over": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "脚下的冰化了，纸人落进了水里，整关重来"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ice under your feet melted; the paper figure fell into the river. The level starts over."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "足もとの氷が溶けて、紙の人形は川に落ちた。このステージは最初から"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "발밑의 얼음이 녹아, 종이 인형이 강에 빠졌어요. 이 단계는 처음부터 다시 해요"
+          }
+        }
+      }
+    },
     "mode.fold": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -12901,32 +13081,62 @@
         }
       }
     },
-    "no.flapHer": {
+    "no.flapHerCover": {
       "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "第三页折不下去：它会折到她身上。先让她走开"
+            "value": "第三页折不下去：它的纸会盖在她身上。先让她离开右页，或者让她站到它的洞下面"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The third page won’t fold down: it would fold onto HER. Move her off first"
+            "value": "The third page won’t fold down: its paper would lie on her. Move her off the right page, or under one of its holes"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "三枚目は折れない：彼女の上に折り重なってしまう。先に彼女をどかして"
+            "value": "三枚目は折れない：その紙が彼女に被さる。先に彼女を右ページから離すか、穴の下に立たせて"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "셋째 페이지가 접히지 않아요: 그녀 위로 접히게 돼요. 먼저 그녀를 비켜 세워요"
+            "value": "셋째 페이지가 접히지 않아요: 그 종이가 그녀를 덮게 돼요. 먼저 그녀를 오른쪽 페이지에서 비켜 세우거나, 구멍 아래에 서게 해요"
+          }
+        }
+      }
+    },
+    "no.flapHerStone": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第三页折不下去：她站在它上面，正下方右页是石头。先让她走开"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The third page won’t fold down: she’s standing on it right over a stone on the right page. Move her off first"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三枚目は折れない：彼女がその上に立っていて、真下の右ページが石。先に彼女をどかして"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "셋째 페이지가 접히지 않아요: 그녀가 그 위에 서 있고, 바로 아래 오른쪽 페이지는 돌이에요. 먼저 그녀를 비켜 세워요"
           }
         }
       }

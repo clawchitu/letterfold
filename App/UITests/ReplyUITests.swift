@@ -1,6 +1,6 @@
 import XCTest
 
-/// Vol. 5's levels played by hand: real one-finger drags and real taps, both figures checked after every act (chapters 17 to 19; the
+/// Vol. 5's levels played by hand: real one-finger drags and real taps, both figures checked after every act (chapters 17 to 20; the
 /// acts are written out in Chapter17UITests, generated in ReplyPlan.swift). Shots: TEST_RUNNER_LF_SHOTS=/dir.
 class ReplyUITests: PlaythroughUITests {
     override func testPlaythroughAllLevels() {}
@@ -12,6 +12,8 @@ class ReplyUITests: PlaythroughUITests {
         /// Lean to a page angle inside the range where the rest of the solution holds (the hint's own angle is in it).
         case lean(Int, tol: Int, her: (Int, Int))
         case shut(her: (Int, Int)), open(her: (Int, Int))
+        /// The third page onto the right one, and off it again; the book's crease is in hand before and after.
+        case foldThird(her: (Int, Int)), unfoldThird(her: (Int, Int))
         /// The act that wins: she is on your square.
         case last(Int, Int), lastShut
     }
@@ -68,15 +70,51 @@ class ReplyUITests: PlaythroughUITests {
                 expect("her", her.0, her.1, what)
             case let .shut(her): shutBook(); XCTAssertEqual(f.phys(), 0, what); expect("her", her.0, her.1, what)
             case let .open(her):
-                if f.vertical { f.dragX(0.26, 0.97) } else { f.drag(0.78, 0.22) }
+                if hasThirdPage { pullUp() } else if f.vertical { f.dragX(0.26, 0.97) } else { f.drag(0.78, 0.22) }
                 XCTAssertEqual(f.phys(), 180, what); expect("her", her.0, her.1, what)
+            case let .foldThird(her): foldThird(what); expect("her", her.0, her.1, what)
+            case let .unfoldThird(her):
+                takeCrease("2", what); pullUp(); XCTAssertEqual(f.phys(), 180, what); takeCrease("0", what)
+                expect("her", her.0, her.1, what)
             case let .last(c, r): f.walk(c, r, wait: 0.2)
             case .lastShut: shutBook()
             }
             if everyAct || shots.contains(k) { shot("\(id)-act\(k)") }
         }
     }
-    func shutBook() { if f.vertical { f.dragX(0.74, 0.03) } else { f.drag(f.grip.close, f.grip.open) } }
+    // MARK: a third page (chapter 20)
+
+    /// The crease in hand, as a fraction of the screen's height.
+    private func creaseY() -> Double { (Double(f.probe("crease")) ?? 0) / Double(app.frame.height) }
+    var hasThirdPage: Bool { app.buttons["crease"].exists }
+    /// Pull the leaf in hand right down; the leaf is two pages long, so the grip is measured from the crease (Chapter12UITests).
+    func pullDown() {
+        if f.vertical { f.dragX(0.74, 0.03) } else { let c = creaseY(); f.drag(c - 0.10, 0.985) }
+    }
+    func pullUp() {
+        if f.vertical { f.dragX(0.26, 0.97) } else { let c = creaseY(); f.drag(min(0.94, c + 0.12), 0.03) }
+    }
+    /// 「第三页」: the other crease.
+    func takeCrease(_ face: String, _ what: String) {
+        app.buttons["crease"].tap()
+        let end = Date().addingTimeInterval(3)
+        while Date() < end, f.probe("face") != face { usleep(60_000) }
+        XCTAssertEqual(f.probe("face"), face, "\(what): \(f.probe("toast"))")
+        Thread.sleep(forTimeInterval: 0.5)
+    }
+    /// The third page onto the right one, and the book's crease back in hand: it changes over by itself once the page lies folded.
+    func foldThird(_ what: String) {
+        takeCrease("2", what)
+        for _ in 0..<3 where f.probe("face") == "2" && f.phys() != 0 { pullDown() }
+        let end = Date().addingTimeInterval(4)
+        while Date() < end, f.probe("face") != "3" { usleep(60_000) }
+        XCTAssertEqual(f.probe("face"), "3", "\(what): folded over, said \(f.probe("said"))"); XCTAssertEqual(f.phys(), 180, what)
+        Thread.sleep(forTimeInterval: 0.5)
+    }
+    func shutBook() {
+        if hasThirdPage { pullDown() } else if f.vertical { f.dragX(0.74, 0.03) }
+        else { f.drag(f.grip.close, f.grip.open) }
+    }
 
     func until(_ key: String, _ want: String) {
         let end = Date().addingTimeInterval(5)

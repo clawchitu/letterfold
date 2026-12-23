@@ -28,5 +28,19 @@ extension ReplyUITests {
             .step(6, 3, her: (4, 0)), .step(6, 2, her: (4, 0)), .step(6, 1, her: (4, 0)), .step(7, 1, her: (4, 0)), .shut(her: (4, 0)), .step(0, 0, her: (4, 0)), .step(0, 1, her: (4, 1)), .lean(33, tol: 7, her: (4, 1)), .step(0, 2, her: (4, 2)), .step(0, 3, her: (4, 2)), .step(0, 2, her: (4, 1)), .step(0, 1, her: (4, 0)), .step(1, 1, her: (3, 0)), .step(2, 1, her: (3, 0)), .lean(50, tol: 8, her: (3, 0)), .last(3, 0)]),
         Plan(id: "carry19", chapter: 19, n: 113, folds: 3, steps: 8, acts: [
             .step(1, 0, her: (4, 0)), .step(1, 1, her: (4, 0)), .lean(55, tol: 8, her: (4, 0)), .step(1, 2, her: (4, 1)), .step(2, 2, her: (4, 1)), .shut(her: (5, 1)), .lean(60, tol: 8, her: (5, 1)), .step(1, 2, her: (5, 1)), .step(1, 1, her: (5, 1)), .step(1, 2, her: (5, 2)), .last(2, 2)]),
+        Plan(id: "near20", chapter: 20, n: 114, folds: 2, steps: 4, acts: [
+            .step(0, 1, her: (11, 1)), .step(1, 1, her: (10, 1)), .step(1, 0, her: (10, 0)), .foldThird(her: (5, 0)), .step(2, 0, her: (5, 0)), .lastShut]),
+        Plan(id: "under20", chapter: 20, n: 115, folds: 2, steps: 4, acts: [
+            .step(1, 1, her: (10, 1)), .step(2, 1, her: (9, 1)), .step(2, 0, her: (9, 0)), .step(1, 0, her: (9, 0)), .foldThird(her: (6, 0)), .lastShut]),
+        Plan(id: "before20", chapter: 20, n: 116, folds: 2, steps: 4, acts: [
+            .step(2, 0, her: (9, 1)), .foldThird(her: (6, 1)), .step(1, 0, her: (7, 1)), .step(0, 0, her: (7, 1)), .step(0, 1, her: (7, 1)), .lastShut]),
+        Plan(id: "block20", chapter: 20, n: 117, folds: 4, steps: 14, acts: [
+            .lean(68, tol: 3, her: (9, 1)), .step(2, 0, her: (8, 1)), .step(2, 1, her: (8, 2)), .step(3, 1, her: (8, 2)), .step(2, 1, her: (9, 2)), .step(2, 2, her: (9, 2)), .step(2, 1, her: (9, 1)), .step(1, 1, her: (10, 1)), .step(1, 0, her: (10, 0)), .step(2, 0, her: (10, 0)), .step(3, 0, her: (10, 0)), .step(3, 1, her: (10, 1)), .step(3, 2, her: (10, 2)), .step(2, 2, her: (11, 2)), .open(her: (11, 2)), .foldThird(her: (4, 2)), .step(3, 2, her: (4, 2)), .lastShut]),
+        Plan(id: "last20", chapter: 20, n: 118, folds: 4, steps: 14, acts: [
+            .step(1, 1, her: (9, 1)), .lean(64, tol: 4, her: (9, 1)), .step(2, 1, her: (8, 1)), .step(3, 1, her: (8, 1)), .step(2, 1, her: (9, 1)), .step(1, 1, her: (10, 1)), .step(1, 2, her: (10, 1)), .step(1, 1, her: (10, 0)), .step(2, 1, her: (10, 0)), .step(3, 1, her: (10, 0)), .step(3, 0, her: (10, 0)), .step(3, 1, her: (10, 1)), .step(2, 1, her: (11, 1)), .step(1, 1, her: (11, 1)), .step(1, 2, her: (11, 2)), .open(her: (11, 2)), .foldThird(her: (4, 2)), .lastShut]),
+        Plan(id: "first20", chapter: 20, n: 119, folds: 3, steps: 6, acts: [
+            .foldThird(her: (4, 1)), .shut(her: (4, 1)), .step(1, 1, her: (4, 1)), .lean(50, tol: 8, her: (4, 1)), .step(2, 1, her: (4, 1)), .step(3, 1, her: (4, 1)), .step(3, 0, her: (4, 1)), .step(3, 1, her: (4, 2)), .last(3, 2)]),
+        Plan(id: "send20", chapter: 20, n: 120, folds: 2, steps: 4, acts: [
+            .step(3, 0, her: (9, 0)), .foldThird(her: (6, 0)), .step(2, 0, her: (7, 0)), .step(1, 0, her: (7, 0)), .step(0, 0, her: (7, 0)), .lastShut]),
     ]
 }

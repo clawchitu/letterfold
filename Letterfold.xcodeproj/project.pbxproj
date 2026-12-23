@@ -11,6 +11,7 @@
 		08197CD27581B8FD924275F3 /* CardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13BCB82C08AB2F09DF96C860 /* CardView.swift */; };
 		089C73E24BB02BF7002C67DC /* Chapter8Marks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DAF188A41CB92A6FB2A0D7D /* Chapter8Marks.swift */; };
 		09DAE5D2B5B253CFEF7C0F65 /* Chapter18Slip.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC36CDBDD15419B31D09417D /* Chapter18Slip.swift */; };
+		0A1031D6A3EB9109D32B5AEC /* HerSendUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E287CF9766A8F2D347E20307 /* HerSendUITests.swift */; };
 		0ACF1846232647123A81BF6B /* Skins.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD058B4451F306D134BBAF38 /* Skins.swift */; };
 		11BE4B3530A847817165737B /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79DDBB77B419ABE4C00953E0 /* App.swift */; };
 		135064A07C05F6777FD36F3D /* Chapter13UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DCCA69FEC0B36EDAF184026 /* Chapter13UITests.swift */; };
@@ -51,10 +52,12 @@
 		83E16CC195AEC3EC5512860E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4B5BC6A962BF940695C18366 /* Assets.xcassets */; };
 		869D8C995D26852834DD8A9A /* CardShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C7F42E2582F974C1EA0CB7A /* CardShare.swift */; };
 		8ABE636D6779907524EFDA33 /* Chapter19Slip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93BA79E24F9B8C843C2FA507 /* Chapter19Slip.swift */; };
+		8D7BA5415E8EDDA0210BCE01 /* Chapter20Marks.swift in Sources */ = {isa = PBXBuildFile; fileRef = E38F00CDBC77CD573E77B913 /* Chapter20Marks.swift */; };
 		8DC4BE00E5EA6DDE9727F073 /* DuoUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFA230EEF3170E4CA7BC8708 /* DuoUITests.swift */; };
 		8F931C19A571D8EC3BBD5473 /* HerUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 767FC424593E3173C142D1C6 /* HerUITests.swift */; };
 		940B2DA1796BB58F3B8FCFAD /* Chapter3UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33328FA03A6FDAE3C9019CD5 /* Chapter3UITests.swift */; };
 		95BDB217EE07141E153788C9 /* SlipUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0EBA74BD18A4CCAC6C76307B /* SlipUITests.swift */; };
+		9723E266135B7B1E965506B1 /* Chapter20UITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D8A2D2F4F2344743FAEF4B2 /* Chapter20UITests.swift */; };
 		99273F2D8C732350A8BCA85B /* Screens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73CBDC31A0224AF98A0B8641 /* Screens.swift */; };
 		9B09FFEFCF528FBF703608BA /* Chapter18SlipUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBE368BE59881FFAB704C601 /* Chapter18SlipUITests.swift */; };
 		9B11B3E45713A193AA36B5AF /* Slip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BC0F961EF86FAC46A7C6FE8 /* Slip.swift */; };
@@ -138,6 +141,7 @@
 		4B5BC6A962BF940695C18366 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		578B23505A90DB23ECB3C2A4 /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
 		59688079C7688C54335A73BD /* Chapter5UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter5UITests.swift; sourceTree = "<group>"; };
+		5D8A2D2F4F2344743FAEF4B2 /* Chapter20UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter20UITests.swift; sourceTree = "<group>"; };
 		5DCB74D3A0DCC9D491D54DCD /* FoldCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FoldCore; path = Packages/FoldCore; sourceTree = SOURCE_ROOT; };
 		627F28738115E3DC874240A6 /* Chapter14UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter14UITests.swift; sourceTree = "<group>"; };
 		661C1BE741FF0CB5D1E9EE51 /* PlaythroughUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaythroughUITests.swift; sourceTree = "<group>"; };
@@ -192,7 +196,9 @@
 		D8FF8C2C6BDE8074179A5B56 /* Chapter7UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter7UITests.swift; sourceTree = "<group>"; };
 		DBE368BE59881FFAB704C601 /* Chapter18SlipUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter18SlipUITests.swift; sourceTree = "<group>"; };
 		DFA230EEF3170E4CA7BC8708 /* DuoUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DuoUITests.swift; sourceTree = "<group>"; };
+		E287CF9766A8F2D347E20307 /* HerSendUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HerSendUITests.swift; sourceTree = "<group>"; };
 		E36B0909E3FBA8D453FDC2A5 /* Chapter12UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter12UITests.swift; sourceTree = "<group>"; };
+		E38F00CDBC77CD573E77B913 /* Chapter20Marks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter20Marks.swift; sourceTree = "<group>"; };
 		E53FD1889CF22CB92B0FA5F0 /* Chapter19UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter19UITests.swift; sourceTree = "<group>"; };
 		E9F822755DBEBCE1CCD84DD5 /* Chapter13Marks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter13Marks.swift; sourceTree = "<group>"; };
 		EA542157F5AB968D3F9CDC89 /* Chapter17Book.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter17Book.swift; sourceTree = "<group>"; };
@@ -237,10 +243,12 @@
 				AF6BD0C05ADFC01C878C2953 /* Chapter18UITests.swift */,
 				9F067A2B4BAC89EC16DFD744 /* Chapter19SlipUITests.swift */,
 				E53FD1889CF22CB92B0FA5F0 /* Chapter19UITests.swift */,
+				5D8A2D2F4F2344743FAEF4B2 /* Chapter20UITests.swift */,
 				86874352C30014FFF456BE3E /* ContentsUITests.swift */,
 				DFA230EEF3170E4CA7BC8708 /* DuoUITests.swift */,
 				76E9A0EA14C15C6DF237AF47 /* FoldDriver.swift */,
 				8DF0A655B5F5680230A5D575 /* HerFerryUITests.swift */,
+				E287CF9766A8F2D347E20307 /* HerSendUITests.swift */,
 				767FC424593E3173C142D1C6 /* HerUITests.swift */,
 				6C1306D974F17FE9E29DF1C2 /* HerWaxUITests.swift */,
 				3015C80653E030579E65FC8D /* LayoutStabilityUITests.swift */,
@@ -285,6 +293,7 @@
 				BC36CDBDD15419B31D09417D /* Chapter18Slip.swift */,
 				B9A9F2E9A97F37B2BFFB8FB0 /* Chapter19Marks.swift */,
 				93BA79E24F9B8C843C2FA507 /* Chapter19Slip.swift */,
+				E38F00CDBC77CD573E77B913 /* Chapter20Marks.swift */,
 				31779719E8C773D36D2CFC1B /* Contents.swift */,
 				45EBF8A2E746E16AE1153A20 /* GameModel.swift */,
 				A1BE608DAE431EBF86D10584 /* HalfTree.swift */,
@@ -485,6 +494,7 @@
 				09DAE5D2B5B253CFEF7C0F65 /* Chapter18Slip.swift in Sources */,
 				FDC5C897524327926CC8EE26 /* Chapter19Marks.swift in Sources */,
 				8ABE636D6779907524EFDA33 /* Chapter19Slip.swift in Sources */,
+				8D7BA5415E8EDDA0210BCE01 /* Chapter20Marks.swift in Sources */,
 				089C73E24BB02BF7002C67DC /* Chapter8Marks.swift in Sources */,
 				E19FF7E22BAF0B7F47038916 /* Chapter9Marks.swift in Sources */,
 				47335045E1361AE66BF22A79 /* Contents.swift in Sources */,
@@ -527,6 +537,7 @@
 				F10D5F9BD334DE4E954AB226 /* Chapter18UITests.swift in Sources */,
 				C4DE4617EBADAA8C7379CDA8 /* Chapter19SlipUITests.swift in Sources */,
 				54907B5CFA60B4E10D94F9A7 /* Chapter19UITests.swift in Sources */,
+				9723E266135B7B1E965506B1 /* Chapter20UITests.swift in Sources */,
 				940B2DA1796BB58F3B8FCFAD /* Chapter3UITests.swift in Sources */,
 				AAC6885CD98A69713F89E05E /* Chapter4UITests.swift in Sources */,
 				A14167539C197C23C60606DD /* Chapter5UITests.swift in Sources */,
@@ -538,6 +549,7 @@
 				8DC4BE00E5EA6DDE9727F073 /* DuoUITests.swift in Sources */,
 				ACE672D75211636A787E4B4A /* FoldDriver.swift in Sources */,
 				F0EBD8B229294CBE9DB6D7FB /* HerFerryUITests.swift in Sources */,
+				0A1031D6A3EB9109D32B5AEC /* HerSendUITests.swift in Sources */,
 				8F931C19A571D8EC3BBD5473 /* HerUITests.swift in Sources */,
 				35965227F37A7EC5039EAC36 /* HerWaxUITests.swift in Sources */,
 				A96D787350289A485576F1F0 /* LayoutStabilityUITests.swift in Sources */,

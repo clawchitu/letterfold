@@ -267,7 +267,7 @@ struct BookView: View {
 
     private func camera(_ fold: Double, geo: BookGeometry) -> BookCamera {
         BookCamera.make(fold: fold, pitch: model.isTrifold && !pan.active ? model.cameraPitch : pan.pitch, page: geo.pageSize, container: geo.bookSize,
-                        reduceMotion: settings.motionReduced, large: settings.largeGrid, tri: model.trifoldFace)
+                        reduceMotion: settings.motionReduced, large: settings.largeGrid, tri: model.trifoldFace, lift: model.cameraLift)
     }
     /// Screen y (book frame) of the grabbed point G, d from the crease on the top page, at fold angle `t`.
     private func grabY(_ t: Double, geo: BookGeometry) -> Double {
@@ -455,6 +455,11 @@ private struct BookBody: View {
             // the folding page: front up to 90°, back beyond
             ZStack {
                 if showBack {
+                    // ch. 12, face 0: the third page still hangs off its edge, its bare back up
+                    if model.trifoldFace == 0 {
+                        TrifoldPage(model: model, geo: geo, rotorSpace: rotorSpace, part: .thirdBack, angle: va).scaleEffect(x: -1, y: 1)
+                            .frame(width: page.width, height: page.height).offset(x: page.width)
+                    }
                     BackFace(model: model, geo: geo, rotorSpace: rotorSpace, angle: va, stones: !(model.paper.backlit && va < 160)).scaleEffect(x: -1, y: 1)
                 } else {
                     // ch. 12, face 0: the third page lies flat beyond the right page and turns with it
@@ -564,7 +569,7 @@ private struct SideTurnVeil: View {
     private var lit: Double { model.angle + model.rubber + model.tease }
 
     private func turned<V: View>(_ v: V) -> some View {
-        v.frame(width: geo.pageSize.width, height: geo.pageSize.height)
+        v.frame(width: geo.pageSize.width, height: geo.pageSize.height, alignment: .leading)
             .rotation3DEffect(.degrees(-va), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.32)
             .offset(x: geo.pageSize.width, y: pressed)
     }
@@ -575,7 +580,7 @@ private struct SideTurnVeil: View {
             ForEach(parts, id: \.self) { part in
                 FixedPage(model: model, geo: geo, rotorSpace: rotorSpace, angle: lit, targets: false, overlay: part)
                     .frame(width: geo.pageSize.width, height: geo.pageSize.height)
-                    .mask(alignment: .topLeading) { turned(Rectangle()) }
+                    .mask(alignment: .topLeading) { turned(Rectangle().frame(width: geo.pageSize.width * model.liftedLeaves)) }
                 if part == .squares && model.lamp(lit) > 0 {
                     // the sheet's glue shows through the paper under the veil (BackFace leaves its canopy out here)
                     turned(CanopyStones(model: model, geo: geo, lit: model.lamp(lit), glueOnly: true).scaleEffect(x: -1, y: 1))
@@ -610,8 +615,8 @@ private struct SideLeanTargets: View {
     }
 
     var body: some View {
-        let n = model.config.columnsPerPage, rules = model.rules
-        let cells = (0..<model.board.h).flatMap { r in (n..<2 * n).map { Cell($0, r) } }
+        let rules = model.rules
+        let cells = (0..<model.board.h).flatMap { r in model.liftedColumns.map { Cell($0, r) } }
         ZStack(alignment: .topLeading) {
             ForEach(cells, id: \.self) { c in
                 Color.clear
@@ -887,8 +892,9 @@ struct LostFigure: ViewModifier {
     let loss: GameModel.Loss?
     let shown: Double
     func body(content: Content) -> some View {
-        let t = loss == nil ? 0 : shown, crushed = loss?.crushed == true
+        let t = loss == nil ? 0 : shown, crushed = loss?.crushed == true, off = loss?.off == true && !AppSettings.shared.motionReduced
         content
+            .rotationEffect(.degrees(off ? 70 * t : 0), anchor: .bottom)   // ch. 20: over the edge with the third page
             .scaleEffect(x: crushed ? 1 + 0.5 * t : 1 - 0.3 * t, y: crushed ? 1 - 0.86 * t : 1 - 0.3 * t, anchor: .bottom)
             .opacity(crushed ? 1 : 1 - 0.85 * t)
     }
@@ -1216,8 +1222,8 @@ private struct BackFace: View {
                     GuideRoute(model: model, pieces: stackPieces(model, geo, cells: model.guideRoute), end: model.guideRoute.last.map(geo.stackCenter))
                 }
                 ThreadLayer(model: model, pieces: stackPieces(model, geo), end: model.trail.last.map(geo.stackCenter))
-                if let h = model.her { HerLayer(model: model, geo: geo, at: geo.stackCenter(h)) }
-                PuppetLayer(model: model, geo: geo, at: geo.stackCenter(model.figureCell))
+                if let h = model.her { HerLayer(model: model, geo: geo, at: model.shutCenter(h, geo)) }
+                PuppetLayer(model: model, geo: geo, at: model.shutCenter(model.figureCell, geo))
                 if model.finaleSeal && model.finaleGlyph != "成", let g = model.goal {
                     GoalSeal(model: model).position(geo.stackCenter(g)).offset(model.goalSealOffset(tile: geo.tile))
                 }
@@ -1240,7 +1246,7 @@ private struct CanopyStones: View {
     @Environment(\.highContrast) private var hc
     var body: some View {
         let n = model.config.columnsPerPage, rules = model.rules
-        let stones = glueOnly ? [] : (0..<model.board.h).flatMap { r in (n..<2 * n).map { Cell($0, r) } }.filter { model.shownTile($0).isOpaque }
+        let stones = glueOnly ? [] : (0..<model.board.h).flatMap { r in model.liftedColumns.map { Cell($0, r) } }.filter { model.shownTile($0).isOpaque }
         let glue = rim ? [] : (0..<model.board.h).flatMap { r in (n..<2 * n).map { Cell($0, r) } }.filter { model.shownTile($0) == .glue }
         ZStack(alignment: .topLeading) {
             // top-page glue shows through the lit paper (frame v2c1-lend ①: 「透纸可见」), fainter than a stone
@@ -1484,7 +1490,7 @@ struct BookCamera {
         return tri == 2 ? (2, 1) : (1, 2)
     }
 
-    static func make(fold: Double, pitch: Double, page: CGSize, container: CGSize, reduceMotion rm: Bool, large: Bool, tri: Int? = nil) -> BookCamera {
+    static func make(fold: Double, pitch: Double, page: CGSize, container: CGSize, reduceMotion rm: Bool, large: Bool, tri: Int? = nil, lift: Double = 0) -> BookCamera {
         let W = Double(page.width), H = Double(page.height), Wc = Double(container.width), Hc = Double(container.height)
         let f = 2.6 * Hc
         func yaw(_ a: Double) -> Double { rm ? 0 : 18 * max(0, sin(a * .pi / 180)) * .pi / 180 }
@@ -1509,11 +1515,14 @@ struct BookCamera {
         let stand = box(BookCamera(pitch: p1, yaw: q1, f: f, k: 1, cx: 0, cy: 0), 90, fit)
         var k = min(1, (Wc - 6) / Double(max(flat.width, stand.width)))
         if !large { k = min(k, Hc / Double(flat.height)) }
+        // ch. 20: looked at from high up, the two pages of a trifold's leaf would swing out of the frame at the full yaw
+        let swing = tri == nil ? 1 : 1 - 0.5 * max(0, min(1, (pitch - GameModel.wallPitch) / (GameModel.liftedPitch - GameModel.wallPitch)))
         let (p, q) = pose(fold, pitch)
-        var c = BookCamera(pitch: p, yaw: q, f: f, k: k, cx: 0, cy: 0)
+        var c = BookCamera(pitch: p, yaw: q * swing, f: f, k: k, cx: 0, cy: 0)
         let ref = box(BookCamera(pitch: p0, yaw: q0, f: f, k: k, cx: 0, cy: 0), 0, ext)
         c.cx = Wc / 2 - Double(box(c, fold).midX)
         c.cy = large ? 4 - Double(ref.minY) : Hc / 2 - Double(ref.midY)
+        c.cy -= lift * H * k
         return c
     }
 }
@@ -1610,7 +1619,7 @@ private struct CameraBook: View {
         // fold degrees (0 flat … 180 shut): the game's fold decides every content / posture question and turns the page
         let th = model.angle + model.rubber + model.tease, rel = th
         let cam = BookCamera.make(fold: rel, pitch: model.cameraPitch, page: page, container: geo.bookSize, reduceMotion: AppSettings.shared.motionReduced,
-                                  large: AppSettings.shared.largeGrid, tri: model.trifoldFace)
+                                  large: AppSettings.shared.largeGrid, tri: model.trifoldFace, lift: model.cameraLift)
         let t = rel * .pi / 180
         let fold = SIMD3<Double>(0, -cos(t), sin(t))                  // from the crease along the folding page (drawn)
         let ex = SIMD3<Double>(1, 0, 0), edge0 = SIMD3<Double>(-W / 2, 0, 0)
@@ -1682,7 +1691,7 @@ private struct CameraBook: View {
             // Order (design-review-ch3 §4 ②, 0.1 (8)): the squares and shadows, then the top page's stones (they hang
             // in front of their shadows, so drawn under them they vanished at ~40°), then the thread and the figure.
             if model.paper.backlit && showBack && th < 160 {
-                let quad = [edge0, edge0 + W * ex, edge0 + W * ex + H * fold, edge0 + H * fold].map(cam.project)
+                let L = H * model.liftedLeaves, quad = [edge0, edge0 + W * ex, edge0 + W * ex + L * fold, edge0 + L * fold].map(cam.project)
                 // ch. 8: the lifted page is walked on and drawn opaque (LiftedPageThrough); only her and the thread show through
                 ForEach(model.liftedPageLive ? [FixedPage.OverlayPart.walker] : [.squares, .walker], id: \.self) { part in
                     ZStack(alignment: .topLeading) {
@@ -2112,8 +2121,10 @@ private struct TrifoldPage: View {
             case .thirdBack:
                 if hc { Tok.hcGround.overlay(Rectangle().strokeBorder(Tok.hcInk, style: StrokeStyle(lineWidth: 1.5, dash: [6, 3]))) }
                 else {
-                    PaperSurface(color: Tok.paperBack, back: true)
-                    Color.black.opacity(0.10 * sin(a)).allowsHitTesting(false)
+                    // vol. 5: the same lit sheet as the page it hangs from
+                    let lit = model.level.isReply && angle < 160 && !AppSettings.shared.transparencyReduced
+                    PaperSurface(color: lit ? model.paper.color : Tok.paperBack, back: true).opacity(lit ? 0.86 : 1)
+                    Color.black.opacity((lit ? 0.05 : 0.10) * sin(a)).allowsHitTesting(false)
                 }
             case .third, .aside:
                 PageSheet(horizontal: geo.horizontal, isFixed: part == .aside, color: model.paper.color)
@@ -2121,7 +2132,7 @@ private struct TrifoldPage: View {
                 if hc && part == .third { Rectangle().strokeBorder(.black, style: StrokeStyle(lineWidth: 3, dash: [7, 5])).padding(6) }
                 if model.paper.ruled && !hc { RuledGrid(tile: geo.tile, gap: geo.gap, pad: geo.pad, across: s.slotsAcross, down: s.slotsDown) }
                 if model.paper.written && part == .third && !hc { ReplyWriting(back: true) }   // the back of her letter
-                TileLayer(model: model, geo: geo, rotorSpace: rotorSpace, cells: cells, interactive: interactive && part == .third && angle < 20, dim: part == .aside ? 0.55 : 1)
+                TileLayer(model: model, geo: geo, rotorSpace: rotorSpace, cells: cells, interactive: interactive && part == .third && (angle < 20 || model.level.isReply && model.posture == .standing), dim: part == .aside ? 0.55 : 1)
                 if model.paper.written && part == .third && !hc { ReplyWritingOverSquares(cells: cells, plain: model.plainSquares(cells), tile: geo.tile, back: true) }
                 if part == .third && !hc {
                     // turning away from the light, like the right page it is joined to

@@ -7,10 +7,10 @@ import XCTest
 /// LF_WRITE_PLAN=1 swift test --filter ReplyPlanTests rewrites the file; otherwise the test fails if it is stale.
 final class ReplyPlanTests: XCTestCase {
     /// The chapters it covers; 17's are written out in Chapter17UITests.
-    static let chapters = 18...19
+    static let chapters = 18...20
 
     enum Act: CustomStringConvertible {
-        case step(Cell, her: Cell), lean(phys: Int, tol: Int, her: Cell), shut(her: Cell), open(her: Cell), last(Cell), lastShut
+        case step(Cell, her: Cell), lean(phys: Int, tol: Int, her: Cell), shut(her: Cell), open(her: Cell), foldThird(her: Cell), unfoldThird(her: Cell), last(Cell), lastShut
         var description: String {
             func at(_ h: Cell) -> String { "her: (\(h.c), \(h.r))" }
             return switch self {
@@ -18,12 +18,14 @@ final class ReplyPlanTests: XCTestCase {
             case let .lean(p, t, h): ".lean(\(p), tol: \(t), \(at(h)))"
             case let .shut(h): ".shut(\(at(h)))"
             case let .open(h): ".open(\(at(h)))"
+            case let .foldThird(h): ".foldThird(\(at(h)))"
+            case let .unfoldThird(h): ".unfoldThird(\(at(h)))"
             case let .last(c): ".last(\(c.c), \(c.r))"
             case .lastShut: ".lastShut"
             }
         }
     }
-    struct State { let you: Cell, her: Cell, angle: Double }
+    struct State { let you: Cell, her: Cell, angle: Double, face: Int }
 
     /// A drag to `a`, a degree at a time; the page then settles where the app lets it (GameModel.restTarget) and rests. False if anyone died.
     private func turn(_ g: FoldGame, _ a: Double, settles: Bool) -> Bool {
@@ -42,12 +44,16 @@ final class ReplyPlanTests: XCTestCase {
         guard let n = g.neighbours.first(where: { shut ? g.rules.proj($0.c) == g.rules.proj(s.you.c) && $0.r == s.you.r : $0 == s.you }) else { return false }
         return !g.step(to: n).contains(.blocked)
     }
+    /// Chapter 20: the third page folded onto the right one (face 3) or laid flat again (0), the book flat before and after.
+    private func third(_ g: FoldGame, _ face: Int) -> Bool {
+        g.creaseBlock == nil && !g.switchCrease().contains(.blocked) && turn(g, face == 3 ? 180 : 0, settles: false) && !g.switchCrease().contains(.blocked) && g.face == face
+    }
     /// The solution played with the page let go at `angles[k]` instead of the solver's angle at state k. nil if it does not go as the solver says.
     private func play(_ lv: Level, _ states: [State], _ angles: [Int: Double], settled: Set<Int>) -> FoldGame? {
         guard let g = try? FoldGame(level: lv) else { return nil }
         for k in 1..<states.count {
-            let s = states[k], turned = s.angle != states[k - 1].angle
-            guard turned ? turn(g, angles[k] ?? s.angle, settles: settled.contains(k)) : step(g, s) else { return nil }
+            let s = states[k], turned = s.angle != states[k - 1].angle, creased = s.face != states[k - 1].face
+            guard creased ? !turned && third(g, s.face) : turned ? turn(g, angles[k] ?? s.angle, settles: settled.contains(k)) : step(g, s) else { return nil }
             guard g.char == s.you, g.her == s.her else { return nil }
             if g.won { return k == states.count - 1 ? g : nil }
         }
@@ -55,7 +61,7 @@ final class ReplyPlanTests: XCTestCase {
     }
 
     func plan(_ lv: Level) throws -> [Act] {
-        let states = try XCTUnwrap(lv.solution, lv.id).map { State(you: Cell($0[0], $0[1]), her: Cell($0[5], $0[6]), angle: Double($0[2])) }
+        let states = try XCTUnwrap(lv.solution, lv.id).map { State(you: Cell($0[0], $0[1]), her: Cell($0[5], $0[6]), angle: Double($0[2]), face: $0[4]) }
         let leans = states.indices.dropFirst().filter { states[$0].angle != states[$0 - 1].angle && states[$0].angle > 0 && states[$0].angle < 180 }
         let settled = Set(leans)
         XCTAssertNotNil(play(lv, states, [:], settled: []), "\(lv.id): the solution")
@@ -80,6 +86,10 @@ final class ReplyPlanTests: XCTestCase {
         XCTAssertNotNil(play(lv, states, angles, settled: settled), "\(lv.id): the plan")
         return states.indices.dropFirst().map { k in
             let s = states[k], end = k == states.count - 1, tapped = states[k - 1].angle >= 180 ? Cell(Rules().proj(s.you.c), s.you.r) : s.you
+            if s.face != states[k - 1].face {
+                XCTAssertFalse(end, "\(lv.id) ends on the third page: the UI tests have no act for that")
+                return s.face == 3 ? .foldThird(her: s.her) : .unfoldThird(her: s.her)
+            }
             if s.angle == states[k - 1].angle { return end ? .last(tapped) : .step(tapped, her: s.her) }
             if s.angle >= 180 { return end ? .lastShut : .shut(her: s.her) }
             if s.angle == 0 { return .open(her: s.her) }
@@ -100,7 +110,7 @@ final class ReplyPlanTests: XCTestCase {
 
         """
         for (i, lv) in levels.enumerated() where Self.chapters.contains(lv.chapter ?? 0) && lv.isReply {
-            let sol = try XCTUnwrap(lv.solution), folds = zip(sol, sol.dropFirst()).filter { $0[2] != $1[2] }.count
+            let sol = try XCTUnwrap(lv.solution), folds = zip(sol, sol.dropFirst()).filter { $0[2] != $1[2] || $0[4] != $1[4] }.count
             XCTAssertEqual(folds, lv.expect?.changes, "\(lv.id): the solution is at par")
             out += "        Plan(id: \"\(lv.id)\", chapter: \(lv.chapter!), n: \(i + 1), folds: \(folds), steps: \(sol.count - 1 - folds), acts: [\n            "
             out += try plan(lv).map(\.description).joined(separator: ", ") + "]),\n"

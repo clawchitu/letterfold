@@ -18,6 +18,11 @@ extension GameModel {
         herNews.braked = true   // said once the page rests (`herFoldWords`), after what the other stones did
         haptics.rollHeld()
         show(L10n.t("herBrake"), speak: false)
+        herLampSwings()
+    }
+
+    /// A stone stopped at her feet, or (ch. 20) the third page above her: her lamp swings until it has died away.
+    func herLampSwings() {
         guard !settings.motionReduced else { return }
         herPose.joltAt = .now
         Task { [weak self] in

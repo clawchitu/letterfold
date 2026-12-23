@@ -72,7 +72,7 @@ final class BookTests: XCTestCase {
     func testNothingAfterTheLastChapterIsLeft() {
         var ahead = pack!
         ahead.levels += [Level(id: "next", map: ["S.....rG"], chapter: 99), Level(id: "nextb", map: ["S..h...G"], chapter: 99), Level(id: "nowhere", map: ["S......G"])]
-        for last in [16, 17, 18, 19] {
+        for last in [16, 17, 18, 19, 20] {
             let cut = ahead.through(chapter: last)
             XCTAssertEqual(cut.levels.map(\.id), pack.levels.filter { $0.chapter! <= last }.map(\.id))
             XCTAssertEqual(cut.chapters(from: 1).map(\.id), Array(1...last))
