@@ -416,6 +416,8 @@ final class GameModel {
     @ObservationIgnored var heldWords: String?
     @ObservationIgnored var leadWords: String?
     @ObservationIgnored private var leadTask: Task<Void, Never>?
+    /// A step is landing the page that still turns: laid flat, the river freezes at once, and that is said with the step's words.
+    @ObservationIgnored private(set) var steppingNow = false
     /// The fall being handled is the ice melting under her (`.drowned` comes just before its `.fell`).
     @ObservationIgnored var drownedNow = false
     /// glue.pull (design-review-v2c1 §3): stones flying across the crease to the glue that took them, the faint mark
@@ -1984,7 +1986,7 @@ final class GameModel {
         if aha { finishAhaNow(); return }
         if won || reopening { return }
         stopWalk()
-        finishMotionNow()
+        steppingNow = true; finishMotionNow(); steppingNow = false
         if loss != nil { cutLoss(byTouch: true); return }   // aimed at a picture that is over: the level begins, no more
         guard restBeforeStep() else { return }
         playTile(cell)
@@ -2067,7 +2069,7 @@ final class GameModel {
         tuckSlip()
         if won || reopening { return }
         stopWalk()
-        finishMotionNow()
+        steppingNow = true; finishMotionNow(); steppingNow = false
         if loss != nil { cutLoss(byTouch: true); return }
         guard restBeforeStep() else { return }
         if let key = flapWalkBlock { haptics.nope(); show(L10n.t(key)); return }
@@ -2747,7 +2749,8 @@ final class GameModel {
 
     func finishAha() {
         aha = false; quiet = false
-        let hers = (herWalkWords() + herFoldWords()).map { $0 + L10n.t("stop") }.joined()   // her last move, before the news it brought
+        let lead = leadWords.map { [$0] } ?? []; leadWords = nil   // the ice that went as the last step began
+        let hers = (lead + herWalkWords() + herFoldWords()).map { $0 + L10n.t("stop") }.joined()   // her last move, before the news it brought
         pending = Pending(); saidAngle = Int(angle.rounded())
         if isCard && index == pack.levels.count - 1 { cardDone = true; return }   // the closing picture says the rest
         withAnimation(.easeOut(duration: 0.3)) { showNext = true }
@@ -3139,13 +3142,14 @@ final class GameModel {
 
     /// A walk cut short before it said the melt it began with: whatever is said next says it first (on its own, right before those words,
     /// they would cut it off). If what cut the walk ends with nothing to say, the melt is said by itself, not kept for some later sentence.
+    /// A win's own words come at the end of its animation, and take the melt with them (`finishAha`).
     private func leadWait() {
-        guard leadWords != nil else { return }
+        guard leadWords != nil, !won else { return }
         leadTask?.cancel()
         leadTask = Task { [weak self] in
             repeat {
                 try? await Task.sleep(for: .seconds(1))
-                guard let self, !Task.isCancelled, self.leadWords != nil else { return }
+                guard let self, !Task.isCancelled, !self.won, self.leadWords != nil else { return }
             } while self?.walking == true || self?.dragging == true || self?.motionTarget != nil
             guard let self, let words = self.leadWords else { return }
             self.leadWords = nil

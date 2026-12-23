@@ -72,22 +72,6 @@ final class HerUITests: XCTestCase {
         XCTAssertEqual(f.probe("me"), "3,1", "and no step from the start")
     }
 
-    /// Codex on #27: a tap in the pause melts the ice and starts a long walk; a second tap cuts that walk short. The melt is said with the
-    /// second walk's words, not just before them (which would cut it off).
-    func testAMeltIsHeardWhenItsWalkIsCutShort() {
-        launch("S...____|~__.____|........|.___....|.......G", ["-restDelay", "30"])
-        app.buttons["fold.lean"].tap(); Thread.sleep(forTimeInterval: 1)
-        XCTAssertTrue(f.tile(0, 1).label.contains("冰"), "still in the pause: \(f.tile(0, 1).label)")
-        f.tile(3, 4).tap(); f.tile(0, 0).tap()
-        wait("said", "到了，第1行第1列")
-        let said = f.probe("said")
-        guard let melt = said.range(of: "化成了水"), let there = said.range(of: "到了") else { return XCTFail(said) }
-        XCTAssertLessThan(melt.lowerBound, there.lowerBound, said)
-        XCTAssertFalse(said.contains("到了，第5行"), "the first walk was cut short: \(said)")
-        f.tile(1, 0).tap(); wait("said", "到了，第1行第2列")
-        XCTAssertFalse(f.probe("said").contains("化成了水"), "told once")
-    }
-
     func testEitherDeathIsToldOnce() {
         // her start faces a stone: closing at once would lose her at every step of the turn
         launch(".__.S.._|___.__._|.x.___._|G._._.xx")

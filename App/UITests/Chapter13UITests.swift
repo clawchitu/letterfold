@@ -36,15 +36,16 @@ final class Chapter13UITests: PlaythroughUITests {
         }
     }
 
-    private func launchThaw(rest: Int) {
+    /// 13-2, or `rows` in its place; no question about its ice then.
+    private func launchThaw(rest: Int, _ rows: String? = nil, _ extra: [String] = []) {
         app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-noOpener", "YES", "-noSlips", "YES", "-probe", "YES", "-startLevel", "79", "-buttonControl", "YES",
-                               "-restDelay", "\(rest)", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+                               "-restDelay", "\(rest)", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + (rows.map { ["-levelMap", $0] } ?? []) + extra
         app.launch()
         f = FoldDriver(app: app)
         XCTAssertTrue(fold.waitForExistence(timeout: 8))
         Thread.sleep(forTimeInterval: 1)
-        XCTAssertEqual(ice, ["3,0", "2,2", "3,2"])
+        if rows == nil { XCTAssertEqual(ice, ["3,0", "2,2", "3,2"]) }
     }
     private var ice: [String] {
         [(3, 0), (2, 2), (3, 2)].filter { tile($0.0, $0.1).label.contains("冰") }.map { "\($0.0),\($0.1)" }
@@ -80,6 +81,73 @@ final class Chapter13UITests: PlaythroughUITests {
         app.buttons["fold.lean"].tap(); Thread.sleep(forTimeInterval: 3)
         XCTAssertEqual(ice, ["3,2"])
         shot("13-2-melted")
+        app.terminate()
+        launchThaw(rest: 1, nil, ["-highContrast", "YES"])
+        shot("13-2-hc")
+        app.buttons["fold.lean"].tap(); Thread.sleep(forTimeInterval: 3)
+        XCTAssertEqual(ice, ["3,2"])
+        shot("13-2-hc-melted")
+    }
+
+    private func said(_ parts: String..., within: TimeInterval = 5, line: UInt = #line) {
+        let end = Date().addingTimeInterval(within)
+        var now = ""
+        repeat {
+            now = f.probe("said")
+            var from = now.startIndex
+            if parts.allSatisfy({ p in now.range(of: p, range: from..<now.endIndex).map { from = $0.upperBound; return true } ?? false }) { return }
+            usleep(80_000)
+        } while Date() < end
+        XCTFail("not \(parts) in one, in this order: \(now)", line: line)
+    }
+
+    /// What a rest did is heard whole, however quick the next touch: a walk that began with a melt and is cut short hands the melt to the
+    /// next words; if there are none (a finger that takes the page and moves it nowhere) it is said alone; a restart drops it.
+    func testAMeltIsHeardWhenItsWalkIsCutShort() {
+        // from (0,0) to (0,4) is ten steps, once the ice between has gone
+        let maze = "S...____|~__.____|........|.___....|....___G"
+        launchThaw(rest: 30, maze)
+        app.buttons["fold.lean"].tap(); Thread.sleep(forTimeInterval: 1)
+        XCTAssertTrue(tile(0, 1).label.contains("冰"), "still in the pause: \(tile(0, 1).label)")
+        tile(0, 4).tapVisible(0); tile(0, 0).tapVisible(0)
+        said("化成了水", "到了，第1行第1列")
+        XCTAssertFalse(f.probe("said").contains("第5行"), "the first walk was cut short: \(f.probe("said"))")
+        tile(1, 0).tapVisible(1); said("到了，第1行第2列")
+        XCTAssertFalse(f.probe("said").contains("化成了水"), "told once")
+
+        app.buttons["restart"].tap(); Thread.sleep(forTimeInterval: 1)
+        app.buttons["fold.lean"].tap(); Thread.sleep(forTimeInterval: 1)
+        tile(0, 4).tapVisible(0); app.buttons["restart"].tap()
+        Thread.sleep(forTimeInterval: 2.5)
+        XCTAssertFalse(f.probe("said").contains("化成了水"), "begun again: \(f.probe("said"))")
+
+        app.buttons["fold.lean"].tap(); Thread.sleep(forTimeInterval: 1)
+        tile(0, 4).tapVisible(0)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.62)).press(forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.62)), withVelocity: 600, thenHoldForDuration: 0)
+        said("化成了水")
+        XCTAssertFalse(f.probe("said").contains("到了"), "said alone: \(f.probe("said"))")
+        XCTAssertNotEqual(f.probe("me"), "0,4", "cut short")
+    }
+
+    /// The step that begins with a melt wins at once: the melt comes with the win's words, not in the middle of its animation, nor cut off by it.
+    func testAMeltIsHeardWithTheWinItBegan() {
+        launchThaw(rest: 30, "S.~.____|G...____")
+        app.buttons["fold.lean"].tap(); Thread.sleep(forTimeInterval: 1)
+        tile(0, 1).tapVisible(0)
+        XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8))
+        said("化成了水", "送到了")
+    }
+
+    /// Laid flat the river freezes at once: a step that lands the page still turning says so with where it gets to.
+    func testAFreezeIsHeardWithTheStepThatLandedThePage() {
+        launchThaw(rest: 1, "S.~.____|....___G", ["-hingeSlow", "12"])
+        app.buttons["fold.lean"].tap()
+        said("化成了水", within: 15)
+        app.buttons["fold.open"].tap(); usleep(500_000)
+        XCTAssertNotEqual(f.probe("angle"), "0", "still turning")
+        tile(0, 1).tapVisible(0)
+        said("河又冻上", "到了，第2行第1列")
+        XCTAssertTrue(tile(2, 0).label.contains("冰"), tile(2, 0).label)
     }
 
     /// Issue #4, on 13-2: a new fold quicker than the pause, then an undo: the page is back where it never rested, so it rests now, and the

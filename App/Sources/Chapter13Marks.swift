@@ -88,7 +88,7 @@ extension GameModel {
         guard !aha, !dragging else { return }
         switch game.restDue(afterUndo: afterUndo) {
         case .none: return
-        case .now: restIce(); return
+        case .now: if steppingNow { holdRest() } else { restIce() }; return
         case .afterPause: break
         }
         let at = angle
@@ -114,12 +114,18 @@ extension GameModel {
     func restBeforeStep() -> Bool {
         guard iceRestTask != nil, !dragging, !won else { return true }
         cancelIceRest()
-        // said together with where the step gets to: on its own, the step's words would cut it off
+        return !holdRest()
+    }
+
+    /// A step waits for this rest: it is said together with where the step gets to (on its own, the step's words would cut it off), or
+    /// alone if it was a death. Returns whether it was.
+    @discardableResult
+    private func holdRest() -> Bool {
         heldWords = ""
         let died = restIce(), words = heldWords ?? ""
         heldWords = nil
         if died { announce(words) } else if !words.isEmpty { leadWords = words }
-        return !died
+        return died
     }
 
     /// The rest lands: FoldGame melts (or freezes), and the model says and shows what happened. Returns true if it was someone's death.
