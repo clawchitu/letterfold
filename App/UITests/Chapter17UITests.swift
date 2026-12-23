@@ -222,6 +222,32 @@ final class Chapter17UITests: PlaythroughUITests {
         f.walk(6, 1); XCTAssertEqual(f.probe("thinking"), "0")
     }
 
+    /// Whatever becomes of the position while the answer is worked out, that answer is never shown or said, and the sign is still again.
+    func testAnAnswerThatComesTooLateIsNeverShown() {
+        func ask(_ squares: [(Int, Int)]) {
+            launch(98, ["-hintAfter", "1", "-solveSlow", "5"])
+            for (c, r) in squares { f.walk(c, r) }
+            app.buttons["hint"].tap(); until("thinking", "1")
+        }
+        func nothingComes(_ what: String) {
+            let end = Date().addingTimeInterval(6)
+            while Date() < end {
+                XCTAssertEqual(f.probe("thinking"), "0", what)
+                XCTAssertFalse(app.buttons["guide.back"].exists, what)
+                for w in ["从这里走不通了", "沿虚线", "她只在等的时候落后"] { XCTAssertFalse((f.probe("said") + f.probe("toast")).contains(w), "\(what): \(w)") }
+                usleep(300_000)
+            }
+            app.terminate()
+        }
+        let lost = [(5, 0), (6, 0), (6, 1)]
+        ask(lost); app.buttons["undo"].tap(); until("said", "已撤销"); nothingComes("undo")
+        ask(lost); app.buttons["restart"].tap(); until("said", "已重新开始"); nothingComes("restart")
+        ask([]); f.drag(0.30, 0.88); until("said", "石头压住了她"); nothingComes("a death, and the start again")
+        ask(lost); app.buttons["nav.book"].tap()
+        XCTAssertTrue(app.buttons["map.continue"].waitForExistence(timeout: 5)); app.buttons["map.continue"].tap()
+        XCTAssertTrue(fold.waitForExistence(timeout: 8)); nothingComes("another level")
+    }
+
     /// Lost before the first 「?」: it says so at once, not the opening hint.
     func testTheFirstHintWhereNothingHelpsLeadsBack() {
         launch(98, ["-hintAfter", "1"])

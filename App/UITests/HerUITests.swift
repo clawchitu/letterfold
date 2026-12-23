@@ -144,6 +144,17 @@ final class HerUITests: XCTestCase {
         XCTAssertFalse(app.buttons["guide.back"].exists); XCTAssertNotEqual(f.probe("toast"), "", "the next step")
     }
 
+    /// 「有的路断了」 waits for 「书打开了」 to be heard: started over meanwhile, it is not said of the new board.
+    func testTheBrokenRoadIsNotSaidOfTheNextBoard() {
+        launch(".gS..gx.|..gx.x..|..x..xGg")
+        app.buttons["fold.close"].tap(); wait("said", "合上"); Thread.sleep(forTimeInterval: 1)
+        app.buttons["fold.open"].tap(); wait("stuck", "1", exact: true)
+        app.buttons["restart"].tap()
+        wait("said", "已重新开始"); wait("stuck", "0", exact: true)
+        Thread.sleep(forTimeInterval: 2)
+        XCTAssertFalse(f.probe("said").contains("有的路断了"), f.probe("said"))
+    }
+
     /// The page is still closing when a finger brushes it: it goes on to shut. A real drag that cuts the turn short stays where it is
     /// let go, and its undo gives back the shut book, not the angle the finger caught the page at.
     func testTouchingATurningPage() {
