@@ -179,10 +179,10 @@ final class RibbonUITests: XCTestCase {
             XCTAssertEqual(bookX, home, accuracy: 0.5, "\(tag): the book is back")
             // the page turning: the squares come towards the eye, and so wider, the widest just off flat; as far as the book steps aside,
             // they keep off the panel. (On the trifold only what has a frame to read: the third page's edge has none as it swings over.)
-            for turned in ["fold.more", "fold.lean", "fold.more"] {
+            for (turned, to) in [("fold.more", 165), ("fold.lean", 45), ("fold.more", 30)] {
                 app.buttons[turned].tap(); Thread.sleep(forTimeInterval: 1)
                 let angle = f.phys(), tiles = squares()
-                XCTAssertTrue((1..<180).contains(angle), "\(tag), \(turned): at \(angle)°"); XCTAssertFalse(tiles.isEmpty, tag)
+                XCTAssertEqual(angle, to, "\(tag), \(turned)"); XCTAssertFalse(tiles.isEmpty, tag)
                 openPanel(tab, "\(tag), \(turned)"); shot("panel-\(tag)-\(angle)")
                 XCTAssertEqual(behind()?.angle, angle, "\(tag): the page stays at its angle")
                 let there = app.descendants(matching: .any)["walk.panel"].firstMatch.frame
