@@ -74,7 +74,8 @@ final class Chapter17ArtUITests: PlaythroughUITests {
 
         start(["-startLevel", "98", "-noOpener", "YES"])
         XCTAssertTrue(fold.waitForExistence(timeout: 8))
-        XCTAssertFalse(slip.waitForExistence(timeout: 3), "seen: 17-2 does not pull it out again")
+        // on this fresh save 17-2 introduces what earlier chapters would have (its stone, its shadow), but not her again
+        if slip.waitForExistence(timeout: 3) { XCTAssertFalse(slip.label.contains("应"), "seen: 17-2 does not pull it out again: \(slip.label)") }
         app.terminate()
     }
 
@@ -116,7 +117,7 @@ final class Chapter17ArtUITests: PlaythroughUITests {
 
     /// The paper: written on her page, flat, standing and leaning, plain in high contrast.
     func testPaper() {
-        for (what, n, args) in [("flat", 101, []), ("standing", 101, ["-startAngle", "90"]), ("leaning", 98, ["-startAngle", "125"]), ("shut", 101, ["-startAngle", "180"]), ("hc", 101, ["-highContrast", "YES"]),
+        for (what, n, args) in [("flat", 101, []), ("standing", 101, ["-startAngle", "90"]), ("leaning", 98, ["-startAngle", "125"]), ("shut", 97, ["-startAngle", "180"]), ("hc", 101, ["-highContrast", "YES"]),
                                 ("large", 101, ["-largeGrid", "YES"]), ("inner", 98, ["-duoInnerSim", "YES"])] as [(String, Int, [String])] {
             start(["-resetProgress", "YES", "-startLevel", "\(n)", "-noOpener", "YES", "-noSlips", "YES"] + args)
             XCTAssertTrue(fold.waitForExistence(timeout: 8), what)
