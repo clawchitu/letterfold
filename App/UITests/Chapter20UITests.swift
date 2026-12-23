@@ -71,13 +71,14 @@ final class Chapter20UITests: ReplyUITests {
         for (lang, name) in [("zh-Hans", "寄"), ("en", "Send"), ("ja", "寄"), ("ko", "부침")] {
             app = XCUIApplication()
             app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-openerHold", "YES", "-startLevel", "\(Self.letters[0].n)", "-AppleLanguages", "(\(lang))"]
-            app.launch()
+            app.launchQuietly()
             let opener = app.descendants(matching: .any)["chapter.opener"]
             XCTAssertTrue(opener.waitForExistence(timeout: 8), lang)
             XCTAssertTrue(opener.label.contains(name), opener.label)
             Thread.sleep(forTimeInterval: 1.6)
             shot("opener-\(lang)")
             opener.tap()
+            XCTAssertTrue(opener.waitForNonExistence(timeout: 4), "\(lang): a tap leaves it")
             XCTAssertTrue(fold.waitForExistence(timeout: 6))
             Thread.sleep(forTimeInterval: 1)
             shot("near20-\(lang)")

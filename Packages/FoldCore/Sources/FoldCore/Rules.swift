@@ -132,10 +132,36 @@ public struct Rules: Sendable {
 
     // MARK: wax (vol. 5 ch. 19 「封」, fold-proto design-ch19.md §1, logic.js sealedAt / seal / together)
 
-    /// Is this square half of a sealed pair: sealed wax, or the square it is stuck to? No press touches that stack again (no crush, print,
+    /// The map column of the square that sealed wax `t` at map column `c` is stuck to (docs/trace-format.md §6):
+    ///            wax on the left page   on the right page   on the third page
+    ///   `w`      right page, 7 − c      left page, 7 − c    left page, c − 8
+    ///   `W`      third page, c + 8      third page, 15 − c  right page, 15 − c
+    /// (A book of three pages that turns over, no level with wax yet: the left page's `W` and the third page's `w` are 11 − c.)
+    public func waxMate(_ b: Board, _ c: Int, _ t: Tile) -> Int {
+        t == .sealed ? (c < 2 * n ? mirror(c) : b.trifold ? c - 2 * n : 3 * n - 1 - c) : c >= n ? 4 * n - 1 - c : b.trifold ? c + 2 * n : 3 * n - 1 - c
+    }
+    /// Is this visible square wax that is stuck to the square facing it now? The third page unfolded from between the two, or folded in
+    /// between, parts them: the seal does nothing then, and holds again when they face each other again.
+    public func sealed(_ b: Board, _ x: Cell) -> Bool {
+        guard x.c >= 0 && x.c < 2 * n else { return false }
+        let t = b[x]
+        return t.isSeal && waxMate(b, b.colOf(x.c, x.r), t) == b.colOf(mirror(x.c), x.r)
+    }
+    /// What a player is shown and told of sealed wax, the page and VoiceOver alike (logic.js `sealView`): it `holds` across the crease in view
+    /// (`w`); the third page is folded in and the square it is stuck to, the right page's, lies right `below` it (`b`); the two are `apart` (`v`).
+    public enum SealView: String, Sendable { case holds = "w", below = "b", apart = "v" }
+    /// nil: no sealed wax on this square.
+    public func sealView(_ b: Board, _ x: Cell) -> SealView? {
+        let t = b[x]
+        guard t.isSeal else { return nil }
+        if sealed(b, x) { return .holds }
+        let k = b.colOf(x.c, x.r)
+        return b.trifold && b.face == 3 && k >= 2 * n && waxMate(b, k, t) == x.c ? .below : .apart
+    }
+    /// Is this square half of a sealed pair, the two facing each other: the wax, or the square it is stuck to? No press touches that stack again (no crush, print,
     /// glue, crane, bleed or roll), and its stones cast no shadow.
     public func sealedAt(_ b: Board, _ x: Cell) -> Bool {
-        x.c >= 0 && x.c < 2 * n && (b[x] == .sealed || b[mirror(x.c), x.r] == .sealed)
+        sealed(b, x) || sealed(b, Cell(mirror(x.c), x.r))
     }
     /// The other half of the sealed pair at `x`, where you can step across the crease onto it with the book open. nil: `x` is not
     /// sealed, or it is sealed to a stone or a gap.
@@ -463,7 +489,7 @@ public struct Rules: Sendable {
     public func seal(_ b: inout Board) -> [Stamp] {
         var events: [Stamp] = []
         for r in 0..<b.h { for c in 0..<(2 * n) where b[c, r] == .wax {
-            b[c, r] = .sealed
+            b[c, r] = waxMate(b, b.colOf(c, r), .sealed) == b.colOf(mirror(c), r) ? .sealed : .sealedOver
             events.append(Stamp(kind: .seal, cells: [Cell(c, r), Cell(mirror(c), r)]))
         } }
         return events
@@ -737,6 +763,6 @@ public struct Rules: Sendable {
         guard let her = b.her, her.r == ch.r else { return nil }
         if p == .closed && !(b.trifold && b.face == 2) { return proj(her.c) == proj(ch.c) ? .stack : nil }
         if her == ch { return .square }
-        return b[ch] == .sealed && her.c == mirror(ch.c) ? .wax(hers: her) : nil
+        return sealed(b, ch) && her.c == mirror(ch.c) ? .wax(hers: her) : nil
     }
 }

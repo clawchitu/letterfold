@@ -199,7 +199,7 @@ public struct Difficulty: Sendable {
         var seqs: Set<[String]> = []
         func rec(_ s: State, _ depth: Int, _ labels: [String]) {
             let cl = closure(s)
-            if cl.contains(where: won) { seqs.insert(labels); return }
+            if cl.contains(where: { x in won(x) || solver.flaps(B, x, [0, 180]).contains { $0.map { Solver.creaseOnly(x, $0) } == true } }) { seqs.insert(labels); return }
             if depth == 0 { return }
             for a in angles {
                 if a == s.a || (feel(a) == feel(s.a) && feel(a) != .lean) { continue }
@@ -305,7 +305,7 @@ public struct Difficulty: Sendable {
                 if let n = solver.move(B, s, a) { push(n, hc + 1) }
             }
             if case let .to(f) = solver.flipOf(B, s) { push(f, hc + 1) }
-            for case let n? in solver.flaps(B, s) { push(n, hc + 1) }
+            for case let n? in solver.flaps(B, s) { push(n, hc + (Solver.creaseOnly(s, n) ? 0 : 1)) }
         }
         return visited.count
     }

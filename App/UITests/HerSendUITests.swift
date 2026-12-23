@@ -63,4 +63,28 @@ final class HerSendUITests: ReplyUITests {
         shot("send-folded")
         XCTAssertFalse(f.tile(4, 0).label.contains("第12列"), "through the hole it is the right page")
     }
+
+    /// Sealed to the third page: unfold it and the wax is away from the square it is stuck to, for the ear too; folded back they are one again.
+    func testTheThirdPageUnfoldedPartsTheSeal() {
+        board("...s........|S.........G.")
+        foldThird("sealed"); pullDown(); XCTAssertEqual(f.phys(), 0); Thread.sleep(forTimeInterval: 0.8); pullUp(); XCTAssertEqual(f.phys(), 180)
+        XCTAssertTrue(f.tile(3, 0).label.contains("和第12列粘成一格"), f.tile(3, 0).label); shot("send-seal-holds")
+        takeCrease("2", "parted"); pullUp(); XCTAssertEqual(f.phys(), 180); takeCrease("0", "parted")
+        let wax = f.tile(3, 0).label, over = f.tile(4, 0).label
+        XCTAssertTrue(wax.contains("它粘的那格不在对面") && !wax.contains("粘成一格"), wax); XCTAssertFalse(over.contains("封") || over.contains("粘"), over)
+        shot("send-seal-apart")
+        foldThird("sealed again")
+        XCTAssertTrue(f.tile(3, 0).label.contains("和第12列粘成一格"), f.tile(3, 0).label)
+    }
+
+    /// You on the third page's wax, she on the square it is stuck to: taking that crease is the meeting. No word about the page comes first.
+    func testTakingTheCreaseCanBeTheMeeting() {
+        board("......G.WS..|............")
+        f.walk(8, 0, wait: 0.8); expect("me", 8, 0, "on the wax"); expect("her", 7, 0, "beside it")
+        app.buttons["crease"].tap()
+        let end = Date().addingTimeInterval(8)
+        while Date() < end, !app.buttons["win.next"].exists { XCTAssertFalse(f.probe("toast").contains("第三页"), f.probe("toast")); usleep(80_000) }
+        XCTAssertTrue(app.buttons["win.next"].exists, "won: said \(f.probe("said"))")
+        shot("send-met-by-crease")
+    }
 }

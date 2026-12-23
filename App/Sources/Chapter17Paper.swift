@@ -10,22 +10,21 @@ extension Tok {
     static let replyInk = Color(hex: 0x5B4A3C)
 }
 
-/// Upright lines of a running hand, right to left as a letter is written: a short greeting, the body, a line that ends early, her name low
-/// on the page. The characters are put together at random and spell nothing. The same every time.
+/// Upright lines of a running hand, right to left as a letter is written: every line starts at the same height, they end where they end,
+/// and the last one, her name, is short. They are gestures of a brush, not parts of characters (`ReplyBrush`):
+/// nothing can be read. The same every time.
 struct ReplyWriting: View {
     /// The other side of the sheet: the lines run the other way, soft, and the two folds the letter was posted with lie across them.
     var back = false
     var ink = 0.135
-    /// The hand's size against the board's (the small book of the chapter opener writes smaller).
-    var scale = 1.0
 
     var body: some View {
         ZStack {
             Canvas { ctx, sz in
                 var c = ctx
-                if back { c.translateBy(x: sz.width, y: 0); c.scaleBy(x: -1, y: 1); c.addFilter(.blur(radius: 0.55 * scale)) }
-                for (path, w) in Self.strokes(sz, scale: scale) {
-                    c.stroke(path, with: .color(Tok.replyInk.opacity(back ? ink * 0.8 : ink)), style: StrokeStyle(lineWidth: w * scale, lineCap: .round, lineJoin: .round))
+                if back { c.translateBy(x: sz.width, y: 0); c.scaleBy(x: -1, y: 1); c.addFilter(.blur(radius: 0.55)) }
+                for (path, w) in Self.strokes(sz) {   // the back is darker for the blur, which thins it
+                    c.stroke(path, with: .color(Tok.replyInk.opacity(back ? ink * 1.7 : ink)), style: StrokeStyle(lineWidth: w, lineCap: .round, lineJoin: .round))
                 }
             }
             if back { LetterFolds() }
@@ -33,91 +32,92 @@ struct ReplyWriting: View {
         .allowsHitTesting(false).accessibilityHidden(true)
     }
 
-    /// The strokes by thickness: the brush just off the paper, half down, pressed.
-    private static func strokes(_ sz: CGSize, scale k: Double) -> [(Path, Double)] {
+    /// The strokes for a page of this size, written once: a turning page is drawn again at every degree.
+    private static func strokes(_ sz: CGSize) -> [(Path, Double)] {
+        if let s = written[sz] { return s }
+        if written.count > 11 { written = [:] }   // two pages, two sides, a few layouts
+        let s = write(sz)
+        written[sz] = s
+        return s
+    }
+    private static var written: [CGSize: [(Path, Double)]] = [:]
+
+    /// By thickness: the brush just off the paper, half down, pressed.
+    private static func write(_ sz: CGSize) -> [(Path, Double)] {
         var pen = ReplyBrush()
-        let size = 12.0 * k, pitch = 21.0 * k, margin = 11.0 * k
+        let size = 12.0, pitch = 21.0, margin = 13.0
         let lines = max(1, Int((sz.width - 2 * margin - size) / pitch) + 1)
         let start = (sz.width - Double(lines - 1) * pitch) / 2
         let height = sz.height - 2 * margin
         for i in 0..<lines {
-            // from the right: the greeting, the body two characters lower, lines that break off, her name at the foot
-            var top = margin + size * 1.8, foot = margin + height - size * 1.5 * pen.rng.next()
-            if i == 0 { top = margin; foot = margin + height * 0.34 }
-            else if i == lines - 1 { top = margin + height * 0.7; foot = margin + height }
-            else if i == lines / 2 { foot = margin + height * 0.6 }
-            else if i == lines - 2 { foot = margin + height * 0.45 }
-            let x = sz.width - start - Double(i) * pitch
-            var y = top, n = 0.0
+            let long = i == lines - 1 ? 0.3 : 0.74 + 0.26 * pen.rng.next()
+            let foot = margin + height * long, x = sz.width - start - Double(i) * pitch
+            var y = margin, n = 0.0
             pen.lift()
-            while y < foot {
+            while true {
                 // no two the same size; the line sways a little on its way down
-                let h = size * (0.8 + 0.42 * pen.rng.next()), w = size * (0.82 + 0.26 * pen.rng.next())
-                if y + h > foot + size * 0.5 { break }
+                let h = size * (0.7 + 0.55 * pen.rng.next()), w = size * (0.74 + 0.36 * pen.rng.next())
+                if y + h > foot { break }
                 pen.character(CGRect(x: x - w / 2 + sin(n * 0.6 + Double(i) * 1.7) * size * 0.08, y: y, width: w, height: h))
-                y += h + size * (0.1 + 0.14 * pen.rng.next()); n += 1
+                y += h + size * (0.16 + 0.2 * pen.rng.next()); n += 1
             }
         }
         return [(pen.thin, 0.45), (pen.half, 0.8), (pen.full, 1.2)]
     }
 }
 
-/// The hand that writes: characters put together at random from the parts any brush makes, half of them run into the next.
+/// The hand that writes: each character two or three gestures one under the other, mostly run together. A gesture is a turn, a sweep, a
+/// loop, a hook or a pair of ticks, all bent; never a straight bar across an upright, never a part standing beside another.
 private struct ReplyBrush {
     var rng = IceRNG(seed: 1705)
     var thin = Path(), half = Path(), full = Path()
     private var last: CGPoint?
+    private var before = -1
 
     init() {}
     mutating func lift() { last = nil }
 
     mutating func character(_ r: CGRect) {
-        let u = rng.next()
-        func part(_ x: Double, _ y: Double, _ w: Double, _ h: Double) -> CGRect { CGRect(x: r.minX + x * r.width, y: r.minY + y * r.height, width: w * r.width, height: h * r.height) }
-        if u < 0.5 {            // a narrow side and a body
-            let k = 0.28 + 0.12 * rng.next()
-            self.part(part(0, 0.06, k, 0.86), side: true); self.part(part(k + 0.06, 0, 0.94 - k, 1), side: false)
-        } else if u < 0.85 {    // a top and a foot
-            let k = 0.36 + 0.14 * rng.next()
-            self.part(part(0.08, 0, 0.84, k), side: false); self.part(part(0, k + 0.04, 1, 0.96 - k), side: false)
-        } else { self.part(part(0.08, 0.04, 0.84, 0.92), side: false) }
+        let parts = r.height < 11 || rng.next() < 0.6 ? 2 : 3   // never one: alone, a gesture can pass for a kana or a 人
+        var y = r.minY
+        for i in 0..<parts {
+            let h = i == parts - 1 ? r.maxY - y : (r.maxY - y) / Double(parts - i) * (0.7 + 0.6 * rng.next())
+            // each gesture has its own width and leans to its own side
+            let w = r.width * (0.62 + 0.5 * rng.next()), x = r.midX - w / 2 + (rng.next() - 0.5) * r.width * 0.3
+            var kind = Int(rng.next() * 6)
+            if kind == before { kind = (kind + 1 + Int(rng.next() * 4)) % 6 }
+            before = kind
+            gesture(kind, CGRect(x: x, y: y, width: w, height: h * 1.4), joined: i > 0 ? 1 : 0.3)
+            y += h
+        }
     }
 
-    /// From `a` to `b` (unit square), bowed by `bow`; `press` picks the thickness.
-    private mutating func go(_ r: CGRect, _ a: (Double, Double), _ b: (Double, Double), bow: Double = 0, press: Double) {
-        if rng.next() < 0.14 { return }   // a quick hand leaves strokes out
-        let j = { (v: Double, g: Double) in v + g * 0.36 }
-        let p = CGPoint(x: r.minX + j(a.0, rng.next() - 0.5) * r.width, y: r.minY + j(a.1, rng.next() - 0.5) * r.height)
-        let q = CGPoint(x: r.minX + j(b.0, rng.next() - 0.5) * r.width, y: r.minY + j(b.1, rng.next() - 0.5) * r.height)
-        // half the time the brush never quite left the paper
-        if let l = last, hypot(l.x - p.x, l.y - p.y) < 14, rng.next() < 0.75 {
-            thin.move(to: l); thin.addQuadCurve(to: p, control: CGPoint(x: (l.x + p.x) / 2 + (p.y - l.y) * 0.18, y: (l.y + p.y) / 2 - (p.x - l.x) * 0.18))
+    /// Points in the unit square, a curve through them; `press` is how hard the brush lies on each piece (0 the tip, 1 half, 2 full).
+    private mutating func line(_ r: CGRect, _ pts: [(Double, Double)], _ press: [Int], joined: Double) {
+        let q = pts.map { CGPoint(x: r.minX + ($0.0 + (rng.next() - 0.5) * 0.24) * r.width, y: r.minY + ($0.1 + (rng.next() - 0.5) * 0.2) * r.height) }
+        if let l = last, hypot(l.x - q[0].x, l.y - q[0].y) < 13, rng.next() < joined {
+            thin.move(to: l); thin.addQuadCurve(to: q[0], control: CGPoint(x: (l.x + q[0].x) / 2 + (q[0].y - l.y) * 0.2, y: (l.y + q[0].y) / 2 - (q[0].x - l.x) * 0.2))
         }
-        let c = CGPoint(x: (p.x + q.x) / 2 + bow * (q.y - p.y), y: (p.y + q.y) / 2 - bow * (q.x - p.x))
-        func draw(_ s: inout Path) { s.move(to: p); s.addQuadCurve(to: q, control: c) }
-        if press * (0.7 + 0.6 * rng.next()) > 0.6 { draw(&full) } else { draw(&half) }
-        last = q
+        for k in 0..<(q.count - 1) {
+            let a = q[max(0, k - 1)], m = q[k], n = q[k + 1], b = q[min(q.count - 1, k + 2)]
+            let c1 = CGPoint(x: m.x + (n.x - a.x) * 0.22, y: m.y + (n.y - a.y) * 0.22), c2 = CGPoint(x: n.x - (b.x - m.x) * 0.22, y: n.y - (b.y - m.y) * 0.22)
+            func draw(_ s: inout Path) { s.move(to: m); s.addCurve(to: n, control1: c1, control2: c2) }
+            switch press[k] { case 2: draw(&full); case 1: draw(&half); default: draw(&thin) }
+        }
+        last = q.last
     }
 
-    private mutating func part(_ r: CGRect, side: Bool) {
-        if side {
-            switch Int(rng.next() * 4) {
-            case 0: go(r, (0.3, 0.1), (0.7, 0.24), press: 0.7); go(r, (0.1, 0.42), (0.6, 0.52), press: 0.5); go(r, (0.1, 0.95), (0.85, 0.66), press: 0.6)
-            case 1: go(r, (0.9, 0), (0.05, 0.42), bow: 0.1, press: 0.6); go(r, (0.55, 0.3), (0.5, 1), press: 0.8)
-            case 2: go(r, (0.05, 0.28), (0.95, 0.2), press: 0.5); go(r, (0.55, 0), (0.6, 0.9), bow: -0.05, press: 0.8); go(r, (0.6, 0.9), (0.15, 0.78), press: 0.4); go(r, (0.05, 0.62), (0.95, 0.46), press: 0.4)
-            default: go(r, (0.6, 0), (0.15, 0.34), press: 0.6); go(r, (0.15, 0.34), (0.8, 0.4), press: 0.4); go(r, (0.8, 0.4), (0.2, 0.8), bow: 0.12, press: 0.6); go(r, (0.2, 0.8), (0.95, 0.72), press: 0.5)
-            }
-            return
-        }
-        switch Int(rng.next() * 8) {
-        case 0: go(r, (0.05, 0.3), (0.95, 0.2), press: 0.8); go(r, (0.5, 0), (0.5, 1), bow: 0.04, press: 0.8); go(r, (0.55, 0.55), (0.88, 0.8), press: 0.5)
-        case 1: go(r, (0.2, 0.12), (0.85, 0.08), press: 0.6); go(r, (0.85, 0.08), (0.7, 0.9), bow: -0.1, press: 0.8); go(r, (0.7, 0.9), (0.5, 0.78), press: 0.4); go(r, (0.24, 0.44), (0.7, 0.4), press: 0.4)
-        case 2: go(r, (0.52, 0), (0.05, 0.95), bow: 0.14, press: 0.6); go(r, (0.4, 0.4), (0.98, 0.95), bow: 0.1, press: 0.9)
-        case 3: go(r, (0.12, 0.1), (0.1, 0.85), press: 0.6); go(r, (0.12, 0.1), (0.9, 0.12), press: 0.5); go(r, (0.9, 0.12), (0.8, 0.88), press: 0.7); go(r, (0.2, 0.5), (0.75, 0.46), press: 0.4)
-        case 4: go(r, (0.2, 0.1), (0.8, 0.06), press: 0.5); go(r, (0.14, 0.44), (0.86, 0.4), press: 0.5); go(r, (0.02, 0.9), (0.98, 0.84), press: 0.9)
-        case 5: go(r, (0.3, 0), (0.12, 0.5), press: 0.5); go(r, (0.12, 0.5), (0.8, 0.36), press: 0.5); go(r, (0.8, 0.36), (0.3, 1), bow: 0.16, press: 0.7)
-        case 6: go(r, (0.16, 0.3), (0.24, 0.6), press: 0.7); go(r, (0.46, 0.15), (0.52, 0.5), press: 0.6); go(r, (0.86, 0.14), (0.6, 0.6), press: 0.5); go(r, (0.05, 0.92), (0.95, 0.82), bow: 0.06, press: 0.7)
-        default: go(r, (0.1, 0.24), (0.9, 0.14), press: 0.6); go(r, (0.9, 0.14), (0.3, 0.62), bow: 0.05, press: 0.5); go(r, (0.3, 0.62), (0.96, 0.98), bow: 0.22, press: 0.8)
+    private mutating func gesture(_ kind: Int, _ r: CGRect, joined: Double) {
+        switch kind {
+        case 0: line(r, [(0.1, 0.2), (0.92, 0.1), (0.2, 0.62), (0.9, 0.95)], [2, 0, 2], joined: joined)                          // a turn back and out
+        case 1: line(r, [(0.8, 0), (0.16, 0.42), (0.7, 0.4), (0.3, 0.98), (0.9, 0.84)], [2, 0, 1, 0], joined: joined)               // down to the left, twice
+        case 2: line(r, [(0.3, 0.3), (0.75, 0.08), (0.9, 0.5), (0.4, 0.86), (0.18, 0.5), (0.6, 0.34), (1, 0.8)], [1, 2, 1, 0, 0, 1], joined: joined)   // a loop
+        case 3: line(r, [(0, 0.3), (0.6, 0.22), (0.98, 0.3), (0.72, 0.7), (0.5, 1), (0.36, 0.78)], [1, 2, 2, 1, 0], joined: joined)   // over the shoulder, a hook
+        case 4:   // two ticks and the stroke that gathers them
+            line(r, [(0.14, 0.1), (0.3, 0.38)], [2], joined: joined)
+            line(r, [(0.72, 0.02), (0.6, 0.36)], [1], joined: 0.7)
+            line(r, [(0.02, 0.82), (0.5, 0.64), (1, 0.8)], [1, 2], joined: 0.7)
+        default: line(r, [(0.1, 0.1), (0.24, 0.6), (0.6, 0.9), (0.96, 0.62), (0.86, 0.3)], [2, 1, 1, 0], joined: joined)         // a bowl
         }
     }
 }
@@ -147,7 +147,7 @@ struct ReplyWritingOverSquares: View {
     var back = false
 
     var body: some View {
-        ReplyWriting(back: back, ink: 0.085)
+        ReplyWriting(back: back, ink: 0.06)
             .mask {
                 ZStack(alignment: .topLeading) {
                     Color.clear

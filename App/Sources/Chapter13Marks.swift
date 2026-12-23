@@ -456,22 +456,9 @@ struct IceOverlay: View {
 /// middle-left one cracks and sinks into water. Reduce motion: the last frame, still.
 struct IceBook: View {
     @Environment(\.highContrast) private var hc
-    @State private var start: Date?
     static let duration = 2.2
 
-    var body: some View {
-        ZStack {
-            if let start, !AppSettings.shared.motionReduced {
-                TimelineView(.animation(paused: Date().timeIntervalSince(start) > Self.duration + 0.1)) { ctx in
-                    frame(min(Self.duration, ctx.date.timeIntervalSince(start)))
-                }
-            } else {
-                frame(Self.duration)
-            }
-        }
-        .onAppear { if start == nil { start = Date() } }
-        .accessibilityHidden(true)
-    }
+    var body: some View { OpenerFilm(duration: Self.duration) { frame($0) } }
 
     private func frame(_ t: Double) -> some View {
         GeometryReader { g in
