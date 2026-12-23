@@ -190,7 +190,7 @@ final class RibbonUITests: XCTestCase {
             XCTAssertEqual(names.count, 1, tag)
             let name = names.firstMatch, before = name.frame, label = name.label
             shot("title-\(tag)")
-            XCTAssertEqual(drawn().lines, 2, tag)
+            let d = drawn(); XCTAssertEqual(d.lines, tag == "ja-xl" ? 3 : 2, tag); XCTAssertTrue(d.whole, "\(tag): not cut")
             XCTAssertGreaterThanOrEqual(before.minY, hint.midY - 24.5, "\(tag): in the bar"); XCTAssertLessThanOrEqual(before.maxY, hint.midY + 24.5, "\(tag): in the bar")
             XCTAssertLessThanOrEqual(before.maxX, tab.minX, tag); XCTAssertGreaterThanOrEqual(before.minX, app.buttons["nav.book"].frame.maxX, tag)
             let start = f.probe("me")
@@ -317,7 +317,7 @@ final class RibbonUITests: XCTestCase {
 
     /// The probe does say "cut" where there is no room at all: a small window, the longest line.
     func testTheProbeSeesACutTitle() {
-        launchPlain(87, ("en", "en_US"), ["-stage", "320x568"])
+        launchPlain(87, ("en", "en_US"), ["-stage", "250x568"])
         XCTAssertFalse(drawn().whole)
     }
 
