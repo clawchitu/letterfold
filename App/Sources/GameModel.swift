@@ -415,6 +415,7 @@ final class GameModel {
     /// While a step makes the page rest first (`restBeforeStep`), what the rest says goes to `heldWords`, and then leads the step's own words.
     @ObservationIgnored var heldWords: String?
     @ObservationIgnored var leadWords: String?
+    @ObservationIgnored private var leadTask: Task<Void, Never>?
     /// The fall being handled is the ice melting under her (`.drowned` comes just before its `.fell`).
     @ObservationIgnored var drownedNow = false
     /// glue.pull (design-review-v2c1 §3): stones flying across the crease to the glue that took them, the faint mark
@@ -2097,7 +2098,7 @@ final class GameModel {
                 withAnimation(self.settings.motionReduced ? nil : .easeInOut(duration: 0.24)) { self.sync() }
                 if self.settings.soundMode { self.playTile(n) }
                 self.handle(events, from: self.posture, her: herBefore)
-                if self.won { self.walking = false; self.sayLead(); return }
+                if self.won { self.walking = false; return }
             }
             guard let self, !Task.isCancelled else { return }
             self.walking = false
@@ -2105,9 +2106,9 @@ final class GameModel {
             self.announce(([L10n.t("arrived", ["pos": self.spot(self.game.char)])] + self.herWalkWords()).joined(separator: L10n.t("semi")))
         }
     }
-    func stopWalk() { if walking { sayLead(); herWalkCut() }; walkTask?.cancel(); walkTask = nil; walking = false }
+    func stopWalk() { if walking { leadWait(); herWalkCut() }; walkTask?.cancel(); walkTask = nil; walking = false }
     private func stopAll() {
-        leadWords = nil
+        leadWords = nil; leadTask?.cancel()
         autoCreaseTask?.cancel(); autoCreaseTask = nil
         cancelFlip()   // undo / restart / a new level: the turn being undone is not landed or announced
         stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel(); cardHintTask?.cancel(); stopLive(); roadTask?.cancel(); dropLateWords()
@@ -3136,12 +3137,20 @@ final class GameModel {
         }
     }
 
-    /// A step that ends with nothing of its own to say (cut short by the next touch): the melt it began with is said by itself, not kept
-    /// for some later sentence.
-    private func sayLead() {
-        guard let words = leadWords else { return }
-        leadWords = nil
-        announce(words)
+    /// A walk cut short before it said the melt it began with: whatever is said next says it first (on its own, right before those words,
+    /// they would cut it off). If what cut the walk ends with nothing to say, the melt is said by itself, not kept for some later sentence.
+    private func leadWait() {
+        guard leadWords != nil else { return }
+        leadTask?.cancel()
+        leadTask = Task { [weak self] in
+            repeat {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, !Task.isCancelled, self.leadWords != nil else { return }
+            } while self?.walking == true || self?.dragging == true || self?.motionTarget != nil
+            guard let self, let words = self.leadWords else { return }
+            self.leadWords = nil
+            self.announce(words)
+        }
     }
 
     /// `still`: asked when words that wait (more than a second) come to be spoken, whether they still hold. Those are dropped, too, by
