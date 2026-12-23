@@ -135,7 +135,7 @@ final class TrifoldTests: XCTestCase {
         _ = turn(g, to: 180)
         g.walk(to: Cell(1, 0))
         XCTAssertTrue(g.won, "two mirrors: the third page's letter on your own column")
-        XCTAssertEqual(g.tally.count, 0, "the game's tally only counts rests the app notes")
+        XCTAssertEqual(g.tally.count, 2, "no rest noted by an app: each fold is counted where it is used (the other crease taken, a step)")
     }
 
     func testRefusedFoldStopsShort() throws {

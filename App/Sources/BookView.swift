@@ -221,7 +221,8 @@ struct BookView: View {
         pan = PanState()
         pan.scroll0 = scrollY
         guard model.canDrag else { return }
-        // vol. 5, a death still on screen: the finger takes hold where it is then, once the page lies flat
+        // vol. 5, a death still on screen: a finger ends it, and takes hold where it is once the page lies flat
+        model.cutLoss(byTouch: true)
         if model.loss != nil { pan.early = { t in panBegan(CGPoint(x: loc.x + t.x, y: loc.y + t.y), down, geo: geo, origin: origin); pan.shift = t }; return }
         let rel = model.angle
         // the grabbed point's distance from the crease (at least a third of the page, so a grab near the crease is not twitchy)
@@ -335,7 +336,7 @@ struct BookView: View {
             if overflow > 0 && abs(t.y) > abs(t.x) { scrollY = min(0, max(-overflow, pan.scroll0 + t.y)) }
             return
         }
-        if let take = pan.early, model.loss == nil { take(t) }
+        if let take = pan.early { model.cutLoss(byTouch: true); if model.loss == nil { take(t) } }
         guard pan.active else { return }
         let t = CGPoint(x: t.x - pan.shift.x, y: t.y - pan.shift.y)
         if geo.horizontal {
