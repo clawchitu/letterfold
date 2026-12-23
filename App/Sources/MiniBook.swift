@@ -64,6 +64,7 @@ struct MiniBook: View {
         case .crane: [.crane]
         case .fro: [.loose, .glue]   // ch. 11: the stone that rolls and the glue it never meets
         case .trifold: [.goal]   // ch. 12: her on the folded third page
+        case .seal: [.sealed]   // ch. 19: the wax, with the bridge and you beside it
         default: []
         }
         // ch. 17: her, waiting at the edge of her page; ch. 18: her on the shadow
@@ -521,7 +522,7 @@ private struct MiniPage: View {
         let dashed = side == .back
         let frame = RoundedRectangle(cornerRadius: 2)
         let flash = state.flash.contains(c)
-        let edge: Color = hc ? .black : flash ? Tok.ink900.opacity(0.8) : Tok.tileEdge
+        let edge: Color = hc ? .black : flash && sealedPair(c) ? Tok.cinnabar : flash ? Tok.ink900.opacity(0.8) : Tok.tileEdge
         let lw: Double = hc ? 2 : 1
         ZStack {
             if t == .empty {
@@ -545,6 +546,7 @@ private struct MiniPage: View {
             } else {
                 if !hc { frame.fill(dashed ? paper.tileFace.opacity(0.35) : paper.tileFace.opacity(0.85)) } else if !dashed { frame.fill(.white) }
                 frame.stroke(edge, style: StrokeStyle(lineWidth: lw, dash: dashed ? [3, 2] : []))
+                if sealedPair(c) { MiniWax(down: side == .front, atCrease: c.c == 3 || c.c == 4, shut: closed) }   // ch. 19
                 // a mirror's face is page geometry (it turns with the page), the other glyphs stay upright
                 glyph(t, c).rotationEffect(.degrees(sideways && t != .mirror ? -90 : 0))
             }
@@ -554,6 +556,12 @@ private struct MiniPage: View {
                 }
             }
         }
+    }
+
+    /// Ch. 19: wax and paper stuck together, a way across with the book open.
+    private func sealedPair(_ c: Cell) -> Bool {
+        let b = state.board, m = Cell(7 - c.c, c.r)
+        return b.face == 0 && (b[c] == .sealed || b[m] == .sealed) && b[c].isFloor && b[m].isFloor
     }
 
     @ViewBuilder private func glyph(_ t: Tile, _ c: Cell) -> some View {

@@ -19,7 +19,8 @@ final class SlipsTests: XCTestCase {
         "mirror", "bend", "glued", "slide15", "take15",
         "spring", "hole16", "look", "take16", "river",
         "turn17", "ride17", "shut17", "over17", "kept17",
-        "ferry18", "swap18", "odd18", "brake18", "look18"]
+        "ferry18", "swap18", "odd18", "brake18", "look18",
+        "wax19", "pass19", "dark19", "once19", "roof19", "far19", "carry19"]
 
     func defaults() -> UserDefaults {
         let name = "slips.test.\(UUID().uuidString)"
@@ -94,7 +95,7 @@ final class SlipsTests: XCTestCase {
         XCTAssertEqual(tri.frames[tri.still].board.face, 3, "the still: the third page folded onto the right page")
         XCTAssertEqual(tri.frames[tri.still].board.w, 8)
         XCTAssertTrue(tri.frames.last!.won)
-        XCTAssertEqual(SlipID.allCases.count, 22, "已集 n / 22")
+        XCTAssertEqual(SlipID.allCases.count, 23, "已集 n / 23")
         let turn = try SlipDemo.demo(.turn).film(config: pack.config)
         XCTAssertEqual(turn.frames.last!.board.face, 1)
         XCTAssertTrue(turn.frames.last!.won)
@@ -114,7 +115,7 @@ final class SlipsTests: XCTestCase {
         let first = Slips.firstLevels(pack.levels, order: Self.mainLine)
         XCTAssertEqual(first, [.stone: "facing", .door: "key", .ink: "ink", .tab: "stand", .shadow: "shadow", .press: "press",
                                .ride: "ride", .glue: "glue", .turn: "turn", .wet: "wet", .lamp: "leftLamp", .gate: "gate", .roll: "roll", .crane: "crane",
-                               .fro: "fro", .trifold: "home", .ice: "ice", .slide: "slide", .mirror: "mirror", .thaw: "spring", .reply: "turn17", .ferry: "ferry18"])
+                               .fro: "fro", .trifold: "home", .ice: "ice", .slide: "slide", .mirror: "mirror", .thaw: "spring", .reply: "turn17", .ferry: "ferry18", .seal: "wax19"])
         let bridge = pack.levels.first { $0.id == "bridge" }!
         XCTAssertEqual(Slips.due(bridge, seen: []), [])
         let glue = pack.levels.first { $0.id == "glue" }!
@@ -204,6 +205,19 @@ final class SlipsTests: XCTestCase {
         XCTAssertFalse(two.contains { $0.chapter! < 18 })
         XCTAssertEqual(Slips.due(pack.levels.first { $0.id == "ferry18" }!, seen: Set(SlipID.allCases.filter { $0 != .ferry }.map(\.rawValue))), [.ferry])
         XCTAssertFalse(Slips.triggers(pack.levels.first { $0.id == "swap18" }!).contains(.ferry))
+    }
+
+    /// 封 (19-1): one press seals, and the step over the crease is taken with the book flat.
+    func testSealDemoCrossesTheOpenBook() throws {
+        let pack = try LevelPack.bundled(), film = try SlipDemo.demo(.seal).film(config: pack.config), still = film.frames[film.still]
+        XCTAssertEqual(film.frames.flatMap(\.stamps).map(\.kind), [.seal])
+        XCTAssertEqual(still.angle, 0); XCTAssertEqual(still.char, Cell(4, 1)); XCTAssertEqual(still.trail.suffix(2), [Cell(3, 1), Cell(4, 1)])
+        XCTAssertEqual(still.board[Cell(3, 1)], .sealed); XCTAssertEqual(still.her, Cell(6, 1))
+        XCTAssertTrue(film.frames.last!.won); XCTAssertLessThanOrEqual(film.totalMs, 4400)
+        // every letter with wax, and no other, tells of it
+        XCTAssertEqual(pack.levels.filter { Slips.triggers($0).contains(.seal) }.map(\.id), pack.levels.filter { $0.map.joined().contains("s") }.map(\.id))
+        XCTAssertFalse(pack.levels.contains { Slips.triggers($0).contains(.seal) && $0.chapter! < 19 })
+        XCTAssertEqual(Slips.due(pack.levels.first { $0.id == "wax19" }!, seen: Set(SlipID.allCases.filter { $0 != .seal }.map(\.rawValue))), [.seal])
     }
 
     func testSeedOldSaveAndNewPlayer() throws {
