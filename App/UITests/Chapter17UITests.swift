@@ -38,7 +38,7 @@ final class Chapter17UITests: PlaythroughUITests {
         app = XCUIApplication()
         app.launchArguments = (reset ? ["-resetProgress", "YES"] : []) + ["-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-buttonControl", "YES",
                                "-startLevel", "\(n)", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + (inner ? ["-duoInnerSim", "YES"] : []) + extra
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app, vertical: inner)
         XCTAssertTrue(fold.waitForExistence(timeout: 8), "\(n)")
         Thread.sleep(forTimeInterval: 1.2)
@@ -135,7 +135,8 @@ final class Chapter17UITests: PlaythroughUITests {
     private func until(_ key: String, _ want: String) {
         let end = Date().addingTimeInterval(5)
         while Date() < end { if f.probe(key).contains(want) { return }; usleep(60_000) }
-        XCTFail("\(key): \(f.probe(key)), not \(want)")
+        shot("fail-\(key)")
+        XCTFail("\(key): \(f.probe(key)), not \(want); said \(f.probe("said"))")
     }
 
     /// The side-on turn (the Duo's inner display): shut17 steps on the lifted page while it leans, over17 under it.
@@ -165,5 +166,94 @@ final class Chapter17UITests: PlaythroughUITests {
         launch(99, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
         f.grip = (0.52, 0.79)
         play("shut17-ax", Self.levels[2].acts, shots: [6]); shot("shut17-ax-won")
+    }
+
+    /// 「?」 all the way, on every level: each step solved from where the two of you stand, and followed (-guideDemo).
+    func testTheGuideWinsEveryLevel() {
+        for (id, n, _) in Self.levels {
+            launch(n, ["-hintAfter", "1", "-guideDemo", "YES"])
+            XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 180), "\(id): following the guide wins; \(f.probe("me")) \(f.probe("her")) \(f.probe("toast"))")
+            app.terminate()
+        }
+    }
+
+    /// 17-2: off on your own the 「?」 goes from where you are; walked into a corner nothing leads out of, it says so, and one tap takes back as many
+    /// moves as it needs.
+    func testTheGuideStartsFromHereOrLeadsBack() {
+        launch(98, ["-hintAfter", "1"])
+        Thread.sleep(forTimeInterval: 1)
+        let back = app.buttons["guide.back"]
+        f.walk(5, 0); f.walk(6, 0)
+        app.buttons["hint"].tap(); until("toast", "她只在等的时候落后")   // the level's opening hint first, as everywhere
+        app.buttons["hint"].tap()
+        until("toast", "沿虚线走到圈里"); XCTAssertFalse(back.exists)
+        shot("ride17-guide")
+        f.walk(6, 1)                                 // not where it said: she is left where nothing brings her to you
+        XCTAssertFalse(back.exists, "nothing is said of it unasked"); XCTAssertEqual(f.probe("stuck"), "0")
+        f.walk(6, 2); f.walk(6, 1)
+        app.buttons["hint"].tap()
+        XCTAssertTrue(back.waitForExistence(timeout: 5)); until("said", "从这里走不通了")
+        shot("ride17-lost")
+        f.walk(6, 2)
+        XCTAssertTrue(back.waitForNonExistence(timeout: 3), "offered for where you stood, not for here")
+        app.buttons["hint"].tap()
+        XCTAssertTrue(back.waitForExistence(timeout: 5)); back.tap()
+        expect("me", 6, 0, "the last square with a way on")
+        XCTAssertTrue(back.waitForNonExistence(timeout: 3))
+        until("toast", "沿虚线走到圈里")                // and on from there, unasked
+        shot("ride17-back")
+        XCTAssertFalse(back.exists)
+    }
+
+    /// Slow to answer: the sign says that it is at work, and pressing again does not begin again.
+    func testPressingAgainWaitsForTheSameAnswer() {
+        launch(98, ["-hintAfter", "1", "-solveSlow", "6"])
+        f.walk(5, 0); f.walk(6, 0); f.walk(6, 1)         // nothing helps here
+        app.buttons["hint"].tap()
+        let asked = Date()
+        until("thinking", "1")
+        Thread.sleep(forTimeInterval: 1.5)
+        app.buttons["hint"].tap(); app.buttons["hint"].tap()
+        XCTAssertLessThan(Date().timeIntervalSince(asked), 6, "pressed while it is still at work")
+        XCTAssertTrue(app.buttons["guide.back"].waitForExistence(timeout: max(0.5, 9 - Date().timeIntervalSince(asked))), "six seconds from the first press")
+        until("thinking", "0")
+        // moved on meanwhile: nobody waits for that answer
+        f.walk(6, 2); app.buttons["hint"].tap(); until("thinking", "1")
+        f.walk(6, 1); XCTAssertEqual(f.probe("thinking"), "0")
+    }
+
+    /// Whatever becomes of the position while the answer is worked out, that answer is never shown or said, and the sign is still again.
+    func testAnAnswerThatComesTooLateIsNeverShown() {
+        func ask(_ squares: [(Int, Int)]) {
+            launch(98, ["-hintAfter", "1", "-solveSlow", "5"])
+            for (c, r) in squares { f.walk(c, r) }
+            app.buttons["hint"].tap(); until("thinking", "1")
+        }
+        func nothingComes(_ what: String) {
+            let end = Date().addingTimeInterval(6)
+            while Date() < end {
+                XCTAssertEqual(f.probe("thinking"), "0", what)
+                XCTAssertFalse(app.buttons["guide.back"].exists, what)
+                for w in ["从这里走不通了", "沿虚线", "她只在等的时候落后"] { XCTAssertFalse((f.probe("said") + f.probe("toast")).contains(w), "\(what): \(w)") }
+                usleep(300_000)
+            }
+            app.terminate()
+        }
+        let lost = [(5, 0), (6, 0), (6, 1)]
+        ask(lost); app.buttons["undo"].tap(); until("said", "已撤销"); nothingComes("undo")
+        ask(lost); app.buttons["restart"].tap(); until("said", "已重新开始"); nothingComes("restart")
+        ask([]); f.drag(0.30, 0.88); until("said", "石头压住了她"); nothingComes("a death, and the start again")
+        ask(lost); app.buttons["nav.book"].tap()
+        XCTAssertTrue(app.buttons["map.continue"].waitForExistence(timeout: 5)); app.buttons["map.continue"].tap()
+        XCTAssertTrue(fold.waitForExistence(timeout: 8)); nothingComes("another level")
+    }
+
+    /// Lost before the first 「?」: it says so at once, not the opening hint.
+    func testTheFirstHintWhereNothingHelpsLeadsBack() {
+        launch(98, ["-hintAfter", "1"])
+        f.walk(5, 0); f.walk(6, 0); f.walk(6, 1)
+        app.buttons["hint"].tap()
+        XCTAssertTrue(app.buttons["guide.back"].waitForExistence(timeout: 5)); until("said", "从这里走不通了")
+        app.buttons["guide.back"].tap(); expect("me", 6, 0, "one back")
     }
 }

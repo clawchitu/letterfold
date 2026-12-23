@@ -239,6 +239,11 @@ const NATIVE = {
   'xmas.app.nameNote': ['名字只写在链接里，收到链接的人会看到。App 自己不上传任何东西。', 'Your name is only in the link, and whoever gets the link will see it. The app itself uploads nothing.', '名前はリンクの中にだけ入り、リンクを受け取った人に見えます。App自体は何もアップロードしません。', '이름은 링크 안에만 들어가고, 링크를 받은 사람에게 보여요. 앱은 아무것도 업로드하지 않아요.'],
   'xmas.app.go': ['发出去', 'Share', '送る', '보내기'],
   'xmas.app.cancel': ['先不寄', 'Not now', 'あとで', '나중에'],
+  // 1.1.2: the card comes out of the cover by itself
+  'xmas.app.wishLate': ['节日快乐。', 'Happy Holidays.', 'あたたかい冬を。', '따뜻한 겨울 보내세요.'],
+  'xmas.app.later': ['先不玩', 'Not now', 'あとで', '나중에'],
+  'xmas.app.free': ['不用解锁', 'Nothing to unlock', 'いつでもひらけます', '바로 열 수 있어요'],
+  'xmas.app.tucked': ['卡收回封面的折缝里了。', 'The card is back in the cover’s fold.', 'カードは表紙の折り目に戻りました。', '카드는 표지의 접힌 틈에 다시 넣어 두었어요.'],
   // 1.1: written into the catalog by hand; here so the sync keeps them
   'ch.15': ['镜', 'Mirror', '鏡', '거울'],
   'ch.16': ['融', 'Thaw', '融ける', '해빙'],
@@ -252,13 +257,12 @@ const NATIVE = {
   // 1.2: 卷五, where she answers every step (App/Sources/Her.swift): what VoiceOver says of her that fold-proto has no words for.
   // ja / ko: TODO-native-check.
   'intro.reply': ['第{n}关，{name}。{line}你在{you}，她在{goal}。书是打开的。', 'Level {n}, {name}. {line} You are at {you}; she is at {goal}. The book is open.', 'ステージ{n}、{name}。{line}あなたは{you}、彼女は{goal}。本は開いている。', '{n}단계, {name}. {line} 지금 {you}에 있고, 그녀는 {goal}에 있어요. 책은 펼쳐져 있어요.'],
+  'guide.back': ['从这里走不通了，退回还走得通的那一步', 'No way on from here. Back to the last step that had one', 'ここからは道がない。まだ道があったところへ戻る', '여기서는 더 갈 길이 없어요. 길이 있던 곳으로 돌아가기'],
   'her.at': ['她在{pos}，{page}', 'she is at {pos}, {page}', '彼女は{pos}、{page}', '그녀는 {pos}, {page}'],
   'her.here': ['她在这里', 'she is here', '彼女はここ', '그녀가 여기 있어요'],
   'her.hereOnPage': ['她在这里，{page}', 'she is here, on the {page}', '彼女はここ、{page}', '그녀가 여기 있어요, {page}'],
   'her.stepped': ['她走到{pos}', 'she steps to {pos}', '彼女は{pos}へ歩いた', '그녀는 {pos:으로} 걸어갔어요'],
   'her.waits': ['她等着：{why}', 'she waits: {why}', '彼女は待っている：{why}', '그녀가 기다려요: {why}'],
-  // herFlew says she came to your page; a crane can also take her off it (18-3)
-  'herFlewAway': ['鹤把她带到了对面那页', 'The crane carried her to the facing page', '鶴が彼女を向かいのページへ連れていった', '학이 그녀를 맞은편 페이지로 데려갔어요'],
   'her.waited': ['她等了{n}次', 'she waited {n} times', '彼女は{n}回待った', '그녀가 {n}번 기다렸어요'],
   // the prototype's goes on about faint writing on her page: E1 draws that, and then this line goes
   'paper.ch17': ['回信笺。', 'Reply paper.', '返信の便箋。', '답장 편지지.'],
@@ -281,7 +285,7 @@ function catalog(entries) {
 
 // 0.1 (16): ch. 6 strings fold-proto has only in zh / en (or in an older form) for ja / ko. Marked TODO-native-check in
 // the catalog comments until a native speaker has read them.
-const CH6_NATIVE = ['map.toBook5', 'map.vol5Back', 'map.vol5BackLabel', 'intro.reply', 'her.at', 'her.here', 'her.hereOnPage', 'her.stepped', 'her.waits', 'her.waited', 'herFlewAway', 'reach.new', 'ch.6', 'ch.7', 'ch.8', 'ch.9', 'ch.10', 'ch.11', 'ch.12', 'vol.3', 'map.toBook3', 'map.vol3Back', 'map.vol2BackLabel', 'gate.state.open', 'gate.state.down', 'map.book3', 'kind.A', 'noun.A', 'kind.I', 'noun.I', 'kind.i.ch7', 'shadowCarried', 'flip.action', 'flip.hint', 'restart', 'restartLabel', 'restartHint', 'restarted'];
+const CH6_NATIVE = ['map.toBook5', 'map.vol5Back', 'map.vol5BackLabel', 'intro.reply', 'her.at', 'her.here', 'her.hereOnPage', 'her.stepped', 'her.waits', 'her.waited', 'reach.new', 'ch.6', 'ch.7', 'ch.8', 'ch.9', 'ch.10', 'ch.11', 'ch.12', 'vol.3', 'map.toBook3', 'map.vol3Back', 'map.vol2BackLabel', 'gate.state.open', 'gate.state.down', 'map.book3', 'kind.A', 'noun.A', 'kind.I', 'noun.I', 'kind.i.ch7', 'shadowCarried', 'flip.action', 'flip.hint', 'restart', 'restartLabel', 'restartHint', 'restarted'];
 // 0.1 (26): the old ja / ko overrides (頁-era wording) are gone — fold-proto's polished i18n.js (ed751a2..0ef4508,
 // docs/l10n-glossary.md) wins. Kept as empty tables so a future native-only fix has a place to go.
 const STRING_FIX = { ja: {}, ko: {} };

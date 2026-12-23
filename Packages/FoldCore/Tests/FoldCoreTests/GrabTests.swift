@@ -88,6 +88,24 @@ final class GrabTests: XCTestCase {
         h.g.undo(); h.crease(); XCTAssertEqual(h.g.tally.count, 1, "once")
     }
 
+    /// A fold noted by its rest is paid for: undone and then walked, it is still one.
+    func testAFoldUndoneThenAStepIsStillOne() throws {
+        for a in [30.0, 60, 90, 120, 150, 180] {
+            let h = try Hand(Level(id: "t", map: ["S......G", "........"]), .standard), b = Cell(1, 0)
+            h.turn(to: a); XCTAssertEqual(h.g.tally.count, 1)
+            h.g.undo(); XCTAssertEqual(h.g.angle, 0); h.step(b)
+            XCTAssertEqual(h.g.char, b); XCTAssertEqual(h.g.tally.count, 1, "to \(a) and undone")
+        }
+    }
+
+    /// Left on its way, the page turns back, and that throws you off the book (ch. 12, laid flat): it had stopped there, a fold.
+    func testTurnedBackFromAStopIntoADeath() throws {
+        let h = try Hand(Level(id: "t", map: ["........S.G.", "............"], trifold: true), .standard)
+        h.turn(to: 120); h.caught(at: 45); XCTAssertEqual(h.g.tally.count, 1)
+        XCTAssertTrue(h.turn(to: 180).contains(.laidFlat)); XCTAssertEqual(h.g.angle, 0)
+        XCTAssertEqual(h.g.tally.count, 2)
+    }
+
     // MARK: random
 
     /// Every solution of the book with catches, calls-off, undone turns and undone deaths thrown in: never under par.
