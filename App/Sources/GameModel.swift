@@ -479,6 +479,8 @@ final class GameModel {
     @ObservationIgnored private var motionTask: Task<Void, Never>?
     @ObservationIgnored private var walkTask: Task<Void, Never>?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
+    /// The last death's reason: off the screen with the undo that takes it back.
+    @ObservationIgnored private var fellToast: String?
     @ObservationIgnored private var settleTask: Task<Void, Never>?
     @ObservationIgnored var ahaTask: Task<Void, Never>?
     @ObservationIgnored private var stuckTask: Task<Void, Never>?
@@ -1627,7 +1629,7 @@ final class GameModel {
     /// The death has been seen: the page turns back from where it was, over the level as it began. The game itself lies flat already; only the
     /// picture turns, frame by frame (a `withAnimation` between a shut book and an open one takes the old one away before the new one is there).
     private func turnFlat() async {
-        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue(); clearCraneFX()
+        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue(); stopCraneFX()
         lossShown = 0; sync()
         aimCamera(at: 0)
         let from = angle, t0 = CACurrentMediaTime(), time = 0.32 * max(0.4, from / 180) * Self.hingeSlow
@@ -1642,7 +1644,7 @@ final class GameModel {
     /// The level lies as it began. Cut short (`cutLoss`) it does so at once; Reduce Motion fades.
     private func layFlat(settling: Bool = true) {
         lossTask?.cancel(); lossTask = nil
-        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue(); clearCraneFX()
+        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue(); stopCraneFX()
         withAnimation(settings.motionReduced ? .linear(duration: 0.2) : nil) {
             loss = nil; lossShown = 0; angle = game.angle; sync()
         }
@@ -1651,6 +1653,7 @@ final class GameModel {
         forgetMotion()
         aimCamera(at: angle)
         if settling { settle() } else { pending = Pending(); saidAngle = Int(angle.rounded()) }
+        clearCraneFX()   // after what the same shut did to a crane has been said with the death
     }
 
     /// Whatever is asked for while a death is on screen ends it early: the page is laid flat at once. A touch on the board (`byTouch`) in the
@@ -2409,6 +2412,7 @@ final class GameModel {
         stopAll()
         if isCard { rearmCard() }
         guard moves == 1 ? game.undo() : game.undo(moves) else { angle = game.angle; sync(); announce(L10n.t("nothingToUndo")); haptics.nope(); return }
+        if let fellToast { dropToast(fellToast) }   // 「整关重来」: it does not, any more
         clearGlue()
         rollFlight = nil; slides = [:]; sinks = [:]   // the board the roll fell on is gone (Codex review 21 #1)
         haptics.undo()
@@ -2519,7 +2523,7 @@ final class GameModel {
                 // ch. 12 'off': the book closed with the third page open, and she went over the edge with it
                 let text = L10n.t((drownedNow ? "melted" : offBook ? "fellOff" : crushed ? (rules.isRight(here.c) && !isTrifold ? "crushedGlue" : "crushed") : "fell") + (level.isReply ? ".over" : ""))
                 drownedNow = false
-                show(text, speak: false)
+                show(text, speak: false); fellToast = text
                 pending.fell = text; pending.connected = false; pending.goal = false
                 if motionTarget == nil && !dragging { settleSoon() }
             case .stepped(let to):
@@ -2534,7 +2538,7 @@ final class GameModel {
                 stopWalk(); stopRideFeel()
                 beginCrush(at: here)
                 let text = L10n.t(cause == .glue ? (level.isReply ? "crushedGlue.over" : "crushedGlue") : "crushedFlip")
-                show(text, speak: false)
+                show(text, speak: false); fellToast = text
                 pending.fell = text; pending.connected = false; pending.goal = false
             case .deadEnd:
                 // a vol. 2 dead end: 「有的路断了」, the falling two-note, a warning tap; undo and restart still work
@@ -2581,7 +2585,7 @@ final class GameModel {
                 gone = Loss(yours: false, crushed: cause == .stone || cause == .glue)
                 herSentHome()
                 let text = L10n.t(Self.herFellKey(cause))
-                show(text, speak: false)
+                show(text, speak: false); fellToast = text
                 pending.fell = text; pending.connected = false; pending.goal = false
                 if motionTarget == nil && !dragging { settleSoon() }
             case .laidFlat:
@@ -3173,6 +3177,13 @@ final class GameModel {
             try? await Task.sleep(for: .seconds(4.2))
             if !Task.isCancelled { withAnimation(.easeOut(duration: 0.3)) { self?.toast = nil } }
         }
+    }
+
+    /// Take this one off the screen, if it is there, before its time: it is no longer true.
+    func dropToast(_ text: String) {
+        guard toast == text else { return }
+        toastTask?.cancel(); toastTask = nil
+        withAnimation(.easeOut(duration: 0.2)) { toast = nil }
     }
 
     /// A walk cut short before it said the melt it began with: whatever is said next says it first (on its own, right before those words,
