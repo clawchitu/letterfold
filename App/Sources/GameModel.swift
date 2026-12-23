@@ -205,11 +205,7 @@ final class GameModel {
     private(set) var loss: Loss?
     private(set) var lossShown = 0.0
     @ObservationIgnored private var lossTask: Task<Void, Never>?
-    /// What was asked for meanwhile: done once the page lies flat.
-    @ObservationIgnored private var held: [(GameModel) -> Void] = []
-    @ObservationIgnored private var heldTask: Task<Void, Never>?
-    /// While those are done, a refusal does not take the place of the caption that says why the level began again.
-    @ObservationIgnored private var keepToast = false
+    @ObservationIgnored private var lossBegan = 0.0
     /// What she did that has not been said yet, the page she was last seen on, her waits on this entry (Her.swift).
     @ObservationIgnored var herNews = HerNews()
     @ObservationIgnored var herOnRight = false
@@ -967,6 +963,7 @@ final class GameModel {
         if loss != nil {   // it is beginning again already: only cut the rest of the death short
             stopAll()
             layFlat(settling: false)
+            if !hintAvailable { armStuck() }
             announce(L10n.t("restarted", ["pos": pos(game.char)]) + (herAt.map { L10n.t("semi") + $0 } ?? ""))
             return
         }
@@ -1016,7 +1013,7 @@ final class GameModel {
 
     /// The web's hints talk about the right and left pages; on a portrait phone those are the top and bottom pages.
     func hint() {
-        if hold({ $0.hint() }) { return }
+        cutLoss()
         // a level that introduces an object: rung 0 pulls its slip out again (design-onboarding §2.2, §7.4)
         if !slipHintUsed, !slipOut, !won, !slipForHint.isEmpty {
             slipHintUsed = true
@@ -1461,12 +1458,15 @@ final class GameModel {
     /// With the reason on screen that stays a moment, then the level lies as it began. Reduce Motion: the same, without the movement.
     private func mourn(_ l: Loss) {
         let rm = settings.motionReduced
-        loss = l; lossShown = 0
+        loss = l; lossShown = 0; lossBegan = CACurrentMediaTime()
         lossTask?.cancel()
         lossTask = Task { [weak self] in
-            if l.crushed {
-                withAnimation(rm ? nil : .easeIn(duration: 0.09)) { self?.angle = 180 }
-                try? await Task.sleep(for: .milliseconds(rm ? 0 : 90))
+            // frame by frame, as the page always turns: a `withAnimation` would fade from the leaning book to the shut one
+            let from = self?.angle ?? 180, t0 = CACurrentMediaTime()
+            while l.crushed, !Task.isCancelled, let self, self.angle < 180 {
+                let u = rm ? 1 : min(1, (CACurrentMediaTime() - t0) / 0.09)
+                self.angle = from + (180 - from) * u * u
+                if u < 1 { try? await Task.sleep(for: .milliseconds(8)) }
             }
             guard let self, !Task.isCancelled else { return }
             if l.crushed { self.haptics.crush(); self.sound.slap(CloseFeel(speed: self.closingSpeed)) } else { self.haptics.fall() }
@@ -1474,12 +1474,12 @@ final class GameModel {
             try? await Task.sleep(for: .seconds(Self.lossHold * Self.hingeSlow))
             guard !Task.isCancelled else { return }
             self.layFlat()
-            self.doHeld()
         }
     }
 
     /// The death has been seen: the page opens, and the two of you go back over it, as 「重新开始」 does.
     private func layFlat(settling: Bool = true) {
+        lossTask?.cancel(); lossTask = nil
         rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue()
         withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .easeInOut(duration: 0.3)) {
             loss = nil; lossShown = 0; angle = game.angle; sync()
@@ -1491,23 +1491,11 @@ final class GameModel {
         if settling { settle() } else { pending = Pending(); saidAngle = Int(angle.rounded()) }
     }
 
-    /// A move asked for while a death is still on screen waits for the level to lie flat again: the death is seen, and the tap is not lost.
-    private func hold(_ move: @escaping (GameModel) -> Void) -> Bool {
-        guard loss != nil else { return false }
-        held.append(move)
-        return true
-    }
-    private func doHeld() {
-        let moves = held
-        held = []
-        guard !moves.isEmpty else { return }
-        heldTask = Task { [weak self] in
-            for m in moves {
-                guard let self, !Task.isCancelled else { return }
-                self.keepToast = true; m(self); self.keepToast = false
-                while !Task.isCancelled, self.walking || self.motionTarget != nil { try? await Task.sleep(for: .milliseconds(16)) }
-            }
-        }
+    /// Whatever is asked for while a death is on screen ends it early: the page is laid flat at once. A touch on the board (`byTouch`) in the
+    /// first moment does not: it was on its way before the death.
+    func cutLoss(byTouch: Bool = false) {
+        guard loss != nil, !byTouch || CACurrentMediaTime() - lossBegan > 0.2 else { return }
+        layFlat()
     }
 
     private func clearCrush() { crushTask?.cancel(); crushTask = nil; crushWaiting = false; crushAt = nil; squash = 0 }
@@ -1689,8 +1677,10 @@ final class GameModel {
         tuckSlip()
         if aha { finishAhaNow(); return }
         finishFlipNow()
-        // the page opens by itself after a death, and one that has just shut on you is not shut again
-        if hold({ if a > 0 && a < $0.config.foldMin { $0.foldTo(a) } }) { return }
+        if loss != nil {
+            cutLoss()
+            if a >= config.foldMin { return }   // it was shut already, on you: not again
+        }
         if Int(a.rounded()) == Int(angle.rounded()) { settle(); scheduleIceRest(); return }
         stopWalk(); stopGhost(); hasFolded = true
         pushUndo()
@@ -1760,7 +1750,7 @@ final class GameModel {
     /// `down`: when the finger touched the glass (`CACurrentMediaTime`).
     func dragBegan(down: Double = 0) {
         if isCard && (reopening || won) { if aha { finishAhaNow() }; return }   // a solved card stays open
-        if loss != nil { return }   // the view takes hold once the page lies flat (`panChanged`)
+        if loss != nil { return }   // the view lays the page flat first, then takes hold (`panBegan`)
         tuckSlip()
         if aha { finishAhaNow() }
         finishFlipNow()   // the turn lands before the finger takes the page (its undo snapshot must be the turned book)
@@ -1861,7 +1851,7 @@ final class GameModel {
         if won || reopening { return }
         stopWalk()
         finishMotionNow()
-        if hold({ $0.tap(cell) }) { return }
+        if loss != nil { cutLoss(byTouch: true); return }   // aimed at a picture that is over: the level begins, no more
         playTile(cell)
         if let key = flapWalkBlock { haptics.nope(); show(L10n.t(key)); return }
         // the guide's walk ends on one page of this shut stack: go there, on that page (the shortest route may end on
@@ -1943,7 +1933,7 @@ final class GameModel {
         if won || reopening { return }
         stopWalk()
         finishMotionNow()
-        if hold({ $0.step(d) }) { return }
+        if loss != nil { cutLoss(byTouch: true); return }
         if let key = flapWalkBlock { haptics.nope(); show(L10n.t(key)); return }
         let page = posture == .closed ? Spread.Page.fixed : spread.page(of: char.c)
         let (dc, dr) = spread.delta(d, on: page)
@@ -1986,7 +1976,7 @@ final class GameModel {
         cancelFlip()   // undo / restart / a new level: the turn being undone is not landed or announced
         stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel(); cardHintTask?.cancel()
         clearCrush(); stopRideFeel()
-        lossTask?.cancel(); heldTask?.cancel(); held = []; loss = nil; lossShown = 0   // every caller draws the game's own state next
+        lossTask?.cancel(); loss = nil; lossShown = 0   // every caller draws the game's own state next
         cancelIceRest()
         reopening = false
     }
@@ -2008,8 +1998,9 @@ final class GameModel {
         if aha { finishAhaNow(); return }
         if won || flipping { return }
         stopWalk()
+        cutLoss()
         finishMotionNow()
-        if hold({ $0.flipBook() }) { return }
+        if loss != nil { return }
         if let why = game.flipBlock {
             haptics.nope()
             if settings.soundMode { sound.hollow() }
@@ -2164,8 +2155,9 @@ final class GameModel {
         if aha { finishAhaNow(); return }
         guard isTrifold, !won else { return }
         stopWalk()
+        cutLoss()
         if !auto { finishMotionNow() }
-        if hold({ $0.switchCrease() }) { return }
+        if loss != nil { return }
         if let why = game.creaseBlock {
             if auto { return }
             haptics.nope()
@@ -2972,7 +2964,7 @@ final class GameModel {
     /// 「我在哪」
     func whereAmI() {
         tuckSlip()
-        if hold({ $0.whereAmI() }) { return }
+        cutLoss()
         let ways = Spread.Direction.allCases.filter { d in
             let page = posture == .closed ? Spread.Page.fixed : spread.page(of: char.c)
             let (dc, dr) = spread.delta(d, on: page)
@@ -2996,7 +2988,6 @@ final class GameModel {
 
     func show(_ text: String, speak: Bool = true) {
         if speak { announce(text) }
-        if keepToast && toast != nil { return }
         withAnimation(.easeOut(duration: 0.2)) { toast = text }
         toastTask?.cancel()
         toastTask = Task { [weak self] in

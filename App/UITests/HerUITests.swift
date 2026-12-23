@@ -86,26 +86,26 @@ final class HerUITests: XCTestCase {
         }
     }
 
-    /// Either death is on screen for a while with its reason, before the level lies flat again. What is tapped meanwhile is done then; undo
-    /// and restart do not wait. The same with Reduce Motion. (-hingeSlow makes the while longer.)
-    func testADeathIsSeenAndNoTapIsLost() {
+    /// Either death is on screen for a while with its reason, before the level lies flat again. A tap on the board meanwhile only ends the
+    /// while, a drag has the page then; undo and restart are done at once. The same with Reduce Motion. (-hingeSlow makes the while longer.)
+    func testADeathIsSeenAndATouchEndsIt() {
         for extra in [[], ["-reduceMotion", "YES"]] {
             launch(".S.....x|........|G.......", ["-hingeSlow", "4"] + extra)
             func die() {
                 f.tile(0, 0).tap(); wait("me", "0,0", exact: true); wait("her", "1,2", exact: true)
                 app.buttons["fold.close"].tap()
                 wait("loss", "1", exact: true, 8)
-                XCTAssertEqual(f.probe("angle"), "0"); XCTAssertEqual(f.probe("me"), "0,0", "where you were"); XCTAssertEqual(f.probe("her"), "1,2")
+                wait("angle", "0", exact: true, 1); XCTAssertEqual(f.probe("me"), "0,0", "where you were"); XCTAssertEqual(f.probe("her"), "1,2")
                 XCTAssertTrue(f.probe("toast").contains("压住了你"), f.probe("toast"))
             }
             die()
             Thread.sleep(forTimeInterval: 0.6)   // the stone is down
             shot("death-yours\(extra.isEmpty ? "" : "-rm")")
-            f.tile(0, 0).tap()   // the shut stack's square; on the open page it is one step from the start
-            wait("loss", "0", exact: true, 8); wait("angle", "180", exact: true)
-            wait("me", "0,0", exact: true); wait("her", "1,2", exact: true)
+            f.tile(0, 0).tap()   // aimed at the shut stack; on the open page it would be one step from the start
+            wait("loss", "0", exact: true, 1.5); wait("angle", "180", exact: true)
+            Thread.sleep(forTimeInterval: 0.6)
+            XCTAssertEqual(f.probe("me"), "1,0", "no step"); XCTAssertEqual(f.probe("her"), "0,2")
             XCTAssertTrue(f.probe("toast").contains("压住了你"), f.probe("toast"))
-            app.buttons["restart"].tap(); wait("me", "1,0", exact: true)
 
             die()
             app.buttons["undo"].tap()
@@ -116,10 +116,11 @@ final class HerUITests: XCTestCase {
             app.buttons["restart"].tap()
             wait("loss", "0", exact: true, 2); wait("angle", "180", exact: true); wait("me", "1,0", exact: true); wait("her", "0,2", exact: true)
             wait("said", "已重新开始")
+            XCTAssertTrue(app.buttons["hint"].isEnabled, "the 「?」 comes all the same")
 
-            // a finger put down meanwhile, and still moving when the page lies flat, has the page then
+            // a finger that starts to drag meanwhile has the page, laid flat
             die()
-            f.point(0.30).press(forDuration: 0.02, thenDragTo: f.point(0.80), withVelocity: 60, thenHoldForDuration: 0.2)
+            f.point(0.30).press(forDuration: 0.02, thenDragTo: f.point(0.80), withVelocity: 150, thenHoldForDuration: 0.2)
             XCTAssertEqual(f.probe("loss"), "0"); XCTAssertNotEqual(f.probe("angle"), "180"); wait("me", "1,0", exact: true)
             app.terminate()
         }
