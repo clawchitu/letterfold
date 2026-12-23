@@ -31,17 +31,8 @@ struct LevelScreen: View {
         VStack(spacing: 0) {
             TopBar(model: model, router: router, nameFaded: nameFaded && !big && !settings.contrastHigh, inline: !big, walkOpen: $walkOpen, walkFocus: $walkFocus)
             if big {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(model.titleText)
-                        .font(FontBook.shared.songti(.semibold, 28, relativeTo: .title))
-                    Text(L10n.tight(model.levelText.line, size: 24)).font(FontBook.shared.songti(.regular, 24, relativeTo: .title2))
-                }
-                .foregroundStyle(Tok.ink900)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20).padding(.bottom, 8)
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isHeader)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bigTitle = $0 }
+                LargeTitle(name: model.titleText, line: model.levelText.line)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bigTitle = $0 }
             }
             ZStack(alignment: .top) {
                 GeometryReader { g in
@@ -209,25 +200,26 @@ private struct TopBar: View {
     let inline: Bool
     @Binding var walkOpen: Bool
     let walkFocus: AccessibilityFocusState<WalkFocus?>.Binding
-    static let height: CGFloat = 48
+    static let height = CGFloat(TopBarFit.height), side = CGFloat(TopBarFit.button)
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: TopBarFit.spacing) {
             Button { router.leaveLevel(chapter: model.chapter.id) } label: {
                 Image(systemName: "book").font(.system(size: 20, weight: .regular)).foregroundStyle(Tok.ink900)
-                    .frame(width: 44, height: 44).contentShape(Rectangle())
+                    .frame(width: Self.side, height: Self.side).contentShape(Rectangle())
             }
             .accessibilityLabel(L10n.t("nav.bookLabel"))
             .accessibilityIdentifier("nav.book")
-            // one line at full size, else two; centred with a gap on the left that balances 「重新开始」 (not beside the short tab), which a
-            // title too long for two lines gives up
+            // one line at full size, else two or three (TopBarFit.Step); centred with a gap on the left that balances 「重新开始」 (not beside
+            // the short tab), which a title too long for two lines gives up
             GeometryReader { g in
                 if inline {
-                    let gap: CGFloat = model.restartInTopBar && !shortTab ? 48 : 0
+                    let window = g.size.width + TopBarFit.sides(right: 1 + (model.restartInTopBar ? 1 : 0) + (shortTab ? 1 : 0))
+                    let gap: CGFloat = model.restartInTopBar && !shortTab ? TopBarFit.gap : 0
                     ViewThatFits(in: .horizontal) {
                         oneLine.modifier(TitleElement(faded: nameFaded)).padding(.leading, gap)
-                        TwoLineTitle(name: model.titleText, line: model.levelText.line, width: g.size.width - 16, gap: gap, faded: nameFaded)
+                        LongTitle(name: model.titleText, line: model.levelText.line, width: g.size.width - 2 * TopBarFit.inside, gap: gap, window: window, faded: nameFaded)
                     }
-                    .padding(.horizontal, 8).frame(width: g.size.width, height: g.size.height)
+                    .padding(.horizontal, TopBarFit.inside).frame(width: g.size.width, height: g.size.height)
                     .modifier(TitleProbe())
                 }
             }
@@ -236,7 +228,7 @@ private struct TopBar: View {
             if model.restartInTopBar {
                 Button { model.restart() } label: {
                     Image(systemName: "arrow.counterclockwise.circle").font(.system(size: 22, weight: .regular)).foregroundStyle(Tok.ink900)
-                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                        .frame(width: Self.side, height: Self.side).contentShape(Rectangle())
                 }
                 .opacity(model.canRestart ? 1 : 0.3)
                 .disabled(!model.canRestart)
@@ -255,7 +247,7 @@ private struct TopBar: View {
                 Image(systemName: "questionmark.circle").font(.system(size: 22, weight: .regular)).foregroundStyle(Tok.ink900)
                     .symbolEffect(.pulse, isActive: model.thinking && !AppSettings.shared.motionReduced)
                     .opacity(model.thinking && AppSettings.shared.motionReduced ? 0.5 : 1)
-                    .frame(width: 44, height: 44).contentShape(Rectangle())
+                    .frame(width: Self.side, height: Self.side).contentShape(Rectangle())
             }
             // hint-skip: faint (30 %) and disabled from the start, so it is known to be there; full ink once the
             // player has had time to try (stuckDelay). VoiceOver hears it as a dimmed 「提示」 that comes soon.
@@ -266,7 +258,7 @@ private struct TopBar: View {
             .accessibilityValue(model.hintAvailable ? "" : L10n.t("hint.soon"))
             .accessibilityIdentifier("hint")
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, TopBarFit.margin)
         .frame(height: Self.height)
     }
 
@@ -275,31 +267,71 @@ private struct TopBar: View {
     private var oneLine: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(model.titleText)
-                .font(FontBook.shared.songti(.semibold, 17, relativeTo: .headline))
-            Text(L10n.tight(model.levelText.line, size: 15)).font(FontBook.shared.songti(.regular, 15, relativeTo: .subheadline))
+                .font(FontBook.shared.songti(.semibold, TopBarFit.oneLine.name, relativeTo: .headline))
+            Text(L10n.tight(model.levelText.line, size: TopBarFit.oneLine.line)).font(FontBook.shared.songti(.regular, TopBarFit.oneLine.line, relativeTo: .subheadline))
         }
         .lineLimit(1)
     }
 }
 
-/// The level's name and line as one run of text over two lines, centred, inside the top bar's 48 pt.
-private struct TwoLineTitle: View {
-    let name: String, line: String, width: CGFloat, gap: CGFloat, faded: Bool
+/// The level's name and line under the top bar (accessibility sizes, extra-large squares). It never takes more than half of the room the
+/// board and it share, and is never cut: too tall, it is set in the largest text size that fits, down to `.xxxLarge` on a phone's own width, and a long press
+/// shows it large. The board has a gesture of its own, below this.
+private struct LargeTitle: View {
+    let name: String, line: String
+    @Environment(\.dynamicTypeSize) private var size
+    var body: some View {
+        ViewThatFits(in: .vertical) {   // offered that half by the screen's VStack
+            set(.accessibility5); set(.accessibility4); set(.accessibility3); set(.accessibility2); set(.accessibility1); set(.xxxLarge)
+            set(.xLarge)   // only ever in a window under 375 pt (Display Zoom)
+        }
+        .modifier(TitleProbe())
+    }
+    private func set(_ largest: DynamicTypeSize) -> some View {
+        VStack(alignment: .leading, spacing: TopBarFit.largeSpacing) {
+            Text(name).font(FontBook.shared.songti(.semibold, TopBarFit.large.name, relativeTo: .title))
+            Text(L10n.tight(line, size: TopBarFit.large.line)).font(FontBook.shared.songti(.regular, TopBarFit.large.line, relativeTo: .title2))
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .dynamicTypeSize(...largest)
+        .foregroundStyle(Tok.ink900)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, TopBarFit.largeEdge).padding(.bottom, TopBarFit.largeBelow)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("level.title")
+        .modifier(ShownLarge(on: size > largest, text: name + "\n" + line))
+    }
+}
+
+/// A long press shows the text large (Large Content Viewer), where it is set smaller than the text size asks for.
+private struct ShownLarge: ViewModifier {
+    let on: Bool, text: String
+    func body(content: Content) -> some View {
+        if on { content.contentShape(Rectangle()).accessibilityShowsLargeContentViewer { Text(text) } } else { content }
+    }
+}
+
+/// The level's name and line as one run of text over two or three lines, centred, inside the top bar's 48 pt.
+private struct LongTitle: View {
+    let name: String, line: String, width: CGFloat, gap: CGFloat, window: CGFloat, faded: Bool
     var body: some View { Sized(title: self).dynamicTypeSize(...DynamicTypeSize.xLarge) }
 
     /// Inside the cap, so that the sizes stop growing with it.
     private struct Sized: View {
-        let title: TwoLineTitle
-        @ScaledMetric(relativeTo: .subheadline) private var size = 15.0
-        @ScaledMetric(relativeTo: .subheadline) private var small = 14.0
+        let title: LongTitle
+        @ScaledMetric(relativeTo: .subheadline) private var size = TopBarFit.manyLines.name
+        @ScaledMetric(relativeTo: .subheadline) private var small = TopBarFit.manyLines.line
         var body: some View {
             let _ = FontBook.shared.songtiReady   // set anew once Songti is there
             // measured, not left to ViewThatFits: a text that may wrap and shrink fits any width in its eyes
-            let balanced = title.gap > 0 && TopBarFit.twoLines(name: title.name, size: size, line: title.line, lineSize: small, lang: L10n.lang, width: title.width - title.gap)
-            Text(run).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(TopBarFit.smallest)
+            let step = TopBarFit.step(gap: title.gap > 0) {
+                TopBarFit.twoLines(name: title.name, size: size, line: title.line, lineSize: small, lang: L10n.lang, width: title.width - ($0 ? title.gap : 0))
+            }
+            Text(run).multilineTextAlignment(.center).lineLimit(step.lines).minimumScaleFactor(step.smallest(window: title.window))
                 .accessibilityRepresentation { HStack { Text(title.name); Text(title.line) } }   // read as the two texts of one line are, joined the language's way
                 .modifier(TitleElement(faded: title.faded))
-                .padding(.leading, balanced ? title.gap : 0)
+                .padding(.leading, step == .twoBesideGap ? title.gap : 0)
         }
         private var run: AttributedString {
             var n = AttributedString(title.name + " "), l = L10n.tight(title.line, size: small)
@@ -309,7 +341,7 @@ private struct TwoLineTitle: View {
     }
 }
 
-/// The title, on one line or two: its ink, and one heading to VoiceOver.
+/// The title in the top bar, however many lines: its ink, and one heading to VoiceOver.
 private struct TitleElement: ViewModifier {
     let faded: Bool
     func body(content: Content) -> some View {
@@ -490,7 +522,7 @@ private struct FooterButton: View {
 
 /// 「走」: a bookmark in the book (30 × 150 visible, 44 × 150 to touch); `short` in the top bar (30 × 44, 44 × 44 to touch).
 struct WalkBookmark: View {
-    static let width: CGFloat = 44
+    static let width = CGFloat(TopBarFit.button)
     @Binding var open: Bool
     var short = false
     var body: some View {

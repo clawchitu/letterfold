@@ -51,13 +51,13 @@ jobs:
       - name: FoldCore unit tests
         run: .github/scripts/core_tests.sh
 
-  # Does the pull request touch the music? Checked out is its merge commit, whose first parent is the base branch.
+  # Does the pull request touch the music, or how the level titles are fitted? Checked out is its merge commit, whose first parent is the base branch.
   changes:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      music: ${{ steps.diff.outputs.music }}
+      mac: ${{ steps.diff.outputs.mac }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -65,15 +65,15 @@ jobs:
       - id: diff
         run: |
           files=$(git diff --name-only HEAD^1 HEAD)
-          music=false; if grep -E '^Packages/FoldCore/.*/Music' <<< "$files"; then music=true; fi
-          echo "music=$music" | tee -a "$GITHUB_OUTPUT"
+          mac=false; if grep -E '^Packages/FoldCore/.*/(Music|Title|title-|TopBarFit|FooterFit)' <<< "$files"; then mac=true; fi
+          echo "mac=$mac" | tee -a "$GITHUB_OUTPUT"
 
-  # Only the music tests are extra here, so on a pull request it runs only when the music changes.
+  # Only the tests of the music and of the titles' width table are extra here, so on a pull request it runs only when those change.
   core-macos:
     name: core on macOS (informational)
     needs: changes
     if: >-
-      !cancelled() && (github.event_name == 'push' || inputs.run == 'core-macos' || needs.changes.outputs.music == 'true')
+      !cancelled() && (github.event_name == 'push' || inputs.run == 'core-macos' || needs.changes.outputs.mac == 'true')
     runs-on: macos-26
     timeout-minutes: 25
     continue-on-error: true

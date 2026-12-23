@@ -326,7 +326,7 @@ final class RibbonUITests: XCTestCase {
             XCTAssertEqual(names.count, 1, tag)
             let name = names.firstMatch, before = name.frame, label = name.label
             shot("title-\(tag)")
-            XCTAssertEqual(drawn().lines, 2, tag)
+            let d = drawn(); XCTAssertEqual(d.lines, tag == "ja-xl" ? 3 : 2, tag); XCTAssertTrue(d.whole, "\(tag): not cut")
             XCTAssertGreaterThanOrEqual(before.minY, hint.midY - 24.5, "\(tag): in the bar"); XCTAssertLessThanOrEqual(before.maxY, hint.midY + 24.5, "\(tag): in the bar")
             XCTAssertLessThanOrEqual(before.maxX, tab.minX, tag); XCTAssertGreaterThanOrEqual(before.minX, app.buttons["nav.book"].frame.maxX, tag)
             let start = f.probe("me")
@@ -395,9 +395,66 @@ final class RibbonUITests: XCTestCase {
         }
     }
 
+    /// Where two lines would have to be too small there are three, still inside the bar's 48 pt, whole and in one place as the level goes on.
+    func testAVeryLongTitleTakesThreeLines() {
+        for (n, lang, small, buttons, tag) in [(115, ("en", "en_US"), true, false, "en-375"), (112, ("ko", "ko_KR"), false, false, "ko"), (114, ("ja", "ja_JP"), true, true, "ja-375-buttons"), (116, ("en", "en_US"), true, true, "en-375-buttons"),
+                                               (116, ("en", "en_US"), true, true, "en-320"), (114, ("ko", "ko_KR"), true, true, "ko-320")] as [(Int, (String, String), Bool, Bool, String)] {
+            let size = small ? ["-stage", tag.hasSuffix("320") ? "320x568" : "375x667"] : []
+            if buttons { launch(n, size, lang) } else { launchPlain(n, lang, size) }
+            let before = title.frame, hint = app.buttons["hint"].frame, d = drawn(); shot("three-\(tag)")
+            XCTAssertTrue(d.whole, "\(tag): not cut"); XCTAssertEqual(d.lines, 3, tag)
+            XCTAssertGreaterThanOrEqual(before.minY, hint.midY - 24.5, "\(tag): in the bar"); XCTAssertLessThanOrEqual(before.maxY, hint.midY + 24.5, "\(tag): in the bar")
+            XCTAssertGreaterThanOrEqual(before.minX, app.buttons["nav.book"].frame.maxX, tag)
+            let next = app.buttons[buttons ? "walk.tab" : "restart"].firstMatch.frame.minX
+            XCTAssertLessThanOrEqual(before.maxX, next, tag)
+            app.buttons["hint"].tap(); Thread.sleep(forTimeInterval: 1); XCTAssertEqual(title.frame, before, "\(tag): it stays")
+            app.terminate()
+        }
+    }
+
+    /// The title under the bar at the largest text: whole, in no more than half of the room it shares with the board; short, it is as
+    /// large as asked for, long, a step or more smaller, and then a long press shows it large and leaves the board alone.
+    func testTheLargeTitleIsWhole() {
+        let large = app(at: "L"), low = ["-stage", "375x647"]
+        func block() -> XCUIElement { app.descendants(matching: .any)["level.title"].firstMatch }
+        // the sizes TitleFitTests works with, against 28 pt at the default text size
+        for (lang, ax5, xxxl) in [(("zh-Hans", "zh_CN"), 56.0, 33.8), (("en", "en_US"), 58, 34)] {
+            launch(45, large + ["-largeGrid", "YES"], lang); let plain = drawn().ascent; app.terminate()
+            launch(45, app(at: "XXXL") + ["-largeGrid", "YES"], lang); XCTAssertEqual(drawn().ascent / plain, xxxl / 28, accuracy: 0.03, lang.0); app.terminate()
+            launch(45, Self.largest, lang); XCTAssertEqual(drawn().ascent / plain, ax5 / 28, accuracy: 0.03, "\(lang.0): the full size"); app.terminate()
+        }
+        for (n, lang, extra, buttons, tag) in [(87, ("ko", "ko_KR"), low, true, "15-1-ko-low"), (112, ("ko", "ko_KR"), low, true, "19-6-ko-low"), (112, ("ko", "ko_KR"), low, false, "19-6-ko-low-plain"), (112, ("ko", "ko_KR"), [], true, "19-6-ko"),
+                                               (112, ("ja", "ja_JP"), low, true, "19-6-ja-low"), (115, ("en", "en_US"), low, true, "20-2-en-low"), (73, ("en", "en_US"), low, false, "12-1-en-low")] as [(Int, (String, String), [String], Bool, String)] {
+            if buttons { launch(n, Self.largest + extra, lang) } else { launchLarge(n, lang, Self.largest + extra) }
+            shot("large-\(tag)")
+            let d = drawn(), t = block().frame, bar = app.buttons["hint"].frame.midY + 24
+            XCTAssertTrue(d.whole, "\(tag): not cut")
+            // the room: from the bar to the footer, or to 「第三页」, or to the bottom
+            let foot = app.buttons[buttons ? "fold.more" : "crease"].firstMatch, bottom = extra.isEmpty ? foot.frame.minY - 6 : foot.exists ? foot.frame.minY - (buttons ? 6 : 0) : bar + 647 - 48 - 6
+            XCTAssertLessThanOrEqual(t.height, (bottom - bar) / 2 + 1, "\(tag): \(t) of \(bar) to \(bottom)")
+            if !extra.isEmpty { XCTAssertLessThanOrEqual(bar - 48 + 647 - bottom, buttons ? 92 : foot.exists ? 84 : 6, "\(tag): the footer TitleFitTests reckons with") }
+            print("LARGE \(tag): ascent \(d.ascent), title \(Int(t.height)), room \(Int(bottom - bar)), footer \(Int(bar - 48 + 647 - bottom))")
+            if tag == "19-6-ko-low" {
+                let me = f.probe("me"), angle = f.phys()
+                DispatchQueue.global().asyncAfter(deadline: .now() + 1.6) { self.shot("large-pressed") }
+                block().press(forDuration: 2.5); Thread.sleep(forTimeInterval: 0.6)
+                XCTAssertEqual(f.probe("me"), me); XCTAssertEqual(f.phys(), angle, "the press is not the board's")
+            }
+            app.terminate()
+        }
+    }
+    func app(at size: String) -> [String] { ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory\(size)"] }
+    /// launchPlain, where the title is under the bar.
+    func launchLarge(_ n: Int, _ lang: (String, String), _ extra: [String]) {
+        app = XCUIApplication()
+        app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "\(n)", "-AppleLanguages", "(\(lang.0))", "-AppleLocale", lang.1] + extra
+        app.launch(); f = FoldDriver(app: app)
+        XCTAssertTrue(app.descendants(matching: .any)["level.title"].firstMatch.waitForExistence(timeout: 8), "\(n)"); Thread.sleep(forTimeInterval: 1.2)
+    }
+
     /// The probe does say "cut" where there is no room at all: a small window, the longest line.
     func testTheProbeSeesACutTitle() {
-        launchPlain(87, ("en", "en_US"), ["-stage", "320x568"])
+        launchPlain(87, ("en", "en_US"), ["-stage", "220x568"])
         XCTAssertFalse(drawn().whole)
     }
 
