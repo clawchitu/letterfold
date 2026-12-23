@@ -200,7 +200,7 @@ struct BookView: View {
                 // UI tests: the shadow lock, the camera's pose and the finale's seal (design-review-ch4 §4.3–4.5)
                 Color.clear.frame(width: 2, height: 2)
                     .accessibilityElement().accessibilityIdentifier("probe.state")
-                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.her.map { ";her=\($0.c),\($0.r)" } ?? "");stuck=\(model.stuck ? 1 : 0);thinking=\(model.thinking ? 1 : 0);loss=\(model.loss == nil ? 0 : 1);glued=\(model.gluePulls.count);face=\(model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");toast=\(model.toast ?? "");flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count);slipBelow=\(model.probeSlipBelow.map { "\(Int($0.rounded()))" } ?? "none")")
+                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.her.map { ";her=\($0.c),\($0.r)" } ?? "");stuck=\(model.stuck ? 1 : 0);thinking=\(model.thinking ? 1 : 0);loss=\(model.loss == nil ? 0 : 1);glued=\(model.gluePulls.count);face=\(model.trifoldFace ?? model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");toast=\(model.toast ?? "");wax=\(model.waxProbe);seals=\(model.wax.beats);flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count);slipBelow=\(model.probeSlipBelow.map { "\(Int($0.rounded()))" } ?? "none")")
             }
         }
         .environment(\.goalIsFigure, model.goalIsFigure)
@@ -656,7 +656,7 @@ private struct SideLeanTargets: View {
                     .frame(width: geo.tile, height: geo.tile)
                     .contentShape(Rectangle())
                     .gesture(SpatialTapGesture(coordinateSpace: .named(Self.space)).onEnded { v in
-                        model.tap(model.canReach(c) ? c : fixedCell(at: v.location) ?? c)
+                        model.tap(model.answersTap(c) ? c : fixedCell(at: v.location) ?? c)
                     })
                     .modifier(TileAccessibility(model: model, cell: c, hidden: false, rotorSpace: rotorSpace))
                     .position(geo.center(Cell(rules.mirror(c.c), c.r)))
@@ -1677,7 +1677,7 @@ private struct CameraBook: View {
                 // out along the leaf (its front up to 90°, its bare back beyond — shut, it lies past the left page)
                 if tri == 0 {
                     if showBack {
-                        TrifoldPage(model: model, geo: geo, rotorSpace: rotorSpace, part: .thirdBack)
+                        TrifoldPage(model: model, geo: geo, rotorSpace: rotorSpace, part: .thirdBack, angle: th)
                             .frame(width: page.width, height: page.height)
                             .projectionEffect(cam.transform(o: edge0 + H * fold, eu: ex, ev: fold))
                     } else {
@@ -2021,7 +2021,7 @@ private struct ProjectedTargets: View {
         let under = all.filter { o in
             Path { q in q.addLines(o.quad.map { CGPoint(x: o.rect.minX + $0.x, y: o.rect.minY + $0.y) }); q.closeSubpath() }.contains(p)
         }
-        return under.reversed().first { model.canReach($0.cell) }?.cell ?? t.cell
+        return under.reversed().first { model.answersTap($0.cell) }?.cell ?? t.cell
     }
 
     var body: some View {

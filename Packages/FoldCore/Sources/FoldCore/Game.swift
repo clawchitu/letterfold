@@ -627,6 +627,9 @@ public final class FoldGame {
         return s.board != board || s.char != char || s.trail != trail || s.closedOnce != closedOnce || s.stuck != stuck || s.tally != nil   // a death from the start: only the count began again
     }
 
+    /// How many positions there are to go back to: what the app remembers beside each of them is found by it.
+    public var undoDepth: Int { undoStack.count }
+
     /// Forget the last pushUndo (a drag that ended where it started).
     public func dropUndo() { _ = undoStack.popLast() }
 

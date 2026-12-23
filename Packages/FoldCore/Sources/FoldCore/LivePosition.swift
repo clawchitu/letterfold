@@ -14,7 +14,7 @@ public struct LivePosition: Sendable, Equatable {
     let beginning: Board
 
     /// The shortest way to win from here, as `Level.solution` has it (`Guide.steps` cuts it into steps), its first state being this
-    /// position once the page has rested. nil: no way is left. The solver's usual angles first; before giving up, every 5°, since a
+    /// position once the page has rested (columns as each state's own view has them). nil: no way is left. The solver's usual angles first; before giving up, every 5°, since a
     /// hand can rest the page, or be carried, where those few angles never come. `stop` (the task was cancelled): give up, the answer means nothing.
     public func route(stop: () -> Bool = { false }) -> [[Int]]? {
         guard !stop() else { return nil }
@@ -24,9 +24,16 @@ public struct LivePosition: Sendable, Equatable {
         }
         let found = find(Solver.angles) ?? (stop() ? nil : find(Self.everyFive))
         guard !stop() else { return nil }   // a short search is over before it asks
-        return found?.map { s in
+        return found.map { inHand(p, $0.map { s in
             [s.cell.c, s.cell.r, Int(s.angle.rounded()), s.st, s.face] + (s.her.map { [$0.c, $0.r] } ?? [])
-        }
+        }) }
+    }
+    /// Ch. 20: the solver takes the third page lying flat or folded, its crease still in hand, for the book's own view of it. The route begins
+    /// where the player is: with that crease in hand. If the book is what moves next, or either of you, taking its crease comes first.
+    private func inHand(_ p: LivePosition, _ route: [[Int]]) -> [[Int]] {
+        guard p.board.trifold, p.board.face == 2, let first = route.first, first[4] != 2 else { return route }
+        let here = [p.cell.c, p.cell.r, Int(p.angle.rounded()), first[3], 2] + (p.board.her.map { [$0.c, $0.r] } ?? [])
+        return [here] + (route.count > 1 && route[1][4] != first[4] ? route.dropFirst() : route[...])
     }
     static let everyFive: [Double] = [0] + stride(from: 90.0, through: 150, by: 5) + [180]
 

@@ -28,7 +28,7 @@ extension GameModel {
     /// Past the angles that `looksAtLiftedPage` covers, the third page comes down beyond the near edge of the book, and whoever is on it leaves the
     /// screen with it. Once the page rests there the book moves up by as much as the leaf's end hangs over, in page heights.
     func restLift(_ a: Double) -> Double {
-        guard thirdPageStood, orientation == .horizontalCrease, a > 124, a < config.foldMin else { return 0 }
+        guard level.isReply, thirdPageStood, orientation == .horizontalCrease, a > 124, a < config.foldMin else { return 0 }
         let t = a * .pi / 180, p = Self.handPitch * .pi / 180, end = 2 * (-cos(t) * cos(p) - sin(t) * sin(p)) / (1 - 2 * sin(t) / 8)
         return max(0, end - 0.95)
     }
