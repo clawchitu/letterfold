@@ -13,18 +13,13 @@ extension SeasonalCard {
 enum Opening {
     static let isFirst: Bool = {
         let d = UserDefaults.standard, id = Bundle.main.bundleIdentifier ?? "", fm = FileManager.default
-        var asNew = false
         #if DEBUG
-        // -newInstall YES (UI tests): wiped, and taken for an install made just now; NO: an update, whatever is there
-        if d.bool(forKey: "newInstall") { d.removePersistentDomain(forName: id); asNew = true } else if d.object(forKey: "newInstall") != nil { return false }
+        // -newInstall YES (UI tests): wiped, as just installed; NO: an update, whatever is there
+        if d.bool(forKey: "newInstall") { d.removePersistentDomain(forName: id) } else if d.object(forKey: "newInstall") != nil { return false }
         #endif
-        let made = { (u: URL?) in u.flatMap { try? $0.resourceValues(forKeys: [.creationDateKey]).creationDate } }
         let docs = fm.urls(for: .documentDirectory, in: .userDomainMask).first
-        // the bundle's folder is made anew by every install and update; the .app inside keeps the dates it was built with
-        let bundle = made(Bundle.main.bundleURL.deletingLastPathComponent())
         let first = FirstOpening.isFirst(stored: d.persistentDomain(forName: id) ?? [:],
-                                         hasFiles: docs.flatMap { try? fm.contentsOfDirectory(atPath: $0.path) }?.isEmpty == false,
-                                         container: asNew ? bundle : made(URL(fileURLWithPath: NSHomeDirectory())), bundle: bundle)
+                                         hasFiles: docs.flatMap { try? fm.contentsOfDirectory(atPath: $0.path) }?.isEmpty == false)
         if first { d.set(true, forKey: FirstOpening.key) }
         return first
     }()
@@ -45,7 +40,9 @@ final class CardOffer {
     /// The card is drawn by the overlay, not by the page.
     private(set) var lifted = false
     /// The page draws no card then. (Reduce Motion: the page keeps its own, the night fades in over it.)
-    var offPage: Bool { lifted && !rm }
+    var offPage: Bool { lifted && !fades }
+    /// No flight: the whole picture fades in at once. Reduce Motion; and a screen reader, which would have nothing to read meanwhile.
+    private(set) var fades = false
     // 0 … 1
     private(set) var flight = 0.0
     private(set) var night = 0.0
@@ -91,9 +88,9 @@ final class CardOffer {
     /// From the cover at rest.
     func start() {
         guard stage == .off else { return }
-        all = 1
+        all = 1; fades = rm || !waits
         run { [self] in
-            if rm {
+            if fades {
                 quietly { stage = .up; lifted = true; flight = 1; night = 1; greeting = 1; second = 1; later = 1; lines = [1, 1, 1]; all = 0 }
                 try await pause(0.03)
                 router?.night(true)
@@ -167,7 +164,7 @@ final class CardOffer {
         guard answers, stage == .up || stage == .still else { return }
         stage = .back; answers = false
         run { [self] in
-            if rm {
+            if fades {
                 withAnimation(.linear(duration: 0.2 * Self.pace)) { all = 0 }
                 try await pause(0.1); router?.night(false); try await pause(0.1)
                 reset()
@@ -241,6 +238,14 @@ struct CardOfferView: View {
             .onChange(of: g.size) { offer.resized() }
         }
         .opacity(offer.all)
+        #if DEBUG
+        // UI tests (-probe YES): their tree also lists what is hidden from a screen reader
+        .overlay(alignment: .topLeading) {
+            if UserDefaults.standard.bool(forKey: "probe") {
+                Color.clear.frame(width: 2, height: 2).accessibilityElement().accessibilityIdentifier("offer.probe").accessibilityValue(offer.answers ? "answers" : "coming")
+            }
+        }
+        #endif
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape) { offer.putBack() }

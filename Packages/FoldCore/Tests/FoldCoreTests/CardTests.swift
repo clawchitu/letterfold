@@ -74,21 +74,18 @@ final class CardTests: XCTestCase {
         XCTAssertFalse(comes(2026, 0, false, true), "a new install's first opening is the book's")
     }
 
-    /// Anything that is not clearly a new install is an update.
+    /// Any trace of an older version is an update.
     func testFirstOpening() {
-        let now = at("2026-12-23T08:00:00Z"), old = at("2026-11-02T08:00:00Z")
-        let first = { FirstOpening.isFirst(stored: $0, hasFiles: $1, container: $2, bundle: $3) } as ([String: Any], Bool, Date?, Date?) -> Bool
-        XCTAssertTrue(first([:], false, now, now))
-        XCTAssertTrue(first(["AppleLanguages": ["ja"]], false, now, now.addingTimeInterval(90)), "the system's own keys say nothing")
+        let first = { FirstOpening.isFirst(stored: $0, hasFiles: $1) } as ([String: Any], Bool) -> Bool
+        XCTAssertTrue(first([:], false))
+        XCTAssertTrue(first(["AppleLanguages": ["ja"]], false), "the system's own keys say nothing")
         // what 1.0, 1.1 and 1.1.1 leave behind when they are opened and closed again
-        XCTAssertFalse(first(["fold.doneIDs": [String](), "fold.slipsSeen": [String](), "fold.slipsIntroduced": true], false, now, now))
-        XCTAssertFalse(first(["set.lang": "ja"], false, now, now))
-        XCTAssertFalse(first([:], true, now, now))
-        XCTAssertFalse(first([:], false, old, now), "an older version, never opened")
-        XCTAssertFalse(first([:], false, nil, now)); XCTAssertFalse(first([:], false, now, nil))
+        XCTAssertFalse(first(["fold.doneIDs": [String](), "fold.slipsSeen": [String](), "fold.slipsIntroduced": true], false))
+        XCTAssertFalse(first(["set.lang": "ja"], false))
+        XCTAssertFalse(first([:], true))
         // its own mark goes before everything
-        XCTAssertTrue(first([FirstOpening.key: true, "fold.doneIDs": [String]()], false, now, now), "killed before the cover was seen")
-        XCTAssertFalse(first([FirstOpening.key: false, "fold.doneIDs": [String]()], false, now, now), "the second opening")
+        XCTAssertTrue(first([FirstOpening.key: true, "fold.doneIDs": [String]()], false), "killed before the cover was seen")
+        XCTAssertFalse(first([FirstOpening.key: false, "fold.doneIDs": [String]()], false), "the second opening")
     }
 
     @MainActor func testOfferedIsKept() {

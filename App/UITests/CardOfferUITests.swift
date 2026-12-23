@@ -10,7 +10,7 @@ final class CardOfferUITests: XCTestCase {
     /// `fresh`: nothing played or seen before, on a phone that had an older version. Otherwise as the last launch left it.
     private func launch(_ today: String = "2026-12-22", fresh: Bool = false, lang: String = "en", _ extra: [String] = []) {
         app = XCUIApplication()
-        app.launchArguments = ["-today", today, "-noOpener", "YES", "-noSlips", "YES", "-set.music", "NO", "-AppleLanguages", "(\(lang))", "-AppleLocale", lang]
+        app.launchArguments = ["-today", today, "-noOpener", "YES", "-noSlips", "YES", "-set.music", "NO", "-probe", "YES", "-AppleLanguages", "(\(lang))", "-AppleLocale", lang]
             + (fresh ? ["-resetProgress", "YES", "-resetCard", "YES", "-newInstall", "NO"] : []) + extra
         app.launch()
     }
@@ -23,11 +23,14 @@ final class CardOfferUITests: XCTestCase {
     private var level: XCUIElement { app.buttons["card.fold"] }
     private var back: XCUIElement { app.buttons["card.back"] }
 
-    private func comes(_ why: String = "it comes out by itself", line: UInt = #line) { XCTAssertTrue(words.waitForExistence(timeout: 12), why, line: line) }
+    /// How far the offer is ("coming", "answers"), nil when it is not there.
+    private var state: String? { let p = app.descendants(matching: .any)["offer.probe"]; return p.exists ? p.value as? String : nil }
+    private func comes(_ why: String = "it comes out by itself", line: UInt = #line) { until(why, 14, line: line) { self.state == "answers" } }
     private func staysAway(_ why: String, line: UInt = #line) {
         XCTAssertTrue(begin.waitForExistence(timeout: 10), why, line: line)
-        until(why, 6, line: line) { !self.words.exists }   // it may just be on its way back
-        XCTAssertFalse(words.waitForExistence(timeout: 5), why, line: line)
+        until(why, 6, line: line) { self.state == nil }   // it may just be on its way back
+        let end = Date().addingTimeInterval(4)
+        while Date() < end { XCTAssertNil(state, why, line: line); usleep(200_000) }
         XCTAssertTrue(begin.isHittable, why, line: line)
     }
     private func until(_ what: String, _ seconds: Double = 8, line: UInt = #line, _ ok: () -> Bool) {
@@ -36,7 +39,7 @@ final class CardOfferUITests: XCTestCase {
         XCTFail(what, line: line)
     }
     /// The card has started out of the fold: the cover no longer answers.
-    private func underWay() { XCTAssertTrue(begin.waitForExistence(timeout: 10)); until("under way", 12) { !self.begin.exists } }
+    private func underWay() { XCTAssertTrue(begin.waitForExistence(timeout: 10)); until("under way", 12) { self.state == "coming" } }
     private func keep(_ name: String) {
         let s = XCUIScreen.main.screenshot()
         let a = XCTAttachment(screenshot: s); a.name = name; a.lifetime = .keepAlways; add(a)
@@ -53,7 +56,7 @@ final class CardOfferUITests: XCTestCase {
         comes()
         XCTAssertEqual(words.label, "Merry Christmas.\n" + words.label.split(separator: "\n").dropFirst().joined(separator: "\n"))
         XCTAssertEqual(words.label.split(separator: "\n").count, 4, "the greeting and the three lines")
-        XCTAssertFalse(begin.exists, "the cover is out of reach under it")
+        XCTAssertFalse(begin.isHittable, "the cover is out of reach under it")
         XCTAssertTrue(level.waitForExistence(timeout: 12), "it opens by itself, on a level")
         XCTAssertFalse(app.buttons["card.open"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["level.name"].label.contains("1"))
@@ -164,7 +167,7 @@ final class CardOfferUITests: XCTestCase {
         launch(fresh: true, ["-offerPace", "4"])
         underWay()
         XCUIDevice.shared.press(.home); sleep(1); app.activate()
-        XCTAssertTrue(begin.waitForExistence(timeout: 3), "the card is back in the fold")
+        until("the card is back in the fold", 3) { self.state == nil }
         comes("from the beginning")
     }
 
@@ -172,9 +175,17 @@ final class CardOfferUITests: XCTestCase {
     func testLeavingTheAppWhileItWaits() {
         launch(fresh: true, ["-offerPace", "2"])
         comes(); XCUIDevice.shared.press(.home); sleep(12); app.activate()
-        XCTAssertTrue(words.waitForExistence(timeout: 2), "it waited"); XCTAssertFalse(level.exists)
+        until("it waited", 2) { self.state == "answers" }; XCTAssertFalse(level.exists)
         XCTAssertTrue(later.isHittable)
         XCTAssertTrue(level.waitForExistence(timeout: 12), "then it opens")
+    }
+
+    func testLeavingTheAppOnTheWayBack() {
+        launch(fresh: true, ["-offerPace", "4"])
+        comes(); later.tap(); XCUIDevice.shared.press(.home); sleep(2); app.activate()
+        staysAway("put away"); XCTAssertFalse(level.exists); XCTAssertTrue(pocket.isHittable)
+        pocket.tap()
+        XCTAssertTrue(app.buttons["card.open"].waitForExistence(timeout: 6), "nothing is stuck")
     }
 
     // MARK: touches
@@ -185,13 +196,23 @@ final class CardOfferUITests: XCTestCase {
         underWay()
         let there = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.94))
         there.tap()
-        XCTAssertTrue(words.waitForExistence(timeout: 4), "everything at once")
+        until("everything at once", 5) { self.state == "answers" }
         XCTAssertTrue(later.exists, "not put away"); XCTAssertFalse(level.exists, "and not opened")
         XCTAssertTrue(later.frame.contains(there.screenPoint), "the tap was where 「Not now」 is")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: 0.5)).tap(); sleep(1)
-        XCTAssertTrue(words.exists, "beside the card: nothing"); XCTAssertFalse(level.exists)
+        XCTAssertEqual(state, "answers", "beside the card: nothing"); XCTAssertFalse(level.exists)
         card.tap()
         XCTAssertTrue(level.waitForExistence(timeout: 4), "at once, not after the 15 s of this pace")
+    }
+
+    /// A burst of taps in the middle of the screen is one skip.
+    func testTappingFastOnlySkips() {
+        launch(fresh: true, ["-offerPace", "4"])
+        underWay()
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).doubleTap()
+        until("everything at once", 5) { self.state == "answers" }
+        sleep(2); XCTAssertEqual(state, "answers"); XCTAssertFalse(level.exists)
+        later.tap(); staysAway("put away")
     }
 
     func testATapOnTheWordsOpensIt() {
@@ -204,7 +225,7 @@ final class CardOfferUITests: XCTestCase {
     func testBusyHands() {
         launch(fresh: true, ["-offerPace", "4", "-fold.doneIDs", "(bridge)"])
         XCTAssertTrue(app.buttons["cover.settings"].waitForExistence(timeout: 10)); app.buttons["cover.settings"].tap()
-        sleep(5); XCTAssertFalse(words.exists)
+        sleep(5); XCTAssertNil(state)
         app.terminate(); launch(["-fold.doneIDs", "(bridge)"])
         comes("nothing was seen")
     }
@@ -223,12 +244,22 @@ final class CardOfferUITests: XCTestCase {
     func testScreenReader() {
         launch(fresh: true, ["-voiceOver", "YES"])
         comes(); sleep(9)
-        XCTAssertTrue(words.exists, "it waits"); XCTAssertFalse(level.exists)
-        XCTAssertFalse(begin.exists); XCTAssertFalse(app.buttons["cover.settings"].exists)
+        XCTAssertEqual(state, "answers", "it waits"); XCTAssertFalse(level.exists)
         XCTAssertEqual(card.label, "A Christmas Card: Half a Tree"); XCTAssertEqual(card.value as? String, "Nothing to unlock")
         XCTAssertEqual(later.label, "Not now")
         later.tap()
         XCTAssertTrue(pocket.waitForExistence(timeout: 6)); XCTAssertEqual(pocket.value as? String, "Nothing to unlock")
+    }
+
+    func testSwitchControl() {
+        launch(fresh: true, ["-switchControl", "YES"])
+        comes(); sleep(9)
+        XCTAssertEqual(state, "answers", "it waits"); XCTAssertFalse(level.exists)
+        later.tap()
+        staysAway("put away")
+        app.terminate(); launch(fresh: true, ["-switchControl", "YES"])
+        comes(); card.tap()
+        XCTAssertTrue(level.waitForExistence(timeout: 6))
     }
 
     /// Four languages, the largest text, high contrast, a small screen, the Duo's inner display: all there, nothing over anything else.

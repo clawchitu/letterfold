@@ -55,6 +55,7 @@ final class AppSettings {
         if d.bool(forKey: "onOffLabels") { onOffLabels = true }
         #if DEBUG
         if d.bool(forKey: "voiceOver") { voiceOver = true }   // UI tests: laid out and timed as with a screen reader
+        if d.bool(forKey: "switchControl") { switchControl = true }
         #endif
         let nc = NotificationCenter.default
         nc.addObserver(forName: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil, queue: .main) { _ in
