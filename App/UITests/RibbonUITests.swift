@@ -43,10 +43,13 @@ final class RibbonUITests: XCTestCase {
         for n in Self.boards {
             launch(n, extra)
             let what = "\(name) \(n)"
-            // a button, with its name, on the screen, and nothing in front of it to the accessibility tree
-            let tab = app.buttons["walk.tab"]
+            // a button, with its name, on the screen; a finger on it opens the panel and shuts it again. (Not `isHittable`: XCUITest says
+            // false of it and of the footer's buttons, which all work.)
+            let tab = app.buttons["walk.tab"], panel = app.buttons["step.up"]
             XCTAssertEqual(tab.label, "走", what); XCTAssertTrue(app.frame.contains(tab.frame), "\(what): \(tab.frame)")
-            XCTAssertTrue(tab.isHittable, what); XCTAssertTrue(app.buttons["fold.more"].isHittable, "\(what): footer")
+            let finger = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: tab.frame.midX, dy: tab.frame.midY))
+            finger.tap(); XCTAssertTrue(panel.waitForExistence(timeout: 2), "\(what): the panel opens")
+            finger.tap(); XCTAssertTrue(panel.waitForNonExistence(timeout: 2), "\(what): and shuts")
             clear("walk.tab", what)
             shot("\(name)-\(n)")
             // the outermost column, by its outer edge: the tap reaches the board, which walks or says why not

@@ -2325,12 +2325,7 @@ final class GameModel {
 
     /// A visible column as a MAP column (main.js mapCol): face 2 shows right | third (the left page aside at −4…−1),
     /// face 3 reads the folded leaf's top layer (the third page, or the right page through one of its holes).
-    func mapCol(_ c: Int, _ r: Int) -> Int {
-        guard board.trifold else { return c }
-        if c < 0 { return c + config.columnsPerPage }
-        guard r >= 0, r < board.h, c < board.w else { return c }
-        return board.colOf(c, r)
-    }
+    func mapCol(_ c: Int, _ r: Int) -> Int { board.letterColumn(c, r) }
     /// Face 3: which layer of the folded leaf a square shows (a11y.js layer): the third page, or the right page through a hole.
     func layerWord(_ c: Int, _ r: Int) -> String? {
         let n = config.columnsPerPage

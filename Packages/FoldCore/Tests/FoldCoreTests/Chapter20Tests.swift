@@ -169,4 +169,27 @@ final class Chapter20Tests: XCTestCase {
         }
         XCTAssertGreaterThan(drops, 0, "first20 and send20 have some")
     }
+
+    /// What is told of a square is told by the letter's own columns, whichever crease is in hand: so are the squares a note speaks of.
+    func testColumnsAreToldByTheLettersOwnNumbers() throws {
+        //                                                left | right | third: over the right page's gap (4, 0) lies paper (11, 0)
+        let g = try FoldGame(level: Level(id: "t", map: ["S...-....x..", "........-..G"], trifold: true, reply: true))
+        let told = { (v: Int, r: Int) in g.board.letterColumn(v, r) }
+        func note(_ v: Int, _ r: Int) -> CellFacts.Note? { g.rules.facts(g.board, Cell(v, r), posture: g.posture, shade: g.shade, figure: g.char, angle: g.angle).note }
+        XCTAssertEqual((0..<12).map { told($0, 0) }, Array(0..<12), "laid out")
+
+        g.switchCrease(); XCTAssertEqual(g.board.face, 2)
+        XCTAssertEqual((-4..<8).map { told($0, 0) }, Array(0..<12), "the third page's crease: the left page aside, then right and third")
+        guard case let .covers(gap)? = note(7, 0) else { return XCTFail("\(String(describing: note(7, 0)))") }
+        XCTAssertEqual(gap, 1); XCTAssertEqual(told(gap - 1, 0), 4, "it comes down on column 5, not 1")
+        guard case let .stoneShadow(under)? = note(5, 0) else { return XCTFail("\(String(describing: note(5, 0)))") }
+        XCTAssertEqual(told(under - 1, 0), 6)
+
+        g.setAngle(180); g.switchCrease(); XCTAssertEqual(g.board.face, 3)
+        XCTAssertEqual((0..<8).map { told($0, 1) }, [0, 1, 2, 3, 11, 10, 9, 7], "folded: the third page on top, the right page through its hole")
+        XCTAssertEqual(told(-1, 0), 3); XCTAssertEqual(told(12, 0), 12)
+
+        let two = try FoldGame(level: Level(id: "t", map: ["S......G"], reply: true))
+        XCTAssertEqual((0..<8).map { two.board.letterColumn($0, 0) }, Array(0..<8))
+    }
 }

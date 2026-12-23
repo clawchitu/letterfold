@@ -355,6 +355,14 @@ public struct Board: Sendable, Equatable {
         return top.isBlock || (!grid[r][c].isBlock && top != .empty) ? T : c
     }
 
+    /// The same as a player is told it: a column in view by the letter's own number, 0-based. The left page lying aside in the third page's
+    /// view is at −n … −1; what is off the board, and every column of a book of two pages, is itself.
+    public func letterColumn(_ c: Int, _ r: Int) -> Int {
+        guard trifold else { return c }
+        if c < 0 { return c + n }
+        return r >= 0 && r < h && c < w ? colOf(c, r) : c
+    }
+
     public subscript(c: Int, r: Int) -> Tile {
         get { r >= 0 && r < h && c >= 0 && c < w ? grid[r][colOf(c, r)] : .empty }
         set { grid[r][colOf(c, r)] = newValue }
