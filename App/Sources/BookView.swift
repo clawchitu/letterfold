@@ -508,7 +508,7 @@ private struct BookBody: View {
                 }
             }
             .frame(width: page.width, height: page.height)
-            .rotation3DEffect(.degrees(-ra), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.32)
+            .rotation3DEffect(.degrees(-ra), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: model.sideDepth)
             .offset(x: page.width, y: showBack ? pressed : 0)
             .shadow(color: .black.opacity(hc ? 0 : 0.10 * sin(a) + (showBack ? 0.06 : 0)), radius: 8 * sin(a / 2) + 2, x: 0, y: 3)
             // design-duo.md §3: leaning past 90° the sheet is an awning over the fixed page with nothing to tap on it
@@ -527,7 +527,7 @@ private struct BookBody: View {
                     LiftedFigures(model: model, geo: geo)
                 }
                 .scaleEffect(x: -1, y: 1)
-                .rotation3DEffect(.degrees(-ra), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.32)
+                .rotation3DEffect(.degrees(-ra), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: model.sideDepth)
                 .offset(x: page.width, y: pressed)
                 .allowsHitTesting(false)
             }
@@ -543,7 +543,7 @@ private struct BookBody: View {
                     .fill(Tok.ink900.opacity(hc ? 0.08 : 0.04))
                     .overlay(Rectangle().stroke(hc ? Tok.hcInk : Tok.ink900.opacity(0.45), style: StrokeStyle(lineWidth: hc ? 2.5 : 1.4, dash: [6, 4])))
                     .frame(width: page.width, height: page.height)
-                    .rotation3DEffect(.degrees(-gra), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.32)
+                    .rotation3DEffect(.degrees(-gra), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: model.sideDepth)
                     .offset(x: page.width)
                     .opacity(model.guideOff ? 0.3 : 1)
                     .allowsHitTesting(false).accessibilityHidden(true)
@@ -604,7 +604,7 @@ private struct SideTurnVeil: View {
 
     private func turned<V: View>(_ v: V) -> some View {
         v.frame(width: geo.pageSize.width, height: geo.pageSize.height, alignment: .leading)
-            .rotation3DEffect(.degrees(-va), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.32)
+            .rotation3DEffect(.degrees(-va), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: model.sideDepth)
             .offset(x: geo.pageSize.width, y: pressed)
     }
 
@@ -665,7 +665,7 @@ private struct SideLeanTargets: View {
         }
         .frame(width: geo.pageSize.width, height: geo.pageSize.height, alignment: .topLeading)
         .scaleEffect(x: -1, y: 1)
-        .rotation3DEffect(.degrees(-ra), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: 0.32)
+        .rotation3DEffect(.degrees(-ra), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: model.sideDepth)
         .offset(x: geo.pageSize.width, y: pressed)
     }
 }
