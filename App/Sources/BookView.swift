@@ -202,7 +202,7 @@ struct BookView: View {
                 // UI tests: the shadow lock, the camera's pose and the finale's seal (design-review-ch4 §4.3–4.5)
                 Color.clear.frame(width: 2, height: 2)
                     .accessibilityElement().accessibilityIdentifier("probe.state")
-                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.her.map { ";her=\($0.c),\($0.r)" } ?? "");stuck=\(model.stuck ? 1 : 0);thinking=\(model.thinking ? 1 : 0);loss=\(model.loss == nil ? 0 : 1);glued=\(model.gluePulls.count);face=\(model.trifoldFace ?? model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");heard=\(model.heard.joined(separator: "|"));toast=\(model.toast ?? "");wax=\(model.waxProbe);seals=\(model.wax.beats);flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count);slipBelow=\(model.probeSlipBelow.map { "\(Int($0.rounded()))" } ?? "none")")
+                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.her.map { ";her=\($0.c),\($0.r)" } ?? "")\(model.herRotorCell.map { ";herRotor=\($0.c),\($0.r)" } ?? "");objects=\(rotorObjects.map { "\($0.c),\($0.r)" }.joined(separator: " "));stuck=\(model.stuck ? 1 : 0);thinking=\(model.thinking ? 1 : 0);loss=\(model.loss == nil ? 0 : 1);glued=\(model.gluePulls.count);face=\(model.trifoldFace ?? model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");heard=\(model.heard.joined(separator: "|"));toast=\(model.toast ?? "");wax=\(model.waxProbe);seals=\(model.wax.beats);flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count);slipBelow=\(model.probeSlipBelow.map { "\(Int($0.rounded()))" } ?? "none")")
             }
         }
         .environment(\.goalIsFigure, model.goalIsFigure)
@@ -223,7 +223,7 @@ struct BookView: View {
             ForEach(rotorCells { $0 == .empty || $0 == .water }, id: \.self) { c in AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace) }
         }
         .accessibilityRotor(Text(L10n.t("rotor.object"))) {
-            ForEach(rotorCells { [.stone, .loose, .key, .door, .openDoor, .ink, .wetInk, .goal, .tab, .glue, .gate, .mirror, .wax, .sealed, .sealedOver].contains($0) && !($0 == .goal && model.level.isReply) }, id: \.self) { c in
+            ForEach(rotorObjects, id: \.self) { c in
                 AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace)
             }
         }
@@ -233,6 +233,11 @@ struct BookView: View {
             }
         }
         .modifier(HerRotor(model: model, space: rotorSpace))   // vol. 5 (Her.swift)
+    }
+
+    /// The 「物件」 rotor. Her start is paper on a reply level.
+    private var rotorObjects: [Cell] {
+        rotorCells { [.stone, .loose, .key, .door, .openDoor, .ink, .wetInk, .goal, .tab, .glue, .gate, .mirror, .wax, .sealed, .sealedOver].contains($0) && !($0 == .goal && model.level.isReply) }
     }
 
     /// Cells the rotor visits, in reading order; when closed only the stack (drawn on the fixed page) is on screen.
@@ -533,6 +538,17 @@ private struct BookBody: View {
             // ch. 8: the leaning page is walked on (left lamp, gates): its squares take taps through the sheet, and where
             // one lies over a fixed square the one the figure can reach wins (Codex review P1)
             if showBack && va < 160 && model.liftedPageWalked { SideLeanTargets(model: model, geo: geo, rotorSpace: rotorSpace, ra: ra, pressed: pressed) }
+            // vol. 5: her square alone, where its page's squares are not read (Her.swift)
+            if let h = model.herSquareAlone(shown: va, sideOn: true) {
+                let lifted = model.rules.isRight(h.c)
+                Color.clear.frame(width: geo.tile, height: geo.tile)
+                    .modifier(TileAccessibility(model: model, cell: h, hidden: false, rotorSpace: rotorSpace))
+                    .position(geo.center(h))
+                    .frame(width: page.width, height: page.height)
+                    .rotation3DEffect(.degrees(lifted ? -ra : 0), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: model.sideDepth)
+                    .offset(x: lifted ? page.width : 0)
+                    .allowsHitTesting(false)
+            }
             // hint-skip ②, the side-on turn (landscape / Duo): a fold step's ghost page — the folding page's outline turned
             // to the angle to reach (drawn as the sheet is, clamped through the standing window), and that angle at the
             // crease. Still under Reduce Motion: the cue that does not move.
@@ -2037,6 +2053,28 @@ private struct ProjectedTargets: View {
                 .accessibilitySortPriority(5000 - Double(t.rect.midY) - Double(t.rect.midX) / 1000)
                 .position(x: t.rect.midX, y: t.rect.midY)
         }
+        // vol. 5: her square alone, where its page's squares are not read (Her.swift); a finger still gets what lies under it
+        if let h = model.herSquareAlone(shown: th, sideOn: false) {
+            let r = rect(h)
+            Color.clear
+                .frame(width: max(1, r.width), height: max(1, r.height))
+                .modifier(TileAccessibility(model: model, cell: h, hidden: false, rotorSpace: rotorSpace))
+                .accessibilitySortPriority(5000 - Double(r.midY) - Double(r.midX) / 1000)
+                .position(x: r.midX, y: r.midY)
+                .allowsHitTesting(false)
+        }
+    }
+
+    /// Where a square is on screen, on any page (`geo.center` puts the third page and the left one aside a page further out).
+    private func rect(_ c: Cell) -> CGRect {
+        let W = Double(geo.pageSize.width), H = Double(geo.pageSize.height), h = geo.tile / 2, p = geo.center(c)
+        let lifted = geo.spread.page(of: c.c) == .folding
+        let ps = [(-h, -h), (h, -h), (h, h), (-h, h)].map { d in
+            let u = Double(p.x) + d.0 - W / 2, v = Double(p.y) + d.1
+            return cam.project(lifted ? SIMD3(u, 0, 0) + (H - v) * fold : SIMD3(u, v, 0))
+        }
+        let xs = ps.map(\.x), ys = ps.map(\.y)
+        return CGRect(x: xs.min()!, y: ys.min()!, width: xs.max()! - xs.min()!, height: ys.max()! - ys.min()!)
     }
 }
 

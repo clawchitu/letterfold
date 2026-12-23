@@ -9,13 +9,13 @@ final class HerUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
     /// `rows`: a board of the test's own where she answers; nil: 3-3 as it is.
-    func launch(_ rows: String?, _ extra: [String] = []) {
+    func launch(_ rows: String?, reply: Bool = true, _ extra: [String] = []) {
         app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "15"]
-                            + (rows.map { ["-levelMap", $0, "-levelReply", "YES"] } ?? []) + [
+                            + (rows.map { ["-levelMap", $0] + (reply ? ["-levelReply", "YES"] : []) } ?? []) + [
                                "-buttonControl", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + extra
         app.launchQuietly()
-        f = FoldDriver(app: app)
+        f = FoldDriver(app: app, vertical: extra.contains("-duoInnerSim"))
         XCTAssertTrue(f.fold.waitForExistence(timeout: 8))
         Thread.sleep(forTimeInterval: 1.2)
     }
@@ -144,7 +144,42 @@ final class HerUITests: XCTestCase {
     func testEveryReasonOfAWalkIsSaid() {
         launch(".S.....G|._.....x|........")
         f.tile(0, 1).tap(); wait("me", "0,1", exact: true)
-        wait("said", "她等了2次：到书边了、石头挡住了"); wait("her", "7,0", exact: true)
+        wait("said", "她等了2次：到书边了；石头挡住了"); wait("her", "7,0", exact: true)
+        app.terminate()
+        // the edge, the stone, the edge again: three waits, two reasons
+        launch("_.S....G|.._....x|........")
+        f.tile(0, 1).tap(); wait("me", "0,1", exact: true)
+        wait("said", "她等了3次：到书边了；石头挡住了"); wait("her", "7,0", exact: true)
+    }
+
+    /// The 「她」 rotor cannot be turned from here, but where it goes can be read, and that there is something to land on: her square, by
+    /// itself where the page she is on leans and is not walked on. Upright and side-on.
+    func testHerRotorAlwaysHasASquareToLandOn() {
+        for side in [[], ["-duoInnerSim", "YES"]] as [[String]] {
+            func lands(_ c: Int, _ r: Int, _ what: String, line: UInt = #line) {
+                wait("herRotor", "\(c),\(r)", exact: true, line: line)
+                let t = f.tile(c, r)
+                XCTAssertTrue(t.waitForExistence(timeout: 3), "\(what) \(side)", line: line)
+                XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "tile-\(c)-\(r)").count, 1, "\(what) \(side)", line: line)
+                XCTAssertTrue(t.label.contains("她在这里"), "\(what) \(side): \(t.label)", line: line)
+            }
+            let board = "..x.....|.S.....G|........"
+            launch(board, side)
+            lands(7, 1, "flat"); XCTAssertEqual(f.probe("objects"), "2,0", "her start is no object")
+            f.walk(2, 1); wait("her", "6,1", exact: true); lands(6, 1, "after a step"); XCTAssertEqual(f.probe("objects"), "2,0")
+            app.buttons["fold.lean"].tap(); Thread.sleep(forTimeInterval: 1.5)
+            XCTAssertEqual(f.phys(), 45); lands(6, 1, "leaning at 45")
+            XCTAssertFalse(f.tile(5, 1).exists, "only hers, not the page \(side)")
+            app.buttons["fold.close"].tap(); wait("angle", "0", exact: true); Thread.sleep(forTimeInterval: 0.5)
+            lands(1, 1, "shut")
+            app.terminate()
+            launch(board, side + ["-startAngle", "40"])   // the page just lifted, still seen from the front
+            XCTAssertEqual(f.phys(), 140); lands(7, 1, "at 140"); XCTAssertFalse(f.tile(5, 1).exists, "only hers \(side)")
+            app.terminate()
+        }
+        // where she does not walk there is no such rotor, and the goal is an object
+        launch("..x.....|.S.....G|........", reply: false)
+        XCTAssertEqual(f.probe("herRotor"), ""); XCTAssertEqual(f.probe("her"), ""); XCTAssertEqual(f.probe("objects"), "2,0 7,1")
     }
 
     /// Either death is on screen for a while with its reason, before the level lies flat again. A tap on the board meanwhile only ends the
