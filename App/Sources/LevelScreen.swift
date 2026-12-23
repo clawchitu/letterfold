@@ -408,6 +408,7 @@ struct WalkBookmark: View {
                 VStack(spacing: 4) {
                     Text(L10n.t("walk.tab")).font(FontBook.shared.songti(.bold, 17)).foregroundStyle(Tok.paperNew)
                         .lineLimit(1).minimumScaleFactor(0.4).frame(width: 26)
+                        .dynamicTypeSize(...DynamicTypeSize.large)   // the ribbon keeps its width: larger letters only turned into 「…」
                     if !short { Circle().fill(Tok.paperNew.opacity(0.6)).frame(width: 3, height: 3) }
                 }
                 .padding(.top, short ? 5 : 44)

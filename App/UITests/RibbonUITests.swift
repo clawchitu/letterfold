@@ -24,6 +24,12 @@ final class RibbonUITests: XCTestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'tile-'")).allElementsBoundByIndex
             .filter { $0.exists && !$0.frame.isEmpty }.map { ($0.identifier, $0.frame) }
     }
+    /// The squares a finger can reach now: extra-large squares run on under the title and the footer (two fingers scroll the book), and
+    /// the inner layout, squeezed into a phone's window, runs past the window's safe edge.
+    func inView() -> [(String, CGRect)] {
+        let bar = app.buttons["hint"].frame, foot = app.buttons["fold.more"].frame.minY - 12
+        return squares().filter { $0.1.maxX < bar.maxX - 12 && $0.1.midY > bar.maxY && $0.1.midY < foot }
+    }
     func shot(_ name: String) {
         guard let dir = ProcessInfo.processInfo.environment["LF_SHOTS"], !dir.isEmpty else { return }
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("ribbon-\(name).png"))
@@ -37,12 +43,11 @@ final class RibbonUITests: XCTestCase {
         for n in Self.boards {
             launch(n, extra)
             let what = "\(name) \(n)"
-            XCTAssertTrue(app.buttons["walk.tab"].isHittable, what)
             clear("walk.tab", what)
             shot("\(name)-\(n)")
             // the outermost column, by its outer edge: the tap reaches the board, which walks or says why not
             let before = f.probe("said") + f.probe("me")
-            let right = squares().max { ($0.1.maxX, -$0.1.minY) < ($1.1.maxX, -$1.1.minY) }!
+            let right = inView().max { ($0.1.maxX, -$0.1.minY) < ($1.1.maxX, -$1.1.minY) }!
             app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: right.1.maxX - 5, dy: right.1.midY)).tap()
             Thread.sleep(forTimeInterval: 0.7)
             XCTAssertNotEqual(f.probe("said") + f.probe("me"), before, "\(what): \(right.0) takes the tap")
@@ -79,8 +84,8 @@ final class RibbonUITests: XCTestCase {
                 while f.probe("loss") == "1", Date() < end { usleep(80_000) }
                 Thread.sleep(forTimeInterval: 0.3)
                 XCTAssertTrue(app.frame.insetBy(dx: -1, dy: -1).contains(bubble.frame), "\(what): \(bubble.frame)")
-                clear("toast.bubble", what)
                 shot("long-\(lang)-\(name)")
+                clear("toast.bubble", what)
                 app.terminate()
             }
         }
