@@ -144,7 +144,7 @@ extension GameModel {
 
     /// 「她在第 2 行第 7 列，上页（右岸）」: the square and the page, never how far (§4.0). nil where there is no her.
     var herAt: String? {
-        her.map { L10n.t("her.at", ["pos": spot($0), "page": L10n.t(rules.isRight($0.c) ? "page.folding" : "page.fixed")]) }
+        her.map { L10n.t("her.at", ["pos": spot($0), "page": pageWord($0)]) }
     }
 
     /// What she did on the steps since this was last asked, for the end of your walk: every wait, and where it left her.
@@ -167,7 +167,7 @@ extension GameModel {
         defer { herNews.rideFrom = nil; herNews.flewTo = nil; herNews.braked = false; herNews.sides = nil }
         guard let her else { return [] }
         var out: [String] = []
-        if let from = herNews.rideFrom, from.c != her.c { out.append(L10n.t("herRode", ["col": her.c + 1])) }
+        if let from = herNews.rideFrom, from.c != her.c { out.append(L10n.t("herRode", ["col": mapCol(her.c, her.r) + 1])) }
         // the crane crosses the crease: to your page, or away from it (18-3 begins with the two of you on one page)
         if let to = herNews.flewTo { out.append(L10n.t(rules.isRight(to.c) == rules.isRight(char.c) ? "herFlew" : "herFlewAway")) }
         if herNews.braked { out.append(L10n.t("herBrake")) }

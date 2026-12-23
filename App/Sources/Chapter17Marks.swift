@@ -71,7 +71,9 @@ extension GameModel {
     var liftedPageWalked: Bool { liftedPageLive || youOnLiftedPage || waxLeadsUp }
     /// Its squares are then drawn through the sheet, or nobody could tell where to step; with only her up there, her own square is enough.
     /// Chapter 8 draws its own.
-    func liftedSquareShown(_ c: Cell) -> Bool { rules.lit(angle) && shownTile(c).isFloor && (youOnLiftedPage || waxLeadsUp || c == her) }
+    func liftedSquareShown(_ c: Cell) -> Bool {
+        rules.lit(angle) && shownTile(c).isFloor && (youOnLiftedPage || waxLeadsUp || c == her || rules.isThird(c, board) && thirdPageStood)   // ch. 20: the third page beyond it
+    }
     private var youOnLiftedPage: Bool { level.isReply && rules.isRight(figureCell.c) }
 }
 
@@ -84,8 +86,7 @@ struct LiftedSquares: View {
     @Environment(\.highContrast) private var hc
 
     var body: some View {
-        let n = model.config.columnsPerPage
-        let cells = (0..<model.board.h).flatMap { r in (n..<2 * n).map { Cell($0, r) } }.filter(model.liftedSquareShown)
+        let cells = (0..<model.board.h).flatMap { r in model.liftedColumns.map { Cell($0, r) } }.filter(model.liftedSquareShown)
         ZStack(alignment: .topLeading) {
             ForEach(cells, id: \.self) { c in
                 let stood = c == model.figureCell || c == model.her, square = RoundedRectangle(cornerRadius: 3, style: .continuous).inset(by: hc ? 3 : 2)

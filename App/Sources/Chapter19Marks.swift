@@ -40,7 +40,10 @@ extension GameModel {
             if !Task.isCancelled { self.wax.pressed = [:] }
         }
     }
-    func sealedWords(_ cells: [Cell]) -> String { L10n.t("sealed", ["a": L10n.t("col", ["c": cells[0].c + 1]), "b": L10n.t("col", ["c": cells[1].c + 1])]) }
+    func sealedWords(_ cells: [Cell]) -> String {
+        let cols = cells.map { L10n.t("col", ["c": mapCol($0.c, $0.r) + 1]) }   // ch. 20: the third page's own column
+        return L10n.t("sealed", ["a": cols[0], "b": cols[1]])
+    }
 
     // MARK: a sealed stone has no shadow
 
@@ -120,11 +123,13 @@ extension GameModel {
 
     /// What VoiceOver adds to a square with wax on it or facing it.
     func sealWords(_ s: CellFacts.Seal?, at c: Cell) -> String? {
+        // `col` is a column in view; a trifold's squares are called by the letter's own (ch. 20)
+        func col(_ v: Int) -> String { L10n.t("col", ["c": mapCol(v - 1, c.r) + 1]) }
         // shut, a stack is stepped onto as it is
-        switch s {
-        case .willStick(let col): L10n.t("seal.will", ["col": L10n.t("col", ["c": col])])
-        case .stuck(let col, crosses: true) where posture == .closed || crossesFrom(c): L10n.t("seal.crosses", ["col": L10n.t("col", ["c": col])])
-        case .stuck(let col, _): L10n.t("seal.stuck", ["col": L10n.t("col", ["c": col])])
+        return switch s {
+        case .willStick(let v): L10n.t("seal.will", ["col": col(v)])
+        case .stuck(let v, crosses: true) where posture == .closed || crossesFrom(c): L10n.t("seal.crosses", ["col": col(v)])
+        case .stuck(let v, _): L10n.t("seal.stuck", ["col": col(v)])
         case nil: nil
         }
     }
