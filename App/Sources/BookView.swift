@@ -112,7 +112,6 @@ struct BookView: View {
     @Bindable var model: GameModel
     let available: CGSize
     let settings = AppSettings.shared
-    @Environment(\.horizontalSizeClass) private var sizeClass
     @Namespace private var rotorSpace
     @State private var scrollY: Double = 0
     @State private var pan = PanState()
@@ -172,9 +171,9 @@ struct BookView: View {
         .onGeometryChange(for: Double.self) { Double($0.frame(in: .global).minX) } action: { globalLeft = $0 }
         // the 「走」 ribbon hangs on the screen's edge (the margins are equal on both sides) while no square ever comes there. Never on
         // a phone: some boards would have room and others not, and 「走」 keeps one place from level to level
-        .onChange(of: [geo.tile, geo.pad, Double(geo.leaves), Double(model.board.h), x0, globalLeft, available.width, settings.motionReduced ? 1 : 0, sizeClass == .compact ? 1 : 0], initial: true) {
+        .onChange(of: [geo.tile, geo.pad, Double(geo.leaves), Double(model.board.h), x0, globalLeft, available.width, settings.motionReduced ? 1 : 0], initial: true) {
             let window = available.width + 2 * globalLeft
-            model.ribbonFits = sizeClass != .compact && window >= 600 && globalLeft + x0 + geo.reach(reduceMotion: settings.motionReduced, large: settings.largeGrid)
+            model.ribbonFits = window >= 600 && globalLeft + x0 + geo.reach(reduceMotion: settings.motionReduced, large: settings.largeGrid)
                 <= window - Double(WalkBookmark.width)
         }
         .clipped()

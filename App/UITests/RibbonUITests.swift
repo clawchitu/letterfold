@@ -2,8 +2,9 @@ import XCTest
 
 /// 「走」 and the rule line keep off the squares: on the phone and the Duo's inner layout, every width of board, the largest text and
 /// the extra-large squares, flat and while the page turns; and a square of the outermost column takes a tap. In a window under
-/// 600 pt (all of these) 「走」 is a short tab in the top bar, in one place on every level. The ribbon needs a wide window (the real
-/// inner display): not covered here. Shots: TEST_RUNNER_LF_SHOTS=/dir.
+/// 600 pt (all of these) 「走」 is a short tab in the top bar, in one place on every level. The ribbon needs a wide window, the real
+/// inner display; the simulator boots folded, so that one is laid out at 951 × 669 and shrunk to fit (-stage). Shots:
+/// TEST_RUNNER_LF_SHOTS=/dir.
 final class RibbonUITests: XCTestCase {
     var app: XCUIApplication!
     var f: FoldDriver!
@@ -103,6 +104,29 @@ final class RibbonUITests: XCTestCase {
     func testLargeSquares() { check("squares", ["-largeGrid", "YES"]) }
     func testLargeSquaresAndText() { check("both", ["-largeGrid", "YES"] + Self.largest) }
     func testInnerDisplay() { check("inner", ["-duoInnerSim", "YES"]) }
+
+    /// The inner display at its real size (-stage): the ribbon hangs at the edge, off the squares at every fold, and its panel walks.
+    func testTheRibbonOnTheWideInnerDisplay() {
+        launch(43, ["-stage", "951x669", "-levelMap", "S.......|......G."])
+        let tab = app.buttons["walk.tab"], place = tab.frame
+        XCTAssertGreaterThan(place.height, place.width * 3, "the ribbon, not the short tab: \(place)")
+        XCTAssertEqual(place.maxX, app.frame.maxX, accuracy: 1, "on the window's edge")
+        clear("walk.tab", "flat"); shot("wide-2-rows")
+        for k in 1...8 where app.buttons["fold.more"].isEnabled {
+            app.buttons["fold.more"].tap(); Thread.sleep(forTimeInterval: 0.6)
+            clear("walk.tab", "turned \(k)"); XCTAssertEqual(tab.frame, place, "turned \(k): it stays")
+        }
+        app.buttons["fold.open"].tap(); Thread.sleep(forTimeInterval: 1)
+        tab.tap()
+        XCTAssertTrue(app.buttons["step.up"].waitForExistence(timeout: 2), "the panel opens")
+        shot("wide-panel")
+        let me = f.probe("me")
+        for way in ["step.up", "step.right", "step.down", "step.left"] where f.probe("me") == me {
+            app.buttons[way].tap(); Thread.sleep(forTimeInterval: 0.7)
+        }
+        XCTAssertNotEqual(f.probe("me"), me, "a step from the panel")
+        tab.tap(); XCTAssertTrue(app.buttons["step.up"].waitForNonExistence(timeout: 2), "and shuts")
+    }
 
     /// The longest thing a level says (her death on glue), in every language: all of it on screen, over no square, shut and laid flat again.
     func testTheLongestLineIsAllThere() {
