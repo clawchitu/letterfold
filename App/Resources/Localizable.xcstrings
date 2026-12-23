@@ -1291,6 +1291,36 @@
         }
       }
     },
+    "ch.19": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인"
+          }
+        }
+      }
+    },
     "ch.19.line": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -1377,6 +1407,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "종이도 일어설 수 있다."
+          }
+        }
+      }
+    },
+    "ch.20": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寄"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "寄"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "부침"
           }
         }
       }
@@ -3361,6 +3421,36 @@
         }
       }
     },
+    "crushed.over": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对页的石头合下来压住了你，整关重来"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A stone on the closing page came down on you. The level starts over."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じたページの石が落ちてきて、押しつぶされた。このステージは最初から"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫히는 페이지의 돌이 내려와 눌렸어요. 이 단계는 처음부터 다시 해요"
+          }
+        }
+      }
+    },
     "crushedFlip": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -3417,6 +3507,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "풀 위에 서 있었어요. 닫는 순간 풀이 맞은편 돌을 이 칸으로 끌어와 눌렸어요. 처음부터"
+          }
+        }
+      }
+    },
+    "crushedGlue.over": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你站在胶上：合上时胶把对面的石头粘到你这格，压住了你。整关重来"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You stood on the glue: closing pulled the stone opposite onto your square and crushed you. The level starts over."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "糊の上に立っていた。閉じると糊が向かいの石をこのマスに引き寄せ、押しつぶされた。このステージは最初から"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "풀 위에 서 있었어요. 닫는 순간 풀이 맞은편 돌을 이 칸으로 끌어와 눌렸어요. 이 단계는 처음부터 다시 해요"
           }
         }
       }
@@ -4231,6 +4351,36 @@
         }
       }
     },
+    "fell.over": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影子走了，纸人掉了下去，整关重来"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shadow slipped away, and the paper figure fell. The level starts over."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影が去って、紙の人形は落ちた。このステージは最初から"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그림자가 떠나고, 종이 인형이 떨어졌어요. 이 단계는 처음부터 다시 해요"
+          }
+        }
+      }
+    },
     "fellOff": {
       "comment": "UI. From fold-proto i18n.js. ja/ko: TODO-native-check.",
       "extractionState": "manual",
@@ -4257,6 +4407,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "셋째 페이지를 편 채로 책을 닫았어요. 셋째 페이지가 왼쪽 페이지 밖으로 넘어가 책상에 엎어지고, 나도 함께 떨어졌어요. 처음부터, 편지를 다시 펼쳐요"
+          }
+        }
+      }
+    },
+    "fellOff.over": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "书合上时第三页还摊着，它甩出左页外沿扣在桌上——你也跟着掉下去了。整关重来"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The book closed with the third page still open: it swung out past the left page onto the table, with you on it. The level starts over."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三枚目を開いたまま本を閉じた。三枚目は左ページの外へ振り出されて机に伏せ、あなたも一緒に落ちた。このステージは最初から"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "셋째 페이지를 편 채로 책을 닫았어요. 셋째 페이지가 왼쪽 페이지 밖으로 넘어가 책상에 엎어지고, 나도 함께 떨어졌어요. 이 단계는 처음부터 다시 해요"
           }
         }
       }
@@ -5071,6 +5251,36 @@
         }
       }
     },
+    "guide.back": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从这里走不通了，退回还走得通的那一步"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No way on from here. Back to the last step that had one"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここからは道がない。まだ道があったところへ戻る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서는 더 갈 길이 없어요. 길이 있던 곳으로 돌아가기"
+          }
+        }
+      }
+    },
     "guide.close": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -5678,25 +5888,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "石头压住了她。重来"
+            "value": "石头压住了她。整关重来"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A stone came down on her. Again"
+            "value": "A stone came down on her. The level starts over."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "石が彼女の上に落ちた。やり直し"
+            "value": "石が彼女の上に落ちた。このステージは最初から"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "돌이 그녀 위로 떨어졌어요. 다시"
+            "value": "돌이 그녀 위로 떨어졌어요. 이 단계는 처음부터 다시 해요"
           }
         }
       }
@@ -5708,25 +5918,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "她脚下的影子滑走了。重来"
+            "value": "她脚下的影子滑走了。整关重来"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The shadow under her slid away. Again"
+            "value": "The shadow under her slid away. The level starts over."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "彼女の足もとの影が滑り去った。やり直し"
+            "value": "彼女の足もとの影が滑り去った。このステージは最初から"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "그녀 발밑의 그림자가 미끄러져 갔어요. 다시"
+            "value": "그녀 발밑의 그림자가 미끄러져 갔어요. 이 단계는 처음부터 다시 해요"
           }
         }
       }
@@ -5762,13 +5972,13 @@
       }
     },
     "herFlewAway": {
-      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "鹤把她带到了对面那页"
+            "value": "鹤把她带到了对页"
           }
         },
         "en": {
@@ -5798,25 +6008,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "她站在胶上：合上时对面的石头粘到了她那格。重来"
+            "value": "她站在胶上：合上时对面的石头粘到了她那格。整关重来"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "She stood on glue: closing pulled the stone opposite onto her square. Again"
+            "value": "She stood on glue: closing pulled the stone opposite onto her square. The level starts over."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "彼女は糊の上に立っていた。閉じると向かいの石が彼女のマスへ。やり直し"
+            "value": "彼女は糊の上に立っていた。閉じると向かいの石が彼女のマスへ。このステージは最初から"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "그녀가 풀 위에 서 있었어요. 닫는 순간 맞은편 돌이 그녀 칸으로. 다시"
+            "value": "그녀가 풀 위에 서 있었어요. 닫는 순간 맞은편 돌이 그녀 칸으로. 이 단계는 처음부터 다시 해요"
           }
         }
       }
@@ -5858,25 +6068,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "她脚下的冰化了。重来"
+            "value": "她脚下的冰化了。整关重来"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The ice under her melted. Again"
+            "value": "The ice under her melted. The level starts over."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "彼女の足もとの氷が溶けた。やり直し"
+            "value": "彼女の足もとの氷が溶けた。このステージは最初から"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "그녀 발밑의 얼음이 녹았어요. 다시"
+            "value": "그녀 발밑의 얼음이 녹았어요. 이 단계는 처음부터 다시 해요"
           }
         }
       }
@@ -5888,25 +6098,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "书合上时第三页还摊着，她跟着它甩出了书外。重来"
+            "value": "书合上时第三页还摊着，她跟着它甩出了书外。整关重来"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The book closed with the third page still open: it swung out past the left page, with her on it. Again"
+            "value": "The book closed with the third page still open: it swung out past the left page, with her on it. The level starts over."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "三枚目を開いたまま本を閉じた。彼女は三枚目と一緒に本の外へ振り出された。やり直し"
+            "value": "三枚目を開いたまま本を閉じた。彼女は三枚目と一緒に本の外へ振り出された。このステージは最初から"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "셋째 페이지를 편 채로 책을 닫았어요. 그녀가 셋째 페이지와 함께 책 밖으로 넘어갔어요. 다시"
+            "value": "셋째 페이지를 편 채로 책을 닫았어요. 그녀가 셋째 페이지와 함께 책 밖으로 넘어갔어요. 이 단계는 처음부터 다시 해요"
           }
         }
       }
@@ -8127,6 +8337,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "물"
+          }
+        }
+      }
+    },
+    "kind.v": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封住的蜡，它粘的那格不在对面"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sealed wax, not facing the square it is stuck to"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封じた蝋、くっついたマスは向かいにない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인된 밀랍, 붙은 칸은 맞은편에 없음"
           }
         }
       }
@@ -12481,6 +12721,36 @@
         }
       }
     },
+    "melted.over": {
+      "comment": "UI. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "脚下的冰化了，纸人落进了水里，整关重来"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ice under your feet melted; the paper figure fell into the river. The level starts over."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "足もとの氷が溶けて、紙の人形は川に落ちた。このステージは最初から"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "발밑의 얼음이 녹아, 종이 인형이 강에 빠졌어요. 이 단계는 처음부터 다시 해요"
+          }
+        }
+      }
+    },
     "mode.fold": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -12871,32 +13141,62 @@
         }
       }
     },
-    "no.flapHer": {
+    "no.flapHerCover": {
       "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "第三页折不下去：它会折到她身上。先让她走开"
+            "value": "第三页折不下去：它的纸会盖在她身上。先让她离开右页，或者让她站到它的洞下面"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The third page won’t fold down: it would fold onto HER. Move her off first"
+            "value": "The third page won’t fold down: its paper would lie on her. Move her off the right page, or under one of its holes"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "三枚目は折れない：彼女の上に折り重なってしまう。先に彼女をどかして"
+            "value": "三枚目は折れない：その紙が彼女に被さる。先に彼女を右ページから離すか、穴の下に立たせて"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "셋째 페이지가 접히지 않아요: 그녀 위로 접히게 돼요. 먼저 그녀를 비켜 세워요"
+            "value": "셋째 페이지가 접히지 않아요: 그 종이가 그녀를 덮게 돼요. 먼저 그녀를 오른쪽 페이지에서 비켜 세우거나, 구멍 아래에 서게 해요"
+          }
+        }
+      }
+    },
+    "no.flapHerStone": {
+      "comment": "VoiceOver / announcement. From fold-proto i18n.js.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第三页折不下去：她站在它上面，正下方右页是石头。先让她走开"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The third page won’t fold down: she’s standing on it right over a stone on the right page. Move her off first"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三枚目は折れない：彼女がその上に立っていて、真下の右ページが石。先に彼女をどかして"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "셋째 페이지가 접히지 않아요: 그녀가 그 위에 서 있고, 바로 아래 오른쪽 페이지는 돌이에요. 먼저 그녀를 비켜 세워요"
           }
         }
       }
@@ -14630,13 +14930,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "寄の便箋。二度折った手紙：第三ページは右ページに重なり、蝋はまだ左ページで待っている。"
+            "value": "寄の便箋。二度折った手紙：三枚目は右ページに重なり、蝋はまだ左ページで待っている。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "부침 편지지. 두 번 접은 편지: 셋째 장은 오른쪽 장 위에 겹치고, 밀랍은 아직 왼쪽 장에서 기다린다."
+            "value": "부침 편지지. 두 번 접은 편지: 셋째 페이지는 오른쪽 페이지 위에 겹치고, 밀랍은 아직 왼쪽 페이지에서 기다린다."
           }
         }
       }
@@ -17468,25 +17768,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "折只动一个人。灯在你这岸时，影子落在她那页：她站在影子上，你一斜，她就滑——你不动。鹤载的也可以是她：一压，她到你这页；同一页上镜像步是面对面，每步近两格，同一格就是相遇。她那页的松石滚到她跟前就停：她是刹车，石头是她下一步的墙。只有一面是纸的叠，换的是走过它的人。"
+            "value": "折只动一个人。灯在你这岸，影子落在她那页：她站上影子，你一斜，她就滑。鹤也载她：一压，她到你这页；同页上镜像步面对面，一步近两格，同格就是相遇。她那页的松石滚到她跟前就停。单面是纸的叠，换的是走过它的人。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A fold moves one of you. With the lamp on your bank the shadows fall on her page: she stands on one, you tilt, she slides — you stay. The crane can carry her too: one press and she is on your page; on one page the mirror step is face to face, two squares closer each step, and the same square is a meeting. A loose stone on her page rolls up to her and stops: she is its brake, and it is the wall of her next step. A stack with paper on one side only switches whoever walks it."
+            "value": "A fold moves one of you. With the lamp on your bank, shadows fall on her page: she stands on one, you tilt, she slides. The crane carries her too: one press and she is on your page; there the mirror step is face to face, two squares closer each step, and the same square is a meeting. A loose stone on her page stops in front of her. A stack with paper on one side only switches whoever walks it."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "折りはひとりだけを動かす。灯がきみの岸にあるとき、影は彼女のページに落ちる：彼女が影の上に立ち、きみが傾ければ彼女が滑る——きみは動かない。鶴が運ぶのは彼女でもいい：一度押せば、彼女はきみのページに。同じページの上では鏡の一歩は向かい合い、一歩ごとに二マス近づき、同じマスが出会い。彼女のページの転石は彼女の前まで転がって止まる：彼女がブレーキ、石は彼女の次の一歩の壁。片面だけが紙の重なりは、そこを歩いた人を入れ替える。"
+            "value": "折りはひとりだけを動かす。灯りがきみの岸にあれば、影は彼女のページに落ちる：彼女が影に立ち、きみが傾ければ、彼女が滑る。鶴は彼女も運ぶ：一度押せば、彼女はきみのページに。同じページでは鏡の一歩は向かい合い、一歩で二マス近づき、同じマスが出会い。彼女のページの転がる石は、彼女の前で止まる。片面だけが紙の重なりは、そこを歩いた人を入れ替える。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "접기는 한 사람만 움직여요. 등불이 네 강가에 있으면 그림자는 그녀의 페이지에 떨어져요: 그녀가 그림자 위에 서고, 네가 기울이면 그녀가 미끄러져요—너는 그대로. 학이 실어 가는 게 그녀여도 돼요: 한 번 누르면 그녀는 네 페이지에. 같은 페이지에선 거울 걸음이 마주 보기라 걸음마다 두 칸씩 가까워지고, 같은 칸이 곧 만남이에요. 그녀 페이지의 구르는 돌은 그녀 앞까지 굴러와 멈춰요: 그녀가 브레이크, 돌은 그녀 다음 걸음의 벽. 한쪽만 종이인 겹은, 그 겹을 걸은 사람을 바꿔 놓아요."
+            "value": "접기는 한 사람만 움직여요. 등불이 네 강가에 있으면 그림자는 그녀의 페이지에 떨어져요: 그녀가 그림자에 서고, 네가 기울이면 그녀가 미끄러져요. 학은 그녀도 실어요: 한 번 누르면 그녀는 네 페이지에. 같은 페이지에선 거울 걸음이 마주 보기라 한 걸음에 두 칸 가까워지고, 같은 칸이 만남이에요. 그녀 페이지의 구르는 돌은 그녀 앞에서 멈춰요. 한쪽만 종이인 겹은, 그 겹을 걸은 사람을 바꿔 놓아요."
           }
         }
       }
@@ -17498,25 +17798,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "图：你斜起书，她脚下的影子滑了一格，她跟着滑；你还站在原地。"
+            "value": "图：书斜起，她踏上影子；再打开一点，影子滑了一格，她跟着滑。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Picture: you tilt the book, the shadow under her slides one square and she slides with it; you have not moved."
+            "value": "Picture: the book tilts and she steps onto the shadow; open it a little and the shadow slides one square and she slides with it."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "図：きみが本を傾けると、彼女の足もとの影が一マス滑り、彼女も滑る。きみはそのまま。"
+            "value": "図：本を傾けると、彼女が影に乗る。もう少し開くと、影が一マス滑り、彼女も滑る。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "그림: 네가 책을 기울이면 그녀 발밑 그림자가 한 칸 미끄러지고 그녀도 따라가요. 너는 그 자리 그대로."
+            "value": "그림: 책을 기울이면 그녀가 그림자에 올라서요. 조금 더 펼치면 그림자가 한 칸 미끄러지고 그녀도 따라가요."
           }
         }
       }
@@ -18638,25 +18938,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "她会走了。你走成一步，她在她那页走你那步的镜像：你朝折痕，她也朝折痕；合着的书里，她走和你同一叠步。她前面不是地——页边、折痕、石头、缺口、门——她就等着不动；你撞墙，她也不动。只有她等的那一步，你们之间的距离才变。相遇：合着同一叠，或开着同一格。"
+            "value": "她会走了。你走成一步，她在她那页走镜像的一步：你朝折痕，她也朝折痕；书合着，她和你往同一边走一叠。她前面走不了，就等着；折痕她不过。只有她等的那一步，你们的距离才变。相遇：合着同一叠，或开着同一格。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "She walks now. Each step you complete, she takes its mirror on her own page: you towards the hinge, she towards the hinge; in the shut book, the same stack step as yours. Where her square ahead is not ground — the page edge, the hinge, a stone, a gap, a door — she waits and does not move; when you bump a wall, she does not move either. Only a step she waits out changes the distance between you. Meeting: closed, the same stack; open, the same square."
+            "value": "She walks now. Each step you complete, she mirrors on her page: you towards the hinge, she towards the hinge; in the shut book, the same stack step as yours. When she cannot step ahead, she waits; she never crosses the hinge. Only a step she waits out changes the distance between you. Meeting: closed, the same stack; open, the same square."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "彼女が歩く。きみが一歩歩ききるたび、彼女は自分のページでその鏡の一歩を踏む：きみが折り目へ向かえば、彼女も折り目へ。閉じた本の中では、きみと同じ重なりの一歩。彼女の前が地面でなければ——ページの端、折り目、石、すき間、扉——彼女は待って動かない。きみが壁にぶつかっても、彼女は動かない。彼女が待ったその一歩だけが、ふたりの距離を変える。出会い：閉じて同じ重なり、開いて同じマス。"
+            "value": "彼女が歩く。きみが一歩歩ききるたび、彼女は自分のページで鏡の一歩を踏む：きみが折り目へ向かえば、彼女も折り目へ。閉じた本の中では、きみと同じ重なりの一歩。前へ進めなければ、彼女は待つ。折り目は越えない。彼女が待った一歩だけが、ふたりの距離を変える。出会い：閉じて同じ重なり、開いて同じマス。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "그녀가 걸어요. 네가 한 걸음을 다 걸을 때마다, 그녀는 자기 페이지에서 그 거울 걸음을 디뎌요: 네가 접힌 선 쪽으로 가면 그녀도 접힌 선 쪽으로. 닫힌 책 안에서는 너와 같은 겹 걸음을. 그녀 앞이 땅이 아니면—페이지 끝, 접힌 선, 돌, 틈, 문—그녀는 기다리고 움직이지 않아요. 네가 벽에 부딪혀도 그녀는 움직이지 않아요. 그녀가 기다린 그 한 걸음만이 둘 사이의 거리를 바꿔요. 만남: 닫혀서 같은 겹, 열려서 같은 칸."
+            "value": "그녀가 걸어요. 네가 한 걸음을 다 걸을 때마다, 그녀는 자기 페이지에서 그 거울 걸음을 디뎌요: 네가 접힌 선 쪽으로 가면 그녀도 접힌 선 쪽으로. 닫힌 책 안에서는 너와 같은 쪽으로 한 겹씩 걸어요. 앞으로 갈 수 없으면 그녀는 기다려요. 접힌 선은 넘지 않아요. 그녀가 기다린 걸음만이 둘 사이의 거리를 바꿔요. 만남: 닫혀서 같은 겹, 열려서 같은 칸."
           }
         }
       }
@@ -18938,25 +19238,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "蜡是纸。第一次合上，蜡和正对的那格永久粘成一格：之后书开着，也能从蜡这里跨过折痕。你站在蜡上、她站在蜡粘住的那格，就算相遇——两个人同一拍往里走，谁也进不去：蜡一次只收一个，得有一个先到。封住的一叠从此不压、不印、不粘、鹤不飞；蜡遮光，封住的石头没有影子。"
+            "value": "蜡是纸。第一次合上，蜡和正对的那格永久粘成一格：此后书开着，也能从这里跨过折痕。你在蜡上、她在粘住的那格，就是相遇；两人同一拍往里走，谁也进不去——蜡一次只收一个。封住的一叠不再压、印、粘，鹤不飞；封住的石头没有影子。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wax is paper. The first time the book closes, the wax sticks to the square facing it for good: from then on, even with the book open, you step across the crease at the wax. You on the wax and she on the square it is stuck to is a meeting — but the two of you stepping in on the same beat is refused: the wax takes one at a time, one of you must be there first. A sealed stack is never pressed again: no crush, no print, no glue, no crane; the wax shuts out the light, and a sealed stone casts no shadow."
+            "value": "Wax is paper. The first time the book closes, the wax sticks to the square facing it for good: from then on you can step across the crease there, even with the book open. You on the wax and she on the square it is stuck to is a meeting — but step in on the same beat and neither gets in: the wax takes one at a time. A sealed stack is never pressed again: no crush, no print, no glue, no crane; a sealed stone casts no shadow."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "蝋は紙。はじめて閉じたとき、蝋は向かいのマスに永久に貼りつく：それからは本が開いていても、蝋のところで折り目を越えられる。きみが蝋の上、彼女が蝋の貼りついたマス——それが出会い。ふたりが同じ一拍で入ろうとすれば、どちらも入れない：蝋はひとりずつ、先にひとりが着いていなければ。封じた重なりはもう押されない：つぶれない、写らない、貼りつかない、鶴も飛ばない。蝋は光をさえぎり、封じた石に影はない。"
+            "value": "蝋は紙。はじめて閉じたとき、蝋は向かいのマスに永久に貼りつく：それからは本が開いていても、蝋のところで折り目を越えられる。きみが蝋の上、彼女が貼りついたマスにいれば出会い。ただし同じ一拍でふたりが入ろうとすれば、どちらも入れない——蝋はひとりずつ。封じた重なりはもう押されない：つぶれない、写らない、貼りつかない、鶴も飛ばない。封じた石に影はない。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "밀랍은 종이예요. 처음 닫는 순간 밀랍은 맞은편 칸에 영영 붙어요: 그 뒤로는 책이 펼쳐져 있어도 밀랍에서 접는 선을 건너요. 네가 밀랍 위, 그녀가 밀랍이 붙은 칸—그게 만남이에요. 둘이 같은 박자에 들어서려 하면 아무도 못 들어가요: 밀랍은 한 번에 한 사람, 누군가 먼저 가 있어야 해요. 봉인된 겹은 다시 눌리지 않아요: 눌리지 않고, 찍히지 않고, 붙지 않고, 학도 날지 않아요. 밀랍은 빛을 막아, 봉인된 돌엔 그림자가 없어요."
+            "value": "밀랍은 종이예요. 처음 닫는 순간 밀랍은 맞은편 칸에 영영 붙어요: 그 뒤로는 책이 펼쳐져 있어도 밀랍에서 접는 선을 건너요. 네가 밀랍 위, 그녀가 밀랍이 붙은 칸에 있으면 만남이에요. 하지만 둘이 같은 박자에 들어서려 하면 아무도 못 들어가요—밀랍은 한 번에 한 사람. 봉인된 겹은 다시 눌리지 않아요: 눌리지 않고, 찍히지 않고, 붙지 않고, 학도 날지 않아요. 봉인된 돌엔 그림자가 없어요."
           }
         }
       }
@@ -18968,25 +19268,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "图：书开着，一道朱红的窄桥横过折痕，你从蜡上一步跨到对面。"
+            "value": "图：合上，蜡封住对面那格；打开，你从蜡上一步跨过折痕。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Picture: the book open, a narrow vermilion bridge across the crease; you step from the wax straight onto the far square."
+            "value": "Picture: close, and the wax seals onto the facing square; open, and you step from the wax across the crease."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "図：本は開いたまま、朱の細い橋が折り目をまたぐ。きみは蝋から向かいのマスへ一歩で渡る。"
+            "value": "図：閉じると、蝋が向かいのマスを封じる。開いて、きみは蝋から折り目を一歩で越える。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "그림: 책이 펼쳐진 채, 주홍 좁은 다리가 접는 선을 가로질러요. 너는 밀랍에서 맞은편 칸으로 한 걸음에 건너요."
+            "value": "그림: 닫으면 밀랍이 맞은편 칸을 봉해요. 펼치고, 너는 밀랍에서 접는 선을 한 걸음에 건너요."
           }
         }
       }
@@ -19028,25 +19328,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "第三页摊着时，每横走一步，折上来以后你们之间就多或少两叠。第三页折到右页上以后，走路改不了你们隔着几叠：得等。她走不动、等你一次，就变一叠——摊着、折着，等都值一叠。末关只合一次：第三页折上来之后的那一合，你在蜡上、她在蜡对面，书把你们封进同一叠。"
+            "value": "第三页摊着时，你每横走一步，折上来以后你们隔的叠数就差两叠。折到右页上以后，走路改不了隔着几叠，只有等：她走不动、等你一次，就变一叠——摊着、折着都一样。摊着合书，站在第三页上的人会被甩出书外：要合，先折。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A step sideways while the third page lies flat makes a difference of two stacks once it is folded. With the third page folded onto the right page, walking no longer changes how many stacks lie between you: only a wait does. Each time she cannot follow and waits, it changes by one stack, whether the third page is flat or folded. The last letter closes once: the close after the flap is folded, you on the wax and she on the square facing it, shuts the two of you into one stack."
+            "value": "A step sideways while the third page lies flat makes a difference of two stacks once it is folded. With the third page folded onto the right page, walking no longer changes how many stacks lie between you: only a wait does. Each time she cannot follow and waits, it changes by one stack, flat or folded. Close the book with the third page flat and whoever stands on it is swung out of the book: fold first, then close."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "第三ページが平らなうちに横へ一歩歩くと、折り重ねたときに重なり二つ分の差になる。第三ページを右ページに折り重ねたあとは、歩いてもふたりのあいだの重なりの数は変わらない。変えるのは待ちだけ。彼女が進めずに一度待つと、重なり一つ分変わる——平らでも、折ってあっても。最後の手紙は一度しか閉じない：折り重ねたあとのその一度、きみは蝋の上、彼女は蝋の向かい——本がふたりをひとつの重なりに封じる。"
+            "value": "三枚目が平らなうちに横へ一歩歩くと、折り重ねたときに重なり二つ分の差になる。右ページに折り重ねたあとは、歩いてもふたりのあいだの重なりの数は変わらない。変えるのは待ちだけ。彼女が進めずに一度待つと、重なり一つ分変わる——平らでも、折ってあっても。三枚目を開いたまま本を閉じると、その上にいる人は本の外へ振り出される：閉じるなら、先に折る。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "셋째 장이 펼쳐져 있을 때 옆으로 한 걸음 걸으면, 접은 뒤에는 두 겹만큼 차이가 나요. 셋째 장을 오른쪽 장 위로 접고 나면, 걸어도 둘 사이의 겹 수는 변하지 않아요. 바꾸는 건 기다림뿐이에요. 그녀가 따라오지 못하고 한 번 기다리면 한 겹이 달라져요—펼쳐져 있든, 접혀 있든. 마지막 편지는 한 번만 닫혀요: 접은 뒤의 그 한 번, 너는 밀랍 위, 그녀는 밀랍 맞은편—책이 두 사람을 한 겹에 봉해요."
+            "value": "셋째 페이지가 펼쳐져 있을 때 옆으로 한 걸음 걸으면, 접은 뒤에는 두 겹만큼 차이가 나요. 오른쪽 페이지 위로 접고 나면, 걸어도 둘 사이의 겹 수는 변하지 않아요. 바꾸는 건 기다림뿐이에요. 그녀가 따라오지 못하고 한 번 기다리면 한 겹이 달라져요—펼쳐져 있든, 접혀 있든. 셋째 페이지를 편 채로 책을 닫으면, 그 위에 선 사람은 책 밖으로 넘어가요: 닫으려면, 먼저 접어요."
           }
         }
       }
@@ -19058,25 +19358,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "图：第三页折在右页上，左页的蜡正对着第三页的她；书合上，一叠里两个人。"
+            "value": "图：第三页折在右页上，她站在第三页上；书合上，一叠里两个人。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Picture: the third page folded onto the right page; the wax on the left page faces her on the third page. The book closes: two people in one stack."
+            "value": "Picture: the third page folded onto the right page, she on the third page. The book closes: two people in one stack."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "図：第三ページが右ページに折り重なり、左ページの蝋が第三ページの彼女と向かい合う。本が閉じ、ひとつの重なりにふたり。"
+            "value": "図：三枚目が右ページに折り重なり、彼女はその三枚目の上。本が閉じ、ひとつの重なりにふたり。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "그림: 셋째 장이 오른쪽 장 위에 접히고, 왼쪽 장의 밀랍이 셋째 장의 그녀와 마주 봐요. 책이 닫히고, 한 겹에 두 사람."
+            "value": "그림: 셋째 페이지가 오른쪽 페이지 위에 접히고, 그녀는 그 셋째 페이지 위에 있어요. 책이 닫히고, 한 겹에 두 사람."
           }
         }
       }
@@ -21841,6 +22141,36 @@
         }
       }
     },
+    "xmas.app.free": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不用解锁"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to unlock"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いつでもひらけます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "바로 열 수 있어요"
+          }
+        }
+      }
+    },
     "xmas.app.go": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -21931,6 +22261,36 @@
         }
       }
     },
+    "xmas.app.later": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先不玩"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あとで"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나중에"
+          }
+        }
+      }
+    },
     "xmas.app.name": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -22017,6 +22377,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 카드를 누군가에게 보내기"
+          }
+        }
+      }
+    },
+    "xmas.app.tucked": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卡收回封面的折缝里了。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The card is back in the cover’s fold."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カードは表紙の折り目に戻りました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카드는 표지의 접힌 틈에 다시 넣어 두었어요."
+          }
+        }
+      }
+    },
+    "xmas.app.wishLate": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "节日快乐。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Happy Holidays."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あたたかい冬を。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "따뜻한 겨울 보내세요."
           }
         }
       }

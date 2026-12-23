@@ -368,25 +368,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "先折是死路：缺口 (4,2) 让你差一叠到不了她。下（她等：(11,3) 是缺口）、右（摊着：她到 (10,2)，离开了石头 (6,2) 上方）。折第三页：她在右叶的第 7 格上。左（她到第 8 格）、左（叶边：她等）——到 (2,2)，合上。"
+            "value": "先折是死路：缺口 (4,2) 让你差一叠到不了她。下（她等：(11,3) 是缺口）、右（摊着：她到 (10,2)，离开了石头 (6,2) 上方）。折第三页：她在右叶的第 7 格上。左（她到第 8 格）、左（叶边：她等）——到 (1,2)，合上。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fold first and it is dead: the gap (4,2) leaves you one stack short of her. Down (she waits: (11,3) is a gap), right (flat: she to (10,2), off the stone (6,2)). Fold the third page: she is on square 7 of the right leaf. Left (she to square 8), left (the leaf's edge: she waits) — to (2,2), close."
+            "value": "Fold first and it is dead: the gap (4,2) leaves you one stack short of her. Down (she waits: (11,3) is a gap), right (flat: she to (10,2), off the stone (6,2)). Fold the third page: she is on square 7 of the right leaf. Left (she to square 8), left (the leaf's edge: she waits) — to (1,2), close."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "先に折ると行き止まり：欠け (4,2) でひと重なり届かない。下（彼女は待つ：(11,3) は欠け）、右（平らなまま：彼女は (10,2) へ、石 (6,2) の上から外れる）。三枚目を折る：彼女は右の葉の 7 マス目。左（彼女は 8 マス目へ）、左（葉の端：待つ）——(2,2) で閉じる。"
+            "value": "先に折ると行き止まり：欠け (4,2) でひと重なり届かない。下（彼女は待つ：(11,3) は欠け）、右（平らなまま：彼女は (10,2) へ、石 (6,2) の上から外れる）。三枚目を折る：彼女は右の葉の 7 マス目。左（彼女は 8 マス目へ）、左（葉の端：待つ）——(1,2) で閉じる。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "먼저 접으면 막다른 길: 틈 (4,2) 때문에 한 겹이 모자라요. 아래(그녀는 기다려요: (11,3)은 틈), 오른쪽(펼친 채: 그녀는 (10,2)로, 돌 (6,2) 위에서 벗어나요). 셋째 페이지를 접어요: 그녀는 오른쪽 잎의 7번째 칸. 왼쪽(그녀는 8번째 칸으로), 왼쪽(잎의 가장자리: 기다려요)—(2,2)에서 닫아요."
+            "value": "먼저 접으면 막다른 길: 틈 (4,2) 때문에 한 겹이 모자라요. 아래(그녀는 기다려요: (11,3)은 틈), 오른쪽(펼친 채: 그녀는 (10,2)로, 돌 (6,2) 위에서 벗어나요). 셋째 페이지를 접어요: 그녀는 오른쪽 잎의 7번째 칸. 왼쪽(그녀는 8번째 칸으로), 왼쪽(잎의 가장자리: 기다려요)—(1,2)에서 닫아요."
           }
         }
       }
@@ -1358,25 +1358,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "右（她顶着书边，等）。斜到 50°（左页 (3,2) 的石头把影子罩在她旁边的缺口 (5,2)）。下（她踏进 (5,2)）、下、右到蜡 (3,3)（她等两次）。合上：合的过程里影子把她从 (5,2) 载到蜡 (6,2) 上；蜡 (6,2) 封到 (3,2)，蜡 (3,3) 封到缺口 (6,3)。再斜起，到 55°（左页 (1,3) 的石头把影子罩在 (6,3)）：左、上（她等两次）、下（她进 (6,3)）、右回到蜡 (3,3)——你在蜡上，她在对面。"
+            "value": "右（她顶着折痕，等）。斜到 50°（左页 (3,2) 的石头把影子罩在她旁边的缺口 (5,2)）。下（她踏进 (5,2)）、下、右到蜡 (3,3)（她等两次）。合上：合的过程里影子把她从 (5,2) 载到蜡 (6,2) 上；蜡 (6,2) 封到 (3,2)，蜡 (3,3) 封到缺口 (6,3)。再斜起，到 55°（左页 (1,3) 的石头把影子罩在 (6,3)）：左、上（她等两次）、下（她进 (6,3)）、右回到蜡 (3,3)——你在蜡上，她在对面。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Right (she waits against the page edge). Lean to 50° (the left-page stone (3,2) throws its shadow over the gap (5,2) beside her). Down (she steps into (5,2)), down, right onto the wax (3,3) (she waits twice). Close: during the close the shadow carries her from (5,2) onto the wax (6,2); the wax (6,2) seals onto (3,2), the wax (3,3) onto the gap (6,3). Lean again, to 55° (the left-page stone (1,3) shades (6,3)): left, up (she waits twice), down (she steps into (6,3)), right back onto the wax (3,3) — you on the wax, she opposite."
+            "value": "Right (she waits against the crease). Lean to 50° (the left-page stone (3,2) throws its shadow over the gap (5,2) beside her). Down (she steps into (5,2)), down, right onto the wax (3,3) (she waits twice). Close: during the close the shadow carries her from (5,2) onto the wax (6,2); the wax (6,2) seals onto (3,2), the wax (3,3) onto the gap (6,3). Lean again, to 55° (the left-page stone (1,3) shades (6,3)): left, up (she waits twice), down (she steps into (6,3)), right back onto the wax (3,3) — you on the wax, she opposite."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "右（彼女はページの端に当たって待つ）。50° に傾ける（左ページ (3,2) の石が、彼女の隣の欠け (5,2) に影を落とす）。下（彼女は (5,2) へ）、下、右で蝋 (3,3) へ（彼女は二回待つ）。閉じる：閉じる途中で影が彼女を (5,2) から蝋 (6,2) へ運ぶ。蝋 (6,2) は (3,2) に、蝋 (3,3) は欠け (6,3) に封じる。もう一度 55° に傾ける（左ページ (1,3) の石が (6,3) に影を落とす）：左、上（彼女は二回待つ）、下（彼女は (6,3) へ）、右で蝋 (3,3) に戻る——きみは蝋の上、彼女は向かい側。"
+            "value": "右（彼女は折り目に当たって待つ）。50° に傾ける（左ページ (3,2) の石が、彼女の隣の欠け (5,2) に影を落とす）。下（彼女は (5,2) へ）、下、右で蝋 (3,3) へ（彼女は二回待つ）。閉じる：閉じる途中で影が彼女を (5,2) から蝋 (6,2) へ運ぶ。蝋 (6,2) は (3,2) に、蝋 (3,3) は欠け (6,3) に封じる。もう一度 55° に傾ける（左ページ (1,3) の石が (6,3) に影を落とす）：左、上（彼女は二回待つ）、下（彼女は (6,3) へ）、右で蝋 (3,3) に戻る——きみは蝋の上、彼女は向かい側。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오른쪽(그녀는 책의 가장자리에 막혀 기다려요). 50°로 기울여요(왼쪽 장의 돌 (3,2)가 그녀 옆 틈 (5,2)에 그림자를 드리워요). 아래(그녀는 (5,2)로), 아래, 오른쪽으로 밀랍 (3,3)에(그녀는 두 번 기다려요). 닫아요: 닫히는 동안 그림자가 그녀를 (5,2)에서 밀랍 (6,2) 위로 실어 가요. 밀랍 (6,2)는 (3,2)에, 밀랍 (3,3)은 틈 (6,3)에 봉인돼요. 다시 55°로 기울여요(왼쪽 장의 돌 (1,3)이 (6,3)에 그림자를 드리워요): 왼쪽, 위(그녀는 두 번 기다려요), 아래(그녀는 (6,3)으로), 오른쪽으로 밀랍 (3,3)에 돌아와요—너는 밀랍 위, 그녀는 맞은편."
+            "value": "오른쪽(그녀는 접는 선에 막혀 기다려요). 50°로 기울여요(왼쪽 페이지의 돌 (3,2)가 그녀 옆 틈 (5,2)에 그림자를 드리워요). 아래(그녀는 (5,2)로), 아래, 오른쪽으로 밀랍 (3,3)에(그녀는 두 번 기다려요). 닫아요: 닫히는 동안 그림자가 그녀를 (5,2)에서 밀랍 (6,2) 위로 실어 가요. 밀랍 (6,2)는 (3,2)에, 밀랍 (3,3)은 틈 (6,3)에 봉인돼요. 다시 55°로 기울여요(왼쪽 페이지의 돌 (1,3)이 (6,3)에 그림자를 드리워요): 왼쪽, 위(그녀는 두 번 기다려요), 아래(그녀는 (6,3)으로), 오른쪽으로 밀랍 (3,3)에 돌아와요—너는 밀랍 위, 그녀는 맞은편."
           }
         }
       }
@@ -2816,7 +2816,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "왼쪽, 위, 위, 위로 (7,1)까지(그녀는 매번 기다려요: (5,1) 오른쪽은 틈, 위는 책의 가장자리). 닫아요: 밀랍 (4,1)이 (5,1)에 봉인돼요—그녀가 바로 그 칸에 서 있어요. 닫힌 채: 바깥으로 한 겹(그녀는 기다려요), 아래(그녀는 (5,2)로)—너는 왼쪽 장 (1,2)에 내려요. 40°로 기울여요: 아래(그녀는 (5,3)), 아래((5,4)는 틈: 기다려요), 위(그녀는 (5,2)로 돌아와요), 위(그녀는 봉인된 칸 (5,1)로—먼저 들어가는 건 그녀), 오른쪽(그녀는 그 칸에서 접는 선을 건너 밀랍 (4,1)로), 오른쪽(그녀 앞 (3,1)은 틈: 기다려요). 70°까지 더: (6,2) 돌의 그림자가 너를 (3,2)에서 (4,2)로 실어 가요. 위—밀랍 위, 그녀의 칸. 아래-위를 빼면 마지막 걸음에 둘이 같은 박자에 봉인된 쌍으로 들어가게 되어 거부돼요."
+            "value": "왼쪽, 위, 위, 위로 (7,1)까지(그녀는 매번 기다려요: (5,1) 오른쪽은 틈, 위는 책의 가장자리). 닫아요: 밀랍 (4,1)이 (5,1)에 봉인돼요—그녀가 바로 그 칸에 서 있어요. 닫힌 채: 바깥으로 한 겹(그녀는 기다려요), 아래(그녀는 (5,2)로)—너는 왼쪽 페이지 (1,2)에 내려요. 40°로 기울여요: 아래(그녀는 (5,3)), 아래((5,4)는 틈: 기다려요), 위(그녀는 (5,2)로 돌아와요), 위(그녀는 봉인된 칸 (5,1)로—먼저 들어가는 건 그녀), 오른쪽(그녀는 그 칸에서 접는 선을 건너 밀랍 (4,1)로), 오른쪽(그녀 앞 (3,1)은 틈: 기다려요). 70°까지 더: (6,2) 돌의 그림자가 너를 (3,2)에서 (4,2)로 실어 가요. 위—밀랍 위, 그녀의 칸. 아래-위를 빼면 마지막 걸음에 둘이 같은 박자에 봉인된 쌍으로 들어가게 되어 거부돼요."
           }
         }
       }
@@ -3128,25 +3128,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "折第三页，合上，右一步：蜡封到空格 (11,2)。斜开到 65°（影子落在 (3,1)）。右、右（她撞折痕，等）、上（她等）、下（她进对面格）、下——你踩上蜡。同拍进去会被拒：蜡一次只收一个人。"
+            "value": "折第三页，合上：蜡封到空格 (12,3)。右一步。斜开到 65°（影子落在 (4,2)）。右、右（她撞折痕，等）、上（她等）、下（她进对面格）、下——你踩上蜡。同拍进去会被拒：蜡一次只收一个人。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fold the third page, close, one step right: the wax seals onto an empty square (11,2). Open to 65° (the shadow falls on (3,1)). Right, right (she hits the crease and waits), up (she waits), down (she steps into the opposite square), down: you step onto the wax. Entering together is refused: the wax takes one of you at a time."
+            "value": "Fold the third page and close: the wax seals onto an empty square (12,3). One step right. Open to 65° (the shadow falls on (4,2)). Right, right (she hits the crease and waits), up (she waits), down (she steps into the opposite square), down: you step onto the wax. Entering together is refused: the wax takes one of you at a time."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "三枚目を折り、閉じ、右へ一歩：蝋は空いたマス (11,2) に封じられる。65°まで開く（影は (3,1) に落ちる）。右、右（折り目で彼女は待つ）、上（彼女は待つ）、下（彼女は向かいのマスへ）、下：きみが蝋に乗る。同時に入るのは断られる。蝋は一度に一人だけ。"
+            "value": "三枚目を折り、閉じる：蝋は空いたマス (12,3) に封じられる。右へ一歩。65°まで開く（影は (4,2) に落ちる）。右、右（折り目で彼女は待つ）、上（彼女は待つ）、下（彼女は向かいのマスへ）、下：きみが蝋に乗る。同時に入るのは断られる。蝋は一度に一人だけ。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "셋째 페이지를 접고, 닫고, 오른쪽 한 걸음: 밀랍이 빈 칸 (11,2)에 봉해져요. 65°까지 열어요(그림자가 (3,1)에 떨어져요). 오른쪽, 오른쪽(접는 선에서 그녀는 기다려요), 위(그녀는 기다려요), 아래(그녀는 맞은편 칸으로), 아래: 네가 밀랍을 밟아요. 함께 들어가면 거절돼요. 밀랍은 한 번에 한 사람만 받아요."
+            "value": "셋째 페이지를 접고 닫아요: 밀랍이 빈 칸 (12,3)에 봉해져요. 오른쪽 한 걸음. 65°까지 열어요(그림자가 (4,2)에 떨어져요). 오른쪽, 오른쪽(접는 선에서 그녀는 기다려요), 위(그녀는 기다려요), 아래(그녀는 맞은편 칸으로), 아래: 네가 밀랍을 밟아요. 함께 들어가면 거절돼요. 밀랍은 한 번에 한 사람만 받아요."
           }
         }
       }
@@ -6998,25 +6998,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "上（缺口 (8,3)：她等），右（她踏上鹤 (7,4)）。合上：第 3 叠对第 2 叠——压这一下所有鹤都飞：她脚下的鹤把她载到 (2,4)，左页。合着：往折痕走一叠（第 4 叠；她等：第 2 叠第 4 行是缺口压着石头 (6,4)），下（页边：她等），上（她到 (2,3)），退回第 3 叠（她到 (1,3)），第 2 叠（页边：她等），第 1 叠——上面 (8,1) 是缺口、下面 (1,1) 是纸：换到左页的是你（她等），第 2 叠（她到 (2,3)）。开到 50°：右（她到 (1,3)，面对面），右（页边：她等），下、下、下（缺口 (1,4)：三次等；石头 (6,4) 的影子托着你走第 4 行）。退到 40°：影子把你载到 (3,4)。左（她到 (2,3)），上（缺口 (2,2)：她等）——(2,3)，同一格。"
+            "value": "上（缺口 (8,3)：她等），右（她踏上鹤 (7,4)）。合上：第 3 叠对第 2 叠——压这一下所有鹤都飞：她脚下的鹤把她载到 (2,4)，左页。合着：往折痕走一叠（第 4 叠；她等：第 3 叠第 4 行是缺口压着石头 (6,4)），下（页边：她等），上（她到 (2,3)），退回第 3 叠（她到 (1,3)），第 2 叠（页边：她等），第 1 叠——上面 (8,1) 是缺口、下面 (1,1) 是纸：换到左页的是你（她等），第 2 叠（她到 (2,3)）。开到 50°：右（她到 (1,3)，面对面），右（页边：她等），下、下、下（缺口 (1,4)：三次等；石头 (6,4) 的影子托着你走第 4 行）。退到 40°：影子把你载到 (3,4)。左（她到 (2,3)），上（缺口 (2,2)：她等）——(2,3)，同一格。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Up (the gap (8,3): she waits), right (she steps onto the crane (7,4)). Close: stack 3 facing stack 2 — the press flies every crane, and the one under her carries her to (2,4), the LEFT page. Shut: one stack towards the crease (stack 4; she waits: stack 2, row 4 is a gap over the stone (6,4)), down (the page edge: she waits), up (she to (2,3)), back to stack 3 (she to (1,3)), stack 2 (the edge: she waits), stack 1 — a gap above (8,1), paper below (1,1): YOU land on the left page (she waits), stack 2 (she to (2,3)). Open to 50°: right (she to (1,3), face to face), right (the edge: she waits), down, down, down (the gap (1,4): three waits; the (6,4) stone's shadow holds you on row 4). Lean back to 40°: the shadow carries you to (3,4). Left (she to (2,3)), up (the gap (2,2): she waits) — (2,3), the same square."
+            "value": "Up (the gap (8,3): she waits), right (she steps onto the crane (7,4)). Close: stack 3 facing stack 2 — the press flies every crane, and the one under her carries her to (2,4), the LEFT page. Shut: one stack towards the crease (stack 4; she waits: stack 3, row 4 is a gap over the stone (6,4)), down (the page edge: she waits), up (she to (2,3)), back to stack 3 (she to (1,3)), stack 2 (the edge: she waits), stack 1 — a gap above (8,1), paper below (1,1): YOU land on the left page (she waits), stack 2 (she to (2,3)). Open to 50°: right (she to (1,3), face to face), right (the edge: she waits), down, down, down (the gap (1,4): three waits; the (6,4) stone's shadow holds you on row 4). Lean back to 40°: the shadow carries you to (3,4). Left (she to (2,3)), up (the gap (2,2): she waits) — (2,3), the same square."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "上（穴(8,3)：待つ）、右（彼女は鶴(7,4)に乗る）。閉じる：重なり3と2——押すと鶴はみんな飛ぶ。彼女の足もとの鶴が彼女を(2,4)、左ページへ運ぶ。閉じたまま：折り目へ一つ（重なり4；彼女は待つ：重なり2の4行目は石(6,4)の上の穴）、下（ページの端：待つ）、上（彼女は(2,3)へ）、重なり3へ戻る（彼女は(1,3)へ）、重なり2（端：待つ）、重なり1——上(8,1)は穴、下(1,1)は紙：左ページに降りるのはきみ（彼女は待つ）、重なり2（彼女は(2,3)へ）。50°に開く：右（彼女は(1,3)へ、向かい合う）、右（端：待つ）、下、下、下（穴(1,4)：三度待つ；石(6,4)の影がきみを4行目に支える）。40°へ戻す：影がきみを(3,4)へ運ぶ。左（彼女は(2,3)へ）、上（穴(2,2)：待つ）——(2,3)、同じマス。"
+            "value": "上（穴(8,3)：待つ）、右（彼女は鶴(7,4)に乗る）。閉じる：重なり3と2——押すと鶴はみんな飛ぶ。彼女の足もとの鶴が彼女を(2,4)、左ページへ運ぶ。閉じたまま：折り目へ一つ（重なり4；彼女は待つ：重なり3の4行目は石(6,4)の上の穴）、下（ページの端：待つ）、上（彼女は(2,3)へ）、重なり3へ戻る（彼女は(1,3)へ）、重なり2（端：待つ）、重なり1——上(8,1)は穴、下(1,1)は紙：左ページに降りるのはきみ（彼女は待つ）、重なり2（彼女は(2,3)へ）。50°に開く：右（彼女は(1,3)へ、向かい合う）、右（端：待つ）、下、下、下（穴(1,4)：三度待つ；石(6,4)の影がきみを4行目に支える）。40°へ戻す：影がきみを(3,4)へ運ぶ。左（彼女は(2,3)へ）、上（穴(2,2)：待つ）——(2,3)、同じマス。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "위(틈 (8,3): 기다려요), 오른쪽(그녀는 학 (7,4)에 올라서요). 닫아요: 3겹과 2겹—누르면 학이 모두 날아요. 그녀 발밑의 학이 그녀를 (2,4), 왼쪽 페이지로 실어 가요. 닫은 채: 접힌 선 쪽으로 한 겹(4겹; 그녀는 기다려요: 2겹 4행은 돌 (6,4) 위의 틈), 아래(페이지 가장자리: 기다려요), 위(그녀는 (2,3)으로), 3겹으로 되돌아가요(그녀는 (1,3)으로), 2겹(가장자리: 기다려요), 1겹—위 (8,1)은 틈, 아래 (1,1)은 종이: 왼쪽 페이지에 내리는 건 너예요(그녀는 기다려요), 2겹(그녀는 (2,3)으로). 50°로 열어요: 오른쪽(그녀는 (1,3)으로, 마주 봐요), 오른쪽(가장자리: 기다려요), 아래, 아래, 아래(틈 (1,4): 세 번 기다려요; 돌 (6,4)의 그림자가 너를 4행에 받쳐 줘요). 40°로 되돌려요: 그림자가 너를 (3,4)로 실어 가요. 왼쪽(그녀는 (2,3)으로), 위(틈 (2,2): 기다려요)—(2,3), 같은 칸."
+            "value": "위(틈 (8,3): 기다려요), 오른쪽(그녀는 학 (7,4)에 올라서요). 닫아요: 3겹과 2겹—누르면 학이 모두 날아요. 그녀 발밑의 학이 그녀를 (2,4), 왼쪽 페이지로 실어 가요. 닫은 채: 접힌 선 쪽으로 한 겹(4겹; 그녀는 기다려요: 3겹 4행은 돌 (6,4) 위의 틈), 아래(페이지 가장자리: 기다려요), 위(그녀는 (2,3)으로), 3겹으로 되돌아가요(그녀는 (1,3)으로), 2겹(가장자리: 기다려요), 1겹—위 (8,1)은 틈, 아래 (1,1)은 종이: 왼쪽 페이지에 내리는 건 너예요(그녀는 기다려요), 2겹(그녀는 (2,3)으로). 50°로 열어요: 오른쪽(그녀는 (1,3)으로, 마주 봐요), 오른쪽(가장자리: 기다려요), 아래, 아래, 아래(틈 (1,4): 세 번 기다려요; 돌 (6,4)의 그림자가 너를 4행에 받쳐 줘요). 40°로 되돌려요: 그림자가 너를 (3,4)로 실어 가요. 왼쪽(그녀는 (2,3)으로), 위(틈 (2,2): 기다려요)—(2,3), 같은 칸."
           }
         }
       }
@@ -10058,25 +10058,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "摊着合书，她随第三页甩出书外。上（书边：她等）。折第三页：她在右叶第 7 格。左（她到第 8 格）、左（叶边：她等）、左（她等）——你在蜡 (1,1) 上。合上：蜡封到 (8,1)，她的那格。两个人，一叠，封住了。"
+            "value": "摊着合书，她随第三页甩出书外。上（书边：她等）。折第三页：她在右叶第 7 格。左（她到第 8 格）、左（叶边：她等）、左（她等）——你在蜡 (1,1) 上。合上：蜡封到 (9,1)，她的那格。两个人，一叠，封住了。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close it flat and the third page throws her off the book. Up (the page edge: she waits). Fold the third page: she is on square 7 of the right leaf. Left (she to square 8), left (the edge: she waits), left (she waits) — you are on the wax (1,1). Close: the wax seals onto (8,1), her square. Two people, one stack, sealed."
+            "value": "Close it flat and the third page throws her off the book. Up (the page edge: she waits). Fold the third page: she is on square 7 of the right leaf. Left (she to square 8), left (the edge: she waits), left (she waits) — you are on the wax (1,1). Close: the wax seals onto (9,1), her square. Two people, one stack, sealed."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "平らなまま閉じると、彼女は三枚目ごと本の外へ。上（ページの端：彼女は待つ）。三枚目を折る：彼女は右の葉の 7 マス目。左（彼女は 8 マス目へ）、左（端：待つ）、左（待つ）——きみは蝋 (1,1) の上。閉じる：蝋が (8,1)、彼女のマスに封じる。ふたり、ひとつの重なり、封じた。"
+            "value": "平らなまま閉じると、彼女は三枚目ごと本の外へ。上（ページの端：彼女は待つ）。三枚目を折る：彼女は右の葉の 7 マス目。左（彼女は 8 マス目へ）、左（端：待つ）、左（待つ）——きみは蝋 (1,1) の上。閉じる：蝋が (9,1)、彼女のマスに封じる。ふたり、ひとつの重なり、封じた。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "펼친 채 닫으면 그녀는 셋째 페이지와 함께 책 밖으로. 위(페이지 가장자리: 그녀는 기다려요). 셋째 페이지를 접어요: 그녀는 오른쪽 잎의 7번째 칸. 왼쪽(그녀는 8번째 칸으로), 왼쪽(가장자리: 기다려요), 왼쪽(기다려요)—너는 밀랍 (1,1) 위. 닫아요: 밀랍이 (8,1), 그녀의 칸에 봉인돼요. 두 사람, 한 겹, 봉인."
+            "value": "펼친 채 닫으면 그녀는 셋째 페이지와 함께 책 밖으로. 위(페이지 가장자리: 그녀는 기다려요). 셋째 페이지를 접어요: 그녀는 오른쪽 잎의 7번째 칸. 왼쪽(그녀는 8번째 칸으로), 왼쪽(가장자리: 기다려요), 왼쪽(기다려요)—너는 밀랍 (1,1) 위. 닫아요: 밀랍이 (9,1), 그녀의 칸에 봉인돼요. 두 사람, 한 겹, 봉인."
           }
         }
       }
@@ -11978,25 +11978,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "左、下、下（石头 (2,3)、缺口 (1,4)、页边：她等三次），上（她到 (1,2)）。合上：第 4 叠对第 1 叠。合着往上一步：第 1 叠上面 (8,1) 是纸、下面 (1,1) 是缺口——她落在 (8,1)，你这页。开到 70°：下、下（她面对面跟着走 (8,2) (8,3)），下（缺口 (8,4)：她等），右（她到 (7,3)）。合上：第 3 叠对第 2 叠；上、上、上（(2,2) 的石头堵着她前面那叠：三次等），右（她从第 2 叠到第 3 叠：(6,3) 是缺口，她落回左页 (3,3)），左、下、下（她脚下 (3,4) 是石头：三次等）。第 3 叠相遇，在 (3,3)。"
+            "value": "左、下、下（石头 (2,3)，再两次缺口 (1,4)：她等三次），上（她到 (1,2)）。合上：第 4 叠对第 1 叠。合着往上一步：第 1 叠上面 (8,1) 是纸、下面 (1,1) 是缺口——她落在 (8,1)，你这页。开到 70°：下、下（她面对面跟着走 (8,2) (8,3)），下（缺口 (8,4)：她等），右（她到 (7,3)）。合上：第 3 叠对第 2 叠；上、上、上（(2,2) 的石头堵着她前面那叠：三次等），右（她从第 2 叠到第 3 叠：(6,3) 是缺口，她落回左页 (3,3)），左、下、下（她脚下 (3,4) 是石头：三次等）。第 3 叠相遇，在 (3,3)。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Left, down, down (the stone (2,3), the gap (1,4), the page edge: she waits three times), up (she to (1,2)). Close: stack 4 facing stack 1. One closed step UP: stack 1 is paper above (8,1) and a gap below (1,1) — she lands on (8,1), YOUR page. Open to 70°: down, down (she walks (8,2) (8,3) face to face with you), down (the gap (8,4): a wait), right (she to (7,3)). Close: stack 3 facing stack 2; up, up, up (the stone (2,2) blocks her stack ahead: three waits), right (she goes stack 2 → 3: (6,3) is a gap, she lands back on the left page, (3,3)), left, down, down (the stone (3,4) under her: three waits). Meet in stack 3, on (3,3)."
+            "value": "Left, down, down (the stone (2,3), then the gap (1,4) twice: she waits three times), up (she to (1,2)). Close: stack 4 facing stack 1. One closed step UP: stack 1 is paper above (8,1) and a gap below (1,1) — she lands on (8,1), YOUR page. Open to 70°: down, down (she walks (8,2) (8,3) face to face with you), down (the gap (8,4): a wait), right (she to (7,3)). Close: stack 3 facing stack 2; up, up, up (the stone (2,2) blocks her stack ahead: three waits), right (she goes stack 2 → 3: (6,3) is a gap, she lands back on the left page, (3,3)), left, down, down (the stone (3,4) under her: three waits). Meet in stack 3, on (3,3)."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "左、下、下（石(2,3)、穴(1,4)、ページの端：彼女は三度待つ）、上（彼女は(1,2)へ）。閉じる：重なり4と1。閉じたまま上へ一歩：重なり1は上(8,1)が紙、下(1,1)が穴——彼女は(8,1)、きみのページに降りる。70°に開く：下、下（彼女は向かい合って(8,2)(8,3)を歩く）、下（穴(8,4)：待つ）、右（彼女は(7,3)へ）。閉じる：重なり3と2。上、上、上（石(2,2)が彼女の前の重なりを塞ぐ：三度待つ）、右（彼女は重なり2から3へ：(6,3)は穴、左ページ(3,3)に降りる）、左、下、下（足もと(3,4)は石：三度待つ）。重なり3、(3,3)で出会う。"
+            "value": "左、下、下（石(2,3)、続けて穴(1,4)で二度：彼女は三度待つ）、上（彼女は(1,2)へ）。閉じる：重なり4と1。閉じたまま上へ一歩：重なり1は上(8,1)が紙、下(1,1)が穴——彼女は(8,1)、きみのページに降りる。70°に開く：下、下（彼女は向かい合って(8,2)(8,3)を歩く）、下（穴(8,4)：待つ）、右（彼女は(7,3)へ）。閉じる：重なり3と2。上、上、上（石(2,2)が彼女の前の重なりを塞ぐ：三度待つ）、右（彼女は重なり2から3へ：(6,3)は穴、左ページ(3,3)に降りる）、左、下、下（足もと(3,4)は石：三度待つ）。重なり3、(3,3)で出会う。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "왼쪽, 아래, 아래(돌 (2,3), 틈 (1,4), 페이지 가장자리: 그녀는 세 번 기다려요), 위(그녀는 (1,2)로). 닫아요: 4겹과 1겹. 닫은 채 위로 한 걸음: 1겹은 위 (8,1)이 종이, 아래 (1,1)이 틈—그녀는 (8,1), 네 페이지에 내려요. 70°로 열어요: 아래, 아래(그녀는 마주 보며 (8,2) (8,3)을 걸어요), 아래(틈 (8,4): 기다려요), 오른쪽(그녀는 (7,3)으로). 닫아요: 3겹과 2겹. 위, 위, 위(돌 (2,2)가 그녀 앞 겹을 막아요: 세 번 기다려요), 오른쪽(그녀는 2겹에서 3겹으로: (6,3)은 틈, 왼쪽 페이지 (3,3)에 내려요), 왼쪽, 아래, 아래(발밑 (3,4)는 돌: 세 번 기다려요). 3겹, (3,3)에서 만나요."
+            "value": "왼쪽, 아래, 아래(돌 (2,3), 이어서 틈 (1,4)에서 두 번: 그녀는 세 번 기다려요), 위(그녀는 (1,2)로). 닫아요: 4겹과 1겹. 닫은 채 위로 한 걸음: 1겹은 위 (8,1)이 종이, 아래 (1,1)이 틈—그녀는 (8,1), 네 페이지에 내려요. 70°로 열어요: 아래, 아래(그녀는 마주 보며 (8,2) (8,3)을 걸어요), 아래(틈 (8,4): 기다려요), 오른쪽(그녀는 (7,3)으로). 닫아요: 3겹과 2겹. 위, 위, 위(돌 (2,2)가 그녀 앞 겹을 막아요: 세 번 기다려요), 오른쪽(그녀는 2겹에서 3겹으로: (6,3)은 틈, 왼쪽 페이지 (3,3)에 내려요), 왼쪽, 아래, 아래(발밑 (3,4)는 돌: 세 번 기다려요). 3겹, (3,3)에서 만나요."
           }
         }
       }
@@ -14198,25 +14198,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "下（她下面没有路：她等），左（她到 (8,2)）。合上：蜡 (4,2) 和对面的 (5,2) 粘成一格——合着走到不了她那叠（第 2、3 叠的第 2 行都是石头）。合着往折痕走一叠到第 4 叠（页边：她等）。摊平：右——从蜡上一步跨过折痕到 (5,2)（她到 (7,2)），再右一步 (6,2)（她也到 (6,2)）：同一格。"
+            "value": "下（她下面没有路：她等），左（她到 (8,2)）。合上：蜡 (4,2) 和对面的 (5,2) 粘成一格——合着走不到她那叠（石头 (2,2) 和 (6,1) 挡着）。合着往折痕走一叠到第 4 叠（石头 (2,2)：她等）。摊平：右——从蜡上一步跨过折痕到 (5,2)（她到 (7,2)），再右一步 (6,2)（她也到 (6,2)）：同一格。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Down (nothing below her: she waits), left (she to (8,2)). Close: the wax (4,2) seals onto (5,2) opposite — the closed walk cannot reach her stack (row 2 of stacks 2 and 3 holds stones). One closed step towards the crease to stack 4 (the page edge: she waits). Open the book flat: right — from the wax one step straight across the crease onto (5,2) (she to (7,2)), right again to (6,2) (she to (6,2) too): the same square."
+            "value": "Down (nothing below her: she waits), left (she to (8,2)). Close: the wax (4,2) seals onto (5,2) opposite — the closed walk cannot reach her stack (the stones (2,2) and (6,1) bar the way). One closed step towards the crease to stack 4 (the stone (2,2): she waits). Open the book flat: right — from the wax one step straight across the crease onto (5,2) (she to (7,2)), right again to (6,2) (she to (6,2) too): the same square."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "下（彼女の下に道はない：待つ）、左（彼女は(8,2)へ）。閉じる：蝋(4,2)が向かいの(5,2)に貼りつく——閉じたままでは彼女の重なりに届かない（重なり2と3の2行目は石）。折り目へ一つ、重なり4へ（ページの端：待つ）。平らに開く：右——蝋から折り目をまたいで一歩、(5,2)へ（彼女は(7,2)へ）、もう一歩右で(6,2)（彼女も(6,2)へ）：同じマス。"
+            "value": "下（彼女の下に道はない：待つ）、左（彼女は(8,2)へ）。閉じる：蝋(4,2)が向かいの(5,2)に貼りつく——閉じたままでは彼女の重なりに届かない（石(2,2)と(6,1)が塞ぐ）。折り目へ一つ、重なり4へ（石(2,2)：待つ）。平らに開く：右——蝋から折り目をまたいで一歩、(5,2)へ（彼女は(7,2)へ）、もう一歩右で(6,2)（彼女も(6,2)へ）：同じマス。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아래(그녀 아래엔 길이 없어요: 기다려요), 왼쪽(그녀는 (8,2)로). 닫아요: 밀랍 (4,2)가 맞은편 (5,2)에 붙어요—닫은 채로는 그녀의 겹에 닿지 못해요(2겹과 3겹의 2행은 돌). 접는 선 쪽으로 한 겹, 4겹으로(페이지 가장자리: 기다려요). 평평하게 펴요: 오른쪽—밀랍에서 접는 선을 넘어 한 걸음, (5,2)로(그녀는 (7,2)로), 한 걸음 더 오른쪽 (6,2)(그녀도 (6,2)로): 같은 칸."
+            "value": "아래(그녀 아래엔 길이 없어요: 기다려요), 왼쪽(그녀는 (8,2)로). 닫아요: 밀랍 (4,2)가 맞은편 (5,2)에 붙어요—닫은 채로는 그녀의 겹에 닿지 못해요(돌 (2,2)와 (6,1)이 막아요). 접는 선 쪽으로 한 겹, 4겹으로(돌 (2,2): 기다려요). 평평하게 펴요: 오른쪽—밀랍에서 접는 선을 넘어 한 걸음, (5,2)로(그녀는 (7,2)로), 한 걸음 더 오른쪽 (6,2)(그녀도 (6,2)로): 같은 칸."
           }
         }
       }
