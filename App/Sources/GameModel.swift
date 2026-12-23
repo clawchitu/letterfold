@@ -1530,15 +1530,32 @@ final class GameModel {
             withAnimation(rm ? nil : .timingCurve(0.5, 0, 0.75, 0.4, duration: 0.26)) { self.lossShown = 1 }
             try? await Task.sleep(for: .seconds(Self.lossHold * Self.hingeSlow))
             guard !Task.isCancelled else { return }
+            if !rm { await self.turnFlat() }
+            guard !Task.isCancelled else { return }
             self.layFlat()
         }
     }
 
-    /// The death has been seen: the page opens, and the two of you go back over it, as 「重新开始」 does.
+    /// The death has been seen: the page turns back from where it was, over the level as it began. The game itself lies flat already; only the
+    /// picture turns, frame by frame (a `withAnimation` between a shut book and an open one takes the old one away before the new one is there).
+    private func turnFlat() async {
+        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue()
+        lossShown = 0; sync()
+        aimCamera(at: 0)
+        let from = angle, t0 = CACurrentMediaTime(), time = 0.32 * max(0.4, from / 180) * Self.hingeSlow
+        while loss != nil, !Task.isCancelled {
+            let u = min(1, (CACurrentMediaTime() - t0) / time)
+            angle = from * (1 - u * u * (3 - 2 * u)); posture = config.posture(for: angle)
+            if u >= 1 { return }
+            try? await Task.sleep(for: .milliseconds(8))
+        }
+    }
+
+    /// The level lies as it began. Cut short (`cutLoss`) it does so at once; Reduce Motion fades.
     private func layFlat(settling: Bool = true) {
         lossTask?.cancel(); lossTask = nil
         rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue()
-        withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .easeInOut(duration: 0.3)) {
+        withAnimation(settings.motionReduced ? .linear(duration: 0.2) : nil) {
             loss = nil; lossShown = 0; angle = game.angle; sync()
         }
         if paper.backlit { setLamp(1, now: false) }

@@ -57,6 +57,30 @@ final class HerUITests: XCTestCase {
         wait("said", "送到了")
     }
 
+    /// At its real speed a death stays about a second, hers as long as yours; and then the page turns back, it does not vanish.
+    func testADeathIsShortAndThePageTurnsBack() {
+        for (rows, whose) in [(".__.S.._|___.__._|.x.___._|G._._.xx", "她"), (".S.....x|........|G.......", "你")] {
+            launch(rows)
+            if whose == "你" { f.tile(0, 0).tap(); wait("her", "1,2", exact: true) }
+            let p = { (y: Double) in self.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)) }
+            p(0.30).press(forDuration: 0.08, thenDragTo: p(0.86), withVelocity: 700, thenHoldForDuration: 0)
+            wait("loss", "1", exact: true, 3)
+            let seen = Date()
+            wait("loss", "0", exact: true, 6)
+            XCTAssertLessThan(Date().timeIntervalSince(seen), 2.2, whose)
+            XCTAssertEqual(f.phys(), 180)
+            app.terminate()
+        }
+        launch(".__.S.._|___.__._|.x.___._|G._._.xx", ["-hingeSlow", "8"])
+        let end = Date().addingTimeInterval(20)
+        f.drag(0.30, 0.86)
+        var turning = false
+        while !turning, Date() < end { turning = f.probe("loss") == "1" && (20...160).contains(f.phys()) && f.probe("her") == "0,3" }
+        XCTAssertTrue(turning, "seen on its way back, everybody at the start")
+        shot("death-turning-back")
+        wait("loss", "0", exact: true, 8); XCTAssertEqual(f.phys(), 180)
+    }
+
     func testEitherDeathIsToldOnce() {
         // her start faces a stone: closing at once would lose her at every step of the turn
         launch(".__.S.._|___.__._|.x.___._|G._._.xx")
