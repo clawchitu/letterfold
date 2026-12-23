@@ -152,7 +152,8 @@ final class RibbonUITests: XCTestCase {
                 XCTAssertTrue(app.frame.insetBy(dx: -1, dy: -1).contains(bubble.frame), "\(what): \(bubble.frame)")
                 shot("long-\(lang)-\(name)")
                 clear("toast.bubble", what)
-                for id in ["nav.book", "restart", "walk.tab", "hint"] where app.buttons[id].exists {
+                // over the buttons only where there is no room between them (it lets taps through)
+                for id in ["nav.book", "restart", "walk.tab", "hint"] where app.buttons[id].exists && !"\(bubble.value ?? "")".hasPrefix("across") {
                     XCTAssertFalse(bubble.frame.insetBy(dx: 0.5, dy: 0.5).intersects(app.buttons[id].frame), "\(what): \(bubble.frame) on \(id)")
                 }
                 app.terminate()
@@ -264,8 +265,9 @@ final class RibbonUITests: XCTestCase {
 
     /// Where two lines would have to be too small there are three, still inside the bar's 48 pt, whole and in one place as the level goes on.
     func testAVeryLongTitleTakesThreeLines() {
-        for (n, lang, small, buttons, tag) in [(115, ("en", "en_US"), true, false, "en-375"), (112, ("ko", "ko_KR"), false, false, "ko"), (114, ("ja", "ja_JP"), true, true, "ja-375-buttons"), (116, ("en", "en_US"), true, true, "en-375-buttons")] as [(Int, (String, String), Bool, Bool, String)] {
-            let size = small ? ["-stage", "375x667"] : []
+        for (n, lang, small, buttons, tag) in [(115, ("en", "en_US"), true, false, "en-375"), (112, ("ko", "ko_KR"), false, false, "ko"), (114, ("ja", "ja_JP"), true, true, "ja-375-buttons"), (116, ("en", "en_US"), true, true, "en-375-buttons"),
+                                               (116, ("en", "en_US"), true, true, "en-320"), (114, ("ko", "ko_KR"), true, true, "ko-320")] as [(Int, (String, String), Bool, Bool, String)] {
+            let size = small ? ["-stage", tag.hasSuffix("320") ? "320x568" : "375x667"] : []
             if buttons { launch(n, size, lang) } else { launchPlain(n, lang, size) }
             let before = title.frame, hint = app.buttons["hint"].frame, d = drawn(); shot("three-\(tag)")
             XCTAssertTrue(d.whole, "\(tag): not cut"); XCTAssertEqual(d.lines, 3, tag)
@@ -320,7 +322,7 @@ final class RibbonUITests: XCTestCase {
 
     /// The probe does say "cut" where there is no room at all: a small window, the longest line.
     func testTheProbeSeesACutTitle() {
-        launchPlain(87, ("en", "en_US"), ["-stage", "250x568"])
+        launchPlain(87, ("en", "en_US"), ["-stage", "220x568"])
         XCTAssertFalse(drawn().whole)
     }
 

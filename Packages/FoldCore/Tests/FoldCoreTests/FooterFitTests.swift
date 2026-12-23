@@ -11,8 +11,8 @@ final class FooterFitTests: XCTestCase {
         let ui = try TitleFitTests.catalog("Localizable")
         return keys.map { ($0.row, $0.keys.map { k in let w = ui(k, lang); XCTAssertFalse(w.isEmpty, "\(k) \(lang)"); return w }) }
     }
-    static func set(_ words: [String], _ lang: String, room: Double, size: Double, _ ruler: TitleRuler) throws -> (size: Double, lines: [[String]])? {
-        try FooterFit.set(words, lang: lang, room: room, size: size, tallest: 15.75) { try ruler.width(.init(text: $0, bold: false, size: $1, ui: true), lang) }
+    static func set(_ words: [String], _ lang: String, room: Double, size: Double, bold: Bool = false, _ ruler: TitleRuler) throws -> (size: Double, lines: [[String]])? {
+        try FooterFit.set(words, lang: lang, room: room, size: size) { try ruler.width(.init(text: $0, bold: bold, size: $1, ui: true), lang) }
     }
 
     /// Every row has its words from the smallest text to the cap (`.xLarge`, 15 pt) on phones 402 and 375 pt wide; were there no room, the
@@ -29,6 +29,18 @@ final class FooterFitTests: XCTestCase {
             }
             if size == 13, window == 402 { print("footer \(lang) \(row): \((set.size * 10).rounded() / 10) pt, \(set.lines.map { $0.joined(separator: "/") }.joined(separator: " "))") }
         } } } }
+    }
+    /// Bold Text, and a window 320 pt wide: the words are whole or away, and which rows go without is known.
+    func testBoldTextAndANarrowWindow() throws {
+        let ruler = TitleRuler(try .load())
+        var bare: [String] = []
+        for lang in TitleFitTests.langs { for (row, words) in try Self.rows(lang) { for (window, bold) in [(402.0, true), (375, true), (320, false), (320, true)] {
+            let room = FooterFit.room(window, count: words.count)
+            guard let set = try Self.set(words, lang, room: room, size: FooterFit.size, bold: bold, ruler) else { bare.append("\(lang) \(row) \(Int(window))\(bold ? " bold" : "")"); continue }
+            for l in set.lines.joined() { XCTAssertLessThanOrEqual(try ruler.width(.init(text: l, bold: bold, size: set.size, ui: true), lang), room, "\(lang) \(row): \(l)") }
+        } } }
+        print("footer without words: \(bare)")
+        XCTAssertTrue(bare.allSatisfy { $0.contains(" 320") }, "\(bare)")
     }
     func testAWordTooLongTakesThemAllAway() throws {
         let ruler = TitleRuler(try .load())

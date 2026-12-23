@@ -416,14 +416,17 @@ struct BookView: View {
 }
 
 /// 「下页还有 N 行 · 两指滑动」, where the board runs on below the screen: whole for 4 s, then a small mark 「↓ N」 in the corner; a tap brings
-/// the sentence back. Gone at the last row, on delivery, and while a slip is out (`rows` nil).
+/// the sentence back, and under VoiceOver it stays. Gone at the last row, on delivery, and while a slip is out (`rows` nil).
 private struct MoreRows: View {
     let rows: Int?
     let level: Int
     /// From this view's right edge to the mark's, 12 pt inside the screen's.
     let edge: Double
     @State private var whole = true
-    private struct Turn: Equatable { let level: Int, shown: Bool, whole: Bool }
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    /// 4 s; `-moreFor <s>` for the UI tests.
+    private static let time = { let t = UserDefaults.standard.double(forKey: "moreFor"); return t > 0 ? t : 4 }()
+    private struct Turn: Equatable { let level: Int, shown: Bool, whole: Bool, voiceOver: Bool }
 
     var body: some View {
         let still = AppSettings.shared.motionReduced
@@ -432,7 +435,7 @@ private struct MoreRows: View {
             if let rows {
                 let words = L10n.t("grid.more", ["n": rows])
                 if whole {
-                    Button { shrink() } label: {
+                    Button { if !voiceOver { shrink() } } label: {
                         Text(words).font(.subheadline.weight(.semibold)).foregroundStyle(Tok.paperNew)
                             .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.85)
                             .padding(.horizontal, 14).padding(.vertical, 8)
@@ -441,9 +444,10 @@ private struct MoreRows: View {
                     }
                     .frame(maxWidth: .infinity)
                     .modifier(Notice(words: words, id: "grid.more"))
-                    .transition(still ? .opacity : .scale(scale: 0.2, anchor: .bottomTrailing).combined(with: .opacity))
+                    .accessibilityRemoveTraits(voiceOver ? .isButton : [])
+                    .transition(still ? .opacity : .asymmetric(insertion: .opacity, removal: .scale(scale: 0.2, anchor: .bottomTrailing).combined(with: .opacity)))
                 } else {
-                    Button { whole = true } label: {
+                    Button { withAnimation(.easeOut(duration: 0.2)) { whole = true } } label: {
                         Text(verbatim: "↓ \(rows)").font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(Tok.paperNew)
                             .padding(.horizontal, 10).frame(height: 32)
                             .background(RoundedRectangle(cornerRadius: 10).fill(Tok.ink900))
@@ -457,13 +461,13 @@ private struct MoreRows: View {
         }
         .padding(.bottom, 8)
         .onChange(of: level) { whole = true }
-        .task(id: Turn(level: level, shown: rows != nil, whole: whole)) {
-            guard rows != nil, whole else { return }
-            try? await Task.sleep(for: .seconds(4))
+        .task(id: Turn(level: level, shown: rows != nil, whole: whole, voiceOver: voiceOver)) {
+            guard rows != nil, whole, !voiceOver else { return }
+            try? await Task.sleep(for: .seconds(Self.time))
             if !Task.isCancelled { shrink() }
         }
     }
-    private func shrink() { withAnimation(.easeInOut(duration: 0.4)) { whole = false } }
+    private func shrink() { withAnimation(AppSettings.shared.motionReduced ? .easeInOut(duration: 0.2) : .easeInOut(duration: 0.4)) { whole = false } }
 
     private struct Notice: ViewModifier {
         let words: String, id: String

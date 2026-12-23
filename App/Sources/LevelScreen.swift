@@ -36,7 +36,7 @@ struct LevelScreen: View {
                     BookView(model: model, available: g.size, covered: opener)
                         // 物件笺: the first touch on the board tucks the slip away and still lands (design-onboarding §2.2)
                         .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in model.tuckSlip() })
-                        .overlay(alignment: .topLeading) { SlipLayer(model: model, size: g.size, margin: settings.largeGrid ? 0 : 20) }
+                        .overlay(alignment: .topLeading) { SlipLayer(model: model, size: g.size, margin: settings.largeGrid ? 0 : 20, title: big ? bigTitle : 0) }
                 }
                 .padding(.horizontal, settings.largeGrid ? 0 : 20)
                 // 「信，送到了。」 in the space the top page left when it closed (frame v2-4); it steps aside as the book
@@ -73,7 +73,7 @@ struct LevelScreen: View {
             .frame(maxHeight: .infinity)
             // the rule line floats in the larger empty band above or below the book, never over a square (b20: on 7-6
             // and twolamps it hid the bottom row); if neither band fits it, in smaller type, else over the title above
-            .overlay { if let toast = model.toast { ToastBand(text: toast, board: model.boardRect, ribbon: settings.showButtons && !model.won && model.ribbonFits ? 140...290 : nil,
+            .overlay { if let toast = model.toast ?? ToastBand.held { ToastBand(text: toast, board: model.boardRect, ribbon: settings.showButtons && !model.won && model.ribbonFits ? 140...290 : nil,
                                                                       title: big ? bigTitle : 0, bar: TopBar.sides(model)).transition(.opacity) } }
             // the toast floats over the board instead of taking layout space, so the board never moves when it
             // appears (Shuai 10/27: 「出现时 别移动游戏棋盘」)
@@ -177,17 +177,17 @@ private struct TopBar: View {
     let nameFaded: Bool
     let inline: Bool
     @Binding var walkOpen: Bool
-    static let height: CGFloat = 48
+    static let height = CGFloat(TopBarFit.height), side = CGFloat(TopBarFit.button)
     /// What the buttons take on either side, and 4 pt.
     static func sides(_ model: GameModel) -> (CGFloat, CGFloat) {
         let right = 1 + (model.restartInTopBar ? 1 : 0) + (AppSettings.shared.showButtons && !model.ribbonFits ? 1 : 0)
-        return (8 + 48, 8 + 48 * CGFloat(right))
+        return (TopBarFit.margin + TopBarFit.button + TopBarFit.spacing, TopBarFit.sides(right: right) - TopBarFit.margin - TopBarFit.button - TopBarFit.spacing)
     }
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: TopBarFit.spacing) {
             Button { router.leaveLevel(chapter: model.chapter.id) } label: {
                 Image(systemName: "book").font(.system(size: 20, weight: .regular)).foregroundStyle(Tok.ink900)
-                    .frame(width: 44, height: 44).contentShape(Rectangle())
+                    .frame(width: Self.side, height: Self.side).contentShape(Rectangle())
             }
             .accessibilityLabel(L10n.t("nav.bookLabel"))
             .accessibilityIdentifier("nav.book")
@@ -195,12 +195,13 @@ private struct TopBar: View {
             // the short tab), which a title too long for two lines gives up
             GeometryReader { g in
                 if inline {
-                    let gap: CGFloat = model.restartInTopBar && !shortTab ? 48 : 0
+                    let window = g.size.width + TopBarFit.sides(right: 1 + (model.restartInTopBar ? 1 : 0) + (shortTab ? 1 : 0))
+                    let gap: CGFloat = model.restartInTopBar && !shortTab ? TopBarFit.gap : 0
                     ViewThatFits(in: .horizontal) {
                         oneLine.modifier(TitleElement(faded: nameFaded)).padding(.leading, gap)
-                        LongTitle(name: model.titleText, line: model.levelText.line, width: g.size.width - 16, gap: gap, faded: nameFaded)
+                        LongTitle(name: model.titleText, line: model.levelText.line, width: g.size.width - 2 * TopBarFit.inside, gap: gap, window: window, faded: nameFaded)
                     }
-                    .padding(.horizontal, 8).frame(width: g.size.width, height: g.size.height)
+                    .padding(.horizontal, TopBarFit.inside).frame(width: g.size.width, height: g.size.height)
                     .modifier(TitleProbe())
                 }
             }
@@ -209,7 +210,7 @@ private struct TopBar: View {
             if model.restartInTopBar {
                 Button { model.restart() } label: {
                     Image(systemName: "arrow.counterclockwise.circle").font(.system(size: 22, weight: .regular)).foregroundStyle(Tok.ink900)
-                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                        .frame(width: Self.side, height: Self.side).contentShape(Rectangle())
                 }
                 .opacity(model.canRestart ? 1 : 0.3)
                 .disabled(!model.canRestart)
@@ -228,7 +229,7 @@ private struct TopBar: View {
                 Image(systemName: "questionmark.circle").font(.system(size: 22, weight: .regular)).foregroundStyle(Tok.ink900)
                     .symbolEffect(.pulse, isActive: model.thinking && !AppSettings.shared.motionReduced)
                     .opacity(model.thinking && AppSettings.shared.motionReduced ? 0.5 : 1)
-                    .frame(width: 44, height: 44).contentShape(Rectangle())
+                    .frame(width: Self.side, height: Self.side).contentShape(Rectangle())
             }
             // hint-skip: faint (30 %) and disabled from the start, so it is known to be there; full ink once the
             // player has had time to try (stuckDelay). VoiceOver hears it as a dimmed 「提示」 that comes soon.
@@ -239,7 +240,7 @@ private struct TopBar: View {
             .accessibilityValue(model.hintAvailable ? "" : L10n.t("hint.soon"))
             .accessibilityIdentifier("hint")
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, TopBarFit.margin)
         .frame(height: Self.height)
     }
 
@@ -248,15 +249,15 @@ private struct TopBar: View {
     private var oneLine: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(model.titleText)
-                .font(FontBook.shared.songti(.semibold, 17, relativeTo: .headline))
-            Text(L10n.tight(model.levelText.line, size: 15)).font(FontBook.shared.songti(.regular, 15, relativeTo: .subheadline))
+                .font(FontBook.shared.songti(.semibold, TopBarFit.oneLine.name, relativeTo: .headline))
+            Text(L10n.tight(model.levelText.line, size: TopBarFit.oneLine.line)).font(FontBook.shared.songti(.regular, TopBarFit.oneLine.line, relativeTo: .subheadline))
         }
         .lineLimit(1)
     }
 }
 
 /// The level's name and line under the top bar (accessibility sizes, extra-large squares). It never takes more than half of the room the
-/// board and it share, and is never cut: too tall, it is set in the largest text size that fits, down to `.xxxLarge`, and a long press
+/// board and it share, and is never cut: too tall, it is set in the largest text size that fits, down to `.xxxLarge` on a phone's own width, and a long press
 /// shows it large. The board has a gesture of its own, below this.
 private struct LargeTitle: View {
     let name: String, line: String
@@ -264,19 +265,20 @@ private struct LargeTitle: View {
     var body: some View {
         ViewThatFits(in: .vertical) {   // offered that half by the screen's VStack
             set(.accessibility5); set(.accessibility4); set(.accessibility3); set(.accessibility2); set(.accessibility1); set(.xxxLarge)
+            set(.xLarge)   // only ever in a window under 375 pt (Display Zoom)
         }
         .modifier(TitleProbe())
     }
     private func set(_ largest: DynamicTypeSize) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(name).font(FontBook.shared.songti(.semibold, 28, relativeTo: .title))
-            Text(L10n.tight(line, size: 24)).font(FontBook.shared.songti(.regular, 24, relativeTo: .title2))
+        VStack(alignment: .leading, spacing: TopBarFit.largeSpacing) {
+            Text(name).font(FontBook.shared.songti(.semibold, TopBarFit.large.name, relativeTo: .title))
+            Text(L10n.tight(line, size: TopBarFit.large.line)).font(FontBook.shared.songti(.regular, TopBarFit.large.line, relativeTo: .title2))
         }
         .fixedSize(horizontal: false, vertical: true)
         .dynamicTypeSize(...largest)
         .foregroundStyle(Tok.ink900)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 20).padding(.bottom, 8)
+        .padding(.horizontal, TopBarFit.largeEdge).padding(.bottom, TopBarFit.largeBelow)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("level.title")
@@ -294,21 +296,21 @@ private struct ShownLarge: ViewModifier {
 
 /// The level's name and line as one run of text over two or three lines, centred, inside the top bar's 48 pt.
 private struct LongTitle: View {
-    let name: String, line: String, width: CGFloat, gap: CGFloat, faded: Bool
+    let name: String, line: String, width: CGFloat, gap: CGFloat, window: CGFloat, faded: Bool
     var body: some View { Sized(title: self).dynamicTypeSize(...DynamicTypeSize.xLarge) }
 
     /// Inside the cap, so that the sizes stop growing with it.
     private struct Sized: View {
         let title: LongTitle
-        @ScaledMetric(relativeTo: .subheadline) private var size = 15.0
-        @ScaledMetric(relativeTo: .subheadline) private var small = 14.0
+        @ScaledMetric(relativeTo: .subheadline) private var size = TopBarFit.manyLines.name
+        @ScaledMetric(relativeTo: .subheadline) private var small = TopBarFit.manyLines.line
         var body: some View {
             let _ = FontBook.shared.songtiReady   // set anew once Songti is there
             // measured, not left to ViewThatFits: a text that may wrap and shrink fits any width in its eyes
             let step = TopBarFit.step(gap: title.gap > 0) {
                 TopBarFit.twoLines(name: title.name, size: size, line: title.line, lineSize: small, lang: L10n.lang, width: title.width - ($0 ? title.gap : 0))
             }
-            Text(run).multilineTextAlignment(.center).lineLimit(step.lines).minimumScaleFactor(step.smallest)
+            Text(run).multilineTextAlignment(.center).lineLimit(step.lines).minimumScaleFactor(step.smallest(window: title.window))
                 .accessibilityRepresentation { HStack { Text(title.name); Text(title.line) } }   // read as the two texts of one line are, joined the language's way
                 .modifier(TitleElement(faded: title.faded))
                 .padding(.leading, step == .twoBesideGap ? title.gap : 0)
@@ -387,7 +389,7 @@ private struct FooterButtons: View {
         GeometryReader { g in
             Row(model: model, titles: titles, width: g.size.width, words: !typeSize.isAccessibilitySize).dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
-        .frame(height: 64)
+        .frame(height: FooterFit.height)
         .accessibilityElement(children: .contain)
         .accessibilitySortPriority(20_000)
     }
@@ -401,13 +403,14 @@ private struct FooterButtons: View {
     /// Inside the cap, so that the words stop growing with it.
     private struct Row: View {
         let model: GameModel, titles: [String], width: Double, words: Bool
-        @ScaledMetric(relativeTo: .footnote) private var size = 13.0
+        @ScaledMetric(relativeTo: .footnote) private var size = FooterFit.size
+        @Environment(\.legibilityWeight) private var weight
         var body: some View {
-            let set = !words ? nil : FooterFit.set(titles, lang: L10n.lang, room: FooterFit.room(width, count: titles.count), size: max(12, size), tallest: 15.75) {
-                ($0 as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: $1)]).width
+            let set = !words ? nil : FooterFit.set(titles, lang: L10n.lang, room: FooterFit.room(width, count: titles.count), size: max(FooterFit.leastSize, size)) {
+                ($0 as NSString).size(withAttributes: [.font: ToastFit.font($1, boldText: weight == .bold)]).width
             }
-            let word = { (key: String) in set.flatMap { s in titles.firstIndex(of: L10n.t(key)).map { FooterWord(text: s.lines[$0].joined(separator: "\n"), size: s.size) } } }
-            HStack(spacing: 4) {
+            let word = { (key: String) in set.flatMap { s in titles.firstIndex(of: L10n.t(key)).map { FooterWord(text: s.lines[$0].joined(separator: "\n"), font: Font(ToastFit.font(s.size, boldText: weight == .bold))) } } }
+            HStack(spacing: FooterFit.spacing) {
                 FooterButton(glyph: "−", title: L10n.t("foldMore"), word: word("foldMore"), label: L10n.t("foldMoreLabel"), id: "fold.more") { model.foldBy(1) }
                 FooterButton(glyph: "+", title: L10n.t("foldLess"), word: word("foldLess"), label: L10n.t("foldLessLabel"), id: "fold.less") { model.foldBy(-1) }
                 if model.canLean {
@@ -437,10 +440,10 @@ private struct FooterButtons: View {
                         .keyboardShortcut("r", modifiers: [])
                 }
             }
-            .padding(6)
+            .padding(FooterFit.inside)
             .background(RoundedRectangle(cornerRadius: 14).fill(Tok.footer).shadow(color: .black.opacity(0.08), radius: 6, y: 2))
             .modifier(FooterProbe(words: set != nil))
-            .padding(.horizontal, 12)
+            .padding(.horizontal, FooterFit.edge)
         }
     }
 }
@@ -512,7 +515,7 @@ private struct FlipButton: View {
 }
 
 /// A button's word as FooterFit has set it, its lines broken already.
-private struct FooterWord { let text: String, size: Double }
+private struct FooterWord { let text: String, font: Font }
 
 private struct FooterButton: View {
     let glyph: String
@@ -528,10 +531,10 @@ private struct FooterButton: View {
         Button(action: action) {
             VStack(spacing: word?.text.contains("\n") == true ? 0 : 2) {
                 sign(word == nil ? 30 : 17).frame(height: word == nil ? 36 : 20.5)
-                if let word { Text(word.text).font(.system(size: word.size)).multilineTextAlignment(.center).lineLimit(2).fixedSize() }
+                if let word { Text(word.text).font(word.font).multilineTextAlignment(.center).lineLimit(2).fixedSize() }
             }
             .foregroundStyle(Tok.ink900.opacity(enabled ? 1 : 0.35))
-            .frame(maxWidth: .infinity, minHeight: 52, maxHeight: 52)
+            .frame(maxWidth: .infinity, minHeight: FooterFit.button, maxHeight: FooterFit.button)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -547,7 +550,7 @@ private struct FooterButton: View {
 
 /// 「走」: a bookmark in the book (30 × 150 visible, 44 × 150 to touch); `short` in the top bar (30 × 44, 44 × 44 to touch).
 struct WalkBookmark: View {
-    static let width: CGFloat = 44
+    static let width = CGFloat(TopBarFit.button)
     @Binding var open: Bool
     var short = false
     var body: some View {
@@ -857,65 +860,49 @@ nonisolated struct WipeShape: Shape {
     }
 }
 
-/// The rule-hint toast, placed in whichever empty band (above or below the drawn book) is larger.
+/// The rule-hint toast, where ToastFit puts it: beside the squares if it can.
 private struct ToastBand: View {
+    /// `-toastKey <key>`, for the UI tests: that text, all the time.
+    static let held = UserDefaults.standard.string(forKey: "toastKey").map { L10n.t($0) }
     let text: String
     let board: CGRect
     /// The 「走」 ribbon on the trailing edge, top to bottom: a line beside it keeps clear of it.
-    var ribbon: ClosedRange<CGFloat>?
-    /// What stands between the top bar and the board's area (the large title): the line goes over it, or over the bar, when no band
-    /// beside the squares holds it.
+    var ribbon: ClosedRange<Double>?
+    /// What stands between the top bar and the board's area (the large title).
     var title: CGFloat = 0
-    /// What the bar's buttons take on the left and on the right: a line in the bar keeps between them.
+    /// What the bar's buttons take on the left and on the right.
     var bar: (CGFloat, CGFloat) = (0, 0)
-    @State private var full: CGFloat = 60
-    @State private var small: CGFloat = 32
-    @State private var narrow: CGFloat = 32
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.legibilityWeight) private var weight
 
     var body: some View {
         GeometryReader { g in
-            let area = g.frame(in: .global)
-            let above = max(0, board.minY - area.minY), below = max(0, area.maxY - board.maxY)
-            let known = board.height > 0
-            let bandTop = !known || above > below
-            let band = known ? max(above, below) : 0
-            let over = known && small + 8 > band                                       // neither band fits: over the title
-            let compact = known && full + 8 > (over ? above + title + (title > 0 ? 0 : TopBar.height) : band)
-            // between the bar's buttons, on as many lines as that takes
-            let inBar = over && above - 4 - (compact ? small : full) < -title
-            let h = inBar ? narrow : compact ? small : full
-            let y: CGFloat = !known ? area.height - full / 2 - 8
-                : over ? above - 4 - h / 2
-                : bandTop ? above / 2 : area.height - below / 2
-            let mid = over ? y : max(h / 2, y), beside = ribbon.map { mid + h / 2 > $0.lowerBound && mid - h / 2 < $0.upperBound } ?? false
-            ZStack {
-                bubble(compact: false).hidden().onGeometryChange(for: CGFloat.self) { $0.size.height } action: { full = $0 }
-                bubble(compact: true).hidden().onGeometryChange(for: CGFloat.self) { $0.size.height } action: { small = $0 }
-                between(bubble(compact: true, margin: 0)).hidden().onGeometryChange(for: CGFloat.self) { $0.size.height } action: { narrow = $0 }
-                if inBar { between(bubble(compact: true, margin: 0).modifier(ToastProbe())) } else { bubble(compact: compact).modifier(ToastProbe()) }
+            let area = g.frame(in: .global), known = board.height > 0, bold = weight == .bold
+            let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+            let at = ToastFit.spot(above: known ? max(0, board.minY - area.minY) : 0, below: known ? max(0, area.maxY - board.maxY) : g.size.height, height: g.size.height, title: title,
+                                   width: g.size.width, bar: (Double(bar.0), Double(bar.1)), ribbon: ribbon, callout: UIFont.preferredFont(forTextStyle: .callout, compatibleWith: traits).pointSize,
+                                   footnote: UIFont.preferredFont(forTextStyle: .footnote, compatibleWith: traits).pointSize) {
+                ToastFit.broken(text, lang: L10n.lang, size: $0, width: $1, boldText: bold)?.count
             }
-            .padding(.horizontal, beside && !inBar ? 26 : 0)
-            .frame(width: g.size.width)
-            .position(x: g.size.width / 2, y: mid)
+            let pad = ToastFit.padding(compact: at.compact), wide = g.size.width - at.left - at.right
+            let lines = ToastFit.broken(text, lang: L10n.lang, size: at.size, width: wide - 2 * pad.h, boldText: bold) ?? [text]
+            Text(lines.joined(separator: "\n")).font(Font(ToastFit.font(at.size, boldText: bold))).foregroundStyle(Tok.paperNew).multilineTextAlignment(.center)
+                .fixedSize()
+                .padding(.horizontal, pad.h).frame(height: at.height)
+                .background(RoundedRectangle(cornerRadius: at.compact ? 10 : 14).fill(Tok.ink900.opacity(0.94)))
+                .accessibilityHidden(true)   // already announced
+                .modifier(ToastProbe(value: "\(at.place.rawValue);\(at.size);\(at.lines)"))
+                .position(x: at.left + wide / 2, y: at.top + at.height / 2)
         }
         .allowsHitTesting(false)     // a rule line never eats a tap
-    }
-
-    private func between(_ line: some View) -> some View { line.frame(maxWidth: .infinity).padding(.leading, bar.0).padding(.trailing, bar.1) }
-    private func bubble(compact: Bool, margin: CGFloat = 24) -> some View {
-        Text(text).font(compact ? .footnote : .callout).foregroundStyle(Tok.paperNew).multilineTextAlignment(.center)
-            .padding(.horizontal, compact ? 12 : 16).padding(.vertical, compact ? 6 : 10)
-            .background(RoundedRectangle(cornerRadius: compact ? 10 : 14).fill(Tok.ink900.opacity(0.94)))
-            .padding(.horizontal, margin)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityHidden(true)   // already announced
     }
 }
 
 /// Under `-probe YES` the toast's bubble is an element `toast.bubble` (the UI tests check it covers no square).
 private struct ToastProbe: ViewModifier {
+    let value: String
     func body(content: Content) -> some View {
-        if UserDefaults.standard.bool(forKey: "probe") { content.accessibilityElement(children: .combine).accessibilityIdentifier("toast.bubble").accessibilityHidden(false) }
+        if UserDefaults.standard.bool(forKey: "probe") { content.accessibilityElement(children: .combine).accessibilityIdentifier("toast.bubble").accessibilityValue(value).accessibilityHidden(false) }
         else { content }
     }
 }
