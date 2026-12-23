@@ -1,8 +1,9 @@
 import XCTest
 
-/// The 「走」 ribbon and the rule line keep off the squares: on the phone and the Duo's inner layout, every width of board, the
-/// largest text and the extra-large squares, flat and while the page turns; and a square of the outermost column takes a tap.
-/// Where the ribbon has no room beside the board it is a short tab in the top bar. Shots: TEST_RUNNER_LF_SHOTS=/dir.
+/// 「走」 and the rule line keep off the squares: on the phone and the Duo's inner layout, every width of board, the largest text and
+/// the extra-large squares, flat and while the page turns; and a square of the outermost column takes a tap. In a window under
+/// 600 pt (all of these) 「走」 is a short tab in the top bar, in one place on every level. The ribbon needs a wide window (the real
+/// inner display): not covered here. Shots: TEST_RUNNER_LF_SHOTS=/dir.
 final class RibbonUITests: XCTestCase {
     var app: XCUIApplication!
     var f: FoldDriver!
@@ -39,7 +40,16 @@ final class RibbonUITests: XCTestCase {
         for (k, s) in squares() where s.insetBy(dx: 1, dy: 1).intersects(r) { return XCTFail("\(what): \(id) \(r) is over \(k) \(s)") }
     }
 
+    /// The short tab: 44 × 44 to touch, and no part of that is 「?」's.
+    func shortTab(_ what: String) {
+        let tab = app.buttons["walk.tab"].frame, hint = app.buttons["hint"].frame
+        XCTAssertLessThan(tab.height, 60, "\(what): the short one, \(tab)")
+        XCTAssertGreaterThanOrEqual(min(tab.width, tab.height), 43.99, "\(what): \(tab)")
+        XCTAssertFalse(tab.insetBy(dx: 0.01, dy: 0.01).intersects(hint), "\(what): \(tab) and \(hint)")
+    }
+
     func check(_ name: String, _ extra: [String]) {
+        var first: CGRect?
         for n in Self.boards {
             launch(n, extra)
             let what = "\(name) \(n)"
@@ -47,6 +57,8 @@ final class RibbonUITests: XCTestCase {
             // false of it and of the footer's buttons, which all work.)
             let tab = app.buttons["walk.tab"], panel = app.buttons["step.up"]
             XCTAssertEqual(tab.label, "走", what); XCTAssertTrue(app.frame.contains(tab.frame), "\(what): \(tab.frame)")
+            shortTab(what)
+            XCTAssertEqual(tab.frame, first ?? tab.frame, "\(what): in the same place as on the first level"); first = first ?? tab.frame
             let finger = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: tab.frame.midX, dy: tab.frame.midY))
             finger.tap(); XCTAssertTrue(panel.waitForExistence(timeout: 2), "\(what): the panel opens")
             finger.tap(); XCTAssertTrue(panel.waitForNonExistence(timeout: 2), "\(what): and shuts")
@@ -124,10 +136,10 @@ final class RibbonUITests: XCTestCase {
 
     /// Delivered, the short tab goes, and nothing in the top bar moves into its place. Drawn in high contrast, for the shots.
     func testTheTitleStaysWhenTheTabGoes() {
-        launch(43, ["-highContrast", "YES"]); shot("hc-ribbon"); app.terminate()
+        launch(43, ["-highContrast", "YES"]); shot("hc-two-rows"); app.terminate()
         launch(15, ["-levelMap", "SG......|........|........|........|........", "-highContrast", "YES"])
         let name = app.descendants(matching: .any)["level.name"].firstMatch, tab = app.buttons["walk.tab"]
-        XCTAssertLessThan(tab.frame.height, 60, "the short one: \(tab.frame)")
+        shortTab("five rows")
         shot("hc-tab")
         let before = name.frame
         app.descendants(matching: .any)["tile-1-0"].firstMatch.tap()

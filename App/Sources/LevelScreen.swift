@@ -223,8 +223,8 @@ private struct TopBar: View {
                 .accessibilityIdentifier("restart")
                 .keyboardShortcut("r", modifiers: [])
             }
-            // no room for the ribbon beside the squares (extra-large squares, a wide board): 「走」 is a short tab up here
-            // (won, it only keeps its place, or the title would shift)
+            // 「走」 as a short tab: on a phone always, on a wide window when the ribbon has no room (won, it only keeps its place, or
+            // the title would shift)
             if AppSettings.shared.showButtons && !model.ribbonFits {
                 if model.won { Color.clear.frame(width: WalkBookmark.width, height: 44).accessibilityHidden(true) }
                 else { WalkBookmark(open: $walkOpen, short: true) }
