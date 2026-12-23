@@ -62,7 +62,10 @@ final class ReplyPlanTests: XCTestCase {
         var angles: [Int: Double] = [:], tol: [Int: Int] = [:]
         for k in leans {
             // the middle of the widest run of angles from which the rest of the solution still goes as written
-            let good = Set((26...154).filter { p in play(lv, states, angles.merging([k: Double(180 - p)]) { $1 }, settled: settled.filter { $0 <= k }) != nil })
+            // (as the page reads them: 34° may be anything from 33.5° to 34.5°)
+            let good = Set((26...154).filter { p in
+                [0, -0.49, 0.49].allSatisfy { off in play(lv, states, angles.merging([k: Double(180 - p) + off]) { $1 }, settled: settled.filter { $0 <= k }) != nil }
+            })
             var best = (p: -1, t: -1)
             for p in good.sorted(by: { abs(Double(180 - $0) - states[k].angle) < abs(Double(180 - $1) - states[k].angle) }) {
                 var t = 0
@@ -74,7 +77,7 @@ final class ReplyPlanTests: XCTestCase {
         }
         // each lean off by its tolerance, the others where they are aimed
         for k in leans {
-            while tol[k]! > 0, [-1, 1].contains(where: { play(lv, states, angles.merging([k: angles[k]! + Double($0 * tol[k]!)]) { $1 }, settled: settled) == nil }) { tol[k]! -= 1 }
+            while tol[k]! > 0, [-1, 1].contains(where: { play(lv, states, angles.merging([k: angles[k]! + Double($0) * (Double(tol[k]!) + 0.49)]) { $1 }, settled: settled) == nil }) { tol[k]! -= 1 }
             XCTAssertGreaterThan(tol[k]!, 0, "\(lv.id): state \(k) needs its angle to the degree")
         }
         XCTAssertNotNil(play(lv, states, angles, settled: settled), "\(lv.id): the plan")

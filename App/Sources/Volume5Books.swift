@@ -102,8 +102,6 @@ struct FerryBookFrame: View {
 /// High contrast: a black ring with a square inside.
 struct WaxDrop: View {
     let size: Double
-    /// Before the book has shut on it there is nothing pressed in it.
-    var printed = true
     @Environment(\.highContrast) private var hc
 
     var body: some View {
@@ -115,7 +113,7 @@ struct WaxDrop: View {
                 Circle().fill(Tok.sealMuted)
                 Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.3), .clear, .black.opacity(0.22)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: max(0.8, size * 0.09))
             }
-            if printed { Rectangle().stroke(hc ? Tok.hcInk : Tok.paperNew.opacity(0.92), lineWidth: max(1, size * 0.09)).frame(width: side, height: side) }
+            Rectangle().stroke(hc ? Tok.hcInk : Tok.paperNew.opacity(0.92), lineWidth: max(1, size * 0.09)).frame(width: side, height: side)
         }
         .frame(width: size, height: size)
         .shadow(color: .black.opacity(hc ? 0 : 0.22), radius: 0.8, y: 0.8)
@@ -145,7 +143,7 @@ struct SealBookFrame: View {
                 b.sheet(hers: false, hc: hc)
                 ForEach(0..<3, id: \.self) { i in ForEach([1.0, 2], id: \.self) { j in PathTile(size: s, paper: .reply).frame(width: s, height: s).position(b.at(Double(i), j)) } }
                 bar(from: CGPoint(x: wax.x, y: wax.y - s * 0.36), to: top, grow: bridge)
-                WaxDrop(size: s * 0.5, printed: sealed).position(wax)
+                WaxDrop(size: s * 0.5).position(wax)
                 if sealed { WaxRingMark(size: s * 1.09, open: true).position(wax) }   // as on the board: a ring, it is sealed; a bridge, here you cross
                 if k > 0.02 {
                     // her page's face, foreshortened as it rises, its free edge nearer us

@@ -1,8 +1,10 @@
 import XCTest
 
-/// The 「走」 ribbon and the rule line keep off the squares: on the phone and the Duo's inner layout, every width of board, the
-/// largest text and the extra-large squares, flat and while the page turns; and a square of the outermost column takes a tap.
-/// Where the ribbon has no room beside the board it is a short tab in the top bar. Shots: TEST_RUNNER_LF_SHOTS=/dir.
+/// 「走」 and the rule line keep off the squares: on the phone and the Duo's inner layout, every width of board, the largest text and
+/// the extra-large squares, flat and while the page turns; and a square of the outermost column takes a tap. In a window under
+/// 600 pt (all of these) 「走」 is a short tab in the top bar, in one place on every level. The ribbon needs a wide window, the real
+/// inner display; the simulator boots folded, so that one is laid out at 951 × 669 and shrunk to fit (-stage). Shots:
+/// TEST_RUNNER_LF_SHOTS=/dir.
 final class RibbonUITests: XCTestCase {
     var app: XCUIApplication!
     var f: FoldDriver!
@@ -39,7 +41,16 @@ final class RibbonUITests: XCTestCase {
         for (k, s) in squares() where s.insetBy(dx: 1, dy: 1).intersects(r) { return XCTFail("\(what): \(id) \(r) is over \(k) \(s)") }
     }
 
+    /// The short tab: 44 × 44 to touch, and no part of that is 「?」's.
+    func shortTab(_ what: String, scale: Double = 1) {
+        let tab = app.buttons["walk.tab"].frame, hint = app.buttons["hint"].frame
+        XCTAssertLessThan(tab.height, 60 * scale, "\(what): the short one, \(tab)")
+        XCTAssertGreaterThanOrEqual(min(tab.width, tab.height), 43.99 * scale, "\(what): \(tab)")
+        XCTAssertFalse(tab.insetBy(dx: 0.01, dy: 0.01).intersects(hint), "\(what): \(tab) and \(hint)")
+    }
+
     func check(_ name: String, _ extra: [String]) {
+        var first: CGRect?
         for n in Self.boards {
             launch(n, extra)
             let what = "\(name) \(n)"
@@ -47,6 +58,8 @@ final class RibbonUITests: XCTestCase {
             // false of it and of the footer's buttons, which all work.)
             let tab = app.buttons["walk.tab"], panel = app.buttons["step.up"]
             XCTAssertEqual(tab.label, "走", what); XCTAssertTrue(app.frame.contains(tab.frame), "\(what): \(tab.frame)")
+            shortTab(what)
+            XCTAssertEqual(tab.frame, first ?? tab.frame, "\(what): in the same place as on the first level"); first = first ?? tab.frame
             let finger = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: tab.frame.midX, dy: tab.frame.midY))
             finger.tap(); XCTAssertTrue(panel.waitForExistence(timeout: 2), "\(what): the panel opens")
             finger.tap(); XCTAssertTrue(panel.waitForNonExistence(timeout: 2), "\(what): and shuts")
@@ -92,6 +105,31 @@ final class RibbonUITests: XCTestCase {
     func testLargeSquaresAndText() { check("both", ["-largeGrid", "YES"] + Self.largest) }
     func testInnerDisplay() { check("inner", ["-duoInnerSim", "YES"]) }
 
+    /// The inner display at its real size (-stage): the ribbon hangs at the edge, off the squares at every fold, and its panel walks.
+    func testTheRibbonOnTheWideInnerDisplay() {
+        launch(43, ["-stage", "951x669", "-levelMap", "S.......|......G."])
+        let tab = app.buttons["walk.tab"], place = tab.frame
+        XCTAssertGreaterThan(place.height, place.width * 3, "the ribbon, not the short tab: \(place)")
+        XCTAssertEqual(place.maxX, app.frame.maxX, accuracy: 1, "on the window's edge")
+        clear("walk.tab", "flat"); shot("wide-2-rows")
+        for k in 1...8 where app.buttons["fold.more"].isEnabled {
+            app.buttons["fold.more"].tap(); Thread.sleep(forTimeInterval: 0.6)
+            clear("walk.tab", "turned \(k)"); XCTAssertEqual(tab.frame, place, "turned \(k): it stays")
+        }
+        app.buttons["fold.open"].tap(); Thread.sleep(forTimeInterval: 1)
+        let me = f.probe("me"), finger = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: place.midX, dy: place.midY))
+        finger.tap()
+        XCTAssertTrue(app.buttons["step.right"].waitForExistence(timeout: 2), "the panel opens")
+        shot("wide-panel")
+        app.buttons["step.right"].tap(); Thread.sleep(forTimeInterval: 0.7)
+        finger.tap(); XCTAssertTrue(app.buttons["step.right"].waitForNonExistence(timeout: 2), "and shuts")
+        XCTAssertNotEqual(f.probe("me"), me, "a step from the panel")
+        app.terminate()
+        // the trifold's third page swings out over the edge: no room, the short tab
+        launch(73, ["-stage", "951x669"])
+        shortTab("the trifold", scale: app.frame.width / 951); clear("walk.tab", "the trifold"); shot("wide-trifold")
+    }
+
     /// The longest thing a level says (her death on glue), in every language: all of it on screen, over no square, shut and laid flat again.
     func testTheLongestLineIsAllThere() {
         for (lang, locale, whole) in [("zh-Hans", "zh_CN", "整关重来"), ("en", "en_US", "The level starts over."), ("ja", "ja_JP", "このステージは最初から"), ("ko", "ko_KR", "처음부터 다시 해요")] {
@@ -124,16 +162,130 @@ final class RibbonUITests: XCTestCase {
 
     /// Delivered, the short tab goes, and nothing in the top bar moves into its place. Drawn in high contrast, for the shots.
     func testTheTitleStaysWhenTheTabGoes() {
-        launch(43, ["-highContrast", "YES"]); shot("hc-ribbon"); app.terminate()
+        launch(43, ["-highContrast", "YES"]); shot("hc-two-rows"); app.terminate()
         launch(15, ["-levelMap", "SG......|........|........|........|........", "-highContrast", "YES"])
         let name = app.descendants(matching: .any)["level.name"].firstMatch, tab = app.buttons["walk.tab"]
-        XCTAssertLessThan(tab.frame.height, 60, "the short one: \(tab.frame)")
+        shortTab("five rows")
         shot("hc-tab")
         let before = name.frame
         app.descendants(matching: .any)["tile-1-0"].firstMatch.tap()
         XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8))
-        XCTAssertFalse(tab.exists, "gone")
+        XCTAssertTrue(tab.waitForNonExistence(timeout: 2), "gone")
         XCTAssertEqual(name.frame, before, "the title has not moved")
         shot("hc-won")
+    }
+
+    /// Beside the short tab a long name and line (15-1 has the longest of the English and Japanese ones) run on over two lines: inside
+    /// the bar, clear of the tab and of 「书」, one element with the label it has without the tab; and won, it all stays.
+    func testALongTitleBesideTheShortTab() {
+        let board = ["-levelMap", "S.G.....|........|........|........"], xl = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXL"]
+        for (lang, extra, tag) in [(("en", "en_US"), [], "en"), (("ja", "ja_JP"), [], "ja"), (("ja", "ja_JP"), xl, "ja-xl")] as [((String, String), [String], String)] {
+            launch(87, board + extra, lang)
+            let names = app.descendants(matching: .any).matching(identifier: "level.name"), tab = app.buttons["walk.tab"].frame, hint = app.buttons["hint"].frame
+            XCTAssertEqual(names.count, 1, tag)
+            let name = names.firstMatch, before = name.frame, label = name.label
+            shot("title-\(tag)")
+            XCTAssertEqual(drawn().lines, 2, tag)
+            XCTAssertGreaterThanOrEqual(before.minY, hint.midY - 24.5, "\(tag): in the bar"); XCTAssertLessThanOrEqual(before.maxY, hint.midY + 24.5, "\(tag): in the bar")
+            XCTAssertLessThanOrEqual(before.maxX, tab.minX, tag); XCTAssertGreaterThanOrEqual(before.minX, app.buttons["nav.book"].frame.maxX, tag)
+            let start = f.probe("me")
+            app.descendants(matching: .any)["tile-1-0"].firstMatch.tap(); Thread.sleep(forTimeInterval: 0.8)
+            XCTAssertNotEqual(f.probe("me"), start, "\(tag): a step"); XCTAssertEqual(name.frame, before, "\(tag): a step")
+            app.buttons["undo"].tap(); Thread.sleep(forTimeInterval: 0.8)
+            XCTAssertEqual(f.probe("me"), start, "\(tag): undone"); XCTAssertEqual(name.frame, before, "\(tag): the undo")
+            app.descendants(matching: .any)["tile-1-0"].firstMatch.tap(); Thread.sleep(forTimeInterval: 0.8)
+            app.descendants(matching: .any)["tile-2-0"].firstMatch.tap()
+            XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8), tag)
+            XCTAssertEqual(name.frame, before, "\(tag): won")
+            app.terminate()
+            app.launchArguments = app.launchArguments.map { $0 == "-buttonControl" ? "-noButtons" : $0 }
+            app.launch()
+            XCTAssertTrue(name.waitForExistence(timeout: 8), tag)
+            XCTAssertEqual(name.label, label, "\(tag): read as it is without the tab")
+            app.terminate()
+        }
+    }
+
+    /// A level as most people have it, without button control.
+    func launchPlain(_ n: Int, _ lang: (String, String), _ extra: [String] = []) {
+        app = XCUIApplication()
+        app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "\(n)",
+                               "-AppleLanguages", "(\(lang.0))", "-AppleLocale", lang.1] + extra
+        app.launch(); f = FoldDriver(app: app)
+        XCTAssertTrue(title.waitForExistence(timeout: 8), "\(n)"); Thread.sleep(forTimeInterval: 1.2)
+        XCTAssertFalse(app.buttons["walk.tab"].exists, "\(n)")
+    }
+    var title: XCUIElement { app.descendants(matching: .any)["level.name"].firstMatch }
+    /// As SwiftUI has set it (`probe.title`): whole or cut, its lines, the height of its letters. A frame's height does not tell one line
+    /// from two shrunk ones, and the label is whole however much of it is drawn.
+    func drawn() -> (whole: Bool, lines: Int, ascent: Double) {
+        let v = (app.descendants(matching: .any)["probe.title"].firstMatch.value as? String ?? "").split(separator: ";").map(String.init)
+        guard v.count == 3 else { XCTFail("probe.title: \(v)"); return (false, 0, 0) }
+        return (v[0] == "whole", Int(v[1].dropFirst(6)) ?? 0, Double(v[2].dropFirst(7)) ?? 0)
+    }
+
+    /// Two lines for everybody, without button control: all of the text, inside the bar, between 「书」 and 「重新开始」; and no step, no
+    /// restart and no win moves it. A title that does not fit beside the gap on the left (15-4 in English; 5-2 on a 375 pt phone)
+    /// takes the gap too. Which ones keep the gap (`gap`) holds for a phone 402 pt wide only.
+    func testALongTitleWithoutTheButtons() {
+        let page = "S.G.....|........|........|........", three = "S.G.........|............|............", small = ["-stage", "375x667"]
+        for (n, board, lang, extra, gap, tag) in [
+            (27, page, ("en", "en_US"), [], true, "en"), (76, three, ("en", "en_US"), [], false, "en-trifold"), (90, page, ("en", "en_US"), [], false, "en-no-gap"),
+            (27, page, ("en", "en_US"), small, false, "en-375"), (90, page, ("ja", "ja_JP"), [], false, "ja"), (87, page, ("zh-Hans", "zh_CN"), [], true, "zh"),
+        ] as [(Int, String, (String, String), [String], Bool, String)] {
+            launchPlain(n, lang, ["-levelMap", board] + extra)
+            XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "level.name").count, 1, tag)
+            let before = title.frame, hint = app.buttons["hint"].frame, restart = app.buttons["restart"].firstMatch, book = app.buttons["nav.book"].frame
+            shot("plain-\(tag)")
+            let d = drawn(); XCTAssertTrue(d.whole, "\(tag): not cut"); XCTAssertEqual(d.lines, 2, tag)
+            XCTAssertGreaterThanOrEqual(before.minY, hint.midY - 24.5, "\(tag): in the bar"); XCTAssertLessThanOrEqual(before.maxY, hint.midY + 24.5, "\(tag): in the bar")
+            XCTAssertLessThanOrEqual(before.maxX, restart.frame.minX, tag); XCTAssertGreaterThanOrEqual(before.minX, book.maxX, tag)
+            XCTAssertEqual(before.minX > book.maxX + 48, gap, "\(tag): the gap on the left, \(before)")
+            let start = f.probe("me")
+            app.descendants(matching: .any)["tile-1-0"].firstMatch.tap(); Thread.sleep(forTimeInterval: 0.8)
+            XCTAssertNotEqual(f.probe("me"), start, "\(tag): a step"); XCTAssertEqual(title.frame, before, "\(tag): a step")
+            restart.tap(); Thread.sleep(forTimeInterval: 0.8)
+            XCTAssertEqual(f.probe("me"), start, "\(tag): back"); XCTAssertEqual(title.frame, before, "\(tag): the restart")
+            app.descendants(matching: .any)["tile-1-0"].firstMatch.tap(); Thread.sleep(forTimeInterval: 0.8)
+            app.descendants(matching: .any)["tile-2-0"].firstMatch.tap()
+            XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8), tag)
+            XCTAssertEqual(title.frame, before, "\(tag): won")
+            app.terminate()
+        }
+    }
+
+    /// The probe does say "cut" where there is no room at all: a small window, the longest line.
+    func testTheProbeSeesACutTitle() {
+        launchPlain(87, ("en", "en_US"), ["-stage", "320x568"])
+        XCTAssertFalse(drawn().whole)
+    }
+
+    /// A short title is one line at full size; and 1-4, on one line beside the short tab, on two without it, is read the same.
+    func testAShortTitleIsOneLine() {
+        launchPlain(45, ("zh-Hans", "zh_CN"))
+        var d = drawn(); XCTAssertEqual(d.lines, 1); XCTAssertTrue(d.whole); shot("plain-one-line"); app.terminate()
+        for lang in [("zh-Hans", "zh_CN"), ("en", "en_US")] {
+            launch(4, [], lang); d = drawn(); XCTAssertEqual(d.lines, 1, "\(lang.0), beside the tab"); XCTAssertTrue(d.whole)
+            let label = title.label, tall = d.ascent; app.terminate()
+            launchPlain(4, lang); d = drawn(); XCTAssertEqual(d.lines, 2, "\(lang.0), without it"); XCTAssertTrue(d.whole)
+            XCTAssertLessThan(d.ascent, tall, "\(lang.0): 15 pt, not 17")
+            XCTAssertEqual(title.label, label, lang.0); app.terminate()
+        }
+    }
+
+    /// The two lines follow the text size, down and up to `.xLarge` (12, 15 and about 16.7 pt).
+    func testTheTwoLinesFollowTheTextSize() {
+        for lang in [("en", "en_US"), ("ja", "ja_JP"), ("zh-Hans", "zh_CN")] {
+            var a: [Double] = []
+            for size in ["XS", "L", "XL"] {
+                launchPlain(1, lang, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory\(size)"])
+                let d = drawn(); XCTAssertTrue(d.whole, "\(lang.0) \(size)"); XCTAssertEqual(d.lines, 2, "\(lang.0) \(size)")
+                XCTAssertLessThanOrEqual(title.frame.height, 48, "\(lang.0) \(size)")
+                a.append(d.ascent); app.terminate()
+            }
+            XCTAssertEqual(a[0] / a[1], 12.0 / 15, accuracy: 0.04, "\(lang.0): \(a)")
+            // 1.11; less in Japanese, whose two lines come to about 48 pt and may shrink a little to stay inside. 1 is not grown at all
+            XCTAssertGreaterThan(a[2] / a[1], 1.04, "\(lang.0): \(a)"); XCTAssertLessThan(a[2] / a[1], 1.16, "\(lang.0): \(a)")
+        }
     }
 }

@@ -21,7 +21,9 @@ struct FoldDriver {
         if vertical {
             // the vertical-crease spread (the Duo's inner display): the right page turns leftwards over the left one
             let x0 = dy > 0 ? 0.74 : 0.26
-            dragX(x0, min(0.98, max(0.02, x0 - dy)))
+            // never less than 12 pt: the app takes a finger that moved under 10 for a tap (8 pt in -duoInnerSim's narrow window walked her on)
+            let least = 12 / app.frame.width, by = dy == 0 ? 0 : (dy > 0 ? 1 : -1) * max(abs(dy), least)
+            dragX(x0, min(0.98, max(0.02, x0 - by)))
             return before - phys()
         }
         let y0 = dy > 0 ? grip.close : grip.open
