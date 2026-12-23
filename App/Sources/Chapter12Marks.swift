@@ -18,6 +18,8 @@ struct TrifoldBookFrame: View {
     var flap = 0.0
     var meet: Double? = nil
     var hc = false
+    /// Ch. 20 「寄」: a drop of wax on the left leaf, and she carries her lamp.
+    var wax: TrifoldWax? = nil
 
     var body: some View {
         GeometryReader { g in
@@ -36,7 +38,8 @@ struct TrifoldBookFrame: View {
             let her = CGPoint(x: e3.x + d3.x * 1.5 * cell, y: e3.y + d3.y * 1.5 * cell)
             let n3 = CGPoint(x: -sin(b), y: -cos(b))
             // her dot sits on the third leaf's upper face; folded and shut, that face looks down: draw her below it then
-            let side = (phi + flap) > 270 ? -1.0 : 1.0
+            // ch. 20 keeps her on the side that will meet the left leaf: she shows through as the third leaf goes over
+            let side = wax != nil ? 1 - 2 * min(1, max(0, (flap - 60) / 60)) : (phi + flap) > 270 ? -1.0 : 1.0
             let herDot = CGPoint(x: her.x + n3.x * 5 * side, y: her.y + n3.y * 5 * side)
             ZStack {
                 leaf(from: o, dir: CGPoint(x: -1, y: 0), len: len, cell: cell)
@@ -45,7 +48,21 @@ struct TrifoldBookFrame: View {
                 // the second crease: a small hinge mark where the third leaf meets the right one
                 Circle().fill(hc ? Color.black : Tok.edgeLower).frame(width: 3.5, height: 3.5).position(e)
                 dot(hc ? .black : Tok.ink900).position(sender)
-                dot(hc ? .black : Tok.cinnabar, ring: hc).position(herDot)
+                if let wax {
+                    // the wax lies one square nearer the crease than you do; the third leaf, folded in, brings its own square down on it
+                    let low = CGPoint(x: o.x - 1.5 * cell, y: o.y - 3), high = CGPoint(x: e3.x + d3.x * 2.5 * cell + n3.x * 3 * side, y: e3.y + d3.y * 2.5 * cell + n3.y * 3 * side)
+                    if wax.sealed {
+                        // opened again: the wax has drawn out between the leaves, and holds
+                        let mid = CGPoint(x: (low.x + high.x) / 2 + cell * 0.25, y: (low.y + high.y) / 2)
+                        Path { p in p.move(to: low); p.addQuadCurve(to: high, control: mid) }
+                            .stroke(hc ? Color.black : Tok.sealMuted, style: StrokeStyle(lineWidth: hc ? 2.6 : 2.4, lineCap: .round))
+                        Circle().fill(RadialGradient(colors: [Tok.sealMuted.opacity(hc ? 0 : 0.8), Tok.sealMuted.opacity(0)], center: .center, startRadius: 0, endRadius: cell * 1.5)).frame(width: cell * 3, height: cell * 3)
+                            .opacity(wax.flash).position(low)
+                        blob(cell).position(high)
+                    }
+                    blob(cell).position(low)
+                    HerDot(met: wax.sealed).scaleEffect(y: phi > 90 ? -1 : 1).position(herDot)
+                } else { dot(hc ? .black : Tok.cinnabar, ring: hc).position(herDot) }
                 if let meet {
                     Circle().stroke(hc ? Color.black : Tok.tileEdge, lineWidth: 1).frame(width: cell * (0.9 + 0.5 * meet), height: cell * (0.9 + 0.5 * meet))
                         .position(sender).opacity(1 - meet)
@@ -54,6 +71,11 @@ struct TrifoldBookFrame: View {
             .shadow(color: .black.opacity(hc ? 0 : 0.14), radius: 6, y: 4)
         }
         .accessibilityHidden(true)
+    }
+
+    /// Wax seen from the side: a low mound.
+    private func blob(_ cell: Double) -> some View {
+        Ellipse().fill(hc ? Color.white : Tok.sealMuted).overlay(Ellipse().stroke(hc ? Color.black : .black.opacity(0.15), lineWidth: hc ? 1.8 : 0.6)).frame(width: cell * 0.7, height: cell * 0.46)
     }
 
     private func dot(_ c: Color, ring: Bool = false) -> some View {
@@ -79,6 +101,12 @@ struct TrifoldBookFrame: View {
         }
         .stroke(hc ? Color.black : Tok.tileEdge.opacity(0.4), lineWidth: hc ? 1.5 : 0.75)
     }
+}
+
+/// The wax of ch. 20's opener: whether the book has shut on it, and the flash as it does (1 … 0).
+struct TrifoldWax {
+    var sealed = false
+    var flash = 0.0
 }
 
 /// 十二 · 三折's opener: the book lies flat, three leaves long. The third leaf folds in about its own crease onto the right
