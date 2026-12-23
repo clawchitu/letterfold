@@ -9,7 +9,7 @@ final class Chapter19UITests: ReplyUITests {
 
     private func start(_ p: Plan, inner: Bool = false, _ extra: [String] = [], reset: Bool = true) {
         launch(p.n, inner: inner, extra, reset: reset)
-        XCTAssertTrue(app.descendants(matching: .any)["level.name"].label.contains("19-\(p.n - Self.letters[0].n + 1)"))
+        titled("19-\(p.n - Self.letters[0].n + 1) ")
     }
     func testEveryLetterToTheEnd() {
         XCTAssertEqual(Self.letters.count, 7)
@@ -33,7 +33,7 @@ final class Chapter19UITests: ReplyUITests {
         for (k, p) in Self.letters.enumerated() {
             let row = app.descendants(matching: .any)["contents.row.19-\(k + 1)"]
             XCTAssertTrue(row.waitForExistence(timeout: 5), p.id)
-            XCTAssertTrue((row.value as? String ?? "").contains("折 \(p.folds)，标准 \(p.folds)"), "\(p.id): \(row.value ?? "")")
+            tookFolds(row, p)
         }
         shot("contents-19")
     }

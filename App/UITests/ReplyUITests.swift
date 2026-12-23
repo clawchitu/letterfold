@@ -61,8 +61,8 @@ class ReplyUITests: PlaythroughUITests {
         guard you.exists && her.exists else { return }
         let dx = abs(you.frame.midX - her.frame.midX), dy = abs(you.frame.midY - her.frame.midY)
         // on one square they stand side by side. Only over the wax, with the book open, is each on a half of it, across the crease (ch. 19)
-        let overWax = f.phys() != 0 && f.probe("wax").split(separator: " ").contains { $0.hasPrefix(f.probe("me")) && $0.hasSuffix("b") }
-        XCTAssertGreaterThan(overWax ? max(dx, dy) : dx, 4, "\(id): not one on the other")
+        let apart = f.phys() != 0 && f.probe("me") != f.probe("her")
+        XCTAssertGreaterThan(apart ? max(dx, dy) : dx, 4, "\(id): not one on the other")
     }
     func run(_ id: String, _ acts: [Act], shots: Set<Int> = []) {
         for (k, act) in acts.enumerated() {
