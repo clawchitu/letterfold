@@ -18,7 +18,7 @@ struct CardDebug: ViewModifier {
     private static let prepare: Void = {
         let d = UserDefaults.standard
         guard d.bool(forKey: "resetProgress") || d.bool(forKey: "resetCard") else { return }
-        for k in [CardProgress.solvedKey, CardProgress.finishedKey, CardProgress.ribbonKey] { d.removeObject(forKey: k) }
+        for k in [CardProgress.solvedKey, CardProgress.finishedKey, CardProgress.ribbonKey, CardProgress.offeredKey] { d.removeObject(forKey: k) }
     }()
     func body(content: Content) -> some View {
         Group {

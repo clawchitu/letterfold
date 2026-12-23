@@ -152,7 +152,7 @@ class PlaythroughUITests: XCTestCase {
     func testPlaythroughAllLevels() {
         app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app)
 
         let begin = app.buttons["cover.begin"]
