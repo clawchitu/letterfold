@@ -30,7 +30,8 @@ extension TopBarFit {
         #endif
     }
 
-    /// Do the name and the line go into two lines of `width`, full size or shrunk as far as they may?
+    /// Do the name and the line go into two lines of `width`, full size or shrunk as far as they may? With a point to spare: SwiftUI
+    /// measures for itself, and may come out a hair wider.
     public static func twoLines(name: String, size: Double, line: String, lineSize: Double, lang: String, width: Double) -> Bool {
         let small = lineSize * smallest
         let run = NSMutableAttributedString(string: name + " ", attributes: [.font: font(lang, bold: true, size: size * smallest)])
@@ -44,7 +45,7 @@ extension TopBarFit {
         let text = run.string as NSString, setter = CTTypesetterCreateWithAttributedString(run)
         var at = 0
         for _ in 0..<2 where at < text.length {
-            var end = at + CTTypesetterSuggestLineBreak(setter, at, width)
+            var end = at + CTTypesetterSuggestLineBreak(setter, at, width - 1)
             // Korean breaks between words, as SwiftUI does; CoreText would break inside one
             if lang.hasPrefix("ko"), end < text.length, text.character(at: end - 1) != 32 {
                 let space = text.range(of: " ", options: .backwards, range: NSRange(location: at, length: end - at))
