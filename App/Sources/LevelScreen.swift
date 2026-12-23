@@ -81,7 +81,7 @@ struct LevelScreen: View {
             }
             .frame(maxHeight: .infinity)
             // the rule line floats in the larger empty band above or below the book, never over a square (b20: on 7-6
-            // and twolamps it hid the bottom row); if neither band fits it, one smaller line, else over the title above
+            // and twolamps it hid the bottom row); if neither band fits it, in smaller type, else over the title above
             .overlay { if let toast = model.toast { ToastBand(text: toast, board: model.boardRect, ribbon: settings.showButtons && !model.won && model.ribbonFits ? 140...290 : nil,
                                                                       title: big ? bigTitle : TopBar.height).transition(.opacity) } }
             // the toast floats over the board instead of taking layout space, so the board never moves when it
@@ -739,7 +739,6 @@ private struct ToastBand: View {
 
     private func bubble(compact: Bool) -> some View {
         Text(text).font(compact ? .footnote : .callout).foregroundStyle(Tok.paperNew).multilineTextAlignment(.center)
-            .lineLimit(compact ? 1 : nil).minimumScaleFactor(compact ? 0.7 : 1)
             .padding(.horizontal, compact ? 12 : 16).padding(.vertical, compact ? 6 : 10)
             .background(RoundedRectangle(cornerRadius: compact ? 10 : 14).fill(Tok.ink900.opacity(0.94)))
             .padding(.horizontal, 24)

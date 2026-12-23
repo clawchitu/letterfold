@@ -11,10 +11,10 @@ final class RibbonUITests: XCTestCase {
 
     override func setUp() { continueAfterFailure = true }
 
-    func launch(_ n: Int, _ extra: [String]) {
+    func launch(_ n: Int, _ extra: [String], _ lang: (String, String) = ("zh-Hans", "zh_CN")) {
         app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-buttonControl", "YES",
-                               "-startLevel", "\(n)", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + extra
+                               "-startLevel", "\(n)", "-AppleLanguages", "(\(lang.0))", "-AppleLocale", lang.1] + extra
         app.launch()
         f = FoldDriver(app: app, vertical: extra.contains("-duoInnerSim"))
         XCTAssertTrue(app.buttons["walk.tab"].waitForExistence(timeout: 8), "\(n)")
@@ -63,6 +63,28 @@ final class RibbonUITests: XCTestCase {
     func testLargeSquares() { check("squares", ["-largeGrid", "YES"]) }
     func testLargeSquaresAndText() { check("both", ["-largeGrid", "YES"] + Self.largest) }
     func testInnerDisplay() { check("inner", ["-duoInnerSim", "YES"]) }
+
+    /// The longest thing a level says (her death on glue), in every language: all of it on screen, over no square, shut and laid flat again.
+    func testTheLongestLineIsAllThere() {
+        for (lang, locale, whole) in [("zh-Hans", "zh_CN", "整关重来"), ("en", "en_US", "The level starts over."), ("ja", "ja_JP", "このステージは最初から"), ("ko", "ko_KR", "처음부터 다시 해요")] {
+            for (name, extra) in [("phone", []), ("text", Self.largest), ("squares", ["-largeGrid", "YES"]), ("inner", ["-duoInnerSim", "YES"])] as [(String, [String])] {
+                launch(15, ["-levelMap", "Gg....x.|...S....|........|........|........", "-levelReply", "YES"] + extra, (lang, locale))
+                app.descendants(matching: .any)["tile-2-1"].firstMatch.tap()
+                Thread.sleep(forTimeInterval: 0.8)
+                app.buttons["fold.close"].tap()
+                let what = "\(lang) \(name)", bubble = app.descendants(matching: .any).matching(identifier: "toast.bubble").firstMatch
+                XCTAssertTrue(bubble.waitForExistence(timeout: 4), what)
+                XCTAssertTrue(f.probe("toast").contains(whole), "\(what): \(f.probe("toast"))")
+                let end = Date().addingTimeInterval(3)
+                while f.probe("loss") == "1", Date() < end { usleep(80_000) }
+                Thread.sleep(forTimeInterval: 0.3)
+                XCTAssertTrue(app.frame.insetBy(dx: -1, dy: -1).contains(bubble.frame), "\(what): \(bubble.frame)")
+                clear("toast.bubble", what)
+                shot("long-\(lang)-\(name)")
+                app.terminate()
+            }
+        }
+    }
 
     /// The short tab in the top bar opens the same panel.
     func testTheShortTabOpensThePanel() {
