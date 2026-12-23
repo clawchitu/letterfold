@@ -5888,25 +5888,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "她等了{n}次"
+            "value": "她等了{n}次：{why}"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "she waited {n} times"
+            "value": "she waited {n} times: {why}"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "彼女は{n}回待った"
+            "value": "彼女は{n}回待った：{why}"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "그녀가 {n}번 기다렸어요"
+            "value": "그녀가 {n}번 기다렸어요: {why}"
           }
         }
       }
@@ -16407,6 +16407,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "틈"
+          }
+        }
+      }
+    },
+    "rotor.her": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "她"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "彼女"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그녀"
           }
         }
       }

@@ -226,16 +226,13 @@ struct BookView: View {
             ForEach(rotorCells { [.stone, .loose, .key, .door, .openDoor, .ink, .wetInk, .goal, .tab, .glue, .gate, .mirror, .wax, .sealed, .sealedOver].contains($0) && !($0 == .goal && model.level.isReply) }, id: \.self) { c in
                 AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace)
             }
-            // vol. 5: she is where she stands now, not where she began
-            if let h = model.her.map({ model.posture == .closed ? Cell(model.rules.proj($0.c), $0.r) : $0 }) {
-                AccessibilityRotorEntry(Text(model.label(h.c, h.r)), id: h, in: rotorSpace)
-            }
         }
         .accessibilityRotor(Text(L10n.t("rotor.shadow"))) {
             ForEach(model.shade.keys.filter { model.board[$0] != .gate }.sorted { ($0.r, $0.c) < ($1.r, $1.c) }, id: \.self) { c in
                 AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace)
             }
         }
+        .modifier(HerRotor(model: model, space: rotorSpace))   // vol. 5 (Her.swift)
     }
 
     /// Cells the rotor visits, in reading order; when closed only the stack (drawn on the fixed page) is on screen.

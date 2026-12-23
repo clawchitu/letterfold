@@ -134,10 +134,17 @@ final class HerUITests: XCTestCase {
         launch("........|...S...G|........")
         for k in 0..<3 {
             f.tile(0, 1).tap(); wait("me", "0,1", exact: true)
-            wait("said", "她等了3次")
+            wait("said", "她等了3次：到书边了")   // the reason once, though she waited for it three times
             if k < 2 { wait("toast", "她等着：到书边了", exact: true) } else { XCTAssertEqual(f.probe("toast"), "") }
             app.buttons["undo"].tap(); wait("me", "3,1", exact: true); wait("toast", "", exact: true, 8)
         }
+    }
+
+    /// Two waits on one walk, each for a reason of its own: both are said, as they came.
+    func testEveryReasonOfAWalkIsSaid() {
+        launch(".S.....G|._.....x|........")
+        f.tile(0, 1).tap(); wait("me", "0,1", exact: true)
+        wait("said", "她等了2次：到书边了、石头挡住了"); wait("her", "7,0", exact: true)
     }
 
     /// Either death is on screen for a while with its reason, before the level lies flat again. A tap on the board meanwhile only ends the
