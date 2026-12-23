@@ -52,6 +52,33 @@ final class HerSendUITests: ReplyUITests {
         }
     }
 
+    /// She is on the left page, which lies aside while the third page is folded: her square is read all the same, and only hers.
+    func testAsideHerSquareIsStillRead() {
+        for inner in [false, true] {
+            board("S..._..._.._|G...........", inner: inner)
+            func lands(_ c: Int, _ what: String) {
+                until("herRotor", "\(c),1"); XCTAssertEqual(f.probe("herRotor"), "\(c),1", what)
+                XCTAssertTrue(f.tile(c, 1).waitForExistence(timeout: 3), "\(what), inner \(inner)")
+                XCTAssertTrue(f.tile(c, 1).label.contains("她在这里") && f.tile(c, 1).label.contains("第1列"), f.tile(c, 1).label)
+            }
+            lands(0, "the book's crease"); takeCrease("2", "aside")
+            lands(-4, "aside"); XCTAssertFalse(f.tile(-3, 1).exists, "only hers")
+            for _ in 0..<3 { app.buttons["fold.more"].tap(); Thread.sleep(forTimeInterval: 0.8) }
+            XCTAssertTrue((1..<180).contains(f.phys()), "\(f.phys())")
+            lands(-4, "half way"); XCTAssertFalse(f.tile(-3, 1).exists, "only hers")
+            shot("send-aside\(inner ? "-inner" : "")")
+            app.terminate()
+
+            // you on the right page: the way to her is not blocked by an edge, her page is out of reach
+            board("....S..._.._|G...........", inner: inner)
+            takeCrease("2", "you on the right page"); lands(-4, "aside, you on the right page")
+            expect("me", 0, 0, "the right page")
+            f.tile(-4, 1).tap(); until("toast", "左页在一边够不着")
+            XCTAssertFalse(f.probe("toast").contains("走不到那里"), f.probe("toast")); expect("me", 0, 0, "no step")
+            app.terminate()
+        }
+    }
+
     /// Folded over, she stands on the leaf's top layer, and her square says so.
     func testFoldedOverSheIsOnTop() {
         board(near)
