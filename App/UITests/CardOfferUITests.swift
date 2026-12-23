@@ -24,7 +24,7 @@ final class CardOfferUITests: XCTestCase {
     private var back: XCUIElement { app.buttons["card.back"] }
 
     /// How far the offer is ("coming", "answers"), nil when it is not there.
-    private var state: String? { let p = app.descendants(matching: .any)["offer.probe"]; return p.exists ? p.value as? String : nil }
+    private var state: String? { let p = app.descendants(matching: .any)["offer.probe"]; return p.exists ? (try? p.snapshot())?.value as? String : nil }
     private func touch(_ e: XCUIElement) { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
     private func comes(_ why: String = "it comes out by itself", line: UInt = #line) { until(why, 14, line: line) { self.state == "answers" } }
     private func staysAway(_ why: String, line: UInt = #line) {
