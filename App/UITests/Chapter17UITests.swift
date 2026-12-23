@@ -200,8 +200,26 @@ final class Chapter17UITests: PlaythroughUITests {
         XCTAssertTrue(back.waitForExistence(timeout: 5)); back.tap()
         expect("me", 6, 0, "the last square with a way on")
         XCTAssertTrue(back.waitForNonExistence(timeout: 3))
+        until("toast", "沿虚线走到圈里")                // and on from there, unasked
+        shot("ride17-back")
+        XCTAssertFalse(back.exists)
+    }
+
+    /// Slow to answer: the sign says that it is at work, and pressing again does not begin again.
+    func testPressingAgainWaitsForTheSameAnswer() {
+        launch(98, ["-hintAfter", "1", "-solveSlow", "6"])
+        f.walk(5, 0); f.walk(6, 0); f.walk(6, 1)         // nothing helps here
         app.buttons["hint"].tap()
-        until("toast", "沿虚线走到圈里"); XCTAssertFalse(back.exists)
+        let asked = Date()
+        until("thinking", "1")
+        Thread.sleep(forTimeInterval: 1.5)
+        app.buttons["hint"].tap(); app.buttons["hint"].tap()
+        XCTAssertLessThan(Date().timeIntervalSince(asked), 6, "pressed while it is still at work")
+        XCTAssertTrue(app.buttons["guide.back"].waitForExistence(timeout: max(0.5, 9 - Date().timeIntervalSince(asked))), "six seconds from the first press")
+        until("thinking", "0")
+        // moved on meanwhile: nobody waits for that answer
+        f.walk(6, 2); app.buttons["hint"].tap(); until("thinking", "1")
+        f.walk(6, 1); XCTAssertEqual(f.probe("thinking"), "0")
     }
 
     /// Lost before the first 「?」: it says so at once, not the opening hint.

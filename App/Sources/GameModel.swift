@@ -451,6 +451,10 @@ final class GameModel {
     // Where she answers (docs/plan-1.2.md C1), the 「?」 is solved from the position as it is, off the main thread, and shown a step at a time
     @ObservationIgnored private var liveRoute: [[Int]]?
     @ObservationIgnored private var liveTask: Task<Void, Never>?
+    @ObservationIgnored private var liveAsk: LiveAsk?
+    @ObservationIgnored private var thinkTask: Task<Void, Never>?
+    /// The 「?」 is taking its time over the answer: its sign breathes meanwhile.
+    private(set) var thinking = false
     @ObservationIgnored private var roadTask: Task<Void, Never>?
     /// The 「?」 found no way left from here: one tap takes this many moves back, to the last position that can still be won (0: the
     /// beginning, when what undo remembers does not reach that far). Gone as soon as anything moves.
@@ -1048,38 +1052,67 @@ final class GameModel {
     }
 
     /// She answers: the next single thing to do from where the two of you are now, or, with no way left, the way back. Nothing in the
-    /// position is still moving when it is solved, and an answer that comes after it has changed is dropped. `follow`: a step begun but
-    /// not finished as it was drawn (a shadow has carried someone part of the way): shown again from here, without being asked. `first`: the
-    /// level's opening hint, said instead of a step; but not where no hint helps any more.
+    /// position is still moving when it is solved, and an answer that comes after it has changed is dropped. Asked again before the answer is
+    /// there, it waits on for the same one. `follow`: shown without being asked (a step begun but not finished as it was drawn, a shadow having
+    /// carried someone part of the way; or the first step after the way back). `first`: the level's opening hint, said instead of a
+    /// step; but not where no hint helps any more.
     private func liveHint(follow: Bool = false, first: String? = nil) {
-        liveTask?.cancel()
         guard !won else { return }
+        if let ask = liveAsk, ask.position == nil || ask.position == game.live { liveAsk?.quiet = ask.quiet && follow; return }
+        stopLive()
+        let ask = LiveAsk(quiet: follow)
+        liveAsk = ask
         liveTask = Task { [weak self] in
-            while let self, self.dragging || self.walking || self.motionTarget != nil || self.crushAt != nil || self.loss != nil || self.iceRestStart != nil {
-                try? await Task.sleep(for: .milliseconds(30))
-                if Task.isCancelled { return }
-            }
-            guard let asked = self?.game.live, self?.won == false else { return }
-            let route = await Self.offMain { asked.route { Task.isCancelled } }
-            guard let self, !Task.isCancelled, !self.won, self.game.live == asked else { return }
-            guard let route else {
-                if follow { return }
-                let way = self.game.wayBack
-                let moves = await Self.offMain { way.moves { Task.isCancelled } }
-                guard !Task.isCancelled, !self.won, self.game.live == asked else { return }
-                self.clearGuide()
-                withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .easeInOut(duration: 0.35)) { self.wayBack = moves ?? 0 }
-                self.announce(L10n.t("guide.back"), delay: 0.05)
-                return
-            }
-            if let first { self.show(first); return }
-            self.clearGuide()
-            self.liveRoute = route
-            self.guideSteps = Guide.steps(route, trifold: self.level.isTrifold, oneByOne: true)
-            guard !self.guideSteps.isEmpty else { return }
-            self.setGuide(0, off: false, auto: follow)
+            await self?.answerLive(first: first)
+            if let self, self.liveAsk?.id == ask.id { self.stopLive() }
         }
     }
+    private struct LiveAsk { let id = UUID(); var position: LivePosition?; var quiet: Bool }
+    private func stopLive() {
+        liveTask?.cancel(); liveTask = nil; liveAsk = nil
+        thinkTask?.cancel(); thinkTask = nil
+        if thinking { thinking = false }
+    }
+
+    private func answerLive(first: String?) async {
+        while dragging || walking || motionTarget != nil || crushAt != nil || loss != nil || iceRestStart != nil {
+            try? await Task.sleep(for: .milliseconds(30))
+            if Task.isCancelled { return }
+        }
+        guard !won, !Task.isCancelled else { return }
+        let asked = game.live
+        liveAsk?.position = asked
+        thinkTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            if !Task.isCancelled { self?.thinking = true }
+        }
+        #if DEBUG
+        // -solveSlow <s> (UI tests): as if the phone took so long
+        let slow = UserDefaults.standard.double(forKey: "solveSlow")
+        if slow > 0 { try? await Task.sleep(for: .seconds(slow)) }
+        #endif
+        let route = await Self.offMain { asked.route { Task.isCancelled } }
+        guard !Task.isCancelled, !won, game.live == asked else { return }
+        guard let route else {
+            if liveAsk?.quiet == true { return }
+            let way = game.wayBack
+            let moves = await Self.offMain { way.moves { Task.isCancelled } }
+            guard !Task.isCancelled, !won, game.live == asked else { return }
+            clearGuide()
+            withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .easeInOut(duration: 0.35)) { wayBack = moves ?? 0 }
+            haptics.soft()
+            announce(L10n.t("guide.back"), delay: 0.05)
+            return
+        }
+        if let first { show(first); return }
+        let quiet = liveAsk?.quiet == true
+        clearGuide()
+        liveRoute = route
+        guideSteps = Guide.steps(route, trifold: level.isTrifold, oneByOne: true)
+        guard !guideSteps.isEmpty else { return }
+        setGuide(0, off: false, auto: quiet)
+    }
+
     /// Work done off the main thread, and given up when whoever waits for it is cancelled.
     private static func offMain<T: Sendable>(_ priority: TaskPriority = .userInitiated, _ work: @escaping @Sendable () -> T) async -> T {
         let task = Task.detached(priority: priority) { work() }
@@ -1108,6 +1141,7 @@ final class GameModel {
         guard let n = wayBack else { return }
         wayBack = nil
         if n > 0 { undo(moves: n) } else { restart() }
+        liveHint(follow: true)   // and on from there, which also shows where that is
     }
 
     /// The card: the next single thing to do, from where the figure is now.
@@ -1147,7 +1181,7 @@ final class GameModel {
     }
 
     private func clearGuide() {
-        liveTask?.cancel(); liveTask = nil; liveRoute = nil; if wayBack != nil { wayBack = nil }
+        stopLive(); liveRoute = nil; if wayBack != nil { wayBack = nil }
         guideTask?.cancel(); guideTask = nil
         guideSteps = []; guideAt = nil; guideOff = false; guideFold = nil; guideResumeFrom = 0; guidePausedAt = nil
     }
@@ -2074,7 +2108,7 @@ final class GameModel {
     private func stopAll() {
         autoCreaseTask?.cancel(); autoCreaseTask = nil
         cancelFlip()   // undo / restart / a new level: the turn being undone is not landed or announced
-        stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel(); cardHintTask?.cancel(); liveTask?.cancel(); roadTask?.cancel()
+        stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel(); cardHintTask?.cancel(); stopLive(); roadTask?.cancel()
         clearCrush(); stopRideFeel()
         lossTask?.cancel(); loss = nil; lossShown = 0   // every caller draws the game's own state next
         cancelIceRest()
@@ -2370,6 +2404,7 @@ final class GameModel {
         refreshIceMist()
         refreshLock()
         if wayBack != nil { withAnimation(.easeOut(duration: 0.2)) { wayBack = nil } }   // offered for a position that is gone
+        if let asked = liveAsk?.position, asked != game.live { stopLive() }   // nobody wants that answer any more
         if guideAt != nil { refreshGuide() }
     }
 
