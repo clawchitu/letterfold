@@ -10,7 +10,7 @@ final class Chapter20SlipUITests: PlaythroughUITests {
     private func start(_ n: Int, _ args: [String] = [], lang: String = "zh-Hans", seen: String = Chapter20SlipUITests.seen) {
         app = XCUIApplication()
         app.launchArguments = ["-probe", "YES", "-noOpener", "YES", "-startLevel", "\(n)", "-fold.slipsSeen", seen, "-AppleLanguages", "(\(lang))"] + args
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app)
     }
     private func any(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }
@@ -47,7 +47,7 @@ final class Chapter20SlipUITests: PlaythroughUITests {
     func testObjects() {
         app = XCUIApplication()
         app.launchArguments = ["-fold.slipsSeen", "(reply,ferry,seal,send)", "-screen", "objects", "-AppleLanguages", "(zh-Hans)"]
-        app.launch()
+        app.launchQuietly()
         let row = any("objects.row.send")
         XCTAssertTrue(any("objects.title").waitForExistence(timeout: 8))
         for _ in 0..<12 where !(row.exists && row.isHittable) { app.swipeUp() }
