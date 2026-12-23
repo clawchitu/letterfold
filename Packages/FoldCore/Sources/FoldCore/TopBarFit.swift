@@ -27,6 +27,34 @@ public enum TopBarFit {
     }
 }
 
+/// The words under the footer's glyphs: all of them, whole, or none.
+public enum FooterFit {
+    /// The room one of `count` buttons has for its word: 12 pt outside the plate, 6 inside, 4 between, and a point to spare.
+    public static func room(_ width: Double, count: Int) -> Double { (width - 36 - 4 * Double(count - 1)) / Double(count) - 1 }
+
+    /// One type size for the whole row, at most a fifth under `size`, and each word's lines: one if nine tenths of the size do for that,
+    /// else up to two. A word is never broken, but Chinese and Japanese, which have no spaces, break in the middle. Two lines may be no
+    /// taller than leaves the footer its height (`tallest`: one line's). nil: some word has no room, the row does without words.
+    public static func set(_ words: [String], lang: String, room: Double, size: Double, tallest: Double, width: (String, Double) throws -> Double) rethrows -> (size: Double, lines: [[String]])? {
+        for (least, two) in [(0.9, false), (0.8, true)] {
+            for k in stride(from: 1.0, through: least - 1e-9, by: -0.02) {
+                var out: [[String]] = []
+                for word in words {
+                    if try width(word, size * k) <= room { out.append([word]); continue }
+                    guard two, size * k * 1.22 <= tallest else { break }
+                    let cs = Array(word), cuts: [([Character], [Character])] = lang.hasPrefix("zh") || lang.hasPrefix("ja")
+                        ? [(Array(cs[..<(cs.count / 2)]), Array(cs[(cs.count / 2)...]))]
+                        : cs.indices.filter { cs[$0] == " " }.map { (Array(cs[..<$0]), Array(cs[($0 + 1)...])) }
+                    guard let cut = try cuts.first(where: { try width(String($0.0), size * k) <= room && width(String($0.1), size * k) <= room }) else { break }
+                    out.append([String(cut.0), String(cut.1)])
+                }
+                if out.count == words.count { return (size * k, out) }
+            }
+        }
+        return nil
+    }
+}
+
 #if canImport(UIKit) || canImport(AppKit)
 extension TopBarFit {
     /// Songti in Chinese, Hiragino Mincho in Japanese, else (and while Songti is not there yet) the system's serif.

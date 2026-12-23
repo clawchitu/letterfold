@@ -281,7 +281,9 @@ struct SlipView: View {
                 // never more than the slip can hold above at least ~130 pt of text: a short slip scales the beats down
                 let tall = Self.pictureHeight(id)
                 // a long body (三折笺's runs ~11 lines) gets the room its lines need, the beats scaling down for it
-                let k = min(1, max(0.4, (size.height - 24 - 10 - max(130, Self.textRoom(text, width: size.width - 26))) / tall))
+                // at the largest sizes two lines of it (`linePitch`) with the title row and 「收起」 come first, and the beats go smaller for them
+                let big = typeSize.isAccessibilitySize, least = big ? 2 * linePitch + iconSize * 1.6 + 60 : 130
+                let k = min(1, max(big ? 0.25 : 0.4, (size.height - 24 - 10 - max(least, Self.textRoom(text, width: size.width - 26))) / tall))
                 VStack(alignment: .leading, spacing: 10) {
                     beats.scaleEffect(k, anchor: .top).frame(height: tall * k, alignment: .top).frame(maxWidth: .infinity)
                     column(text, last: last)
@@ -360,8 +362,8 @@ struct SlipView: View {
                 let pitch = max(1, linePitch)
                 let lines = max(1, floor(g.size.height / pitch))
                 let shown = min(g.size.height, lines * pitch)
-                // a long text at the largest sizes fades out over its last line while there is more of it, so it is seen to go on
-                let more = stacked && textHeight - 12 - scrolled > shown + 1
+                // a text at the largest sizes fades out over the foot of its last line while there is more of it, so it is seen to go on
+                let more = big && textHeight - 12 - scrolled > shown + 1
                 let scrolls = big || (Self.longText.contains(id) && textHeight - 12 > shown + 1)
                 ScrollView {
                     Text(L10n.tight(text, size: 15)).font(SlipFont.font(.regular, 15, .subheadline))
@@ -378,7 +380,8 @@ struct SlipView: View {
                 .scrollIndicatorsFlash(onAppear: stacked)
                 .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y } action: { _, y in scrolled = y }
                 .onChange(of: textHeight - scrolled - shown, initial: true) { _, below in model.probeSlipBelow = below }
-                .mask { VStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: more ? min(pitch, shown / 2) : 12) }.frame(height: shown).frame(maxHeight: .infinity, alignment: .top) }
+                .onChange(of: Int(lines), initial: true) { _, n in model.probeSlipLines = n }
+                .mask { VStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: more ? min(24, shown / 2) : 12) }.frame(height: shown).frame(maxHeight: .infinity, alignment: .top) }
                 .frame(height: stacked ? g.size.height : shown, alignment: .top)
                 .allowsHitTesting(scrolls)
                 .simultaneousGesture(TapGesture().onEnded { (onTuck ?? { model.tuckSlip() })() })

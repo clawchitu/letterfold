@@ -15,10 +15,11 @@ import XCTest
         let latin = stretch(0x20...0x7E) + stretch(0xA1...0xFF).filter { $0.value != 0xAD } + Array("–—‘’“”…".unicodeScalars)
         let common = latin + stretch(0x3001...0x3011) + stretch(0x3041...0x3096) + stretch(0x30A1...0x30FC) + stretch(0xFF01...0xFF5E)
         var faces: [String: TitleWidths.Face] = [:]
-        for lang in TitleFitTests.langs { for bold in [true, false] {
-            let fonts = sizes.map { TopBarFit.font(lang, bold: bold, size: $0) }
+        for lang in TitleFitTests.langs + ["ui"] { for bold in [true, false] {
+            func font(_ size: Double) -> CTFont { lang == "ui" ? NSFont.systemFont(ofSize: size, weight: bold ? .semibold : .regular) as CTFont : TopBarFit.font(lang, bold: bold, size: size) }
+            let fonts = sizes.map(font)
             // a space alone at a line's end is still counted by CoreText; the ideographs are those of ISO 10646's first block, Hangul all of it
-            let chars = common + (lang == "ko" ? stretch(0xAC00...0xD7A3) : lang == "en" ? [] : stretch(0x4E00...0x9FFF))
+            let chars = common + (lang == "ko" || lang == "ui" ? stretch(0xAC00...0xD7A3) : []) + (lang == "ko" || lang == "en" ? [] : stretch(0x4E00...0x9FFF))
             var groups: [[Double]: String] = [:], last: [[Double]: UInt32] = [:]
             for c in Set(chars).sorted(by: { $0.value < $1.value }) {
                 let w = zip(sizes, fonts).map { (wide(String(c), $1) / $0 * 1000).rounded() }
@@ -26,7 +27,7 @@ import XCTest
                 last[w] = c.value
             }
             var pairs: [String: Double] = [:]
-            let f = TopBarFit.font(lang, bold: bold, size: 14), alone = Dictionary(uniqueKeysWithValues: latin.map { ($0, wide(String($0), f)) })
+            let f = font(14), alone = Dictionary(uniqueKeysWithValues: latin.map { ($0, wide(String($0), f)) })
             for a in latin { for b in latin { let s = String(Character(a)) + String(Character(b)); let d = ((wide(s, f) - alone[a]! - alone[b]!) / 14 * 1000).rounded(); if abs(d) >= 2 { pairs[s] = d } } }
             faces["\(lang) \(bold ? "bold" : "regular")"] = .init(groups: groups.map { .init(chars: $0.value, width: $0.key) }.sorted { $0.chars < $1.chars }, pairs: pairs, line: fonts.map { (Double(CTFontGetAscent($0) + CTFontGetDescent($0)) * 100).rounded() / 100 })
         } }
@@ -42,6 +43,17 @@ import XCTest
         let kept = try TitleWidths.load()
         XCTAssertEqual(kept.sizes, now.sizes)
         for (name, f) in now.faces { XCTAssertTrue(kept.faces[name] == f, "\(name): not what this Mac's fonts measure; if the system's fonts have changed, tools/measure-titles.sh") }
+    }
+
+    /// The footer's words: the row the app sets (its own measure) is the row worked out from the table.
+    func testTheFootersWordsAreTheTables() throws {
+        let ruler = TitleRuler(try .load())
+        for lang in TitleFitTests.langs { for (row, words) in try FooterFitTests.rows(lang) { for window in [402.0, 375] { for size in [12.0, 13, 15] {
+            let room = FooterFit.room(window, count: words.count)
+            let app = FooterFit.set(words, lang: lang, room: room, size: size, tallest: 15.75) { ($0 as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: $1)]).width }
+            let told = try FooterFitTests.set(words, lang, room: room, size: size, ruler)
+            XCTAssertEqual(app?.lines, told?.lines, "\(row) \(lang) \(Int(window)) \(size)"); XCTAssertEqual(app?.size ?? 0, told?.size ?? 0, accuracy: 0.5, "\(row) \(lang) \(Int(window)) \(size)")
+        } } } }
     }
 
     private final class Seen { var cut: Bool?, lines = 0, height = 0.0 }

@@ -16,7 +16,7 @@ final class TitleFitTests: XCTestCase {
     }
     /// Safe area of the phones, and what stands under the board: nothing, 「翻」 or 「第三页」, the button footer.
     static let phones: [(width: Double, height: Double)] = [(402, 778), (375, 728), (375, 647)]
-    static let footers: [(tag: String, height: Double)] = [("plain", 6), ("one button", 84), ("buttons", 92)]
+    static let footers: [(tag: String, height: Double)] = [("plain", 6), ("one button", 84), ("buttons", 70)]
 
     // MARK: the texts, from the app's own catalogs
 

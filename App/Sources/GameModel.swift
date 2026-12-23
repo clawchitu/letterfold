@@ -520,6 +520,7 @@ final class GameModel {
     var probeAngle: Double = 0
     /// UI tests: how much of the slip's text is still below its window (pt); 0 at its end, nil before a slip has said.
     var probeSlipBelow: Double?
+    var probeSlipLines = 0
     /// UI tests: the crease in hand's screen y (global points), ch. 12 only.
     var probeCreaseY: Double = 0
     /// UI tests: the book's crease screen x (global points) in the vertical-crease spread on the Duo's inner display.

@@ -13,7 +13,7 @@ struct TitleWidths: Codable, Equatable {
         var line: [Double]
     }
     var sizes: [Double]
-    /// "en bold", "en regular", …
+    /// "en bold", "en regular", …; "ui regular" and "ui bold" are the system's own face, one for all languages.
     var faces: [String: Face]
 
     struct Missing: Error, CustomStringConvertible {
@@ -30,6 +30,9 @@ final class TitleRuler {
         let text: String, bold: Bool, size: Double
         /// The size the space after a Chinese mark is taken in for (L10n.tight), where it does not follow the letters'.
         var tight: Double?
+        /// In the system's own face, not the titles'.
+        var ui = false
+        func face(_ lang: String) -> String { "\(ui ? "ui" : lang) \(bold ? "bold" : "regular")" }
     }
     private struct Face { var width: [Character: [Double]] = [:], pairs: [String: Double] = [:], line: [Double] = [] }
     private let sizes: [Double], faces: [String: Face]
@@ -54,17 +57,19 @@ final class TitleRuler {
     private func measure(_ pieces: [Piece], _ lang: String, _ scale: Double) throws -> [(Character, Double)] {
         var out: [(Character, Double)] = []
         for p in pieces {
-            let name = "\(lang) \(p.bold ? "bold" : "regular")", face = faces[name]!, size = p.size * scale, cs = Array(p.text)
+            let name = p.face(lang), face = faces[name]!, size = p.size * scale, cs = Array(p.text)
             for (i, c) in cs.enumerated() {
                 guard let w = face.width[c] else { throw TitleWidths.Missing(char: c, face: name) }
                 var x = at(size, w) * size / 1000
                 if i + 1 < cs.count { x += (face.pairs[String([c, cs[i + 1]])] ?? 0) * size / 1000 }
-                if lang == "zh-Hans", !p.bold, i + 1 < cs.count, "，、；：。".contains(c) { x -= (p.tight ?? p.size) * scale * 0.42 }   // as L10n.tight sets it
+                if lang == "zh-Hans", !p.bold, !p.ui, i + 1 < cs.count, "，、；：。".contains(c) { x -= (p.tight ?? p.size) * scale * 0.42 }   // as L10n.tight sets it
                 out.append((c, x))
             }
         }
         return out
     }
+
+    func width(_ piece: Piece, _ lang: String) throws -> Double { try measure([piece], lang, 1).reduce(0) { $0 + $1.1 } }
 
     /// How many lines `pieces` take in `width`: as many words as go in, line by line. Spaces at a line's end take no room.
     func lines(_ pieces: [Piece], _ lang: String, width: Double, scale: Double = 1) throws -> Int {

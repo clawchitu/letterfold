@@ -152,6 +152,9 @@ final class RibbonUITests: XCTestCase {
                 XCTAssertTrue(app.frame.insetBy(dx: -1, dy: -1).contains(bubble.frame), "\(what): \(bubble.frame)")
                 shot("long-\(lang)-\(name)")
                 clear("toast.bubble", what)
+                for id in ["nav.book", "restart", "walk.tab", "hint"] where app.buttons[id].exists {
+                    XCTAssertFalse(bubble.frame.insetBy(dx: 0.5, dy: 0.5).intersects(app.buttons[id].frame), "\(what): \(bubble.frame) on \(id)")
+                }
                 app.terminate()
             }
         }
