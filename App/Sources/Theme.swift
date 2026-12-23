@@ -253,6 +253,14 @@ final class FontBook {
         return .system(style, design: .serif).weight(weight)
     }
 
+    /// The same faces at exactly `size`, for text that scales by itself (`ScaledMetric`): the system serif has no 14 pt text style.
+    func songtiFixed(_ w: Weight, _ size: CGFloat) -> Font {
+        let bold = w == .semibold || w == .bold || w == .black
+        if L10n.lang.hasPrefix("ja") { return .custom(bold ? "HiraMinProN-W6" : "HiraMinProN-W3", fixedSize: size) }
+        if L10n.lang.hasPrefix("zh") && songtiReady { return .custom(bold ? "STSongti-SC-Bold" : "STSongti-SC-Regular", fixedSize: size) }
+        return .system(size: size, weight: bold ? .semibold : .regular, design: .serif)
+    }
+
     /// Body text in the script's own system face (PingFang / SF / Hiragino Sans / Apple SD Gothic Neo).
     func body(_ style: Font.TextStyle = .body, weight: Font.Weight = .regular) -> Font { .system(style).weight(weight) }
 
