@@ -199,4 +199,33 @@ final class RibbonUITests: XCTestCase {
             app.terminate()
         }
     }
+
+    /// The same two lines for everybody, without button control: between 「书」 and 「重新开始」, inside the bar, and neither a step nor
+    /// the win moves them. 5-2 in English (cut before, whole now), 12-4 on the trifold, the longest that fit in Japanese and Chinese.
+    func testALongTitleWithoutTheButtons() {
+        let page = "S.G.....|........|........|........", three = "S.G.........|............|............"
+        for (n, board, lang, tag) in [(27, page, ("en", "en_US"), "en"), (76, three, ("en", "en_US"), "en-trifold"),
+                                      (90, page, ("ja", "ja_JP"), "ja"), (87, page, ("zh-Hans", "zh_CN"), "zh")] {
+            app = XCUIApplication()
+            app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "\(n)", "-levelMap", board,
+                                   "-AppleLanguages", "(\(lang.0))", "-AppleLocale", lang.1]
+            app.launch(); f = FoldDriver(app: app)
+            let names = app.descendants(matching: .any).matching(identifier: "level.name"), name = names.firstMatch, restart = app.buttons["restart"].firstMatch
+            XCTAssertTrue(name.waitForExistence(timeout: 8), tag); Thread.sleep(forTimeInterval: 1.2)
+            XCTAssertEqual(names.count, 1, tag); XCTAssertFalse(app.buttons["walk.tab"].exists, tag)
+            let before = name.frame, hint = app.buttons["hint"].frame
+            shot("plain-\(tag)")
+            XCTAssertGreaterThan(before.height, 22, "\(tag): two lines")
+            XCTAssertGreaterThanOrEqual(before.minY, hint.midY - 24.5, "\(tag): in the bar"); XCTAssertLessThanOrEqual(before.maxY, hint.midY + 24.5, "\(tag): in the bar")
+            XCTAssertLessThanOrEqual(before.maxX, restart.frame.minX, tag); XCTAssertGreaterThanOrEqual(before.minX, app.buttons["nav.book"].frame.maxX, tag)
+            let me = f.probe("me")
+            app.descendants(matching: .any)["tile-1-0"].firstMatch.tap(); Thread.sleep(forTimeInterval: 0.8)
+            XCTAssertNotEqual(f.probe("me"), me, "\(tag): a step")
+            XCTAssertEqual(name.frame, before, "\(tag): a step, the title has not moved")
+            app.descendants(matching: .any)["tile-2-0"].firstMatch.tap()
+            XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8), tag)
+            XCTAssertEqual(name.frame, before, "\(tag): won, the title has not moved")
+            app.terminate()
+        }
+    }
 }

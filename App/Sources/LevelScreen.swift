@@ -194,18 +194,15 @@ private struct TopBar: View {
             }
             .accessibilityLabel(L10n.t("nav.bookLabel"))
             .accessibilityIdentifier("nav.book")
-            if model.restartInTopBar { Color.clear.frame(width: 44, height: 44).accessibilityHidden(true) }   // balances 「重新开始」
+            if model.restartInTopBar && !shortTab { Color.clear.frame(width: 44, height: 44).accessibilityHidden(true) }   // balances 「重新开始」
             Spacer(minLength: 4)
             if inline {
-                Group {
-                    // the short tab takes 48 pt from the title: a name and line that do not fit at full size run on over two lines
-                    if shortTab { ViewThatFits(in: .horizontal) { oneLine; TwoLineTitle(name: model.titleText, line: model.levelText.line) } }
-                    else { oneLine.minimumScaleFactor(0.7) }
-                }
-                .foregroundStyle(Tok.ink900.opacity(nameFaded ? 0.4 : 1))
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("level.name")
+                // a name and line that do not fit at full size run on over two lines
+                ViewThatFits(in: .horizontal) { oneLine; TwoLineTitle(name: model.titleText, line: model.levelText.line) }
+                    .foregroundStyle(Tok.ink900.opacity(nameFaded ? 0.4 : 1))
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("level.name")
             }
             Spacer(minLength: 4)
             // 「重新开始」 without the button footer (which has its own): a quiet icon beside 「?」, shown once a move
