@@ -38,7 +38,7 @@ final class Chapter17UITests: PlaythroughUITests {
         app = XCUIApplication()
         app.launchArguments = (reset ? ["-resetProgress", "YES"] : []) + ["-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-buttonControl", "YES",
                                "-startLevel", "\(n)", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + (inner ? ["-duoInnerSim", "YES"] : []) + extra
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app, vertical: inner)
         XCTAssertTrue(fold.waitForExistence(timeout: 8), "\(n)")
         Thread.sleep(forTimeInterval: 1.2)
