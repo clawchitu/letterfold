@@ -46,7 +46,7 @@ final class Chapter18UITests: ReplyUITests {
 
     /// The side-on turn.
     func testInnerDisplay() {
-        for p in [Self.letters[0], Self.letters[3]] { start(p, inner: true); play("\(p.id)-inner", p.acts); app.terminate() }
+        for p in [Self.letters[0], Self.letters[3], Self.letters[4]] { start(p, inner: true); play("\(p.id)-inner", p.acts); app.terminate() }
     }
 
     func testReduceMotionAndLargestText() {
