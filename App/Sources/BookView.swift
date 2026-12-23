@@ -97,6 +97,9 @@ struct BookView: View {
         /// Screen points per degree past `high`: the finger's gain is capped there (0.1 (7))
         var rate = 1.0
         var edge0: Double?
+        /// Put down while a death was on screen: takes the page once it lies flat, from there (`shift`: how far the finger had moved).
+        var early: ((CGPoint) -> Void)?
+        var shift = CGPoint.zero
     }
 
     var body: some View {
@@ -140,7 +143,7 @@ struct BookView: View {
         .onGeometryChange(for: Double.self) { Double($0.frame(in: .global).minX) } action: { globalLeft = $0 }
         .clipped()
         .contentShape(Rectangle())
-        .gesture(BookPan(began: { loc in panBegan(loc, geo: geo, origin: CGPoint(x: x0, y: y0 + scrollY)) },
+        .gesture(BookPan(began: { loc, at in panBegan(loc, at, geo: geo, origin: CGPoint(x: x0, y: y0 + scrollY)) },
                          changed: { t, touches in panChanged(t, touches: touches, geo: geo, overflow: overflow) },
                          ended: { t, v in panEnded(t, v, geo: geo) },
                          cancelled: { panCancelled() }))
@@ -164,7 +167,7 @@ struct BookView: View {
                 // UI tests: the shadow lock, the camera's pose and the finale's seal (design-review-ch4 §4.3–4.5)
                 Color.clear.frame(width: 2, height: 2)
                     .accessibilityElement().accessibilityIdentifier("probe.state")
-                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);me=\(model.figureCell.c),\(model.figureCell.r);stuck=\(model.stuck ? 1 : 0);glued=\(model.gluePulls.count);face=\(model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");toast=\(model.toast ?? "");flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count)")
+                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.her.map { ";her=\($0.c),\($0.r)" } ?? "");stuck=\(model.stuck ? 1 : 0);loss=\(model.loss == nil ? 0 : 1);glued=\(model.gluePulls.count);face=\(model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");toast=\(model.toast ?? "");flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count)")
             }
         }
         .environment(\.goalIsFigure, model.goalIsFigure)
@@ -185,8 +188,12 @@ struct BookView: View {
             ForEach(rotorCells { $0 == .empty || $0 == .water }, id: \.self) { c in AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace) }
         }
         .accessibilityRotor(Text(L10n.t("rotor.object"))) {
-            ForEach(rotorCells { [.stone, .loose, .key, .door, .openDoor, .ink, .wetInk, .goal, .tab, .glue, .gate, .mirror].contains($0) }, id: \.self) { c in
+            ForEach(rotorCells { [.stone, .loose, .key, .door, .openDoor, .ink, .wetInk, .goal, .tab, .glue, .gate, .mirror].contains($0) && !($0 == .goal && model.level.isReply) }, id: \.self) { c in
                 AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace)
+            }
+            // vol. 5: she is where she stands now, not where she began
+            if let h = model.her.map({ model.posture == .closed ? Cell(model.rules.proj($0.c), $0.r) : $0 }) {
+                AccessibilityRotorEntry(Text(model.label(h.c, h.r)), id: h, in: rotorSpace)
             }
         }
         .accessibilityRotor(Text(L10n.t("rotor.shadow"))) {
@@ -210,10 +217,13 @@ struct BookView: View {
 
     // MARK: dragging the page
 
-    private func panBegan(_ loc: CGPoint, geo: BookGeometry, origin: CGPoint) {
+    private func panBegan(_ loc: CGPoint, _ down: Double, geo: BookGeometry, origin: CGPoint) {
         pan = PanState()
         pan.scroll0 = scrollY
         guard model.canDrag else { return }
+        // vol. 5, a death still on screen: a finger ends it, and takes hold where it is once the page lies flat
+        model.cutLoss(byTouch: true)
+        if model.loss != nil { pan.early = { t in panBegan(CGPoint(x: loc.x + t.x, y: loc.y + t.y), down, geo: geo, origin: origin); pan.shift = t }; return }
         let rel = model.angle
         // the grabbed point's distance from the crease (at least a third of the page, so a grab near the crease is not twitchy)
         let local = CGPoint(x: loc.x - origin.x, y: loc.y - origin.y)
@@ -226,7 +236,7 @@ struct BookView: View {
         pan.d = min(geo.depth, max(geo.depth * 0.35, dist))
         pan.proj0 = pan.d * cos(a)
         pan.active = true
-        model.dragBegan()
+        model.dragBegan(down: down)
         if geo.horizontal {
             // design-review-3 §4: the camera is frozen for the whole drag; above the pitch the grabbed point's screen y
             // follows the finger 1:1, below it the table projection (acos) as before
@@ -326,7 +336,9 @@ struct BookView: View {
             if overflow > 0 && abs(t.y) > abs(t.x) { scrollY = min(0, max(-overflow, pan.scroll0 + t.y)) }
             return
         }
+        if let take = pan.early { model.cutLoss(byTouch: true); if model.loss == nil { take(t) } }
         guard pan.active else { return }
+        let t = CGPoint(x: t.x - pan.shift.x, y: t.y - pan.shift.y)
         if geo.horizontal {
             model.dragChanged(cameraRaw(Double(t.y), geo: geo))
             if let e0 = pan.edge0 {
@@ -367,15 +379,23 @@ struct BookView: View {
 
 /// UIKit pan (one or two fingers) so a second finger can turn a page drag into a scroll or the undo swipe.
 struct BookPan: UIGestureRecognizerRepresentable {
-    var began: (CGPoint) -> Void
+    /// Where the finger came down, and when (`CACurrentMediaTime`): the pan itself only begins 10 pt later.
+    var began: (CGPoint, Double) -> Void
     var changed: (CGPoint, Int) -> Void
     var ended: (CGPoint, CGPoint) -> Void
     var cancelled: () -> Void
 
     func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
-        let g = UIPanGestureRecognizer()
+        let g = Timed()
         g.maximumNumberOfTouches = 2
         return g
+    }
+    final class Timed: UIPanGestureRecognizer {
+        private(set) var downAt = 0.0
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            if numberOfTouches == 0 { downAt = CACurrentMediaTime() }
+            super.touchesBegan(touches, with: event)
+        }
     }
 
     func handleUIGestureRecognizerAction(_ g: UIPanGestureRecognizer, context: Context) {
@@ -383,7 +403,7 @@ struct BookPan: UIGestureRecognizerRepresentable {
         switch g.state {
         case .began:
             let t = c.localTranslation ?? .zero
-            began(CGPoint(x: c.localLocation.x - t.x, y: c.localLocation.y - t.y))
+            began(CGPoint(x: c.localLocation.x - t.x, y: c.localLocation.y - t.y), (g as? Timed)?.downAt ?? 0)
             changed(t, g.numberOfTouches)
         case .changed: changed(c.localTranslation ?? .zero, g.numberOfTouches)
         case .ended: ended(c.localTranslation ?? .zero, c.localVelocity ?? .zero)
@@ -848,6 +868,18 @@ struct FigureProbe: ViewModifier {
     }
 }
 
+/// Vol. 5's deaths: flattened under the stone, or sinking out of sight.
+struct LostFigure: ViewModifier {
+    let loss: GameModel.Loss?
+    let shown: Double
+    func body(content: Content) -> some View {
+        let t = loss == nil ? 0 : shown, crushed = loss?.crushed == true
+        content
+            .scaleEffect(x: crushed ? 1 + 0.5 * t : 1 - 0.3 * t, y: crushed ? 1 - 0.86 * t : 1 - 0.3 * t, anchor: .bottom)
+            .opacity(crushed ? 1 : 1 - 0.85 * t)
+    }
+}
+
 private struct PuppetLayer: View {
     let model: GameModel
     let geo: BookGeometry
@@ -871,6 +903,7 @@ private struct PuppetLayer: View {
         .frame(width: geo.tile * 0.62, height: geo.tile * 0.84)
         // crushed: flattened under the stone in 260 ms, feet on the paper (design-review-ch3 §2)
         .scaleEffect(x: 1 + 0.5 * model.squash, y: 1 - 0.86 * model.squash, anchor: .bottom)
+        .modifier(LostFigure(loss: model.loss?.yours == true ? model.loss : nil, shown: model.lossShown))
         // in her square (4-6) the two stand side by side: his cane and her bun both show (design-ch4 §4)
         .position(x: at.x - model.meetShift(model.figureCell, geo.tile), y: at.y - geo.tile * 0.12)
         // ch. 10: carried, she rides the crane's hop (design-review-ch10-art §3.4)
