@@ -53,6 +53,10 @@ final class AppSettings {
         reduceMotion = d.bool(forKey: "reduceMotion") || d.bool(forKey: "set.rm")
         language = d.string(forKey: "set.lang") ?? ""
         if d.bool(forKey: "onOffLabels") { onOffLabels = true }
+        #if DEBUG
+        if d.bool(forKey: "voiceOver") { voiceOver = true }   // UI tests: laid out and timed as with a screen reader
+        if d.bool(forKey: "switchControl") { switchControl = true }
+        #endif
         let nc = NotificationCenter.default
         nc.addObserver(forName: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil, queue: .main) { _ in
             Task { @MainActor in AppSettings.shared.voiceOver = UIAccessibility.isVoiceOverRunning }

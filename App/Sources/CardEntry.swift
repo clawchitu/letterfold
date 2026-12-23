@@ -14,8 +14,8 @@ extension SeasonalCard {
     }
     /// The cover holds the card: anyone may open it.
     static var showsOnCover: Bool { isInSeason(today, calendar: .current) }
-    /// Whoever has solved a card level keeps it, at the end of every volume's page, all year.
-    static var showsOnMap: Bool { CardProgress.shared.played }
+    /// In season everybody has it, at the end of every volume's page; whoever has solved a card level keeps it there all year.
+    static var showsOnMap: Bool { CardProgress.shared.played || showsOnCover }
 }
 
 /// The card's colours outside the card itself (the final table, fold-proto xmas-half-tree): the same whatever palette `Tok`
@@ -36,6 +36,8 @@ enum CardInk {
 
 /// The card's face: night-blue paper, snow, and half of the ending's tree, cut off at the card's right edge under her lamp.
 struct CardFace: View {
+    /// The size it is drawn at over its size in the fold: corners and edge grow with it.
+    var scale = 1.0
     @Environment(\.highContrast) private var hc
     var body: some View {
         Canvas { c, size in
@@ -46,8 +48,8 @@ struct CardFace: View {
             HalfTree.draw(&c, x: w, top: h * 0.19, unit: h * 0.13)
         }
         .background(hc ? Night.hcPaper : CardInk.paper)
-        .clipShape(RoundedRectangle(cornerRadius: 3))
-        .overlay { RoundedRectangle(cornerRadius: 3).strokeBorder(hc ? .white : CardInk.edge.opacity(0.6), lineWidth: hc ? 1.5 : 0.8) }
+        .clipShape(RoundedRectangle(cornerRadius: 3 * scale))
+        .overlay { RoundedRectangle(cornerRadius: 3 * scale).strokeBorder(hc ? .white : CardInk.edge.opacity(0.6), lineWidth: (hc ? 1.5 : 0.8) * scale) }
         .accessibilityHidden(true)
     }
 }
@@ -153,6 +155,7 @@ struct CardPocketButton: View {
         Button(action: action) { Color.clear.contentShape(Rectangle()) }
             .buttonStyle(Lift(out: $out))
             .accessibilityLabel(L10n.t("xmas.app.label"))
+            .accessibilityValue(CardProgress.shared.played ? "" : L10n.t("xmas.app.free"))
             .accessibilityShowsLargeContentViewer { CardFace().frame(width: 64, height: 94); Text(L10n.t("xmas.title")) }
             .accessibilityIdentifier("cover.card")
     }
@@ -170,6 +173,8 @@ struct CardPocketButton: View {
 
 /// The map's blue card, at the end of a volume's page.
 struct MapCard: View {
+    /// Not played yet: it says that nothing has to be unlocked.
+    var free = false
     let action: () -> Void
     let fonts = FontBook.shared
     @Environment(\.highContrast) private var hc
@@ -177,7 +182,7 @@ struct MapCard: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(L10n.t("xmas.title")).font(fonts.songti(.semibold, 17, relativeTo: .headline)).foregroundStyle(CardInk.text)
-                Text(L10n.t("xmas.app.kind")).font(.caption).foregroundStyle(CardInk.text2)
+                Text(L10n.t("xmas.app.kind") + (free ? " · " + L10n.t("xmas.app.free") : "")).font(.caption).foregroundStyle(CardInk.text2)
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.leading, 14).padding(.trailing, 46).padding(.vertical, 14)
@@ -191,7 +196,7 @@ struct MapCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(L10n.t("xmas.app.label"))
+        .accessibilityLabel(L10n.t("xmas.app.label") + (free ? L10n.t("sep") + L10n.t("xmas.app.free") : ""))
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("map.card")
     }

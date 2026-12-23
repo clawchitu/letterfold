@@ -13,7 +13,7 @@ final class Chapter14UITests: PlaythroughUITests {
         app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-noOpener", "YES", "-noSlips", "YES", "-probe", "YES", "-startLevel", "\(n)",
                                "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + extra
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app)
         XCTAssertTrue(fold.waitForExistence(timeout: 8), "\(n)")
         Thread.sleep(forTimeInterval: 1)
@@ -87,7 +87,7 @@ final class Chapter14GuideUITests: XCTestCase {
             app.launchArguments = ["-resetProgress", "YES", "-noOpener", "YES", "-noSlips", "YES", "-fold.slipsIntroduced", "YES",
                                    "-screen", "level", "-startLevel", "\(n)", "-hintAfter", "1", "-guideDemo", "YES", "-noOpener", "YES",
                                    "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-            app.launch()
+            app.launchQuietly()
             XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 90), "\(id): following the guide wins")
             let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = "guide-\(id)"; a.lifetime = .keepAlways; add(a)
             app.terminate()

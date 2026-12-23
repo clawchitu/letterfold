@@ -32,10 +32,12 @@ public struct CellFacts: Sendable, Equatable {
     public enum Seal: Sendable, Equatable {
         /// The next press sticks this square to the one at `col` (1-based, as in the notes), for good.
         case willStick(col: Int)
-        /// Stuck. `crosses`: with the book open you can step across to `col`; not when a stone or a gap is there.
+        /// Stuck. `crosses`: from this very square you can step across to `col` (`Rules.crossesSeal`). Open or leaning: now. Shut: once it is open.
         case stuck(col: Int, crosses: Bool)
     }
     public var seal: Seal?
+    /// The square named has sealed wax on it: does it hold, or are the two squares apart now (ch. 20)?
+    public var sealView: Rules.SealView?
     /// Standing tabs (the bridge is up).
     public var tabUp = false
     /// Shut: the goal lies in this stack under or over what is named.
@@ -57,9 +59,10 @@ extension Rules {
         f.shadow = shade[cell] != nil && !tl.isFloor && tl != .gate
         if tl == .gate { f.gateOpen = Rules.gateStands(shade, cell) }
         f.tabUp = tl == .tab && p == .standing
+        f.sealView = sealView(b, cell)
         if figure == cell { f.here = .you(onTop: nil) }
         // ch. 19: no press touches a sealed pair again, so there is nothing to predict
-        if sealedAt(b, cell) { f.seal = .stuck(col: m + 1, crosses: bridge(b, cell) != nil); return f }
+        if sealedAt(b, cell) { f.seal = .stuck(col: m + 1, crosses: crossesSeal(b, cell, p, shade)); return f }
         // the notes predict the next close, and every press bleeds the wet ink first: read both squares off the bled
         // board (a blot that covers glue spoils it, so the facing stone stays put; Codex review 19 #2)
         var nb = b
@@ -87,6 +90,13 @@ extension Rules {
         return f
     }
 
+    /// Someone can stand on `x`, half of a sealed pair, and step from there onto the other half: never out of a stone or a bare gap, nor onto one.
+    /// A gap with a shadow in it is ground to leave, but not to enter over the wax (`bridge`), so its two halves may differ.
+    func crossesSeal(_ b: Board, _ x: Cell, _ p: Posture, _ sh: [Cell: Int]) -> Bool {
+        guard let over = bridge(b, x), b[x].isFloor || (sh[x] != nil && !b[x].isBlock) else { return false }
+        return neighbours(b, x, p, sh).contains(over)
+    }
+
     /// This square and its facing square as the next press finds them: after the wet ink has bled one ring.
     func closeTiles(_ b: Board, _ cell: Cell, _ m: Int) -> (Tile, Tile) {
         guard b.grid.contains(where: { $0.contains(.wetInk) }) else { return (b[cell], b[m, cell.r]) }
@@ -99,8 +109,9 @@ extension Rules {
     func stackFacts(_ b: Board, _ q: Cell, figure: Cell) -> CellFacts {
         let bottom = b[q], topCell = Cell(mirror(q.c), q.r), top = b[topCell]
         var f = CellFacts(tile: top == .empty ? bottom : top)
+        f.sealView = sealView(b, top == .empty ? q : topCell)
         f.goalInStack = (top == .goal || bottom == .goal) && f.tile != .goal
-        if sealedAt(b, q) { f.seal = .stuck(col: topCell.c + 1, crosses: bridge(b, q) != nil) }
+        if sealedAt(b, q) { f.seal = .stuck(col: topCell.c + 1, crosses: crossesSeal(b, q, .open, [:])) }
         if figure == q { f.here = .you(onTop: false) } else if figure == topCell { f.here = .you(onTop: true) }
         if !foldOpen(b, q.c, q.r) {
             // a stone or a locked door on either page shuts the stack, paper or not (the rule the playtest never saw)

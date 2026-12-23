@@ -43,11 +43,14 @@ public enum Tile: Character, Sendable, Codable, CaseIterable {
     /// seals it to the square facing it, for good (`Rules.seal`).
     case wax = "s"
     /// Sealed wax (vol. 5 ch. 19, logic.js `w`, runtime only — never drawn in a level): it and the square facing it are one square, a
-    /// sealed pair (`Rules.sealedAt`). Floor.
-    case sealed = "w"
+    /// sealed pair (`Rules.sealedAt`). Floor. Two fixed squares of the paper: on three pages a square can face two others, and the letter says
+    /// which one it is stuck to (`Rules.waxMate`). A book of two pages only ever has `w`.
+    case sealed = "w", sealedOver = "W"
 
     /// Something you can stand on.
-    public var isFloor: Bool { [.paper, .start, .goal, .key, .ink, .openDoor, .tab, .glue, .wetInk, .crane, .ice, .wax, .sealed].contains(self) }
+    public var isFloor: Bool { [.paper, .start, .goal, .key, .ink, .openDoor, .tab, .glue, .wetInk, .crane, .ice, .wax, .sealed, .sealedOver].contains(self) }
+    /// Sealed wax, whichever square it is stuck to.
+    public var isSeal: Bool { self == .sealed || self == .sealedOver }
     /// Something that blocks the stacked cell when the book is closed.
     public var isBlock: Bool { self == .stone || self == .loose || self == .door || self == .mirror }
     /// Stones (fixed or loose) block the light; paper and ink let it through.

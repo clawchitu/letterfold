@@ -58,7 +58,7 @@ extension GameModel {
     func sealedShade(_ c: Cell) -> Bool {
         guard wax.shadeFrom != nil, shade[c] == nil, isGap(c) else { return false }
         var soft = board
-        for r in 0..<soft.h { for q in 0..<soft.w where soft[q, r] == .sealed { soft[q, r] = .wax } }
+        for r in 0..<soft.h { for q in 0..<soft.w where soft[q, r].isSeal { soft[q, r] = .wax } }
         return rules.shadows(soft, angle)[c].map { $0 >= 0 && rules.sealedAt(board, Cell($0, c.r)) } ?? false
     }
 
@@ -120,10 +120,9 @@ extension GameModel {
 
     /// What VoiceOver adds to a square with wax on it or facing it.
     func sealWords(_ s: CellFacts.Seal?, at c: Cell) -> String? {
-        // shut, a stack is stepped onto as it is
         switch s {
         case .willStick(let col): L10n.t("seal.will", ["col": L10n.t("col", ["c": col])])
-        case .stuck(let col, crosses: true) where posture == .closed || crossesFrom(c): L10n.t("seal.crosses", ["col": L10n.t("col", ["c": col])])
+        case .stuck(let col, crosses: true): L10n.t("seal.crosses", ["col": L10n.t("col", ["c": col])])
         case .stuck(let col, _): L10n.t("seal.stuck", ["col": L10n.t("col", ["c": col])])
         case nil: nil
         }
@@ -139,8 +138,8 @@ extension GameModel {
 // MARK: - the drop
 
 /// Sealing wax (§4.3): a round drop in the seals' red, 0.44 of the square, a small square print in its middle. Glue is a teardrop in amber:
-/// neither shape nor colour is shared. High contrast: a black ring, the square inside it.
-struct WaxDrop: View {
+/// neither shape nor colour is shared. High contrast: a black ring, the square inside it. (`WaxDrop` is the chapter opener's, a drop alone.)
+struct WaxTile: View {
     let size: Double
     @Environment(\.highContrast) private var hc
 
@@ -198,13 +197,13 @@ struct WaxLayer: View {
         let cells = all.filter { rules.sealedAt(board, $0) }
         ZStack(alignment: .topLeading) {
             if drops {
-                ForEach(all.filter { board[$0] == .wax || board[$0] == .sealed }, id: \.self) { c in
-                    WaxDrop(size: geo.tile).opacity(hc ? 1 : 0.75).position(geo.center(Cell(rules.mirror(c.c), c.r)))
+                ForEach(all.filter { board[$0] == .wax || board[$0].isSeal }, id: \.self) { c in
+                    WaxTile(size: geo.tile).opacity(hc ? 1 : 0.75).position(geo.center(Cell(rules.mirror(c.c), c.r)))
                 }
             }
             ForEach(cells, id: \.self) { c in
                 let at = geo.center(back ? Cell(rules.mirror(c.c), c.r) : c)
-                if model.crossesFrom(c) { half(at, fromDrop: board[c] == .sealed) }
+                if model.crossesFrom(c) { half(at, fromDrop: rules.sealed(board, c)) }
                 else if board[c].isOpaque { spot.position(x: at.x + geo.tile * 0.19, y: at.y + geo.tile * 0.12) }
             }
         }
@@ -240,7 +239,7 @@ func creaseEdge(_ geo: BookGeometry, _ at: CGPoint, fixed: Bool) -> (square: CGP
 
 extension GameModel {
     /// Any wax on the board at all; the layers above are empty otherwise.
-    var hasWax: Bool { board.grid.contains { $0.contains(.sealed) || $0.contains(.wax) } }
+    var hasWax: Bool { board.grid.contains { $0.contains { $0 == .wax || $0.isSeal } } }
 }
 
 // MARK: - the pair, shut, and the beat that seals it
