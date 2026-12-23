@@ -38,6 +38,9 @@ public enum SlipID: String, CaseIterable, Sendable, Codable {
     /// Ch. 19 「封」 (fold-proto design-ch19 §4, i18n slip.seal): the first press sticks the wax to the square facing it, and from then on the
     /// two are one square, the book open or not (first in 19-1). Slip twenty-three.
     case seal
+    /// Ch. 20 「寄」 (fold-proto design-ch20 §4, i18n slip.send): she and a third page. What a step is worth depends on whether that page lies
+    /// open or folded, what a wait is worth does not (first in 20-1). Slip twenty-four.
+    case send
 }
 
 /// The slips' triggers and the save logic around them (design-onboarding §7.2–7.3), pure so they are tested here.
@@ -84,6 +87,7 @@ public enum Slips {
             case .reply: return level.isReply
             case .ferry: return level.isReply && (level.lamp ?? "R").contains("L")
             case .seal: return s.contains("s")
+            case .send: return level.isReply && level.isTrifold && pages == 3
             }
         }
     }
@@ -357,6 +361,11 @@ public struct SlipDemo: Sendable {
         SlipDemo(id: .seal, level: "19-1", map: ["..-..-..", ".xSs...G"], beats: [
             .pause(300), .angle(180, ms: 550, stamp: .seal), .pause(350), .step(1, 0, her: Cell(7, 1), waits: true), .angle(0, ms: 500), .pause(200),
             .step(1, 0, her: Cell(6, 1)), .at(Cell(4, 1)), .still, .pause(700), .step(1, 0, her: Cell(5, 1)), .win, .pause(300)], reply: true),
+        // 寄 (20-1's two upper rows and its solution): walk with the third page open, fold it over with her on it, and one step she waits out
+        // makes the two stacks one. Drawn as two still beats (Chapter20Slip.swift): that step (the still), and the book shut (the last frame)
+        SlipDemo(id: .send, level: "20-1", map: ["S...-...-..-", "...........G"], beats: [
+            .step(0, 1, her: Cell(11, 1), waits: true), .step(1, 0, her: Cell(10, 1)), .step(0, -1, her: Cell(10, 0)), .crease, .angle(180, ms: 420), .crease,
+            .her(Cell(5, 0)), .step(1, 0, her: Cell(5, 0), waits: true), .at(Cell(2, 0)), .still, .angle(180, ms: 420), .win], trifold: true, reply: true),
     ]
 
     public static func demo(_ id: SlipID) -> SlipDemo { all.first { $0.id == id }! }

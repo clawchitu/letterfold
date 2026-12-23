@@ -68,7 +68,7 @@ struct MiniBook: View {
         default: []
         }
         // ch. 17: her, waiting at the edge of her page; ch. 18: her on the shadow
-        if film.id == .reply || film.id == .ferry, let her = st.herTo { let q = cam.project(g.point(her)); return CGPoint(x: q.x, y: q.y - lift(th)) }
+        if film.id == .reply || film.id == .ferry || film.id == .send, let her = st.herTo { let q = cam.project(g.point(her)); return CGPoint(x: q.x, y: q.y - lift(th)) }
         var cells = all.filter { want.contains(b[$0]) || ((film.id == .shadow || film.id == .ride || film.id == .mirror) && st.shade[$0] != nil) }
         // an object on the top page of a closed book lies over its opposite square
         cells = cells.map { $0.c >= 4 && th > 90 ? Cell(7 - $0.c, $0.r) : $0 }

@@ -29,6 +29,7 @@
 		34363C4C6EA532C07D98704B /* Boards13.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49EBF627B593BF5091E2F46E /* Boards13.swift */; };
 		34A798E0D5924075ECEA5944 /* FoldCore in Frameworks */ = {isa = PBXBuildFile; productRef = 88BED3A0FF644679AC1747FE /* FoldCore */; };
 		35965227F37A7EC5039EAC36 /* HerWaxUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C1306D974F17FE9E29DF1C2 /* HerWaxUITests.swift */; };
+		38C8D2873C2BE1A59A3A8ECC /* Chapter20Slip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BCE2B8B946EE217935A6E12 /* Chapter20Slip.swift */; };
 		3C0775AFD33349CA0C055368 /* Paper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23DC96729D3FCEAF07A7743F /* Paper.swift */; };
 		41C9101008DFEE17CF0C3A91 /* PlanLevelUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 011869BA3DC1C9873A1049D7 /* PlanLevelUITests.swift */; };
 		47335045E1361AE66BF22A79 /* Contents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31779719E8C773D36D2CFC1B /* Contents.swift */; };
@@ -78,6 +79,7 @@
 		C4DE4617EBADAA8C7379CDA8 /* Chapter19SlipUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F067A2B4BAC89EC16DFD744 /* Chapter19SlipUITests.swift */; };
 		C8A342F843413DC1FB323FDC /* PlaythroughPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD2ACD110F34C4648B09D796 /* PlaythroughPlan.swift */; };
 		CDAFA5AA7DB1731BE06494F7 /* Petals.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF748F41958AB1E89B0C34D9 /* Petals.swift */; };
+		D0789768272D2628A078A6DA /* Chapter20SlipUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDC59B513AA35554885CE784 /* Chapter20SlipUITests.swift */; };
 		D6A281DFAA0D5C9E90269012 /* CardBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = D22EE7C36FA4226743DC1AC6 /* CardBoard.swift */; };
 		D8A70EB3F8BBE29228DA425A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 379A2157A36D86786F6D27BF /* PrivacyInfo.xcprivacy */; };
 		DCD8669646E4544F20D36916 /* Chapter11Marks.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB9E90E2E937D22C60176674 /* Chapter11Marks.swift */; };
@@ -139,6 +141,7 @@
 		4721E4B852436DFA5945A56D /* ReplyPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReplyPlan.swift; sourceTree = "<group>"; };
 		49EBF627B593BF5091E2F46E /* Boards13.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Boards13.swift; sourceTree = "<group>"; };
 		4B5BC6A962BF940695C18366 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4BCE2B8B946EE217935A6E12 /* Chapter20Slip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter20Slip.swift; sourceTree = "<group>"; };
 		578B23505A90DB23ECB3C2A4 /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
 		59688079C7688C54335A73BD /* Chapter5UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter5UITests.swift; sourceTree = "<group>"; };
 		5D8A2D2F4F2344743FAEF4B2 /* Chapter20UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter20UITests.swift; sourceTree = "<group>"; };
@@ -189,6 +192,7 @@
 		C3F71130FFA1C865D905867E /* XmasPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XmasPlan.swift; sourceTree = "<group>"; };
 		C573C5751377201C451D8A8E /* Chapter15Marks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter15Marks.swift; sourceTree = "<group>"; };
 		CC0494484CEC40B87ECCEA13 /* Chapter4UITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter4UITests.swift; sourceTree = "<group>"; };
+		CDC59B513AA35554885CE784 /* Chapter20SlipUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter20SlipUITests.swift; sourceTree = "<group>"; };
 		D182D97E9762DC8C6D7AA780 /* Chapter9Marks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chapter9Marks.swift; sourceTree = "<group>"; };
 		D22EE7C36FA4226743DC1AC6 /* CardBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardBoard.swift; sourceTree = "<group>"; };
 		D3C2CF6945ACC1D5373E8079 /* XmasUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XmasUITests.swift; sourceTree = "<group>"; };
@@ -243,6 +247,7 @@
 				AF6BD0C05ADFC01C878C2953 /* Chapter18UITests.swift */,
 				9F067A2B4BAC89EC16DFD744 /* Chapter19SlipUITests.swift */,
 				E53FD1889CF22CB92B0FA5F0 /* Chapter19UITests.swift */,
+				CDC59B513AA35554885CE784 /* Chapter20SlipUITests.swift */,
 				5D8A2D2F4F2344743FAEF4B2 /* Chapter20UITests.swift */,
 				86874352C30014FFF456BE3E /* ContentsUITests.swift */,
 				DFA230EEF3170E4CA7BC8708 /* DuoUITests.swift */,
@@ -294,6 +299,7 @@
 				B9A9F2E9A97F37B2BFFB8FB0 /* Chapter19Marks.swift */,
 				93BA79E24F9B8C843C2FA507 /* Chapter19Slip.swift */,
 				E38F00CDBC77CD573E77B913 /* Chapter20Marks.swift */,
+				4BCE2B8B946EE217935A6E12 /* Chapter20Slip.swift */,
 				31779719E8C773D36D2CFC1B /* Contents.swift */,
 				45EBF8A2E746E16AE1153A20 /* GameModel.swift */,
 				A1BE608DAE431EBF86D10584 /* HalfTree.swift */,
@@ -495,6 +501,7 @@
 				FDC5C897524327926CC8EE26 /* Chapter19Marks.swift in Sources */,
 				8ABE636D6779907524EFDA33 /* Chapter19Slip.swift in Sources */,
 				8D7BA5415E8EDDA0210BCE01 /* Chapter20Marks.swift in Sources */,
+				38C8D2873C2BE1A59A3A8ECC /* Chapter20Slip.swift in Sources */,
 				089C73E24BB02BF7002C67DC /* Chapter8Marks.swift in Sources */,
 				E19FF7E22BAF0B7F47038916 /* Chapter9Marks.swift in Sources */,
 				47335045E1361AE66BF22A79 /* Contents.swift in Sources */,
@@ -537,6 +544,7 @@
 				F10D5F9BD334DE4E954AB226 /* Chapter18UITests.swift in Sources */,
 				C4DE4617EBADAA8C7379CDA8 /* Chapter19SlipUITests.swift in Sources */,
 				54907B5CFA60B4E10D94F9A7 /* Chapter19UITests.swift in Sources */,
+				D0789768272D2628A078A6DA /* Chapter20SlipUITests.swift in Sources */,
 				9723E266135B7B1E965506B1 /* Chapter20UITests.swift in Sources */,
 				940B2DA1796BB58F3B8FCFAD /* Chapter3UITests.swift in Sources */,
 				AAC6885CD98A69713F89E05E /* Chapter4UITests.swift in Sources */,
