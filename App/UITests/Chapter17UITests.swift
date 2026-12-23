@@ -67,11 +67,14 @@ final class Chapter17UITests: ReplyUITests {
         until("said", "已重新开始"); expect("me", 4, 0, "restarted"); expect("her", 0, 3, "restarted")
     }
 
-    /// The side-on turn (the Duo's inner display): shut17 steps on the lifted page while it leans, over17 under it.
+    /// The side-on turn (the Duo's inner display): shut17 steps on the lifted page while it leans.
     func testInnerDisplay() throws {
         launch(99, inner: true)
         try XCTSkipIf(app.frame.width < 460, "on a window this narrow a finger cannot stop the page within 17-3's few degrees: run it on the foldable")
-        play("shut17-inner", Self.levels[2].acts, shots: [6]); app.terminate()
+        play("shut17-inner", Self.levels[2].acts, shots: [6])
+    }
+    /// And over17 under it; its angles leave a finger room on a phone's window too.
+    func testInnerDisplayUnderThePage() {
         launch(100, inner: true); play("over17-inner", Self.levels[3].acts)
     }
 
