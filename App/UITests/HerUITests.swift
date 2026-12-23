@@ -133,7 +133,7 @@ final class HerUITests: XCTestCase {
         wait("said", "合上"); Thread.sleep(forTimeInterval: 1)
         XCTAssertEqual(f.probe("stuck"), "0")   // the voice may say 「有的路断了」 of any fold that leaves you less room, as in every volume
         app.buttons["fold.open"].tap()
-        wait("said", "有的路断了"); XCTAssertEqual(f.probe("stuck"), "1")
+        wait("stuck", "1", exact: true); wait("said", "有的路断了")
         shot("lost-for-good")
         app.buttons["hint"].tap()
         XCTAssertTrue(app.buttons["guide.back"].waitForExistence(timeout: 5)); shot("lost-way-back")
