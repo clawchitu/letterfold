@@ -78,7 +78,7 @@ import XCTest
             // where it is a matter of a few points, either
             let near = try [-2.5, 2.5].map { try TitleFitTests.set(t, lang, size, room: room + $0, gap: gap, ruler)?.step }
             if let told, told.step != step, !near.contains(step) { XCTFail("\(at): the app takes \(step), the table says \(told.step)") }
-            if seen.cut != (told == nil) { XCTFail("\(at): SwiftUI \(seen.cut == true ? "cuts it" : "shows it whole"), the table says \(told.map { "\($0)" } ?? "cut")") }
+            if seen.cut == true ? told != nil : told == nil && near.allSatisfy({ $0 == nil }) { XCTFail("\(at): SwiftUI \(seen.cut == true ? "cuts it" : "shows it whole"), the table says \(told.map { "\($0)" } ?? "cut")") }
         } } } } }
         XCTAssertGreaterThan(n, 8000)
     }
