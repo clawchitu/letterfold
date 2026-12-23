@@ -205,7 +205,7 @@ struct TileFace: View {
             }
         case .water: if !bare { WaterWash(size: size, seed: iceSeed) }
         // ch. 19 「封」: not drawn yet (docs/plan-1.2.md E3), and no level the app offers has it
-        case .wax, .sealed: if !bare { PathTile(size: size, paper: paper) }
+        case .wax, .sealed, .sealedOver: if !bare { PathTile(size: size, paper: paper) }
         // ch. 15 「镜」 (Chapter15Marks.swift): a small silvered stone, its face ╱ / ╲
         case .mirror: MirrorStone(size: size, rising: mirrorRising)
         }
