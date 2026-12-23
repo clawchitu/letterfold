@@ -39,6 +39,8 @@ final class Chapter20SlipUITests: PlaythroughUITests {
             Thread.sleep(forTimeInterval: 1)
             shot("slip-20-\(what)")
             XCTAssertTrue(app.windows.firstMatch.frame.insetBy(dx: -0.5, dy: -0.5).contains(slip.frame), "\(what): \(slip.frame)")
+            let crease = app.buttons["crease"]
+            XCTAssertTrue(crease.exists); XCTAssertFalse(crease.frame.intersects(slip.frame), "\(what): 「第三页」 lies over the slip")
             app.terminate()
         }
     }

@@ -118,7 +118,9 @@ struct SlipLayer: View {
                 // 三折笺 too: the flat book with the third page folded in, and the shut book
                 let crane = model.slipPages.contains(.crane) || model.slipPages.contains(.fro) || model.slipPages.contains(.trifold) || model.slipPages.contains(.send)
                 let tall = model.slipPages.contains(.trifold) || model.slipPages.contains(.send) ? TrifoldSlipPicture.height : model.slipPages.contains(.fro) ? FroSlipPicture.height : CraneSlipPicture.height
-                let h = crane ? min(tall + 24 + 10 + 290, size.height + 140) : min(RollSlipPicture.height + 24 + 10 + 200, size.height - 16)
+                // the largest text sizes: the header has pushed the book down to the foot of the screen, there is no table below it; the text scrolls
+                let table = UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory ? -16.0 : 140
+                let h = crane ? min(tall + 24 + 10 + 290, size.height + table) : min(RollSlipPicture.height + 24 + 10 + 200, size.height - 16)
                 let x = min(max(a.page.midX - w / 2, -margin + 8), size.width + margin - 8 - w)
                 return CGRect(x: x, y: max(8, a.crease - 8 - h), width: w, height: h)
             }
