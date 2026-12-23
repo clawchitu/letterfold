@@ -75,7 +75,7 @@ final class Chapter16UITests: PlaythroughUITests {
         XCTAssertTrue(title.waitForExistence(timeout: 6), "back on the map")
         Thread.sleep(forTimeInterval: 1.5)
         shot("map-after-vol4")
-        XCTAssertTrue(title.label.contains("冰"), "卷四's page: \(title.label)")
+        XCTAssertEqual(title.label, "回信", "卷五 is open now, and the map is on its page")
         app.terminate()
 
         launch(92, opener: true)
