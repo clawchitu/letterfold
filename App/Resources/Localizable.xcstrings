@@ -1291,6 +1291,36 @@
         }
       }
     },
+    "ch.19": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "봉인"
+          }
+        }
+      }
+    },
     "ch.19.line": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -16231,6 +16261,66 @@
         }
       }
     },
+    "seal.crosses": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和{col}粘成一格，书开着也能跨过去"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "one square with {col}: you can step across with the book open"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{col}と一マス。本が開いていても渡れる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{col}과 한 칸이에요. 책이 펼쳐져 있어도 건널 수 있어요"
+          }
+        }
+      }
+    },
+    "seal.stuck": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和{col}封在一起，再合也压不到"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sealed to {col}: shutting the book never presses it again"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{col}と封じられていて、もう閉じても押されない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{col}과 봉해져 있어 다시 덮어도 눌리지 않아요"
+          }
+        }
+      }
+    },
     "seal.tong": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -16257,6 +16347,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "길이 열렸다"
+          }
+        }
+      }
+    },
+    "seal.will": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合上会和{col}粘成一格"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "shutting the book sticks it to {col}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じると{col}とくっついて一マスになる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "덮으면 {col}과 붙어 한 칸이 돼요"
           }
         }
       }
