@@ -10,7 +10,7 @@ final class Chapter3UITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-noOpener", "YES", "-startLevel", "\(level)",
                                "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + Boards13.args(level)
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app)
         XCTAssertTrue(f.fold.waitForExistence(timeout: 8))
         Thread.sleep(forTimeInterval: 1)
@@ -66,7 +66,7 @@ final class Chapter3UITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-noOpener", "YES", "-startLevel", "16", "-buttonControl", "YES",
                                "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + Boards13.args(16)
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app)
         let more = app.buttons["fold.more"], less = app.buttons["fold.less"]
         XCTAssertTrue(more.waitForExistence(timeout: 8))
