@@ -267,6 +267,10 @@ const NATIVE = {
   'her.hereOnPage': ['她在这里，{page}', 'she is here, on the {page}', '彼女はここ、{page}', '그녀가 여기 있어요, {page}'],
   'her.stepped': ['她走到{pos}', 'she steps to {pos}', '彼女は{pos}へ歩いた', '그녀는 {pos:으로} 걸어갔어요'],
   'her.waits': ['她等着：{why}', 'she waits: {why}', '彼女は待っている：{why}', '그녀가 기다려요: {why}'],
+  // ch. 19: what a square with wax on it, or facing it, will do or has done (CellFacts.seal)
+  'seal.will': ['合上会和{col}粘成一格', 'shutting the book sticks it to {col}', '閉じると{col}とくっついて一マスになる', '덮으면 {col}과 붙어 한 칸이 돼요'],
+  'seal.crosses': ['和{col}粘成一格，书开着也能跨过去', 'one square with {col}: you can step across with the book open', '{col}と一マス。本が開いていても渡れる', '{col}과 한 칸이에요. 책이 펼쳐져 있어도 건널 수 있어요'],
+  'seal.stuck': ['和{col}封在一起，再合也压不到', 'sealed to {col}: shutting the book never presses it again', '{col}と封じられていて、もう閉じても押されない', '{col}과 봉해져 있어 다시 덮어도 눌리지 않아요'],
   'her.waited': ['她等了{n}次', 'she waited {n} times', '彼女は{n}回待った', '그녀가 {n}번 기다렸어요'],
   'reach.new': ['多了几格能走', 'more squares are within reach', '歩ける枡が増えた', '걸을 수 있는 칸이 늘었어요'],
   stop: ['。', '. ', '。', '. '],
@@ -287,7 +291,7 @@ function catalog(entries) {
 
 // 0.1 (16): ch. 6 strings fold-proto has only in zh / en (or in an older form) for ja / ko. Marked TODO-native-check in
 // the catalog comments until a native speaker has read them.
-const CH6_NATIVE = ['map.toBook5', 'map.vol5Back', 'map.vol5BackLabel', 'intro.reply', 'her.at', 'her.here', 'her.hereOnPage', 'her.stepped', 'her.waits', 'her.waited', 'reach.new', 'ch.6', 'ch.7', 'ch.8', 'ch.9', 'ch.10', 'ch.11', 'ch.12', 'vol.3', 'map.toBook3', 'map.vol3Back', 'map.vol2BackLabel', 'gate.state.open', 'gate.state.down', 'map.book3', 'kind.A', 'noun.A', 'kind.I', 'noun.I', 'kind.i.ch7', 'shadowCarried', 'flip.action', 'flip.hint', 'restart', 'restartLabel', 'restartHint', 'restarted'];
+const CH6_NATIVE = ['map.toBook5', 'map.vol5Back', 'map.vol5BackLabel', 'intro.reply', 'her.at', 'her.here', 'her.hereOnPage', 'her.stepped', 'her.waits', 'her.waited', 'seal.will', 'seal.crosses', 'seal.stuck', 'reach.new', 'ch.6', 'ch.7', 'ch.8', 'ch.9', 'ch.10', 'ch.11', 'ch.12', 'vol.3', 'map.toBook3', 'map.vol3Back', 'map.vol2BackLabel', 'gate.state.open', 'gate.state.down', 'map.book3', 'kind.A', 'noun.A', 'kind.I', 'noun.I', 'kind.i.ch7', 'shadowCarried', 'flip.action', 'flip.hint', 'restart', 'restartLabel', 'restartHint', 'restarted'];
 // 0.1 (26): the old ja / ko overrides (頁-era wording) are gone — fold-proto's polished i18n.js (ed751a2..0ef4508,
 // docs/l10n-glossary.md) wins. Kept as empty tables so a future native-only fix has a place to go.
 const STRING_FIX = { ja: {}, ko: {} };

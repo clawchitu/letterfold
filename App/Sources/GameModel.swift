@@ -78,7 +78,7 @@ struct Chapter: Identifiable {
         #endif
         return lastReady
     }()
-    static let lastReady = 18
+    static let lastReady = 19
 
     /// The levels the app plays.
     static let book: LevelPack = try! LevelPack.bundled().through(chapter: lastShown)
@@ -220,6 +220,11 @@ final class GameModel {
     /// How she stands: which way she faces, walking, waiting (Her.swift).
     var herPose = HerPose()
     @ObservationIgnored var herPoseTask: Task<Void, Never>?
+    /// Ch. 19: the seal that is coming down, the wax that would not take you both, the shadow a sealed stone loses (Chapter19Marks.swift).
+    var wax = WaxNews()
+    @ObservationIgnored var waxTask: Task<Void, Never>?
+    @ObservationIgnored var waxShadeTask: Task<Void, Never>?
+    @ObservationIgnored var waxLeanTask: Task<Void, Never>?
     /// Ch. 9: the stones the last crossing rolled, flying through the rest of the 75°–105° window (Chapter9Marks.swift).
     var rollFlight: RollFlight?
     /// Ch. 9: a filled gap's one-off ring, from when the ball finished sinking.
@@ -479,6 +484,11 @@ final class GameModel {
     @ObservationIgnored private var motionTask: Task<Void, Never>?
     @ObservationIgnored private var walkTask: Task<Void, Never>?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
+    /// Until when the toast on screen stays whatever comes, and what has come meanwhile: one, the last.
+    @ObservationIgnored private var toastHeld: Date?
+    /// When the one on screen came up.
+    @ObservationIgnored private var toastAt: Date?
+    @ObservationIgnored private var toastNext: String?
     /// The last death's reason: off the screen with the undo that takes it back.
     @ObservationIgnored private var fellToast: String?
     @ObservationIgnored private var settleTask: Task<Void, Never>?
@@ -799,7 +809,7 @@ final class GameModel {
     private func orderedSlips(_ ids: [SlipID]) -> [SlipID] {
         let start = game.board.start
         func distance(_ id: SlipID) -> Int {
-            let tile: Tile? = switch id { case .stone, .press: .stone; case .door: .door; case .ink: .ink; case .tab: .tab; case .glue: .glue; case .wet: .wetInk; case .gate: .gate; case .roll: .loose; case .crane: .crane; default: nil }
+            let tile: Tile? = switch id { case .stone, .press: .stone; case .door: .door; case .ink: .ink; case .tab: .tab; case .glue: .glue; case .wet: .wetInk; case .gate: .gate; case .roll: .loose; case .crane: .crane; case .seal: .wax; default: nil }
             guard let tile else { return .max }
             var best = Int.max
             for r in 0..<board.h { for c in 0..<board.w where board[c, r] == tile {
@@ -1030,7 +1040,7 @@ final class GameModel {
         threadProgress = 1; press = 0; glow = 0; rubber = 0; shake = [:]; inkPrintedAt = [:]; inkBledAt = [:]; clearCraneFX()
         pending = Pending(); nopes = 0
         rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]   // a roll belongs to the board it happened on (Codex review 21 #1)
-        toastTask?.cancel(); toastTask = nil; toast = nil
+        toastTask?.cancel(); toastTask = nil; toast = nil; toastHeld = nil; toastNext = nil
         clearGlue()
         cameraTask?.cancel(); cameraTask = nil
         setLamp(1, now: true)
@@ -1222,6 +1232,7 @@ final class GameModel {
     private func pauseGuide(after k: Int) {
         guideTask?.cancel(); guideTask = nil
         guideResumeFrom = guideSteps[k].to; guidePausedAt = guideNow
+        if toastNext == guideCaption { toastNext = nil }
         if toast == guideCaption { toastTask?.cancel(); toastTask = nil; withAnimation(.easeOut(duration: 0.3)) { toast = nil } }
         withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .easeInOut(duration: 0.35)) {
             guideAt = nil; guideOff = false; guideFold = nil
@@ -1432,6 +1443,7 @@ final class GameModel {
         if paper.ballsUpright && rules.passes(before, angle) && rollFlight == nil { noteHeldIfAny() }
         if !quiet && !lost { noteHerBrake(before: before) }   // ch. 18 (Chapter18Marks.swift): on the board as it was before the roll
         if lost { posture = rules.posture(a); shade = rules.shadows(board, a); canUndo = game.canUndo } else { sync() }
+        if !lost { noteSealedShade() }   // ch. 19
         if posture == .closed { tuckSlip() }   // the book shut (a hand on the hinge): the slip goes back (§2.2 ④)
         if paper.backlit { setLamp(posture == .closed ? 0 : 1, now: false) }   // reduce motion keeps the timed fade too
         if !quiet {
@@ -1442,6 +1454,7 @@ final class GameModel {
             if paper.backlit && before < 91 && angle >= 91 && angle < config.foldMin { pending.lit = true }
             gateCheck(from: before)
             lockCheck(from: before)
+            startSeal()   // ch. 19
         }
         if paper.ballsUpright { settleRollFlight() }
     }
@@ -1796,6 +1809,7 @@ final class GameModel {
         if loss != nil { return }   // the page gets no further: it is laid flat once the death has been seen
         if target >= 180 && angle >= config.foldMin { contact() }   // ch. 12: a refused third page stopped short of the slap
         else if detents.contains(target) { haptics.snap() }
+        startSeal(rested: true)   // ch. 19
         if !aha { settle() }
         scheduleIceRest()   // ch. 13: 300 ms at rest in the lamp window melts; flat freezes now
         if target == 0 { askLostRoad() }
@@ -1997,7 +2011,7 @@ final class GameModel {
             }
         }
         uprightOffset = 0
-        clearHer(); recallSides(); dragGoing = nil
+        toastNext = nil; clearHer(back: true); recallSides(); dragGoing = nil
         pending = Pending(); saidAngle = Int(angle.rounded())
         forgetMotion()
         clearCrush(); stopRideFeel()
@@ -2030,6 +2044,7 @@ final class GameModel {
            let end = cells.last, end.r == cell.r, rules.proj(end.c) == rules.proj(cell.c), game.path(to: end, exact: true) != nil { exact = end }
         if isCard { cardWalk(to: cell); return }
         guard let path = exact.flatMap({ game.path(to: $0, exact: true) }) ?? game.path(to: cell) else {
+            if refusedStep(to: cell) { return }   // ch. 19: next to you, and she would have come in with you
             haptics.nope()
             if settings.soundMode { sound.hollow(pan: pan(of: cell)) }
             shake[cell, default: 0] += 1
@@ -2041,7 +2056,7 @@ final class GameModel {
                 let b = rules.pathBlock(board, from: char, to: cell, posture, shade) ?? Rules.Blocker(.gap, cell.c, cell.r)
                 // shut, say which layer's stone (playtest-ch6 §2 #5)
                 let why = posture == .closed && b.why == .stone ? "stoneTop" : posture == .closed && b.why == .card ? "stoneUnder" : b.why.rawValue
-                show(L10n.t("cantReachWhy", ["why": L10n.t("why.\(why)"), "pos": pos(b.c, b.r)]))
+                show(b.why == .together ? L10n.t("no.together") : L10n.t("cantReachWhy", ["why": L10n.t("why.\(why)"), "pos": pos(b.c, b.r)]))
             }
             nopes += 1
             if nopes >= 2 { hintAvailable = true }
@@ -2053,6 +2068,9 @@ final class GameModel {
         pushUndo()
         walk(path)
     }
+
+    /// A step or a tap that came to nothing: after two, the hint is offered.
+    func countNope() { nopes += 1; if nopes >= 2 { hintAvailable = true } }
 
     /// The card: up the tree she is not reached by the one shortest way but by a wide, winding one, different every time.
     private func cardWalk(to cell: Cell) {
@@ -2109,8 +2127,9 @@ final class GameModel {
         let (dc, dr) = spread.delta(d, on: page)
         let here = posture == .closed ? Cell(rules.proj(char.c), char.r) : char
         let want = Cell(here.c + dc, here.r + dr)
-        let match = game.neighbours.first { n in posture == .closed ? Cell(rules.proj(n.c), n.r) == want : n == want }
-        guard let n = match else {
+        // the engine knows what lies that way: a square beside you, or (ch. 19) across the crease on the wax
+        guard let n = game.neighbour(dc: dc, dr: dr) else {
+            if refusedStep(to: want) { return }
             haptics.nope()
             let why = rules.stepBlock(board, char, dc, dr, posture, shade)?.why.rawValue ?? "step"
             show(L10n.t("no.\(why)"))
@@ -2123,12 +2142,19 @@ final class GameModel {
     private func walk(_ path: [Cell]) {
         walking = true; herWaitedOnWalk = false
         walkTask = Task { [weak self] in
+            var refused: String?
             for (i, n) in path.enumerated() {
                 if i > 0 { try? await Task.sleep(for: .milliseconds(240)) }
                 guard let self, !Task.isCancelled else { return }
                 let herBefore = self.her
                 let events = self.game.step(to: n)
                 if events == [.blocked] { break }
+                if case let .refusedTogether(yours, hers)? = events.first {   // ch. 19: she has come to where the wax would take you both
+                    self.refusedAtWax(yours: yours, hers: hers)
+                    refused = L10n.t("no.together")
+                    self.show(refused!, speak: false)   // said with where you got to
+                    break
+                }
                 withAnimation(self.settings.motionReduced ? nil : .easeInOut(duration: 0.24)) { self.sync() }
                 if self.settings.soundMode { self.playTile(n) }
                 self.handle(events, from: self.posture, her: herBefore)
@@ -2137,7 +2163,7 @@ final class GameModel {
             guard let self, !Task.isCancelled else { return }
             self.walking = false
             self.noteCardProgress()
-            self.announce(([L10n.t("arrived", ["pos": self.spot(self.game.char)])] + self.herWalkWords()).joined(separator: L10n.t("semi")))
+            self.announce(([L10n.t("arrived", ["pos": self.spot(self.game.char)])] + self.herWalkWords() + (refused.map { [$0] } ?? [])).joined(separator: L10n.t("semi")))
         }
     }
     func stopWalk() { if walking { leadWait(); herWalkCut() }; walkTask?.cancel(); walkTask = nil; walking = false }
@@ -2412,7 +2438,7 @@ final class GameModel {
         stopAll()
         if isCard { rearmCard() }
         guard moves == 1 ? game.undo() : game.undo(moves) else { angle = game.angle; sync(); announce(L10n.t("nothingToUndo")); haptics.nope(); return }
-        if let fellToast { dropToast(fellToast) }   // 「整关重来」: it does not, any more
+        if let fellToast { toastNext = nil; dropToast(fellToast) }   // 「整关重来」: it does not, any more
         clearGlue()
         rollFlight = nil; slides = [:]; sinks = [:]   // the board the roll fell on is gone (Codex review 21 #1)
         haptics.undo()
@@ -2426,7 +2452,7 @@ final class GameModel {
         aimCamera(at: angle)
         hintAvailable = true
         saidAngle = Int(angle.rounded()); pending = Pending()
-        clearHer(); recallSides()
+        toastNext = nil; clearHer(back: true); recallSides()
         announce(L10n.t("undone", ["pos": spot(game.char), "a": game.goingTo.map { Int((180 - $0).rounded()) } ?? shownAngle])
                  + (herAt.map { L10n.t("semi") + $0 } ?? "") + (unsaid && game.stuck ? L10n.t("semi") + L10n.t("lost") : ""))   // still the broken board, and nobody has heard so
         resyncGuide(auto: true)
@@ -2489,6 +2515,7 @@ final class GameModel {
                     haptics.blot()
                     sound.blot()
                 }
+                if s.kind == .seal { noteSealed(s.cells, later: inkFirst); break }   // ch. 19: the last thing a press does
                 if s.kind == .glue, s.cells.count == 2 { pulled.append((s.cells[0], s.cells[1])) }
                 if s.kind == .crack { noteCrushedIce(s.cells) }   // ch. 13: the press broke the ice under the stones
                 if s.kind == .freeze { let now = Date.now; for c in s.cells { frozeAt[c] = now } }
@@ -2523,13 +2550,13 @@ final class GameModel {
                 // ch. 12 'off': the book closed with the third page open, and she went over the edge with it
                 let text = L10n.t((drownedNow ? "melted" : offBook ? "fellOff" : crushed ? (rules.isRight(here.c) && !isTrifold ? "crushedGlue" : "crushed") : "fell") + (level.isReply ? ".over" : ""))
                 drownedNow = false
-                show(text, speak: false); fellToast = text
+                dropSealWords(); show(text, speak: false, atOnce: true); fellToast = text
                 pending.fell = text; pending.connected = false; pending.goal = false
                 if motionTarget == nil && !dragging { settleSoon() }
             case .stepped(let to):
                 // glue underfoot: a soft give (design-review-v2c1 §3 触觉 / 声音)
                 if board[to] == .glue { haptics.soft(); sound.glueTick(pan: pan(of: to)) }
-            case .blocked, .refusedTogether, .met:   // the last two: vol. 5, not in the app yet
+            case .blocked, .refusedTogether, .met:   // the walk stops there and says so (`walk`); `.won` is next
                 break
             case .flipped:
                 game.tally.turn()   // said by flipBook, with what the press did
@@ -2538,7 +2565,7 @@ final class GameModel {
                 stopWalk(); stopRideFeel()
                 beginCrush(at: here)
                 let text = L10n.t(cause == .glue ? (level.isReply ? "crushedGlue.over" : "crushedGlue") : "crushedFlip")
-                show(text, speak: false); fellToast = text
+                dropSealWords(); show(text, speak: false, atOnce: true); fellToast = text
                 pending.fell = text; pending.connected = false; pending.goal = false
             case .deadEnd:
                 // a vol. 2 dead end: 「有的路断了」, the falling two-note, a warning tap; undo and restart still work
@@ -2585,7 +2612,7 @@ final class GameModel {
                 gone = Loss(yours: false, crushed: cause == .stone || cause == .glue)
                 herSentHome()
                 let text = L10n.t(Self.herFellKey(cause))
-                show(text, speak: false); fellToast = text
+                dropSealWords(); show(text, speak: false, atOnce: true); fellToast = text
                 pending.fell = text; pending.connected = false; pending.goal = false
                 if motionTarget == nil && !dragging { settleSoon() }
             case .laidFlat:
@@ -2819,6 +2846,7 @@ final class GameModel {
         if level.isReply {
             // the meeting's last frame: where they met, the page where it was going
             if let going { setAngle(going) }
+            startSeal(rested: true)   // ch. 19: the same fold sealed and met
             rubber = 0; herLampFlare = false; caption = true
             finishAha()
             return
@@ -3015,7 +3043,7 @@ final class GameModel {
         defer { craneCarriedTo = nil }
         var out: [String] = []
         if stamps.contains(where: { $0.kind == .bleed }) { out.append(L10n.t("inkBled")) }
-        var wetSaid = false
+        var wetSaid = false, sealed: Set<Set<Int>> = []
         for s in stamps {
             switch s.kind {
             case .door: out.append(L10n.t("doorOpened"))
@@ -3023,7 +3051,8 @@ final class GameModel {
             case .ink: out.append(L10n.t("inkPrinted"))
             case .crane: out.append(craneWords(s))   // ch. 10 (Chapter10Marks.swift)
             case .crack: out.append(L10n.t("iceCrushed"))   // ch. 13
-            case .glue, .bleed, .freeze, .seal: break   // seal: no level the app offers has wax (docs/plan-1.2.md E3)
+            case .seal: if s.cells.count == 2, sealed.insert(Set(s.cells.map(\.c))).inserted { out.append(sealedWords(s.cells)) }   // ch. 19: once for two rows alike
+            case .glue, .bleed, .freeze: break
             }
         }
         return out + craneStuckWords()
@@ -3125,7 +3154,7 @@ final class GameModel {
         // ch. 12: Rules.facts predicts with the two-page mirror; off the two pages in view (the flat third page, the left
         // page aside) a prediction would name squares that do not meet — say none there (Codex review 26)
         let extraSaid = isTrifold && (c < 0 || c >= 2 * config.columnsPerPage) ? "" : extra
-        return L10n.cap(parts.joined(separator: L10n.t("sep")) + (extraSaid.isEmpty ? "" : L10n.t("semi") + extraSaid))
+        return L10n.cap(parts.joined(separator: L10n.t("sep")) + (extraSaid.isEmpty ? "" : L10n.t("semi") + extraSaid) + (sealWords(f.seal, at: Cell(c, r)).map { L10n.t("semi") + $0 } ?? ""))
     }
 
     /// 「听一行」: every square of the character's row, low to high page by page.
@@ -3151,9 +3180,7 @@ final class GameModel {
         let ways = Spread.Direction.allCases.filter { d in
             let page = posture == .closed ? Spread.Page.fixed : spread.page(of: char.c)
             let (dc, dr) = spread.delta(d, on: page)
-            let here = posture == .closed ? Cell(rules.proj(char.c), char.r) : char
-            let want = Cell(here.c + dc, here.r + dr)
-            return game.neighbours.contains { n in posture == .closed ? Cell(rules.proj(n.c), n.r) == want : n == want }
+            return game.neighbour(dc: dc, dr: dr) != nil
         }.map { L10n.t("dir.\($0.rawValue)") }
         var page = L10n.t(rules.isRight(char.c) ? (game.face == 1 ? "thirdPage" : "page.folding") : "page.fixed")
         var head = ""
@@ -3169,21 +3196,33 @@ final class GameModel {
 
     // MARK: messages
 
-    func show(_ text: String, speak: Bool = true) {
+    /// `hold`: it is not replaced sooner; what is shown meanwhile comes after it, but for a death (`atOnce`), and so does what has come up
+    /// `since` then.
+    func show(_ text: String, speak: Bool = true, hold: Double? = nil, since: Date? = nil, atOnce: Bool = false) {
         if speak { announce(text) }
+        if atOnce { toastHeld = nil; toastNext = nil }
+        if let toastHeld, Date.now < toastHeld, toast != nil { toastNext = text; return }
+        let after = since.flatMap { since in toastAt.map { $0 > since.addingTimeInterval(-0.05) } == true && toast != text ? toast : nil }
+        toastHeld = hold.map { Date.now.addingTimeInterval($0) }; toastNext = after; toastAt = .now
         withAnimation(.easeOut(duration: 0.2)) { toast = text }
         toastTask?.cancel()
         toastTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(4.2))
+            if let hold {
+                try? await Task.sleep(for: .seconds(hold))
+                guard !Task.isCancelled, let self else { return }
+                self.toastHeld = nil
+                if let next = self.toastNext { self.show(next, speak: false); return }
+            }
+            try? await Task.sleep(for: .seconds(4.2 - (hold ?? 0)))
             if !Task.isCancelled { withAnimation(.easeOut(duration: 0.3)) { self?.toast = nil } }
         }
     }
-
-    /// Take this one off the screen, if it is there, before its time: it is no longer true.
+    /// Take this one off the screen, if it is there, before its time: it is no longer true. What waited behind it comes.
     func dropToast(_ text: String) {
         guard toast == text else { return }
-        toastTask?.cancel(); toastTask = nil
-        withAnimation(.easeOut(duration: 0.2)) { toast = nil }
+        let next = toastNext
+        toastHeld = nil; toastNext = nil; toastTask?.cancel(); toastTask = nil
+        if let next { show(next, speak: false) } else { withAnimation(.easeOut(duration: 0.2)) { toast = nil } }
     }
 
     /// A walk cut short before it said the melt it began with: whatever is said next says it first (on its own, right before those words,

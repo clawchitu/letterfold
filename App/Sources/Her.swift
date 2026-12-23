@@ -77,7 +77,7 @@ extension GameModel {
     }
 
     /// She turns to the side she walks to or is stopped at; `to` may lie off the board. Up and down the screen she keeps the way she faced.
-    private func herTurns(from: Cell, toward to: Cell) {
+    func herTurns(from: Cell, toward to: Cell) {
         func x(_ c: Cell) -> Int {
             if orientation == .horizontalCrease { return c.r }
             // past 90° the folding page is seen from behind, over the other
@@ -123,7 +123,8 @@ extension GameModel {
     }
 
     /// A new level, a restart, an undo: nothing of hers is left to say or to play.
-    func clearHer() {
+    func clearHer(back: Bool = false) {
+        clearWax(back: back)   // ch. 19
         herNews = HerNews()
         herPoseTask?.cancel(); herPoseTask = nil
         herLampLit = true; herPose = HerPose()

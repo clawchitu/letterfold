@@ -204,8 +204,12 @@ struct TileFace: View {
                 IceGlaze(size: size, seed: iceSeed, bare: bare)
             }
         case .water: if !bare { WaterWash(size: size, seed: iceSeed) }
-        // ch. 19 「封」: not drawn yet (docs/plan-1.2.md E3), and no level the app offers has it
-        case .wax, .sealed, .sealedOver: if !bare { PathTile(size: size, paper: paper) }
+        // ch. 19 「封」 (Chapter19Marks.swift): soft and sealed wax are one drop; what a sealed pair opens is `WaxLayer`'s
+        case .wax, .sealed, .sealedOver:
+            ZStack {
+                if !bare { PathTile(size: size, paper: paper) }
+                WaxTile(size: size)
+            }
         // ch. 15 「镜」 (Chapter15Marks.swift): a small silvered stone, its face ╱ / ╲
         case .mirror: MirrorStone(size: size, rising: mirrorRising)
         }

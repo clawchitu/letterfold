@@ -7,7 +7,7 @@ import XCTest
 /// LF_WRITE_PLAN=1 swift test --filter ReplyPlanTests rewrites the file; otherwise the test fails if it is stale.
 final class ReplyPlanTests: XCTestCase {
     /// The chapters it covers; 17's are written out in Chapter17UITests.
-    static let chapters = 18...18
+    static let chapters = 18...19
 
     enum Act: CustomStringConvertible {
         case step(Cell, her: Cell), lean(phys: Int, tol: Int, her: Cell), shut(her: Cell), open(her: Cell), last(Cell), lastShut

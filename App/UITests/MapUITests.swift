@@ -80,7 +80,8 @@ final class MapUITests: XCTestCase {
         XCTAssertTrue(app.buttons["map.continue"].label.contains("17-1"), app.buttons["map.continue"].label)
         assertInView(app, 17)
         XCTAssertTrue(app.buttons["chapter-18"].label.contains("渡"), app.buttons["chapter-18"].label)
-        XCTAssertFalse(app.descendants(matching: .any)["chapter-19"].exists)
+        XCTAssertTrue(app.buttons["chapter-19"].label.contains("封"), app.buttons["chapter-19"].label)
+        XCTAssertFalse(app.descendants(matching: .any)["chapter-20"].exists)
         shot(app, "map-vol5")
         let words = app.staticTexts.allElementsBoundByIndex.map(\.label) + [app.buttons["chapter-17"].label, app.buttons["chapter-17"].value as? String ?? ""]
         for w in words { XCTAssertNil(w.range(of: "\\d+ ?月|20\\d\\d|开放", options: .regularExpression), w) }

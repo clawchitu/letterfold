@@ -204,6 +204,7 @@ struct LiftedPageThrough: View {
                              inkVariant: model.inkVariant(c), gateStanding: Rules.gateStands(model.shade, c), gateCreaseAtTop: geo.horizontal,
                              iceSeed: model.iceSeed(c))
                     if shaded { ShadeMark(size: geo.tile) }
+                    if model.sealedShade(c), let from = model.wax.shadeFrom { GoingShade(size: geo.tile, from: from) }   // ch. 19
                     if model.game.hasIce { IceOverlay(model: model, cell: c, size: geo.tile) }   // ch. 18: under the left lamp the river melts up here
                     if model.lockFlash.contains(c) {
                         RoundedRectangle(cornerRadius: 3, style: .continuous).strokeBorder(Tok.lockEdge, lineWidth: 2).frame(width: geo.tile, height: geo.tile)
@@ -213,6 +214,7 @@ struct LiftedPageThrough: View {
                 .frame(width: geo.tile, height: geo.tile)
                 .position(geo.center(Cell(rules.mirror(c.c), c.r)))
             }
+            WaxLayer(model: model, geo: geo, page: .folding, back: true)   // ch. 19
         }
         .frame(width: geo.pageSize.width, height: geo.pageSize.height, alignment: .topLeading)
         .allowsHitTesting(false).accessibilityHidden(true)

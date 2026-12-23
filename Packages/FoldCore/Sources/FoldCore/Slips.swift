@@ -35,6 +35,9 @@ public enum SlipID: String, CaseIterable, Sendable, Codable {
     /// Ch. 18 「渡」 (fold-proto design-ch18 §4, i18n slip.ferry): a fold moves one of you — with the lamp on your bank the shadows lie on
     /// her page, and it is she who rides (first in 18-1). Slip twenty-two.
     case ferry
+    /// Ch. 19 「封」 (fold-proto design-ch19 §4, i18n slip.seal): the first press sticks the wax to the square facing it, and from then on the
+    /// two are one square, the book open or not (first in 19-1). Slip twenty-three.
+    case seal
 }
 
 /// The slips' triggers and the save logic around them (design-onboarding §7.2–7.3), pure so they are tested here.
@@ -80,6 +83,7 @@ public enum Slips {
             case .thaw: return level.thaw == true
             case .reply: return level.isReply
             case .ferry: return level.isReply && (level.lamp ?? "R").contains("L")
+            case .seal: return s.contains("s")
             }
         }
     }
@@ -347,6 +351,12 @@ public struct SlipDemo: Sendable {
         SlipDemo(id: .ferry, level: "18-1", map: ["S..-----", "-x.--.-G"], lamp: "L", beats: [
             .pause(200), .angle(150, ms: 650, shadowAt: Cell(6, 1)), .step(1, 0, her: Cell(6, 1)), .pause(250), .angle(130, ms: 500), .her(Cell(5, 1)), .at(Cell(1, 0)),
             .still, .pause(700), .step(1, 0, her: Cell(5, 1), waits: true), .step(0, 1, her: Cell(5, 1), waits: true), .angle(180, ms: 450), .win, .pause(200)], reply: true),
+        // 封 (19-1 on two rows, its wax at the crease; design-ch19 §4): shut, and the wax sticks; one step, and she cannot answer it; open,
+        // and you cross where the crease was in your way (the still, i18n slip.seal.pic: you on the far square, the bridge behind you); she
+        // has come towards you, and one more step meets her
+        SlipDemo(id: .seal, level: "19-1", map: ["..-..-..", ".xSs...G"], beats: [
+            .pause(300), .angle(180, ms: 550, stamp: .seal), .pause(350), .step(1, 0, her: Cell(7, 1), waits: true), .angle(0, ms: 500), .pause(200),
+            .step(1, 0, her: Cell(6, 1)), .at(Cell(4, 1)), .still, .pause(700), .step(1, 0, her: Cell(5, 1)), .win, .pause(300)], reply: true),
     ]
 
     public static func demo(_ id: SlipID) -> SlipDemo { all.first { $0.id == id }! }
@@ -389,7 +399,7 @@ public struct SlipDemo: Sendable {
                 if let stamp, !stamps.contains(where: { $0.kind == stamp }) { throw fail("expected a \(stamp) stamp at fold \(target)") }
                 if let shadowAt, game.shade[shadowAt] == nil { throw fail("no shadow at \(shadowAt) at fold \(target)") }
             case let .step(dc, dr, her, waits):
-                let events = game.step(to: Cell(game.char.c + dc, game.char.r + dr))
+                let events = game.step(dc: dc, dr: dr)   // ch. 19: over the wax too
                 let waited = events.contains { if case .herWaited = $0 { return true }; return false }
                 guard !events.isEmpty, game.her == her, waited == waits else { throw fail("step \(dc),\(dr): expected her at \(her), waiting \(waits); she is at \(String(describing: game.her)), waiting \(waited)") }
                 add(.step, 320, herWaits: waited)
