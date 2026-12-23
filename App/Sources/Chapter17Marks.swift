@@ -29,7 +29,7 @@ struct HerFigure: View {
         // a wait: she checks herself, a little back on her heels, and the lamp swings and hangs low
         return Recipient(frame: pose.frame, droop: (pose.waiting ? 18 : 0) + swing, lampLit: model.herLampLit, flare: model.herLampFlare, rim: rim, poleEdge: true)
             .rotationEffect(.degrees(pose.waiting ? 4 : 0), anchor: .bottom)
-            .animation(still ? nil : .spring(response: 0.32, dampingFraction: 0.35), value: pose.waiting)
+            .animation(still ? nil : .spring(response: 0.32, dampingFraction: 0.5), value: pose.waiting)
             .scaleEffect(x: pose.right ? -1 : 1)
             .frame(width: tile * 0.62, height: tile * 0.84)
             .modifier(LostFigure(loss: model.loss?.yours == false ? model.loss : nil, shown: model.lossShown))
