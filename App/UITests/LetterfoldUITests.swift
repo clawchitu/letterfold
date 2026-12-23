@@ -7,7 +7,7 @@ final class LetterfoldUITests: XCTestCase {
     func launch(_ extra: [String] = [], lang: String = "en") -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-AppleLanguages", "(\(lang))", "-AppleLocale", lang == "en" ? "en_US" : "ja_JP"] + extra
-        app.launch()
+        app.launchQuietly()
         return app
     }
 
@@ -40,7 +40,7 @@ final class LetterfoldUITests: XCTestCase {
     func testPullTheTagReachesTheMap() {
         let app = XCUIApplication()
         app.launchArguments = ["-fold.doneIDs", "(bridge)", "-screen", "cover", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        app.launch()
+        app.launchQuietly()
         let begin = app.buttons["cover.begin"]
         XCTAssertTrue(begin.waitForExistence(timeout: 8))
         sleep(2)

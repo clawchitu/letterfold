@@ -45,6 +45,63 @@ final class CardTests: XCTestCase {
         }
     }
 
+    // 1.1.2: the card comes out by itself
+
+    func testSeasonYear() {
+        let c = cal(.buddhist, "Asia/Shanghai")
+        for (day, year) in [("2026-11-30", nil), ("2026-12-01", 2026), ("2026-12-31", 2026), ("2027-01-01", 2026), ("2027-01-06", 2026),
+                            ("2027-01-07", nil), ("2027-12-01", 2027), ("2028-01-03", 2027)] as [(String, Int?)] {
+            XCTAssertEqual(SeasonalCard.seasonYear(SeasonalCard.day(day, timeZone: c.timeZone)!, calendar: c), year, day)
+        }
+    }
+
+    func testGreetingChangesAfterChristmas() {
+        let c = cal(.gregorian, "Asia/Shanghai")
+        for (day, late) in [("2026-12-01", false), ("2026-12-25", false), ("2026-12-26", true), ("2026-12-31", true), ("2027-01-01", true), ("2027-01-06", true)] {
+            XCTAssertEqual(SeasonalCard.isAfterChristmas(SeasonalCard.day(day, timeZone: c.timeZone)!, calendar: c), late, day)
+        }
+        XCTAssertFalse(SeasonalCard.isAfterChristmas(at("2026-12-25T23:59:59+08:00"), calendar: c))
+        XCTAssertTrue(SeasonalCard.isAfterChristmas(at("2026-12-26T00:00:00+08:00"), calendar: c))
+    }
+
+    func testWhenTheCardComesOut() {
+        let comes = { SeasonalCard.comesOut(season: $0, offered: $1, played: $2, firstOpening: $3) } as (Int?, Int, Bool, Bool) -> Bool
+        XCTAssertTrue(comes(2026, 0, false, false))
+        XCTAssertTrue(comes(2027, 2026, false, false), "again the next season")
+        XCTAssertFalse(comes(2026, 2026, false, false), "once a season")
+        XCTAssertFalse(comes(nil, 0, false, false), "out of season")
+        XCTAssertFalse(comes(2026, 0, true, false), "played")
+        XCTAssertFalse(comes(2026, 0, false, true), "a new install's first opening is the book's")
+    }
+
+    /// Anything that is not clearly a new install is an update.
+    func testFirstOpening() {
+        let now = at("2026-12-23T08:00:00Z"), old = at("2026-11-02T08:00:00Z")
+        let first = { FirstOpening.isFirst(stored: $0, hasFiles: $1, container: $2, bundle: $3) } as ([String: Any], Bool, Date?, Date?) -> Bool
+        XCTAssertTrue(first([:], false, now, now))
+        XCTAssertTrue(first(["AppleLanguages": ["ja"]], false, now, now.addingTimeInterval(90)), "the system's own keys say nothing")
+        // what 1.0, 1.1 and 1.1.1 leave behind when they are opened and closed again
+        XCTAssertFalse(first(["fold.doneIDs": [String](), "fold.slipsSeen": [String](), "fold.slipsIntroduced": true], false, now, now))
+        XCTAssertFalse(first(["set.lang": "ja"], false, now, now))
+        XCTAssertFalse(first([:], true, now, now))
+        XCTAssertFalse(first([:], false, old, now), "an older version, never opened")
+        XCTAssertFalse(first([:], false, nil, now)); XCTAssertFalse(first([:], false, now, nil))
+        // its own mark goes before everything
+        XCTAssertTrue(first([FirstOpening.key: true, "fold.doneIDs": [String]()], false, now, now), "killed before the cover was seen")
+        XCTAssertFalse(first([FirstOpening.key: false, "fold.doneIDs": [String]()], false, now, now), "the second opening")
+    }
+
+    @MainActor func testOfferedIsKept() {
+        let suite = "letterfold.card.tests.\(UUID().uuidString)", d = UserDefaults(suiteName: suite)!
+        defer { d.removePersistentDomain(forName: suite) }
+        let p = CardProgress(d)
+        XCTAssertEqual(p.offered, 0)
+        p.markOffered(nil); XCTAssertNil(d.object(forKey: CardProgress.offeredKey))
+        p.markOffered(2026)
+        XCTAssertEqual(CardProgress(d).offered, 2026); XCTAssertFalse(p.played)
+        p.reset(); XCTAssertEqual(CardProgress(d).offered, 0)
+    }
+
     func testDebugDay() {
         let tz = TimeZone(identifier: "Asia/Shanghai")!
         XCTAssertEqual(SeasonalCard.day("2027-01-07", timeZone: tz), at("2027-01-07T12:00:00+08:00"))

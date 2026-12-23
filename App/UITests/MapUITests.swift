@@ -13,7 +13,7 @@ final class MapUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-screen", screen, "-fold.doneIDs", "(\(done))", "-noOpener", "YES", "-noSlips", "YES",
                                "-fold.slipsIntroduced", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
-        app.launch()
+        app.launchQuietly()
         return app
     }
 
