@@ -36,6 +36,8 @@ public struct CellFacts: Sendable, Equatable {
         case stuck(col: Int, crosses: Bool)
     }
     public var seal: Seal?
+    /// The square named has sealed wax on it: does it hold, or are the two squares apart now (ch. 20)?
+    public var sealView: Rules.SealView?
     /// Standing tabs (the bridge is up).
     public var tabUp = false
     /// Shut: the goal lies in this stack under or over what is named.
@@ -57,6 +59,7 @@ extension Rules {
         f.shadow = shade[cell] != nil && !tl.isFloor && tl != .gate
         if tl == .gate { f.gateOpen = Rules.gateStands(shade, cell) }
         f.tabUp = tl == .tab && p == .standing
+        f.sealView = sealView(b, cell)
         if figure == cell { f.here = .you(onTop: nil) }
         // ch. 19: no press touches a sealed pair again, so there is nothing to predict
         if sealedAt(b, cell) { f.seal = .stuck(col: m + 1, crosses: crossesSeal(b, cell, p, shade)); return f }
@@ -106,6 +109,7 @@ extension Rules {
     func stackFacts(_ b: Board, _ q: Cell, figure: Cell) -> CellFacts {
         let bottom = b[q], topCell = Cell(mirror(q.c), q.r), top = b[topCell]
         var f = CellFacts(tile: top == .empty ? bottom : top)
+        f.sealView = sealView(b, top == .empty ? q : topCell)
         f.goalInStack = (top == .goal || bottom == .goal) && f.tile != .goal
         if sealedAt(b, q) { f.seal = .stuck(col: topCell.c + 1, crosses: crossesSeal(b, q, .open, [:])) }
         if figure == q { f.here = .you(onTop: false) } else if figure == topCell { f.here = .you(onTop: true) }
