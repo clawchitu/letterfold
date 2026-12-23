@@ -59,11 +59,27 @@ final class RibbonUITests: XCTestCase {
             Thread.sleep(forTimeInterval: 0.7)
             XCTAssertNotEqual(f.probe("said") + f.probe("me"), before, "\(what): \(right.0) takes the tap")
             if app.descendants(matching: .any)["toast.bubble"].exists { shot("\(name)-\(n)-line"); clear("toast.bubble", what) }
-            // while the page turns
+            // while the page turns; and all through a level the tab stays where it is
+            let place = tab.frame
+            func still(_ when: String) {
+                clear("walk.tab", "\(what), \(when)")
+                XCTAssertEqual(tab.frame, place, "\(what), \(when): it stays")
+            }
+            still("walked")
+            if n == 73 {   // the trifold, with its other crease in hand: the book is laid out anew
+                app.buttons["crease"].tap(); Thread.sleep(forTimeInterval: 0.8)
+                XCTAssertEqual(f.probe("face"), "2", "\(what): the third page's crease")
+                still("the third page's crease")
+                shot("\(name)-\(n)-crease")
+                for k in 1...3 { app.buttons["fold.more"].tap(); Thread.sleep(forTimeInterval: 0.6); still("third page turned \(k)") }
+                app.buttons["fold.open"].tap(); Thread.sleep(forTimeInterval: 1)
+                app.buttons["crease"].tap(); Thread.sleep(forTimeInterval: 0.8)
+                XCTAssertEqual(f.probe("face"), "0", "\(what): the book's crease again")
+            }
             for k in 1...6 where app.buttons["fold.more"].isEnabled {
                 app.buttons["fold.more"].tap()
                 Thread.sleep(forTimeInterval: 0.6)
-                clear("walk.tab", "\(what), turned \(k)")
+                still("turned \(k)")
             }
             app.terminate()
         }
@@ -104,5 +120,20 @@ final class RibbonUITests: XCTestCase {
         app.buttons["walk.tab"].tap()
         XCTAssertTrue(app.buttons["step.up"].waitForExistence(timeout: 2))
         shot("panel")
+    }
+
+    /// Delivered, the short tab goes, and nothing in the top bar moves into its place. Drawn in high contrast, for the shots.
+    func testTheTitleStaysWhenTheTabGoes() {
+        launch(43, ["-highContrast", "YES"]); shot("hc-ribbon"); app.terminate()
+        launch(15, ["-levelMap", "SG......|........|........|........|........", "-highContrast", "YES"])
+        let name = app.descendants(matching: .any)["level.name"].firstMatch, tab = app.buttons["walk.tab"]
+        XCTAssertLessThan(tab.frame.height, 60, "the short one: \(tab.frame)")
+        shot("hc-tab")
+        let before = name.frame
+        app.descendants(matching: .any)["tile-1-0"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8))
+        XCTAssertFalse(tab.exists, "gone")
+        XCTAssertEqual(name.frame, before, "the title has not moved")
+        shot("hc-won")
     }
 }

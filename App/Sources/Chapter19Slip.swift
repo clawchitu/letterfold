@@ -34,24 +34,25 @@ nonisolated struct SealSlipOutline: Shape {
     }
 }
 
-/// What a sealed pair shows in the small book, under the square's glyph: open, the bridge as far as the crease; shut, the ring.
+/// What a sealed pair shows in the small book, under the square's glyph: as on the board: the drop in its ring, open and shut; open, the
+/// bridge as far as the crease.
 struct MiniWax: View {
     /// The bridge leaves this square downwards (the top page) or upwards (the bottom page, and the top one seen from behind).
     let down: Bool
     /// The square lies at the crease: the bridge goes on over the page's margin, to the crease itself.
     let atCrease: Bool
     let shut: Bool
+    /// The half the drop is on.
+    var drop = false
     @Environment(\.highContrast) private var hc
 
     var body: some View {
         let t = MiniBook.tile, red = hc ? Tok.hcInk : Tok.sealMuted, end = t / 2 + (atCrease ? MiniBook.pad : 0)
         ZStack {
-            if shut {
-                WaxTile(size: t)   // whole, over the tracing paper
-                Circle().stroke(red, lineWidth: hc ? 2 : 1.4).frame(width: t * 0.68, height: t * 0.68)
-            }
-            else {
-                Path { p in p.move(to: CGPoint(x: t / 2, y: t / 2)); p.addLine(to: CGPoint(x: t / 2, y: t / 2 + (down ? end : -end))) }
+            if shut { WaxTile(size: t) }   // whole, over the tracing paper
+            if shut || drop { Circle().stroke(red, lineWidth: hc ? 2 : 1.4).frame(width: t * 0.68, height: t * 0.68) }
+            if !shut {
+                Path { p in p.move(to: CGPoint(x: t / 2, y: t / 2 + (drop ? down ? 1 : -1 : 0) * t * 0.34)); p.addLine(to: CGPoint(x: t / 2, y: t / 2 + (down ? end : -end))) }
                     .stroke(red, lineWidth: hc ? 3 : 2.6)
             }
         }
