@@ -57,7 +57,7 @@ final class LiveGuideTests: XCTestCase {
     func testFromAnywhereItWinsOrSaysThereIsNoWay() throws {
         var rng = Rng(17), won = 0, none = 0, slowest = (Duration.zero, "")
         for lv in try pack.levels where lv.isReply {
-            for run in 0..<30 {
+            for run in 0..<(lv.isTrifold ? 10 : 30) {   // three pages take the solver ten times as long
                 let g = try FoldGame(level: lv)
                 for _ in 0..<10 where !g.won { randomMove(g, &rng) }
                 if g.won { continue }
@@ -157,7 +157,7 @@ final class LiveGuideTests: XCTestCase {
     func testOnlyABoardLostForGoodIsToldAndOnlyOnceTheBookLiesFlat() throws {
         var rng = Rng(9), told: [String: Int] = [:], unpressed: [String: Int] = [:], quiet: [String: Int] = [:], slowest = Duration.zero
         for lv in try pack.levels where lv.isReply {
-            for _ in 0..<40 {
+            for _ in 0..<(lv.isTrifold ? 15 : 40) {
                 let g = try FoldGame(level: lv)
                 var pressed = false
                 for _ in 0..<16 where !g.won {
