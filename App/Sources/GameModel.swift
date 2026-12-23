@@ -1801,6 +1801,7 @@ final class GameModel {
         if loss != nil { return }   // the page gets no further: it is laid flat once the death has been seen
         if target >= 180 && angle >= config.foldMin { contact() }   // ch. 12: a refused third page stopped short of the slap
         else if detents.contains(target) { haptics.snap() }
+        startSeal(rested: true)   // ch. 19
         if !aha { settle() }
         scheduleIceRest()   // ch. 13: 300 ms at rest in the lamp window melts; flat freezes now
         if target == 0 { askLostRoad() }
@@ -2540,7 +2541,7 @@ final class GameModel {
                 // ch. 12 'off': the book closed with the third page open, and she went over the edge with it
                 let text = L10n.t((drownedNow ? "melted" : offBook ? "fellOff" : crushed ? (rules.isRight(here.c) && !isTrifold ? "crushedGlue" : "crushed") : "fell") + (level.isReply ? ".over" : ""))
                 drownedNow = false
-                show(text, speak: false)
+                dropSealWords(); show(text, speak: false, atOnce: true)
                 pending.fell = text; pending.connected = false; pending.goal = false
                 if motionTarget == nil && !dragging { settleSoon() }
             case .stepped(let to):
@@ -2555,7 +2556,7 @@ final class GameModel {
                 stopWalk(); stopRideFeel()
                 beginCrush(at: here)
                 let text = L10n.t(cause == .glue ? (level.isReply ? "crushedGlue.over" : "crushedGlue") : "crushedFlip")
-                show(text, speak: false)
+                dropSealWords(); show(text, speak: false, atOnce: true)
                 pending.fell = text; pending.connected = false; pending.goal = false
             case .deadEnd:
                 // a vol. 2 dead end: 「有的路断了」, the falling two-note, a warning tap; undo and restart still work
@@ -2602,7 +2603,7 @@ final class GameModel {
                 gone = Loss(yours: false, crushed: cause == .stone || cause == .glue)
                 herSentHome()
                 let text = L10n.t(Self.herFellKey(cause))
-                show(text, speak: false)
+                dropSealWords(); show(text, speak: false, atOnce: true)
                 pending.fell = text; pending.connected = false; pending.goal = false
                 if motionTarget == nil && !dragging { settleSoon() }
             case .laidFlat:
@@ -3182,9 +3183,10 @@ final class GameModel {
 
     // MARK: messages
 
-    /// `hold`: it is not replaced sooner; what is shown meanwhile comes after it.
-    func show(_ text: String, speak: Bool = true, hold: Double? = nil) {
+    /// `hold`: it is not replaced sooner; what is shown meanwhile comes after it, but for a death (`atOnce`).
+    func show(_ text: String, speak: Bool = true, hold: Double? = nil, atOnce: Bool = false) {
         if speak { announce(text) }
+        if atOnce { toastHeld = nil; toastNext = nil }
         if let toastHeld, Date.now < toastHeld, toast != nil { toastNext = text; return }
         toastHeld = hold.map { Date.now.addingTimeInterval($0) }; toastNext = nil
         withAnimation(.easeOut(duration: 0.2)) { toast = text }
