@@ -88,4 +88,33 @@ final class HerWaxUITests: XCTestCase {
         for _ in 0..<3 where !f.tile(2, 0).label.contains("合上会") { app.buttons["undo"].tap(); Thread.sleep(forTimeInterval: 0.8) }
         label(2, 0, "合上会和第6列粘成一格")
     }
+
+    /// A ring round the drop: it is sealed, open as shut. What it holds: a stone, a gap; a way across only where there is one.
+    func testWhatIsSealedIsSeen() {
+        for hc in [false, true] {
+            launch("Ss..x...|......G.", hc ? ["-highContrast", "YES"] : [])
+            XCTAssertEqual(f.probe("wax"), "")
+            shut(); wait("wax", "1,0r")
+            open(); wait("wax", "1,0rb 6,0b", exact: true)
+            shot("wax-ring\(hc ? "-hc" : "")")
+            app.terminate()
+        }
+        launch("S.s..x..|.s...._G")
+        shut(); open()
+        wait("wax", "2,0r 5,0s 1,1r 6,1g", exact: true)
+        shot("wax-ring-stone")
+    }
+
+    /// One press, one beat: felt, heard and said once. Undone or called off, nothing of it is left on the page or on the screen.
+    func testTheBeatIsOnceAndGoesWithTheUndo() {
+        launch(".Ss....G|.xs.....")
+        shut(); wait("toast", "蜡封住了"); wait("seals", "1", exact: true)
+        Thread.sleep(forTimeInterval: 1.5); XCTAssertEqual(f.probe("seals"), "1")
+        app.buttons["undo"].tap()
+        wait("said", "已撤销"); wait("toast", "", exact: true, 0.8); XCTAssertEqual(f.probe("wax"), "")
+        Thread.sleep(forTimeInterval: 1.5); XCTAssertEqual(f.probe("seals"), "0")
+        label(2, 0, "合上会和第6列粘成一格")
+        // the book opened, shut again: it was sealed long ago
+        shut(); wait("seals", "1", exact: true); open(); shut(); Thread.sleep(forTimeInterval: 1); XCTAssertEqual(f.probe("seals"), "1")
+    }
 }

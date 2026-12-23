@@ -5461,6 +5461,96 @@
         }
       }
     },
+    "guide.thirdDown": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把第三页折到底（⫽）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fold the third page all the way down (⫽)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三枚目を最後まで折る（⫽）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "셋째 페이지를 끝까지 접어요 (⫽)"
+          }
+        }
+      }
+    },
+    "guide.thirdFlat": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把第三页放平（⫽）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lay the third page flat (⫽)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三枚目を平らにする（⫽）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "셋째 페이지를 평평하게 펴요 (⫽)"
+          }
+        }
+      }
+    },
+    "guide.toBook": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按「第三页」，换回书的折痕"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press “Third page” to go back to the book’s crease"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「三枚目」を押して、本の折り目に戻す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘셋째 페이지’를 눌러 책의 접는 선으로 돌아가요"
+          }
+        }
+      }
+    },
     "guide.turn": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
