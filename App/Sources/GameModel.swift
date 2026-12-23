@@ -287,6 +287,8 @@ final class GameModel {
     /// A wide window (the Duo's inner display) where the 「走」 ribbon has room beside the squares at every fold; else, and
     /// always on a phone, it is a short tab in the top bar.
     var ribbonFits = false
+    /// 「走」's panel in a wide window, and how far the book steps aside while it is open; nil on a phone.
+    var walkPlace: WalkPanelPlace?
 
     // 「翻」 (vol. 2 ch. 6, design-ch6.md §2): turning the closed book over. BookView rotates the whole book by `flipTurn`
     // (0 → 180°, 0.6 s ease-in-out, around the vertical axis) and draws `shownFace`, which switches at the midpoint.
