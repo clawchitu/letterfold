@@ -14798,25 +14798,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "回信笺。她那页写过字——极淡的竖行，读不出来。"
+            "value": "回信笺。纸上写过字——极淡的竖行，读不出来。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reply paper. Her page has been written on — faint vertical lines, not to be read."
+            "value": "Reply paper. It has been written on — faint vertical lines, not to be read."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "返信の便箋。彼女のページには字が書いてある——薄い縦の行、読めはしない。"
+            "value": "返信の便箋。紙には字が書いてある——薄い縦の行、読めはしない。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "답장 편지지. 그녀의 페이지에는 글씨가 쓰여 있다—옅은 세로줄, 읽히지는 않는다."
+            "value": "답장 편지지. 종이에는 글씨가 쓰여 있다—옅은 세로줄, 읽히지는 않는다."
           }
         }
       }
@@ -14858,25 +14858,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "封笺。信口一滴朱红的蜡，还没按下去。"
+            "value": "封笺。信口的蜡是朱红的，还没按下去。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seal paper. A drop of vermilion wax at the mouth of the letter, not yet pressed."
+            "value": "Seal paper. Vermilion wax at the mouth of the letter, not yet pressed."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "封の便箋。手紙の口に朱の蝋がひとしずく、まだ押されていない。"
+            "value": "封の便箋。手紙の口に朱の蝋、まだ押されていない。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "봉인 편지지. 편지 입구에 주홍 밀랍 한 방울, 아직 누르지 않았다."
+            "value": "봉인 편지지. 편지 입구에 주홍 밀랍, 아직 누르지 않았다."
           }
         }
       }
@@ -14918,25 +14918,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "寄笺。折了两次的信：第三页搭在右页上，蜡还在左页等着。"
+            "value": "寄笺。要折两次的信。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sending paper. A letter folded twice: the third page lies on the right page, the wax still waiting on the left."
+            "value": "Sending paper. A letter to be folded twice."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "寄の便箋。二度折った手紙：三枚目は右ページに重なり、蝋はまだ左ページで待っている。"
+            "value": "寄の便箋。二度折る手紙。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "부침 편지지. 두 번 접은 편지: 셋째 페이지는 오른쪽 페이지 위에 겹치고, 밀랍은 아직 왼쪽 페이지에서 기다린다."
+            "value": "부침 편지지. 두 번 접는 편지."
           }
         }
       }
