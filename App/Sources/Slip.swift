@@ -180,7 +180,8 @@ private struct SlipPull: ViewModifier, Animatable {
                             // wide enough whatever the reader is handed: only the cut at the crease moves
                             Rectangle().frame(width: w + 2000, height: max(0, h * q + (q >= 1 ? 30 : 0) + 30)).offset(x: -1000, y: -30)
                         } else {
-                            Rectangle().frame(width: max(0, w * q + (q >= 1 ? 30 : 0) + 30), height: h + 60).offset(x: w * (1 - q), y: -30)
+                            // as above: a slip taller than its page (应笺) keeps its foot
+                            Rectangle().frame(width: max(0, w * q + (q >= 1 ? 30 : 0) + 30), height: h + 2000).offset(x: w * (1 - q), y: -1000)
                         }
                     }
                 }
@@ -238,7 +239,8 @@ struct SlipView: View {
             let v = MiniBook.visible, text = SlipText.body(id, horizontalCrease: horizontal)
             // beside the small book (at most 1.3 of its size), or under it lying on its side
             let column = horizontal ? width - 18 - 14 - v.width * 1.3 : width - 18
-            let base = textRoom(text, width: column - 8, size: UIFontMetrics(forTextStyle: .subheadline).scaledValue(for: 15)) + 24
+            // the text as the slip sets it, its fade, the title row, 「收起」, the slip's own margins, and half a line to spare
+            let base = ceil(SlipFont.bodyHeight(text, width: column - 8)) + 12 + 32 + 10 + 34 + 10 + 24 + 12
             return horizontal ? base : base + v.width * min(1.3, (width - 18) / v.height) + 10
         }.max()
     }
@@ -402,6 +404,24 @@ enum SlipFont {
     static func font(_ w: FontBook.Weight, _ size: CGFloat, _ style: Font.TextStyle) -> Font {
         if L10n.lang.hasPrefix("ko") { return .system(style).weight(w == .regular ? .regular : .semibold) }
         return FontBook.shared.songti(w, size, relativeTo: style)
+    }
+
+    /// The height of a slip's body at `width`, in the face `font(.regular, 15, .subheadline)` gives, 7 pt between lines.
+    static func bodyHeight(_ text: String, width: CGFloat) -> CGFloat {
+        let own = UIFont.preferredFont(forTextStyle: .subheadline)
+        let named = L10n.lang.hasPrefix("ja") ? "HiraMinProN-W3" : L10n.lang.hasPrefix("zh") && FontBook.shared.songtiReady ? "STSongti-SC-Regular" : nil
+        let font: UIFont = if let f = named.flatMap({ UIFont(name: $0, size: 15) }) { UIFontMetrics(forTextStyle: .subheadline).scaledFont(for: f) }
+            else if L10n.lang.hasPrefix("ko") { own }
+            else { own.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: 0) } ?? own }
+        let style = NSMutableParagraphStyle(); style.lineSpacing = 7
+        let set = NSMutableAttributedString(string: text, attributes: [.font: font, .paragraphStyle: style])
+        let tight = L10n.tight(text, size: 15)
+        for run in tight.runs {
+            if let k = run.kern { set.addAttribute(.kern, value: k, range: NSRange(run.range, in: tight)) }
+        }
+        // Hiragino Mincho carries half an em of leading that SwiftUI does not set
+        let options: NSStringDrawingOptions = L10n.lang.hasPrefix("ja") ? .usesLineFragmentOrigin : [.usesLineFragmentOrigin, .usesFontLeading]
+        return set.boundingRect(with: CGSize(width: max(1, width), height: .greatestFiniteMagnitude), options: options, context: nil).height
     }
 }
 
