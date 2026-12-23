@@ -132,7 +132,7 @@ final class RibbonUITests: XCTestCase {
         let before = name.frame
         app.descendants(matching: .any)["tile-1-0"].firstMatch.tap()
         XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8))
-        XCTAssertFalse(tab.exists, "gone")
+        XCTAssertTrue(tab.waitForNonExistence(timeout: 2), "gone")
         XCTAssertEqual(name.frame, before, "the title has not moved")
         shot("hc-won")
     }
