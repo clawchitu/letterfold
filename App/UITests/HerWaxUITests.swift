@@ -117,4 +117,19 @@ final class HerWaxUITests: XCTestCase {
         // the book opened, shut again: it was sealed long ago
         shut(); wait("seals", "1", exact: true); open(); shut(); Thread.sleep(forTimeInterval: 1); XCTAssertEqual(f.probe("seals"), "1")
     }
+
+    /// Folded a step at a time the page rests at 15° (physical): the wax has stuck by then, so the seal comes down there, not when the book is shut
+    /// at last. A step back up, and the way across is on the page.
+    func testTheSealComesDownWhereTheStepsStop() {
+        launch(".Ss....G|.xs.....")
+        app.buttons["fold.lean"].tap(); wait("angle", "50", exact: true)
+        for a in ["45", "30"] { app.buttons["fold.more"].tap(); wait("angle", a, exact: true) }
+        XCTAssertEqual(f.probe("seals"), "0"); XCTAssertEqual(f.probe("wax"), "")
+        app.buttons["fold.more"].tap(); wait("angle", "15", exact: true)
+        wait("seals", "1", exact: true); wait("toast", "蜡封住了：第3列和第6列粘成一格"); wait("said", "蜡封住了"); wait("wax", "2,0r")
+        shot("wax-rest-15")
+        app.buttons["fold.less"].tap(); wait("angle", "30", exact: true); wait("wax", "2,0rb")
+        XCTAssertEqual(f.probe("seals"), "1")
+        shot("wax-rest-30")
+    }
 }
