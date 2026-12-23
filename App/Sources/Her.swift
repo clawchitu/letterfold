@@ -123,8 +123,8 @@ extension GameModel {
     }
 
     /// A new level, a restart, an undo: nothing of hers is left to say or to play.
-    func clearHer() {
-        clearWax()   // ch. 19
+    func clearHer(back: Bool = false) {
+        clearWax(back: back)   // ch. 19
         herNews = HerNews()
         herPoseTask?.cancel(); herPoseTask = nil
         herLampLit = true; herPose = HerPose()

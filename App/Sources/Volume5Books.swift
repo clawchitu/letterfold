@@ -144,8 +144,9 @@ struct SealBookFrame: View {
             ZStack(alignment: .topLeading) {
                 b.sheet(hers: false, hc: hc)
                 ForEach(0..<3, id: \.self) { i in ForEach([1.0, 2], id: \.self) { j in PathTile(size: s, paper: .reply).frame(width: s, height: s).position(b.at(Double(i), j)) } }
-                bar(from: wax, to: top, grow: bridge)
+                bar(from: CGPoint(x: wax.x, y: wax.y - s * 0.36), to: top, grow: bridge)
                 WaxDrop(size: s * 0.5, printed: sealed).position(wax)
+                if sealed { WaxRingMark(size: s * 1.09, open: true).position(wax) }   // as on the board: a ring, it is sealed; a bridge, here you cross
                 if k > 0.02 {
                     // her page's face, foreshortened as it rises, its free edge nearer us
                     ZStack(alignment: .topLeading) {
@@ -167,7 +168,7 @@ struct SealBookFrame: View {
                         let at = CGPoint(x: wax.x, y: top + (wax.y - top) * -k)
                         Circle().fill(RadialGradient(colors: [Tok.sealMuted.opacity(hc ? 0 : 0.75), Tok.sealMuted.opacity(0)], center: .center, startRadius: 0, endRadius: s * 1.05))
                             .frame(width: s * 2.1, height: s * 2.1).opacity(flash).position(at)
-                        WaxDrop(size: s * 0.5 * (1 + 0.35 * flash)).scaleEffect(x: 1, y: -k).position(at)
+                        ZStack { WaxDrop(size: s * 0.5); WaxRingMark(size: s * 1.09) }.scaleEffect(1 + 0.35 * flash).scaleEffect(x: 1, y: -k).position(at)
                     }
                 }
                 b.crease(hc: hc)

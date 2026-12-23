@@ -485,6 +485,8 @@ final class GameModel {
     @ObservationIgnored private var toastTask: Task<Void, Never>?
     /// Until when the toast on screen stays whatever comes, and what has come meanwhile: one, the last.
     @ObservationIgnored private var toastHeld: Date?
+    /// When the one on screen came up.
+    @ObservationIgnored private var toastAt: Date?
     @ObservationIgnored private var toastNext: String?
     @ObservationIgnored private var settleTask: Task<Void, Never>?
     @ObservationIgnored var ahaTask: Task<Void, Never>?
@@ -2005,7 +2007,7 @@ final class GameModel {
             }
         }
         uprightOffset = 0
-        toastNext = nil; clearHer(); recallSides(); dragGoing = nil
+        toastNext = nil; clearHer(back: true); recallSides(); dragGoing = nil
         pending = Pending(); saidAngle = Int(angle.rounded())
         forgetMotion()
         clearCrush(); stopRideFeel()
@@ -2445,7 +2447,7 @@ final class GameModel {
         aimCamera(at: angle)
         hintAvailable = true
         saidAngle = Int(angle.rounded()); pending = Pending()
-        toastNext = nil; clearHer(); recallSides()
+        toastNext = nil; clearHer(back: true); recallSides()
         announce(L10n.t("undone", ["pos": spot(game.char), "a": game.goingTo.map { Int((180 - $0).rounded()) } ?? shownAngle])
                  + (herAt.map { L10n.t("semi") + $0 } ?? "") + (unsaid && game.stuck ? L10n.t("semi") + L10n.t("lost") : ""))   // still the broken board, and nobody has heard so
         resyncGuide(auto: true)
@@ -2839,6 +2841,7 @@ final class GameModel {
         if level.isReply {
             // the meeting's last frame: where they met, the page where it was going
             if let going { setAngle(going) }
+            startSeal(rested: true)   // ch. 19: the same fold sealed and met
             rubber = 0; herLampFlare = false; caption = true
             finishAha()
             return
@@ -3043,7 +3046,7 @@ final class GameModel {
             case .ink: out.append(L10n.t("inkPrinted"))
             case .crane: out.append(craneWords(s))   // ch. 10 (Chapter10Marks.swift)
             case .crack: out.append(L10n.t("iceCrushed"))   // ch. 13
-            case .seal: if s.cells.count == 2 { out.append(sealedWords(s.cells)) }   // ch. 19
+            case .seal: if s.cells.count == 2, !out.contains(sealedWords(s.cells)) { out.append(sealedWords(s.cells)) }   // ch. 19: two rows may say the same
             case .glue, .bleed, .freeze: break
             }
         }
@@ -3188,12 +3191,14 @@ final class GameModel {
 
     // MARK: messages
 
-    /// `hold`: it is not replaced sooner; what is shown meanwhile comes after it, but for a death (`atOnce`).
-    func show(_ text: String, speak: Bool = true, hold: Double? = nil, atOnce: Bool = false) {
+    /// `hold`: it is not replaced sooner; what is shown meanwhile comes after it, but for a death (`atOnce`), and so does what has come up
+    /// `since` then.
+    func show(_ text: String, speak: Bool = true, hold: Double? = nil, since: Date? = nil, atOnce: Bool = false) {
         if speak { announce(text) }
         if atOnce { toastHeld = nil; toastNext = nil }
         if let toastHeld, Date.now < toastHeld, toast != nil { toastNext = text; return }
-        toastHeld = hold.map { Date.now.addingTimeInterval($0) }; toastNext = nil
+        let after = since.flatMap { since in toastAt.map { $0 > since.addingTimeInterval(-0.05) } == true && toast != text ? toast : nil }
+        toastHeld = hold.map { Date.now.addingTimeInterval($0) }; toastNext = after; toastAt = .now
         withAnimation(.easeOut(duration: 0.2)) { toast = text }
         toastTask?.cancel()
         toastTask = Task { [weak self] in
