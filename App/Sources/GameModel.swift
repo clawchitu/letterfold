@@ -3038,7 +3038,7 @@ final class GameModel {
         defer { craneCarriedTo = nil }
         var out: [String] = []
         if stamps.contains(where: { $0.kind == .bleed }) { out.append(L10n.t("inkBled")) }
-        var wetSaid = false
+        var wetSaid = false, sealed: Set<Set<Int>> = []
         for s in stamps {
             switch s.kind {
             case .door: out.append(L10n.t("doorOpened"))
@@ -3046,7 +3046,7 @@ final class GameModel {
             case .ink: out.append(L10n.t("inkPrinted"))
             case .crane: out.append(craneWords(s))   // ch. 10 (Chapter10Marks.swift)
             case .crack: out.append(L10n.t("iceCrushed"))   // ch. 13
-            case .seal: if s.cells.count == 2, !out.contains(sealedWords(s.cells)) { out.append(sealedWords(s.cells)) }   // ch. 19: two rows may say the same
+            case .seal: if s.cells.count == 2, sealed.insert(Set(s.cells.map(\.c))).inserted { out.append(sealedWords(s.cells)) }   // ch. 19: once for two rows alike
             case .glue, .bleed, .freeze: break
             }
         }
