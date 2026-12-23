@@ -81,6 +81,21 @@ final class HerUITests: XCTestCase {
         wait("loss", "0", exact: true, 8); XCTAssertEqual(f.phys(), 180)
     }
 
+    /// A 15° step asked for while a death is on screen ends the pause and is not taken: it was a step from where the page was.
+    func testAFoldStepInADeathOnlyEndsIt() {
+        for id in ["fold.more", "fold.less"] {
+            launch(".G~.___x|...S....", ["-hingeSlow", "4"])
+            f.tile(2, 1).tap(); wait("her", "2,0", exact: true)
+            app.buttons["fold.lean"].tap()                // the shadow comes over the ice she stands on
+            wait("loss", "1", exact: true, 12)
+            app.buttons[id].tap()
+            wait("loss", "0", exact: true, 2)
+            Thread.sleep(forTimeInterval: 1.5)
+            XCTAssertEqual(f.phys(), 180, id); XCTAssertEqual(f.probe("me"), "3,1", id)
+            app.terminate()
+        }
+    }
+
     func testEitherDeathIsToldOnce() {
         // her start faces a stone: closing at once would lose her at every step of the turn
         launch(".__.S.._|___.__._|.x.___._|G._._.xx")

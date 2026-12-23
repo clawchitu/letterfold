@@ -1763,6 +1763,7 @@ final class GameModel {
 
     /// Fold (dir > 0) or unfold one 15° step: no precision or timing needed (plan §9).
     func foldBy(_ dir: Int) {
+        if loss != nil { cutLoss(byTouch: true); return }   // a step from the angle of the death, which is over: only the end of the pause
         if isCard { foldTo(dir > 0 ? 180 : 0); return }
         let now = motionTarget ?? angle, s = Self.step
         let a = dir > 0 ? (now / s + 1e-6).rounded(.down) * s + s : (now / s - 1e-6).rounded(.up) * s - s
