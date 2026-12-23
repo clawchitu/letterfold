@@ -330,7 +330,7 @@ struct WaxLayer: View {
             if hc {
                 Circle().stroke(Tok.hcPaper, lineWidth: 5)
                 Circle().stroke(Tok.hcInk, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
-            } else { Circle().stroke(Tok.sealMuted.opacity(0.6), style: StrokeStyle(lineWidth: 1.2, dash: [3, 3])) }
+            } else { Circle().stroke(Tok.sealMuted.opacity(0.75), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])) }
         }.frame(width: d, height: d)
     }
 }
