@@ -56,6 +56,22 @@ final class DeathUndoTests: XCTestCase {
         _ = turn(g, to: 0); XCTAssertEqual(g.tally.count, 2)
     }
 
+    /// The way back to the beginning, further than undo remembers: the folds stay counted, the next one from the flat page counts one, and
+    /// undone it gives back the count and the resting angle of before. 「重新开始」 begins at none.
+    func testTheWayBackToTheBeginningKeepsTheFolds() throws {
+        let g = try leaning(two)
+        _ = turn(g, to: 60); XCTAssertEqual(g.tally, tally(2, 60))
+        g.restart(keepingFolds: true)
+        XCTAssertEqual(g.angle, 0); XCTAssertEqual(g.char, Cell(1, 0)); XCTAssertEqual(g.tally, tally(2, 0))
+        g.tally.rest(at: 0); XCTAssertEqual(g.tally.count, 2, "laid flat by the way back, not by a fold")
+        _ = turn(g, to: 90); XCTAssertEqual(g.tally, tally(3, 90))
+        g.undo(); g.undo()
+        XCTAssertEqual(g.angle, 60); XCTAssertEqual(g.char, Cell(0, 0)); XCTAssertEqual(g.tally, tally(2, 60))
+        _ = turn(g, to: 0); XCTAssertEqual(g.tally.count, 3)
+        g.restart(); XCTAssertEqual(g.tally, tally(0, 0))
+        g.undo(); XCTAssertEqual(g.tally, tally(3, 0))
+    }
+
     /// Two deaths in a move that was saved once: the save is from before the first.
     func testTwoDeathsUnderOneSave() throws {
         let g = try leaning(two)
