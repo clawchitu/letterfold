@@ -5,7 +5,7 @@ import FoldCore
 extension PaperState {
     /// 回信笺; her page has been written on (Chapter17Paper.swift).
     static let reply = PaperState(color: Color(hex: 0xF4EFE4), translucency: 0.2, inkSaturation: 0.86, backlit: true, thread: Day.threadAged,
-                                  backlight: 0.5, skin: .letter, balls: true, written: true)
+                                  backlight: 0.5, skin: .letter, written: true, balls: true)
 }
 
 // MARK: - her figure (docs/plan-1.2.md §4.0, step D2a)
