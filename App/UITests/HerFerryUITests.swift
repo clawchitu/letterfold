@@ -67,8 +67,9 @@ final class HerFerryUITests: XCTestCase {
         XCTAssertFalse(f.probe("said").contains("松石"))
         shut(); wait("said", "松石停在了她跟前"); wait("toast", "松石停在了她跟前")
         XCTAssertEqual(f.probe("balls"), "1"); XCTAssertEqual(f.probe("said").components(separatedBy: "松石停在了她跟前").count, 2)
-        launch(".....x.r|.S..G...")
-        shut(); wait("said", "合上"); XCTAssertEqual(f.probe("balls"), "1")   // it rolled to the other stone
+        launch(".....x.r|S...G...")
+        f.walk(0, 0, wait: 0.6); wait("her", "4,0", exact: true)   // she is in its row, but the other stone is nearer to it
+        shut(); wait("said", "合上"); XCTAssertEqual(f.probe("balls"), "1")
         XCTAssertFalse(f.probe("said").contains("她跟前"), f.probe("said"))
     }
 
@@ -88,7 +89,7 @@ final class HerFerryUITests: XCTestCase {
     }
 
     private let here = "她在你这页了"
-    private func times(_ words: String) -> Int { f.probe("said").components(separatedBy: words).count - 1 }
+    private func times(_ words: String, in key: String = "said") -> Int { f.probe(key).components(separatedBy: words).count - 1 }
     private func openAndRest() { open(); wait("angle", "180", exact: true); wait("said", "书已打开") }
 
     /// Shut, she walks onto your page: said as she comes, and not again as the book opens.
@@ -98,10 +99,18 @@ final class HerFerryUITests: XCTestCase {
         wait("her", "2,1", exact: true); wait("said", here); XCTAssertEqual(times(here), 1, f.probe("said"))
         openAndRest()
         XCTAssertEqual(times(here), 0, f.probe("said"))
-        // the book opened in the middle of that walk, before it was said: once, with the opening
+        // the book opened while that walk goes on or just after it: once in all, with the walk or with the opening
         launch(".S...G..|....._..|........")
         shut(); f.walk(1, 2, wait: 0.05); openAndRest()
-        XCTAssertLessThanOrEqual(times(here), 1, f.probe("said"))
+        wait("her", "2,2", exact: true); XCTAssertEqual(times(here, in: "heard"), 1, f.probe("heard"))
+    }
+
+    /// The crane takes you to her page: its words are about you, so that she is there is said too, once.
+    func testTheCraneTakesYouToHer() {
+        launch(".Sh.....|.....G..")
+        f.walk(2, 0, wait: 0.6); shut(); wait("said", "带到了"); wait("said", here); XCTAssertEqual(times(here), 1, f.probe("said"))
+        openAndRest()
+        XCTAssertEqual(times(here, in: "heard"), 1, f.probe("heard"))
     }
 
     /// A crane's words are enough: the book opens without saying it again. Taken off your page, she is on it once you have followed her there.
@@ -132,7 +141,7 @@ final class HerFerryUITests: XCTestCase {
         launch(".S......|.....G~.", ["-levelLamp", "L", "-hingeSlow", "4"])
         f.walk(0, 0, wait: 0.6); wait("her", "6,1", exact: true)
         XCTAssertTrue(f.tile(6, 1).label.contains("她在这里"))
-        app.buttons["fold.lean"].tap()   // one move, then hands off: each new drag would begin the rest again
+        app.buttons["fold.lean"].tap()   // to the lamp in one move; a drag this long goes on past it and shuts the book
         wait("loss", "1", exact: true, 12); wait("toast", "她脚下的冰化了"); wait("her", "6,1", exact: true)
         shot("drowned")
         wait("loss", "0", exact: true, 8); wait("her", "5,1", exact: true); wait("me", "1,0", exact: true); wait("said", "她脚下的冰化了")
