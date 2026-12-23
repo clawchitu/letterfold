@@ -45,7 +45,7 @@ final class RibbonUITests: XCTestCase {
     func shortTab(_ what: String, scale: Double = 1) {
         let tab = app.buttons["walk.tab"].frame, hint = app.buttons["hint"].frame
         XCTAssertLessThan(tab.height, 60 * scale, "\(what): the short one, \(tab)")
-        XCTAssertGreaterThanOrEqual(min(tab.width, tab.height), 43.99 * scale, "\(what): \(tab)")
+        XCTAssertGreaterThanOrEqual(min(tab.width, tab.height), 44 * scale - 0.2, "\(what): \(tab)")
         XCTAssertFalse(tab.insetBy(dx: 0.01, dy: 0.01).intersects(hint), "\(what): \(tab) and \(hint)")
     }
 
@@ -105,13 +105,14 @@ final class RibbonUITests: XCTestCase {
     func testLargeSquaresAndText() { check("both", ["-largeGrid", "YES"] + Self.largest) }
     func testInnerDisplay() { check("inner", ["-duoInnerSim", "YES"]) }
 
+    /// The stage is as wide as the window's safe area lets it be: its scale and its right edge, from 「书」 and 「?」, 8 pt inside its edges.
+    func stage() -> (scale: Double, right: Double) {
+        let l = app.buttons["nav.book"].frame.minX, r = app.buttons["hint"].frame.maxX, k = (r - l) / (951 - 16)
+        return (k, r + 8 * k)
+    }
+
     /// The inner display at its real size (-stage): the ribbon hangs at the edge, off the squares at every fold, and its panel walks.
     func testTheRibbonOnTheWideInnerDisplay() {
-        // the stage is as wide as the window's safe area lets it be: its scale and its right edge, from 「书」 and 「?」, 8 pt inside its edges
-        func stage() -> (scale: Double, right: Double) {
-            let l = app.buttons["nav.book"].frame.minX, r = app.buttons["hint"].frame.maxX, k = (r - l) / (951 - 16)
-            return (k, r + 8 * k)
-        }
         launch(43, ["-stage", "951x669", "-levelMap", "S.......|......G."])
         let tab = app.buttons["walk.tab"], place = tab.frame
         XCTAssertGreaterThan(place.height, place.width * 3, "the ribbon, not the short tab: \(place)")
@@ -127,12 +128,147 @@ final class RibbonUITests: XCTestCase {
         XCTAssertTrue(app.buttons["step.right"].waitForExistence(timeout: 2), "the panel opens")
         shot("wide-panel")
         app.buttons["step.right"].tap(); Thread.sleep(forTimeInterval: 0.7)
-        finger.tap(); XCTAssertTrue(app.buttons["step.right"].waitForNonExistence(timeout: 2), "and shuts")
-        XCTAssertNotEqual(f.probe("me"), me, "a step from the panel")
+        app.buttons["walk.close"].tap(); XCTAssertTrue(app.buttons["step.right"].waitForNonExistence(timeout: 2), "and shuts")
+        XCTAssertNotEqual(f.probe("me"), me, "a step from the panel"); XCTAssertEqual(tab.frame, place, "the ribbon is back")
         app.terminate()
         // the trifold's third page swings out over the edge: no room, the short tab
         launch(73, ["-stage", "951x669"])
         shortTab("the trifold", scale: stage().scale); clear("walk.tab", "the trifold"); shot("wide-trifold")
+    }
+
+    /// What the open panel tells of the book behind it (the panel is modal): where it is drawn, its angle, whether a death is on screen.
+    func behind() -> (book: CGRect, angle: Int, loss: Bool)? {
+        let v = (app.descendants(matching: .any)["probe.panel"].firstMatch.value as? String ?? "").split(separator: " ").compactMap { Double($0) }
+        return v.count == 6 ? (CGRect(x: v[0], y: v[1], width: v[2] - v[0], height: v[3] - v[1]), Int(v[4]), v[5] == 1) : nil
+    }
+    func at(_ x: Double, _ y: Double) -> XCUICoordinate { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)) }
+    func openPanel(_ tab: CGRect, _ what: String) {
+        at(tab.midX, tab.midY).tap()
+        XCTAssertTrue(app.buttons["walk.close"].waitForExistence(timeout: 2), "\(what): it opens"); Thread.sleep(forTimeInterval: 0.6)
+    }
+    func shutPanel(_ what: String) {
+        app.buttons["walk.close"].tap()
+        XCTAssertTrue(app.buttons["walk.close"].waitForNonExistence(timeout: 2), "\(what): it shuts"); Thread.sleep(forTimeInterval: 0.6)
+    }
+    var bookX: Double { Double(f.probe("bookX")) ?? -1 }
+    /// The real inner display's window, the walker in the first corner and the goal in the last.
+    func wide(_ n: Int, _ rows: Int, columns: Int = 8, _ extra: [String] = [], _ lang: (String, String) = ("zh-Hans", "zh_CN")) {
+        let empty = String(repeating: ".", count: columns)
+        launch(n, ["-stage", "951x669", "-levelMap", (["S" + empty.dropFirst(2) + "G"] + Array(repeating: empty, count: rows - 1)).joined(separator: "|")] + extra, lang)
+    }
+
+    /// On the inner display the open panel keeps off the book, which steps aside for it (two pages: to the left; the trifold leaves room on
+    /// its left as it is), flat and while the page leans. While it is open a square takes a tap where it is now, and a finger turns the
+    /// page; shut, the book is back.
+    func testThePanelStandsBesideTheBook() {
+        for (n, rows, left, tag) in [(43, 2, false, "2-rows"), (32, 6, false, "6-rows"), (73, 3, true, "trifold")] {
+            wide(n, rows, columns: left ? 12 : 8)
+            let k = stage().scale, home = bookX, tab = app.buttons["walk.tab"].frame
+            let next = app.descendants(matching: .any)["tile-1-0"].firstMatch.frame, start = f.probe("me")
+            openPanel(tab, tag); shot("panel-\(tag)")
+            let panel = app.descendants(matching: .any)["walk.panel"].firstMatch.frame
+            guard let now = behind()?.book else { XCTFail("\(tag): no probe.panel"); continue }
+            XCTAssertEqual(panel.width, 200 * k, accuracy: 1, tag); XCTAssertEqual(panel.midY, now.midY, accuracy: 2, "\(tag): beside the middle of the board")
+            XCTAssertFalse(panel.intersects(now), "\(tag): \(panel) over the book \(now)")
+            XCTAssertEqual(panel.midX < now.midX, left, "\(tag): its side")
+            if left { XCTAssertEqual(now.minX, home, accuracy: 1, tag) } else { XCTAssertLessThan(now.minX, home - 80 * k, "\(tag): the book has stepped aside") }
+            // a square, where it is now
+            at(next.midX + now.minX - home, next.midY).tap(); Thread.sleep(forTimeInterval: 0.8)
+            shutPanel(tag)
+            XCTAssertEqual(f.probe("me"), "1,0", "\(tag): one step to the square touched, from \(start)")
+            XCTAssertEqual(bookX, home, accuracy: 0.5, "\(tag): the book is back")
+            // the page turning: the squares come towards the eye, and so wider, the widest just off flat; as far as the book steps aside,
+            // they keep off the panel. (On the trifold only what has a frame to read: the third page's edge has none as it swings over.)
+            for (turned, to) in [("fold.more", 165), ("fold.lean", 45), ("fold.more", 30)] {
+                app.buttons[turned].tap(); Thread.sleep(forTimeInterval: 1)
+                let angle = f.phys(), tiles = squares()
+                XCTAssertEqual(angle, to, "\(tag), \(turned)"); XCTAssertFalse(tiles.isEmpty, tag)
+                openPanel(tab, "\(tag), \(turned)"); shot("panel-\(tag)-\(angle)")
+                XCTAssertEqual(behind()?.angle, angle, "\(tag): the page stays at its angle")
+                let there = app.descendants(matching: .any)["walk.panel"].firstMatch.frame
+                for (id, s) in tiles where s.offsetBy(dx: now.minX - home, dy: 0).insetBy(dx: 0.5, dy: 0.5).intersects(there) { XCTFail("\(tag), \(angle)°: the panel \(there) is over \(id) \(s)") }
+                shutPanel(tag)
+                XCTAssertEqual(f.phys(), angle, "\(tag): and when the panel shuts"); XCTAssertEqual(bookX, home, accuracy: 0.5, tag)
+            }
+            app.buttons["fold.open"].tap(); Thread.sleep(forTimeInterval: 1)
+            // the page, from its middle over to the other side
+            openPanel(tab, tag)
+            let y = now.midY, reach = now.width / (left ? 6 : 4), crease = now.minX + now.width / (left ? 3 : 2)
+            at(crease + reach, y).press(forDuration: 0.08, thenDragTo: at(crease - reach * 1.1, y), withVelocity: 300, thenHoldForDuration: 0.3)
+            Thread.sleep(forTimeInterval: 1); shot("panel-\(tag)-shut")
+            shutPanel(tag)
+            XCTAssertEqual(f.phys(), 0, "\(tag): the page is shut"); XCTAssertEqual(app.buttons["walk.tab"].frame, tab, "\(tag): 「走」 is where it was")
+            app.terminate()
+        }
+    }
+
+    /// The panel shut again while the book is still on its way: the book comes back. A page a finger left halfway keeps its angle as the
+    /// panel opens and shuts.
+    func testThePanelOpenedAndShutInAHurry() {
+        wide(43, 2)
+        let home = bookX, tab = app.buttons["walk.tab"].frame, right = stage().right, k = stage().scale
+        openPanel(tab, "first"); let cross = app.buttons["walk.close"].frame; shutPanel("first")
+        for _ in 0..<3 { at(tab.midX, tab.midY).tap(); at(cross.midX, cross.midY).tap() }
+        Thread.sleep(forTimeInterval: 1)
+        if app.buttons["walk.close"].exists { shutPanel("the last tap came before the panel") }
+        XCTAssertEqual(bookX, home, accuracy: 0.5, "the book is back"); XCTAssertEqual(tab, app.buttons["walk.tab"].frame)
+        XCTAssertEqual(f.probe("me"), "0,0", "no tap went to the board")
+        // a finger leaves the page partway
+        let tile = app.descendants(matching: .any)["tile-6-0"].firstMatch.frame
+        at(tile.midX, tile.maxY).press(forDuration: 0.08, thenDragTo: at(tile.midX - 300 * k, tile.maxY), withVelocity: 150, thenHoldForDuration: 0.5)
+        Thread.sleep(forTimeInterval: 1)
+        let angle = f.phys(); XCTAssertTrue((1..<180).contains(angle), "partway: \(angle)°, in a window up to \(right)")
+        openPanel(tab, "partway"); shot("panel-partway")
+        XCTAssertEqual(behind()?.angle, angle, "opened"); XCTAssertLessThan(behind()?.book.minX ?? 999, home - 80 * k, "aside")
+        shutPanel("partway")
+        XCTAssertEqual(f.phys(), angle, "shut"); XCTAssertEqual(bookX, home, accuracy: 0.5)
+    }
+
+    /// Delivered with the panel open, the next level begins without it, its book in the middle: on the inner display and on the phone.
+    func testTheNextLevelBeginsWithoutThePanel() {
+        for (what, extra) in [("inner", ["-stage", "951x669"]), ("phone", [])] {
+            launch(43, extra + ["-levelMap", "SG......|........"])
+            openPanel(app.buttons["walk.tab"].frame, what)
+            app.buttons[what == "inner" ? "step.right" : "step.up"].tap()   // upright, the columns go up the screen
+            XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8), "\(what): delivered"); XCTAssertFalse(app.buttons["walk.close"].exists, what)
+            app.buttons["win.next"].tap()
+            XCTAssertTrue(app.buttons["walk.tab"].waitForExistence(timeout: 8), "\(what): the next level"); Thread.sleep(forTimeInterval: 1.5)
+            XCTAssertFalse(app.buttons["walk.close"].exists, "\(what): no panel")
+            if what == "inner" {
+                let edge = stage(), first = app.descendants(matching: .any)["tile-0-0"].firstMatch.frame, last = app.descendants(matching: .any)["tile-7-0"].firstMatch.frame
+                XCTAssertEqual((first.minX + last.maxX) / 2, edge.right - 951 / 2 * edge.scale, accuracy: 1.5, "the book is in the middle"); shot("panel-next")
+            }
+            app.terminate()
+        }
+    }
+
+    /// A death with the panel open: the page goes back, the panel stays, the book stays aside; shut, all is as at the start.
+    func testADeathBesideThePanel() {
+        launch(15, ["-stage", "951x669", "-levelMap", "Gg....x.|...S....|........|........|........", "-levelReply", "YES"])
+        let home = bookX, tab = app.buttons["walk.tab"].frame, close = app.buttons["fold.close"].frame, k = stage().scale
+        app.descendants(matching: .any)["tile-2-1"].firstMatch.tap(); Thread.sleep(forTimeInterval: 0.8)
+        openPanel(tab, "before")
+        at(close.midX, close.midY).tap()
+        var died = false; let end = Date().addingTimeInterval(8)
+        while Date() < end { let b = behind(); if b?.loss == true { died = true } else if died, b != nil { break }; usleep(60_000) }
+        XCTAssertTrue(died, "she dies, and the panel is there to tell"); Thread.sleep(forTimeInterval: 1); shot("panel-death")
+        XCTAssertEqual(behind()?.loss, false, "it is over"); XCTAssertEqual(behind()?.angle, 180, "the page is back, laid flat")
+        XCTAssertLessThan(behind()?.book.minX ?? 999, home - 40 * k, "still aside")
+        shutPanel("after")
+        XCTAssertEqual(f.probe("me"), "3,1", "at the start"); XCTAssertEqual(bookX, home, accuracy: 0.5, "the book is back")
+    }
+
+    /// At the largest text the panel is as tall as it gets, and the title above takes the most room: it still fits between the two.
+    func testThePanelFitsAtTheLargestText() {
+        for (n, lang) in [(87, ("zh-Hans", "zh_CN")), (87, ("en", "en_US")), (87, ("ko", "ko_KR"))] {   // 15-1, the longest line up to chapter 17
+            launch(n, ["-stage", "951x669"] + Self.largest, lang)
+            openPanel(app.buttons["walk.tab"].frame, lang.0); shot("panel-text-\(lang.0)")
+            let panel = app.descendants(matching: .any)["walk.panel"].firstMatch.frame; shutPanel(lang.0)
+            let title = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH '15-1 · '")).firstMatch.frame.maxY
+            XCTAssertGreaterThan(title, 0, lang.0)
+            XCTAssertGreaterThanOrEqual(panel.minY, title - 0.5, "\(lang.0): under the title"); XCTAssertLessThanOrEqual(panel.maxY, app.buttons["fold.more"].frame.minY, "\(lang.0): over the footer")
+            app.terminate()
+        }
     }
 
     /// The longest thing a level says (her death on glue), in every language: all of it on screen, over no square, shut and laid flat again.
@@ -149,9 +285,14 @@ final class RibbonUITests: XCTestCase {
                 let end = Date().addingTimeInterval(3)
                 while f.probe("loss") == "1", Date() < end { usleep(80_000) }
                 Thread.sleep(forTimeInterval: 0.3)
-                XCTAssertTrue(app.frame.insetBy(dx: -1, dy: -1).contains(bubble.frame), "\(what): \(bubble.frame)")
+                guard bubble.exists, case let line = bubble.frame, let told = bubble.value as? String else { XCTFail("\(what): gone too soon"); app.terminate(); continue }
+                XCTAssertTrue(app.frame.insetBy(dx: -1, dy: -1).contains(line), "\(what): \(line)")
                 shot("long-\(lang)-\(name)")
-                clear("toast.bubble", what)
+                for t in squares() { XCTAssertFalse(t.1.insetBy(dx: 1, dy: 1).intersects(line), "\(what): \(told) on \(t.0)") }
+                // over the buttons only where there is no room between them (it lets taps through)
+                for id in ["nav.book", "restart", "walk.tab", "hint"] where app.buttons[id].exists && !told.hasPrefix("across") {
+                    XCTAssertFalse(line.insetBy(dx: 0.5, dy: 0.5).intersects(app.buttons[id].frame), "\(what): \(line) on \(id)")
+                }
                 app.terminate()
             }
         }
@@ -190,7 +331,7 @@ final class RibbonUITests: XCTestCase {
             XCTAssertEqual(names.count, 1, tag)
             let name = names.firstMatch, before = name.frame, label = name.label
             shot("title-\(tag)")
-            XCTAssertEqual(drawn().lines, 2, tag)
+            let d = drawn(); XCTAssertEqual(d.lines, tag == "ja-xl" ? 3 : 2, tag); XCTAssertTrue(d.whole, "\(tag): not cut")
             XCTAssertGreaterThanOrEqual(before.minY, hint.midY - 24.5, "\(tag): in the bar"); XCTAssertLessThanOrEqual(before.maxY, hint.midY + 24.5, "\(tag): in the bar")
             XCTAssertLessThanOrEqual(before.maxX, tab.minX, tag); XCTAssertGreaterThanOrEqual(before.minX, app.buttons["nav.book"].frame.maxX, tag)
             let start = f.probe("me")
@@ -259,9 +400,66 @@ final class RibbonUITests: XCTestCase {
         }
     }
 
+    /// Where two lines would have to be too small there are three, still inside the bar's 48 pt, whole and in one place as the level goes on.
+    func testAVeryLongTitleTakesThreeLines() {
+        for (n, lang, small, buttons, tag) in [(115, ("en", "en_US"), true, false, "en-375"), (112, ("ko", "ko_KR"), false, false, "ko"), (114, ("ja", "ja_JP"), true, true, "ja-375-buttons"), (116, ("en", "en_US"), true, true, "en-375-buttons"),
+                                               (116, ("en", "en_US"), true, true, "en-320"), (114, ("ko", "ko_KR"), true, true, "ko-320")] as [(Int, (String, String), Bool, Bool, String)] {
+            let size = small ? ["-stage", tag.hasSuffix("320") ? "320x568" : "375x667"] : []
+            if buttons { launch(n, size, lang) } else { launchPlain(n, lang, size) }
+            let before = title.frame, hint = app.buttons["hint"].frame, d = drawn(); shot("three-\(tag)")
+            XCTAssertTrue(d.whole, "\(tag): not cut"); XCTAssertEqual(d.lines, 3, tag)
+            XCTAssertGreaterThanOrEqual(before.minY, hint.midY - 24.5, "\(tag): in the bar"); XCTAssertLessThanOrEqual(before.maxY, hint.midY + 24.5, "\(tag): in the bar")
+            XCTAssertGreaterThanOrEqual(before.minX, app.buttons["nav.book"].frame.maxX, tag)
+            let next = app.buttons[buttons ? "walk.tab" : "restart"].firstMatch.frame.minX
+            XCTAssertLessThanOrEqual(before.maxX, next, tag)
+            app.buttons["hint"].tap(); Thread.sleep(forTimeInterval: 1); XCTAssertEqual(title.frame, before, "\(tag): it stays")
+            app.terminate()
+        }
+    }
+
+    /// The title under the bar at the largest text: whole, in no more than half of the room it shares with the board; short, it is as
+    /// large as asked for, long, a step or more smaller, and then a long press shows it large and leaves the board alone.
+    func testTheLargeTitleIsWhole() {
+        let large = app(at: "L"), low = ["-stage", "375x647"]
+        func block() -> XCUIElement { app.descendants(matching: .any)["level.title"].firstMatch }
+        // the sizes TitleFitTests works with, against 28 pt at the default text size
+        for (lang, ax5, xxxl) in [(("zh-Hans", "zh_CN"), 56.0, 33.8), (("en", "en_US"), 58, 34)] {
+            launch(45, large + ["-largeGrid", "YES"], lang); let plain = drawn().ascent; app.terminate()
+            launch(45, app(at: "XXXL") + ["-largeGrid", "YES"], lang); XCTAssertEqual(drawn().ascent / plain, xxxl / 28, accuracy: 0.03, lang.0); app.terminate()
+            launch(45, Self.largest, lang); XCTAssertEqual(drawn().ascent / plain, ax5 / 28, accuracy: 0.03, "\(lang.0): the full size"); app.terminate()
+        }
+        for (n, lang, extra, buttons, tag) in [(87, ("ko", "ko_KR"), low, true, "15-1-ko-low"), (112, ("ko", "ko_KR"), low, true, "19-6-ko-low"), (112, ("ko", "ko_KR"), low, false, "19-6-ko-low-plain"), (112, ("ko", "ko_KR"), [], true, "19-6-ko"),
+                                               (112, ("ja", "ja_JP"), low, true, "19-6-ja-low"), (115, ("en", "en_US"), low, true, "20-2-en-low"), (73, ("en", "en_US"), low, false, "12-1-en-low")] as [(Int, (String, String), [String], Bool, String)] {
+            if buttons { launch(n, Self.largest + extra, lang) } else { launchLarge(n, lang, Self.largest + extra) }
+            shot("large-\(tag)")
+            let d = drawn(), t = block().frame, bar = app.buttons["hint"].frame.midY + 24
+            XCTAssertTrue(d.whole, "\(tag): not cut")
+            // the room: from the bar to the footer, or to 「第三页」, or to the bottom
+            let foot = app.buttons[buttons ? "fold.more" : "crease"].firstMatch, bottom = extra.isEmpty ? foot.frame.minY - 6 : foot.exists ? foot.frame.minY - (buttons ? 6 : 0) : bar + 647 - 48 - 6
+            XCTAssertLessThanOrEqual(t.height, (bottom - bar) / 2 + 1, "\(tag): \(t) of \(bar) to \(bottom)")
+            if !extra.isEmpty { XCTAssertLessThanOrEqual(bar - 48 + 647 - bottom, buttons ? 92 : foot.exists ? 84 : 6, "\(tag): the footer TitleFitTests reckons with") }
+            print("LARGE \(tag): ascent \(d.ascent), title \(Int(t.height)), room \(Int(bottom - bar)), footer \(Int(bar - 48 + 647 - bottom))")
+            if tag == "19-6-ko-low" {
+                let me = f.probe("me"), angle = f.phys()
+                DispatchQueue.global().asyncAfter(deadline: .now() + 1.6) { self.shot("large-pressed") }
+                block().press(forDuration: 2.5); Thread.sleep(forTimeInterval: 0.6)
+                XCTAssertEqual(f.probe("me"), me); XCTAssertEqual(f.phys(), angle, "the press is not the board's")
+            }
+            app.terminate()
+        }
+    }
+    func app(at size: String) -> [String] { ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory\(size)"] }
+    /// launchPlain, where the title is under the bar.
+    func launchLarge(_ n: Int, _ lang: (String, String), _ extra: [String]) {
+        app = XCUIApplication()
+        app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "\(n)", "-AppleLanguages", "(\(lang.0))", "-AppleLocale", lang.1] + extra
+        app.launch(); f = FoldDriver(app: app)
+        XCTAssertTrue(app.descendants(matching: .any)["level.title"].firstMatch.waitForExistence(timeout: 8), "\(n)"); Thread.sleep(forTimeInterval: 1.2)
+    }
+
     /// The probe does say "cut" where there is no room at all: a small window, the longest line.
     func testTheProbeSeesACutTitle() {
-        launchPlain(87, ("en", "en_US"), ["-stage", "320x568"])
+        launchPlain(87, ("en", "en_US"), ["-stage", "220x568"])
         XCTAssertFalse(drawn().whole)
     }
 
@@ -269,7 +467,7 @@ final class RibbonUITests: XCTestCase {
     func testAShortTitleIsOneLine() {
         launchPlain(45, ("zh-Hans", "zh_CN"))
         var d = drawn(); XCTAssertEqual(d.lines, 1); XCTAssertTrue(d.whole); shot("plain-one-line"); app.terminate()
-        for lang in [("zh-Hans", "zh_CN"), ("en", "en_US")] {
+        for lang in [("zh-Hans", "zh_CN"), ("en", "en_US"), ("ja", "ja_JP")] {
             launch(4, [], lang); d = drawn(); XCTAssertEqual(d.lines, 1, "\(lang.0), beside the tab"); XCTAssertTrue(d.whole)
             let label = title.label, tall = d.ascent; app.terminate()
             launchPlain(4, lang); d = drawn(); XCTAssertEqual(d.lines, 2, "\(lang.0), without it"); XCTAssertTrue(d.whole)

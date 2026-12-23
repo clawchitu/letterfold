@@ -10,6 +10,8 @@ import UIKit
 enum DuoScreen {
     /// Debug (-duoShot): the inner display's window size, forced, for ImageRenderer snapshots off the real Duo.
     @MainActor static var forced: CGSize?
+    /// Where the window's own points are counted from: the screen, or under -stage (debug) the picture before it is shrunk.
+    @MainActor static var space = CoordinateSpace.global
     /// The window this app draws in: the foreground scene's key window (never a stale or other scene's screen).
     @MainActor static var windowSize: CGSize? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }

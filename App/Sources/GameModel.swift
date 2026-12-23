@@ -287,6 +287,8 @@ final class GameModel {
     /// A wide window (the Duo's inner display) where the 「走」 ribbon has room beside the squares at every fold; else, and
     /// always on a phone, it is a short tab in the top bar.
     var ribbonFits = false
+    /// 「走」's panel in a wide window, and how far the book steps aside while it is open; nil on a phone.
+    var walkPlace: WalkPanelPlace?
 
     // 「翻」 (vol. 2 ch. 6, design-ch6.md §2): turning the closed book over. BookView rotates the whole book by `flipTurn`
     // (0 → 180°, 0.6 s ease-in-out, around the vertical axis) and draws `shownFace`, which switches at the midpoint.
@@ -520,6 +522,7 @@ final class GameModel {
     var probeAngle: Double = 0
     /// UI tests: how much of the slip's text is still below its window (pt); 0 at its end, nil before a slip has said.
     var probeSlipBelow: Double?
+    var probeSlipLines = 0
     /// UI tests: the crease in hand's screen y (global points), ch. 12 only.
     var probeCreaseY: Double = 0
     /// UI tests: the book's crease screen x (global points) in the vertical-crease spread on the Duo's inner display.
@@ -877,12 +880,14 @@ final class GameModel {
             SavedProgress.saveSlips(slipsSeen)
             slipDue = []
         }
-        slipPages = pages; slipPage = 0
         // reading is not being stuck: the ghost hand, the 2-1 / 3-1 teaching and the 45 s 「?」 wait for the tuck
         if stuckTask != nil && !hintAvailable { stuckTask?.cancel(); stuckTask = nil; slipPaused.stuck = true }
         if teachTask != nil { teachTask?.cancel(); teachTask = nil; slipPaused.teach = true }
         if ghostTask != nil { stopGhost(); slipPaused.ghost = true }
-        withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .spring(response: 0.36, dampingFraction: 0.78)) { slipOut = true }
+        withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .spring(response: 0.36, dampingFraction: 0.78)) {
+            // all in one transaction: set before it, the pages were drawn at the moment `slipOut` changed, and SlipLayer missed that change
+            slipPages = pages; slipPage = 0; slipOut = true
+        }
         haptics.tick()
         sound.rub(volume: 0.18)
         // -slipThen next|tuck (screenshots): turn to the second page, or tuck, 1.5 s after it comes out
@@ -2063,6 +2068,8 @@ final class GameModel {
         guard restBeforeStep() else { return }
         playTile(cell)
         if let key = flapWalkBlock { haptics.nope(); show(L10n.t(key)); return }
+        // ch. 20: her square on the left page aside is read by itself (Her.swift); from the right page there is no way to it, and why is the view
+        if cell.c < 0 { haptics.nope(); show(L10n.cap(L10n.t("tri.flapView", ["a": shownAngle]))); return }
         // the guide's walk ends on one page of this shut stack: go there, on that page (the shortest route may end on
         // the other page's square, off the route — 14-4 pave's shut walk to (5,0) would stop on (2,0))
         var exact: Cell?

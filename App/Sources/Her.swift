@@ -8,8 +8,8 @@ import FoldCore
 struct HerNews {
     /// Her steps and waits since the last time they were said.
     var steps = 0, waits = 0
-    /// What stopped her at the last wait.
-    var why = Rules.Block.edge
+    /// What stopped her at those waits: each reason once, as it first came.
+    var whys: [Rules.Block] = []
     /// What she did on a walk that was cut short, worded there and then: a fold may take her on before it is said.
     var cut: [String] = []
     /// She walked from the other page onto yours (only the shut book does that).
@@ -69,7 +69,8 @@ extension GameModel {
         herTurns(from: from, toward: facing)
         herPose.waiting = true; herPose.frame = 0
         herPoseEnds(after: Self.herWaitPose)
-        herNews.waits += 1; herNews.why = why
+        herNews.waits += 1
+        if !herNews.whys.contains(why) { herNews.whys.append(why) }
         guard !herWaitedOnWalk else { return }
         herWaitedOnWalk = true; herWaitCount += 1
         guard herWaitCount <= Self.herWaitCaptions else { return }
@@ -109,7 +110,12 @@ extension GameModel {
     }
 
     /// 「她等着：石头挡住了」: with the reason your own refused step gives.
-    static func herWaitText(_ why: Rules.Block) -> String { L10n.t("her.waits", ["why": L10n.t("no.\(why.rawValue)")]) }
+    static func herWaitText(_ why: Rules.Block) -> String { herWaitText(1, [why]) }
+    /// 「她等了2次：石头挡住了；到书边了」 for the waits of one walk.
+    static func herWaitText(_ n: Int, _ whys: [Rules.Block]) -> String {
+        let why = whys.map { L10n.t("no.\($0.rawValue)") }.joined(separator: L10n.t("her.whysep"))   // a reason may hold a comma of its own (no.card)
+        return n == 1 ? L10n.t("her.waits", ["why": why]) : L10n.t("her.waited", ["n": n, "why": why])
+    }
 
     /// Why she is lost, in words.
     static func herFellKey(_ cause: Rules.HerCause) -> String {
@@ -149,13 +155,33 @@ extension GameModel {
         her.map { L10n.t("her.at", ["pos": spot($0), "page": pageWord($0)]) }
     }
 
+    /// The square the 「她」 rotor goes to: where she stands now, not where she began; shut, her stack. nil where there is no her, and
+    /// where the shut book has thrown her off on the third page: that lies in no stack.
+    var herRotorCell: Cell? {
+        guard level.isReply, let her else { return nil }
+        guard posture == .closed else { return her }
+        return rules.isThird(her, board) ? nil : Cell(rules.proj(her.c), her.r)
+    }
+
+    /// Her square, where VoiceOver finds none of its page's: the page leans and is not walked on, or lies aside while the third page is
+    /// folded. It is then read by itself, or the rotor would have nowhere to go. `shown` is the angle drawn; side-on (landscape, the Duo)
+    /// a page seen from behind has its squares only where it is walked on. What is read when: ProjectedTargets, and side-on
+    /// FrontFace, TrifoldPage and SideLeanTargets.
+    func herSquareAlone(shown: Double, sideOn: Bool) -> Cell? {
+        guard let h = herRotorCell, !(0..<config.columnsPerPage).contains(h.c) else { return nil }
+        guard rules.isRight(h.c) else { return h }   // the left page, aside
+        let walked = liftedPageWalked && rules.lit(angle)
+        let read = sideOn && shown > 90 ? shown < 160 && liftedPageWalked && liftedColumns.contains(h.c)
+            : shown < 20 || posture == .standing || walked && !(sideOn && rules.isThird(h, board))
+        return read ? nil : h
+    }
+
     /// What she did on the steps since this was last asked, for the end of your walk: every wait, and where it left her.
     func herWalkWords() -> [String] {
         var out = herNews.cut
         herNews.cut = []
         guard let her, herNews.steps + herNews.waits > 0 else { return out }
-        if herNews.waits == 1 { out.append(Self.herWaitText(herNews.why)) }
-        else if herNews.waits > 1 { out.append(L10n.t("her.waited", ["n": herNews.waits])) }
+        if herNews.waits > 0 { out.append(Self.herWaitText(herNews.waits, herNews.whys)) }
         if herNews.steps > 0 { out.append(L10n.t("her.stepped", ["pos": spot(her)])) }
         let here = rules.isRight(her.c) == rules.isRight(char.c)
         if herNews.crossed && here { out.append(L10n.t("herHere")) }
@@ -163,7 +189,7 @@ extension GameModel {
             let still = here && (said || herNews.crossed)   // read first: an access to `herNews` inside one to `herNews` is a trap
             herNews.sidesAtShut?.hereSaid = still
         }
-        herNews.steps = 0; herNews.waits = 0; herNews.crossed = false
+        herNews.steps = 0; herNews.waits = 0; herNews.whys = []; herNews.crossed = false
         return out
     }
 
@@ -212,5 +238,18 @@ extension GameModel {
             if self.settings.soundMode { self.sound.chord() }
             self.finishAha()
         }
+    }
+}
+
+/// VoiceOver's 「她」 rotor, on the levels where she walks; the others do not offer it.
+struct HerRotor: ViewModifier {
+    let model: GameModel
+    let space: Namespace.ID
+    func body(content: Content) -> some View {
+        if model.level.isReply {
+            content.accessibilityRotor(Text(L10n.t("rotor.her"))) {
+                if let h = model.herRotorCell { AccessibilityRotorEntry(Text(model.label(h.c, h.r)), id: h, in: space) }
+            }
+        } else { content }
     }
 }

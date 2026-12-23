@@ -77,15 +77,17 @@ struct BookGeometry {
 }
 
 extension BookGeometry {
+    /// The side-on turn (`rotation3DEffect`, perspective 0.32 of the page's longer side): how far from the crease the turning squares
+    /// get, on either side; d·cos / (1 − q·sin) at its widest.
+    var sideReach: Double {
+        let W = Double(pageSize.width), H = Double(pageSize.height), d = W * Double(leaves - 1) - pad, q = min(0.95, 0.32 * d / max(W, H))
+        return d / (1 - q * q).squareRoot()
+    }
     /// How far right of the book's frame's leading edge its squares ever get, over every fold: the leaning page comes
     /// towards the eye, and so wider than it lies. Says where the 「走」 ribbon has room, so it holds for a whole level.
     func reach(reduceMotion: Bool, large: Bool) -> Double {
         let W = Double(pageSize.width), H = Double(pageSize.height)
-        guard horizontal else {
-            // the side-on turn (`rotation3DEffect`, perspective 0.32 of the page's longer side): d·cos / (1 − q·sin) at its widest
-            let d = W * Double(leaves - 1) - pad, q = min(0.95, 0.32 * d / max(W, H))
-            return W + d / (1 - q * q).squareRoot()
-        }
+        guard horizontal else { return W + sideReach }
         var out = 0.0
         let e = W / 2 - pad
         for face in leaves == 3 ? [0, 2, 3] : [nil] as [Int?] {
@@ -111,12 +113,15 @@ extension BookGeometry {
 struct BookView: View {
     @Bindable var model: GameModel
     let available: CGSize
+    /// A chapter's opener lies over it.
+    var covered = false
+    /// design-duo.md §2: the leading edge of this view's place in screen coordinates, to pin the vertical crease on the hinge. Its place,
+    /// not where it is drawn: the book steps aside for 「走」's panel.
+    let globalLeft: Double
     let settings = AppSettings.shared
     @Namespace private var rotorSpace
     @State private var scrollY: Double = 0
     @State private var pan = PanState()
-    /// design-duo.md §2: this view's leading edge in screen coordinates, to pin the vertical crease on the hinge.
-    @State private var globalLeft: Double = 0
 
     struct PanState {
         var active = false, twoFinger = false, d = 1.0, proj0 = 0.0, scroll0 = 0.0
@@ -151,7 +156,8 @@ struct BookView: View {
         let overflow = orientation == .horizontalCrease
             ? max(0, BookCamera.flatHeight(page: geo.pageSize, container: book, reduceMotion: settings.motionReduced, large: settings.largeGrid, tri: model.trifoldFace) + 8 - available.height)
             : max(0, book.height - available.height)
-        let y0: Double = overflow > 0 ? 0 : (available.height - book.height) / 2
+        // no higher than the room: a book that fits as it is drawn may still be longer as it is laid out, and centred by that its top was cut off
+        let y0: Double = overflow > 0 ? 0 : max(0, (available.height - book.height) / 2)
         // the book's crease (left | right) sits at book x = one page in every face (face 2 included: the left page
         // aside at 0, the crease in hand one page further), so it lands on the hinge line
         let x0 = hingeX.map { $0 - globalLeft - Double(geo.pageSize.width) } ?? (available.width - book.width) / 2
@@ -168,32 +174,27 @@ struct BookView: View {
                 .offset(x: x0, y: y0 + scrollY)
         }
         .frame(width: available.width, height: available.height, alignment: .topLeading)
-        .onGeometryChange(for: Double.self) { Double($0.frame(in: .global).minX) } action: { globalLeft = $0 }
         // the 「走」 ribbon hangs on the screen's edge (the margins are equal on both sides) while no square ever comes there. Never on
         // a phone: some boards would have room and others not, and 「走」 keeps one place from level to level
         .onChange(of: [geo.tile, geo.pad, Double(geo.leaves), Double(model.board.h), x0, globalLeft, available.width, settings.motionReduced ? 1 : 0], initial: true) {
             let window = available.width + 2 * globalLeft
             model.ribbonFits = TopBarFit.ribbonHangs(window: window, reach: globalLeft + x0 + geo.reach(reduceMotion: settings.motionReduced, large: settings.largeGrid),
                                                      ribbon: Double(WalkBookmark.width))
+            let left = globalLeft + x0, W = Double(geo.pageSize.width), reach = geo.reach(reduceMotion: settings.motionReduced, large: settings.largeGrid)
+            model.walkPlace = window >= 600 ? WalkPanelPlace(window: window, flat: left + geo.pad...left + Double(book.width) - geo.pad,
+                                                             sweep: left + (geo.horizontal ? Double(book.width) - reach : W - geo.sideReach)...left + reach) : nil
         }
         .clipped()
+        // more of the extra-large board below: under the pan, so a finger that comes down on it still turns the page or scrolls
+        .overlay {
+            let more = overflow > 0 && -scrollY < overflow - 4 && !model.won && !covered
+            MoreRows(model: model, rows: more ? Int(ceil((overflow + scrollY) / (geo.tile + geo.gap))) : nil, level: model.index, foot: scrollY < -4 && -scrollY >= overflow - 4, edge: 12 - globalLeft)
+        }
         .contentShape(Rectangle())
         .gesture(BookPan(began: { loc, at in panBegan(loc, at, geo: geo, origin: CGPoint(x: x0, y: y0 + scrollY)) },
                          changed: { t, touches in panChanged(t, touches: touches, geo: geo, overflow: overflow) },
                          ended: { t, v in panEnded(t, v, geo: geo) },
                          cancelled: { panCancelled() }))
-        .overlay(alignment: .bottom) {
-            if overflow > 0 && -scrollY < overflow - 4 {
-                let rows = Int(ceil((overflow + scrollY) / (geo.tile + geo.gap)))
-                Text(L10n.t("grid.more", ["n": rows]))
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(Tok.paperNew)
-                    .padding(.horizontal, 18).padding(.vertical, 12)
-                    .background(Capsule().fill(Tok.ink900))
-                    .padding(.bottom, 8)
-                    .accessibilityHidden(true)
-                    .allowsHitTesting(false)
-            }
-        }
         .overlay(alignment: .topLeading) {
             if probing {
                 Color.clear.frame(width: 2, height: 2)
@@ -202,7 +203,7 @@ struct BookView: View {
                 // UI tests: the shadow lock, the camera's pose and the finale's seal (design-review-ch4 §4.3–4.5)
                 Color.clear.frame(width: 2, height: 2)
                     .accessibilityElement().accessibilityIdentifier("probe.state")
-                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.her.map { ";her=\($0.c),\($0.r)" } ?? "");stuck=\(model.stuck ? 1 : 0);thinking=\(model.thinking ? 1 : 0);loss=\(model.loss == nil ? 0 : 1);glued=\(model.gluePulls.count);face=\(model.trifoldFace ?? model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");heard=\(model.heard.joined(separator: "|"));toast=\(model.toast ?? "");wax=\(model.waxProbe);seals=\(model.wax.beats);flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count);slipBelow=\(model.probeSlipBelow.map { "\(Int($0.rounded()))" } ?? "none")")
+                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.her.map { ";her=\($0.c),\($0.r)" } ?? "")\(model.herRotorCell.map { ";herRotor=\($0.c),\($0.r)" } ?? "");objects=\(rotorObjects.map { "\($0.c),\($0.r)" }.joined(separator: " "));stuck=\(model.stuck ? 1 : 0);thinking=\(model.thinking ? 1 : 0);loss=\(model.loss == nil ? 0 : 1);glued=\(model.gluePulls.count);face=\(model.trifoldFace ?? model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");heard=\(model.heard.joined(separator: "|"));toast=\(model.toast ?? "");bookX=\(String(format: "%.1f", model.boardRect.minX));wax=\(model.waxProbe);seals=\(model.wax.beats);flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count);slipBelow=\(model.probeSlipBelow.map { "\(Int($0.rounded()))" } ?? "none");slipLines=\(model.probeSlipLines)")
             }
         }
         .environment(\.goalIsFigure, model.goalIsFigure)
@@ -213,6 +214,14 @@ struct BookView: View {
         .onChange(of: hingeX != nil, initial: true) { _, d in model.duoLayout = d }
         .onChange(of: slipAnchor, initial: true) { _, a in model.slipAnchor = a }
         .onChange(of: model.index) { _, _ in scrollY = 0 }
+        #if DEBUG
+        // -bookFoot <s> (UI tests: XCUITest has no two-finger drag): scrolled to its last row, after so many seconds
+        .task(id: overflow) {
+            let after = UserDefaults.standard.double(forKey: "bookFoot")
+            guard after > 0, overflow > 0 else { return }
+            try? await Task.sleep(for: .seconds(after)); if !Task.isCancelled { scrollY = -overflow }
+        }
+        #endif
         .accessibilityElement(children: .contain)
         .accessibilityLabel(L10n.t("gridLabel"))
         .accessibilityValue(model.progressValue)
@@ -223,12 +232,8 @@ struct BookView: View {
             ForEach(rotorCells { $0 == .empty || $0 == .water }, id: \.self) { c in AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace) }
         }
         .accessibilityRotor(Text(L10n.t("rotor.object"))) {
-            ForEach(rotorCells { [.stone, .loose, .key, .door, .openDoor, .ink, .wetInk, .goal, .tab, .glue, .gate, .mirror, .wax, .sealed, .sealedOver].contains($0) && !($0 == .goal && model.level.isReply) }, id: \.self) { c in
+            ForEach(rotorObjects, id: \.self) { c in
                 AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace)
-            }
-            // vol. 5: she is where she stands now, not where she began
-            if let h = model.her.map({ model.posture == .closed ? Cell(model.rules.proj($0.c), $0.r) : $0 }) {
-                AccessibilityRotorEntry(Text(model.label(h.c, h.r)), id: h, in: rotorSpace)
             }
         }
         .accessibilityRotor(Text(L10n.t("rotor.shadow"))) {
@@ -236,6 +241,12 @@ struct BookView: View {
                 AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace)
             }
         }
+        .modifier(HerRotor(model: model, space: rotorSpace))   // vol. 5 (Her.swift)
+    }
+
+    /// The 「物件」 rotor. Her start is paper on a reply level.
+    private var rotorObjects: [Cell] {
+        rotorCells { [.stone, .loose, .key, .door, .openDoor, .ink, .wetInk, .goal, .tab, .glue, .gate, .mirror, .wax, .sealed, .sealedOver].contains($0) && !($0 == .goal && model.level.isReply) }
     }
 
     /// Cells the rotor visits, in reading order; when closed only the stack (drawn on the fixed page) is on screen.
@@ -412,6 +423,74 @@ struct BookView: View {
     }
 }
 
+/// 「下页还有 N 行 · 两指滑动」, where the board runs on below the screen: whole for 4 s, then a small mark 「↓ N」 in the corner; a tap brings
+/// the sentence back, and under VoiceOver it stays. Gone at the last row, on delivery, and while a slip is out (`rows` nil).
+private struct MoreRows: View {
+    let model: GameModel
+    let rows: Int?
+    let level: Int
+    /// Scrolled to the last row: whoever comes back up has read it, and finds the mark.
+    let foot: Bool
+    /// From this view's right edge to the mark's, 12 pt inside the screen's.
+    let edge: Double
+    @State private var whole = true
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    /// 4 s; `-moreFor <s>` for the UI tests.
+    private static let time = { let t = UserDefaults.standard.double(forKey: "moreFor"); return t > 0 ? t : 4 }()
+    private struct Turn: Equatable { let level: Int, shown: Bool, whole: Bool, voiceOver: Bool }
+
+    var body: some View {
+        let still = AppSettings.shared.motionReduced, rows = model.slipOut ? nil : rows
+        ZStack(alignment: .bottomTrailing) {
+            Color.clear.allowsHitTesting(false)
+            if let rows {
+                let words = L10n.t("grid.more", ["n": rows])
+                if whole {
+                    Button { if !voiceOver { shrink() } } label: {
+                        Text(words).font(.subheadline.weight(.semibold)).foregroundStyle(Tok.paperNew)
+                            .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.85)
+                            .padding(.horizontal, 14).padding(.vertical, 8)
+                            .background(RoundedRectangle(cornerRadius: 14).fill(Tok.ink900))
+                            .frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .frame(maxWidth: .infinity)
+                    .modifier(Notice(words: words, id: "grid.more"))
+                    .accessibilityRemoveTraits(voiceOver ? .isButton : [])
+                    .transition(still ? .opacity : .asymmetric(insertion: .opacity, removal: .scale(scale: 0.2, anchor: .bottomTrailing).combined(with: .opacity)))
+                } else {
+                    Button { withAnimation(.easeOut(duration: 0.2)) { whole = true } } label: {
+                        Text(verbatim: "↓ \(rows)").font(.subheadline.weight(.semibold).monospacedDigit()).foregroundStyle(Tok.paperNew)
+                            .padding(.horizontal, 10).frame(height: 32)
+                            .background(RoundedRectangle(cornerRadius: 10).fill(Tok.ink900))
+                            .frame(minWidth: 44, minHeight: 44, alignment: .bottomTrailing).contentShape(Rectangle())
+                    }
+                    .padding(.trailing, edge)
+                    .modifier(Notice(words: words, id: "grid.moreMark"))
+                    .transition(.opacity)
+                }
+            }
+        }
+        .padding(.bottom, 8)
+        .onChange(of: level) { whole = true }
+        .onChange(of: foot) { if foot, !voiceOver { whole = false } }
+        .task(id: Turn(level: level, shown: rows != nil, whole: whole, voiceOver: voiceOver)) {
+            guard rows != nil, whole, !voiceOver else { return }
+            try? await Task.sleep(for: .seconds(Self.time))
+            if !Task.isCancelled { shrink() }
+        }
+    }
+    private func shrink() { withAnimation(AppSettings.shared.motionReduced ? .easeInOut(duration: 0.2) : .easeInOut(duration: 0.4)) { whole = false } }
+
+    private struct Notice: ViewModifier {
+        let words: String, id: String
+        func body(content: Content) -> some View {
+            content.buttonStyle(.plain).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .accessibilityLabel(words).accessibilityIdentifier(id)
+                .accessibilityShowsLargeContentViewer { Text(words) }
+        }
+    }
+}
+
 /// UIKit pan (one or two fingers) so a second finger can turn a page drag into a scroll or the undo swipe.
 struct BookPan: UIGestureRecognizerRepresentable {
     /// Where the finger came down, and when (`CACurrentMediaTime`): the pan itself only begins 10 pt later.
@@ -536,6 +615,19 @@ private struct BookBody: View {
             // ch. 8: the leaning page is walked on (left lamp, gates): its squares take taps through the sheet, and where
             // one lies over a fixed square the one the figure can reach wins (Codex review P1)
             if showBack && va < 160 && model.liftedPageWalked { SideLeanTargets(model: model, geo: geo, rotorSpace: rotorSpace, ra: ra, pressed: pressed) }
+            // vol. 5: her square alone, where its page's squares are not read (Her.swift)
+            if let h = model.herSquareAlone(shown: va, sideOn: true) {
+                let lifted = model.rules.isRight(h.c)
+                Color.clear.frame(width: geo.tile, height: geo.tile)
+                    .contentShape(Rectangle()).onTapGesture { model.tap(h) }
+                    .modifier(TileAccessibility(model: model, cell: h, hidden: false, rotorSpace: rotorSpace))
+                    .accessibilitySortPriority(1000 - Double(geo.center(h).y) - Double(geo.center(h).x) / 1000)
+                    .position(geo.center(h))
+                    .frame(width: page.width, height: page.height)
+                    .rotation3DEffect(.degrees(lifted ? -ra : 0), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: model.sideDepth)
+                    .offset(x: lifted ? page.width : 0)
+                    .allowsHitTesting(!lifted)   // aside nothing lies under it
+            }
             // hint-skip ②, the side-on turn (landscape / Duo): a fold step's ghost page — the folding page's outline turned
             // to the angle to reach (drawn as the sheet is, clamped through the standing window), and that angle at the
             // crease. Still under Reduce Motion: the cue that does not move.
@@ -1841,7 +1933,8 @@ private struct CameraBook: View {
             }
             // the squares' extent on screen, every page, the trifold's third too (the toast stays out of it)
             let ey = SIMD3<Double>(0, 1, 0)
-            let far = BookCamera.extents(model.trifoldFace), down = far.behind * H * ey, up = far.ahead * H * fold
+            // (the third page folded onto the right one is no longer than it: the paper beyond is free)
+            let far = BookCamera.extents(model.trifoldFace), down = far.behind * H * ey, up = (model.trifoldFace == 3 ? 1 : far.ahead) * H * fold
             let ext = [edge0, edge0 + W * ex, edge0 + W * ex + down, edge0 + down, edge0 + up, edge0 + W * ex + up].map(cam.project)
             let x0 = ext.map(\.x).min()!, x1 = ext.map(\.x).max()!, y0 = ext.map(\.y).min()!, y1 = ext.map(\.y).max()!
             Color.clear.frame(width: x1 - x0, height: y1 - y0)
@@ -2040,6 +2133,29 @@ private struct ProjectedTargets: View {
                 .accessibilitySortPriority(5000 - Double(t.rect.midY) - Double(t.rect.midX) / 1000)
                 .position(x: t.rect.midX, y: t.rect.midY)
         }
+        // vol. 5: her square alone, where its page's squares are not read (Her.swift); a finger still gets what lies under it
+        if let h = model.herSquareAlone(shown: th, sideOn: false) {
+            let r = rect(h)
+            Color.clear
+                .frame(width: max(1, r.width), height: max(1, r.height))
+                .contentShape(Rectangle()).onTapGesture { model.tap(h) }
+                .modifier(TileAccessibility(model: model, cell: h, hidden: false, rotorSpace: rotorSpace))
+                .accessibilitySortPriority(5000 - Double(r.midY) - Double(r.midX) / 1000)
+                .position(x: r.midX, y: r.midY)
+                .allowsHitTesting(h.c < 0)   // aside nothing lies under it
+        }
+    }
+
+    /// Where a square is on screen, on any page (`geo.center` puts the third page and the left one aside a page further out).
+    private func rect(_ c: Cell) -> CGRect {
+        let W = Double(geo.pageSize.width), H = Double(geo.pageSize.height), h = geo.tile / 2, p = geo.center(c)
+        let lifted = geo.spread.page(of: c.c) == .folding
+        let ps = [(-h, -h), (h, -h), (h, h), (-h, h)].map { d in
+            let u = Double(p.x) + d.0 - W / 2, v = Double(p.y) + d.1
+            return cam.project(lifted ? SIMD3(u, 0, 0) + (H - v) * fold : SIMD3(u, v, 0))
+        }
+        let xs = ps.map(\.x), ys = ps.map(\.y)
+        return CGRect(x: xs.min()!, y: ys.min()!, width: xs.max()! - xs.min()!, height: ys.max()! - ys.min()!)
     }
 }
 

@@ -13,6 +13,7 @@ struct CardDebug: ViewModifier {
     init() {
         Self.prepare
         if let stage, DuoScreen.hingeX(in: stage) != nil { DuoScreen.forced = stage }   // its crease on the hinge line
+        if stage != nil { DuoScreen.space = .named("stage") }
     }
     /// Once per launch, before anything reads the card's save (so `-fold.xmas.solved "(xmas.1)"` still counts after a reset).
     private static let prepare: Void = {
@@ -24,7 +25,7 @@ struct CardDebug: ViewModifier {
         Group {
             if let stage {
                 GeometryReader { g in
-                    content.frame(width: stage.width, height: stage.height).clipped()
+                    content.frame(width: stage.width, height: stage.height).clipped().coordinateSpace(.named("stage"))
                         .scaleEffect(min(1, g.size.width / stage.width, g.size.height / stage.height))
                         .position(x: g.size.width / 2, y: g.size.height / 2)
                 }
