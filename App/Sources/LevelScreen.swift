@@ -139,8 +139,7 @@ struct LevelScreen: View {
             }
             .padding(.bottom, 6)
         }
-        // hidden: its tap made the table a nameless element as large as the screen, in front of 「走」 and the footer to the accessibility tree
-        .background(TableBackground().contentShape(Rectangle()).onTapGesture { model.tuckSlip() }.accessibilityHidden(true))
+        .background(TableBackground().contentShape(Rectangle()).onTapGesture { model.tuckSlip() })
         .accessibilityHidden(opener)              // the opener is modal for VoiceOver and Switch Control
         .overlay {
             if opener {
