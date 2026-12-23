@@ -21,7 +21,7 @@ final class Chapter19SlipUITests: PlaythroughUITests {
         XCTAssertTrue(slip.waitForExistence(timeout: 8), "19-1 introduces it")
         XCTAssertTrue(slip.label.contains("封"), slip.label)
         let said = slip.value as? String ?? ""
-        XCTAssertTrue(said.contains("蜡是纸") && said.contains("朱红的窄桥"), said)
+        XCTAssertTrue(said.contains("蜡是纸") && said.contains("蜡一次只收一个"), said)
         for k in 0..<5 { Thread.sleep(forTimeInterval: 0.8); shot("slip-19-film\(k)") }
         app.terminate()
         start(first + 1, seen: Self.seen.replacingOccurrences(of: ")", with: ",seal)"))
