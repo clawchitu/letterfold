@@ -279,7 +279,7 @@ extension GameModel {
             for c in n..<(board.trifold ? board.w : 2 * n) where board[c, r] == .loose && !flying.contains(Cell(c, r)) {   // ch. 12: the third page lifts with the right one (face 0)
                 let cell = Cell(c, r)
                 if let to = next[cell] { out.append(BallPose(cell: cell, toward: to, k: RollCurve.s(u))) }
-                else if inWin && char == Cell(c - 1, r) {
+                else if inWin && (char == Cell(c - 1, r) || her == Cell(c - 1, r)) {   // vol. 5: or she holds it
                     // held: a ±0.12-square rock, largest at 90°, none at the window's edges
                     let w = 0.12 * max(0, 1 - abs(a - 90) / 15)
                     out.append(BallPose(cell: cell, toward: Cell(c - 1, r), k: w * sin((a - RollCurve.lo) / 30 * 2 * .pi)))

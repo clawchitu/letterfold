@@ -202,7 +202,7 @@ struct BookView: View {
                 // UI tests: the shadow lock, the camera's pose and the finale's seal (design-review-ch4 §4.3–4.5)
                 Color.clear.frame(width: 2, height: 2)
                     .accessibilityElement().accessibilityIdentifier("probe.state")
-                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.her.map { ";her=\($0.c),\($0.r)" } ?? "");stuck=\(model.stuck ? 1 : 0);thinking=\(model.thinking ? 1 : 0);loss=\(model.loss == nil ? 0 : 1);glued=\(model.gluePulls.count);face=\(model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");toast=\(model.toast ?? "");flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count);slipBelow=\(model.probeSlipBelow.map { "\(Int($0.rounded()))" } ?? "none")")
+                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.her.map { ";her=\($0.c),\($0.r)" } ?? "");stuck=\(model.stuck ? 1 : 0);thinking=\(model.thinking ? 1 : 0);loss=\(model.loss == nil ? 0 : 1);glued=\(model.gluePulls.count);face=\(model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");heard=\(model.heard.joined(separator: "|"));toast=\(model.toast ?? "");flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count);slipBelow=\(model.probeSlipBelow.map { "\(Int($0.rounded()))" } ?? "none")")
             }
         }
         .environment(\.goalIsFigure, model.goalIsFigure)
@@ -516,9 +516,10 @@ private struct BookBody: View {
             // squares and shadows, then the sheet's stones with their rim, then the thread and the figure
             if model.paper.backlit && showBack && va < 160 { SideTurnVeil(model: model, geo: geo, rotorSpace: rotorSpace, va: ra, pressed: pressed) }
             // vol. 5: the leaning page's squares and whoever stands on them, through the sheet and turned with it (Chapter17Marks.swift)
-            if showBack && va < 160 && model.level.isReply && !model.liftedPageLive {
+            // ch. 18, the left lamp: the sheet draws its squares itself (LiftedPageThrough), the two of you are still drawn here
+            if showBack && va < 160 && model.level.isReply {
                 ZStack(alignment: .topLeading) {
-                    LiftedSquares(model: model, geo: geo)
+                    if !model.liftedPageLive { LiftedSquares(model: model, geo: geo) }
                     LiftedFigures(model: model, geo: geo)
                 }
                 .scaleEffect(x: -1, y: 1)
@@ -1729,7 +1730,7 @@ private struct CameraBook: View {
                 LiftedSquares(model: model, geo: geo)
                     .projectionEffect(cam.transform(o: edge0, eu: ex, ev: fold)).offset(y: model.press * 2)
             }
-            if showBack && th < 160 && !model.liftedPageLive, let h = model.her, geo.spread.page(of: h.c) == .folding {
+            if showBack && th < 160, let h = model.her, geo.spread.page(of: h.c) == .folding {
                 let p = cam.project(center3D(h, fold: fold, W: W, H: H))
                 HerFigure(model: model, tile: geo.tile * cam.k, rim: true)
                     .position(x: p.x + model.meetShift(h, geo.tile) * cam.k, y: p.y - geo.tile * 0.40 * cam.k)
@@ -1737,7 +1738,7 @@ private struct CameraBook: View {
             }
             // past 90° the folding page shows its back: a figure standing on it (a third page, a lean) is drawn upright
             // where her square is, every chapter (ch. 8's LiftedPageThrough draws its own; b20: on 7-6 she vanished)
-            if showBack && th < 160 && !model.liftedPageLive && !model.puppetOnRamp && geo.spread.page(of: model.figureCell.c) == .folding {
+            if showBack && th < 160 && (!model.liftedPageLive || model.level.isReply) && !model.puppetOnRamp && geo.spread.page(of: model.figureCell.c) == .folding {
                 let p = cam.project(center3D(model.figureCell, fold: fold, W: W, H: H))
                 Puppet(frame: 0, facingLeft: false, rim: true)
                     .frame(width: geo.tile * 0.62 * cam.k, height: geo.tile * 0.84 * cam.k)

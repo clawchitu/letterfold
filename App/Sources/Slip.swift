@@ -234,7 +234,7 @@ struct SlipView: View {
     }
 
     /// Film slips whose text is longer than the small book is tall: the slip grows with it, and it scrolls where even the screen is too short.
-    static let longText: Set<SlipID> = [.reply]
+    static let longText: Set<SlipID> = [.reply, .ferry]
 
     /// The height such a slip needs at `width`, at the reader's own text size; nil when none is among `ids`.
     static func longHeight(_ ids: [SlipID], width: CGFloat, horizontal: Bool) -> CGFloat? {
@@ -582,6 +582,7 @@ struct SlipIcon: View {
             case .mirror: MirrorStone(size: size * 1.4)   // ch. 15: the silvered stone, its bright diagonal
             case .thaw: ZStack { WaterWash(size: size * 0.92, seed: 3); ThawShimmer(size: size * 0.92, seed: 3) }   // ch. 16: water that stays
             case .reply: ReplyGlyph(size: size, hc: hc)   // ch. 17: you and her, either side of the crease
+            case .ferry: FerryGlyph(size: size, hc: hc)   // ch. 18: her on a shadow
             }
         }
         .frame(width: size, height: size)
@@ -640,6 +641,7 @@ nonisolated struct SlipGlyph: Shape {
         case .fro: p.addPath(FroOutline().path(in: r))
         case .trifold: p.addPath(TrifoldOutline().path(in: r))
         case .reply: p.addPath(ReplyOutline().path(in: r))   // ch. 17
+        case .ferry: p.addPath(FerryOutline().path(in: r))   // ch. 18
         case .slide:   // ch. 14: a ball on a square, three speed lines behind it
             p.addRect(r.insetBy(dx: r.width * 0.1, dy: r.height * 0.1))
             p.addEllipse(in: CGRect(x: r.minX + r.width * 0.2, y: r.minY + r.height * 0.3, width: r.width * 0.4, height: r.height * 0.4))

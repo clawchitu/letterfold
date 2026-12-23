@@ -1544,7 +1544,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What the close crushes is the ice under the stone AFTER it rolls."
+            "value": "The close crushes the ice under the stone AFTER it rolls."
           }
         },
         "ja": {
@@ -2834,7 +2834,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "She must be the one who enters the sealed pair first — and where she is, the sheet cannot print."
+            "value": "Let her into the sealed pair first; no sheet shows where she is."
           }
         },
         "ja": {
@@ -2846,7 +2846,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "봉인된 겹에 먼저 들어가는 건 그녀여야 해요—그리고 그녀가 어디 있는지는 종이에 찍히지 않아요."
+            "value": "봉인된 겹에 먼저 들어가는 건 그녀여야 해요—그리고 그녀가 어디 있는지 종이엔 안 보여요."
           }
         }
       }
@@ -5804,7 +5804,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set the distance right in the leaning book, then fold, then close."
+            "value": "Get the distance right in the lean, then fold, then close."
           }
         },
         "ja": {
@@ -6854,7 +6854,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A shadow is one square wide. Set a mirror in it and it runs down the river."
+            "value": "A shadow is one square wide. A mirror sends it down the river."
           }
         },
         "ja": {
@@ -6944,19 +6944,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fold first, then walk: folded, every wait of hers brings you a stack closer."
+            "value": "Fold first, then walk: each time she waits, you’re a stack closer."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "先に折って、それから歩く：折ってあるとき、彼女が待つたびにひと重なり近づく。"
+            "value": "折ってから歩く：折ってあれば、彼女が待つたびにひと重なり近づく。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "먼저 접고, 그다음 걸어요: 접혀 있을 때 그녀가 기다릴 때마다 한 겹 가까워져요."
+            "value": "접고 나서 걸어요: 접혀 있으면 그녀가 기다릴 때마다 한 겹 가까워져요."
           }
         }
       }
@@ -9710,7 +9710,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "(6,5)へ歩いてすぐ閉じる：転石(8,1)が氷(7,1)を滑って紙(6,1)で止まる。押す：左の転石(2,1)が(7,1)を、石(3,5)が足もとの(6,5)を砕く。重なりを(4,5)(4,4)(3,4)と歩いて左岸の川へ。30°で止める：(6,1)に置いた石の影が鏡(3,1)に落ち、折れた列が足もとの氷(3,4)を守るあいだに、右岸の川(5,1)(5,2)が溶ける。(3,3)（陰のすき間）(2,3)(1,3)(1,2)と歩く。閉じる：重なり1があなたを(8,1)へ落とす。寝かせる：この一度立つで(6,1)の石が水(5,1)へ転がり、沈む——川にふたたび生まれる唯一の紙、彼女のとなり。もう一度30°で止め（鏡の石はもうない、(3,4)はこんど溶ける。あなたはそこにいない）、(7,1)（砕けたすき間、石(2,1)の影のなか）(6,1)(5,1)と歩いて閉じる：彼女の重なり。"
+            "value": "(6,5)へ歩いてすぐ閉じる：転がる石(8,1)が氷(7,1)を滑って紙(6,1)で止まる。押す：左の転がる石(2,1)が(7,1)を、石(3,5)が足もとの(6,5)を砕く。重なりを(4,5)(4,4)(3,4)と歩いて左岸の川へ。30°で止める：(6,1)に置いた石の影が鏡(3,1)に落ち、折れた列が足もとの氷(3,4)を守るあいだに、右岸の川(5,1)(5,2)が溶ける。(3,3)（陰のすき間）(2,3)(1,3)(1,2)と歩く。閉じる：重なり1があなたを(8,1)へ落とす。寝かせる：この一度立つで(6,1)の石が水(5,1)へ転がり、沈む——川にふたたび生まれる唯一の紙、彼女のとなり。もう一度30°で止め（鏡の石はもうない、(3,4)はこんど溶ける。あなたはそこにいない）、(7,1)（砕けたすき間、石(2,1)の影のなか）(6,1)(5,1)と歩いて閉じる：彼女の重なり。"
           }
         },
         "ko": {
@@ -14144,7 +14144,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The third page folds down onto neither her nor the stone under her feet."
+            "value": "The third page folds onto neither her nor the stone under her."
           }
         },
         "ja": {

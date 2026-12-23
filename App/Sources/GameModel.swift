@@ -78,7 +78,7 @@ struct Chapter: Identifiable {
         #endif
         return lastReady
     }()
-    static let lastReady = 17
+    static let lastReady = 18
 
     /// The levels the app plays.
     static let book: LevelPack = try! LevelPack.bundled().through(chapter: lastShown)
@@ -208,6 +208,8 @@ final class GameModel {
     @ObservationIgnored private var lossBegan = 0.0
     /// What she did that has not been said yet, the page she was last seen on, her waits on this entry (Her.swift).
     @ObservationIgnored var herNews = HerNews()
+    /// Beside each position to go back to, what `herNews.sidesAtShut` was there.
+    @ObservationIgnored var sidesBehind: [HerNews.SidesAtShut?] = []
     @ObservationIgnored var herOnRight = false
     @ObservationIgnored var herWaitCount = 0
     /// She has waited on this walk already: one tap is one caption, however often she waits on the way.
@@ -295,7 +297,9 @@ final class GameModel {
     /// Ch. 12: the third page's refused fold was said; again only once it has been opened (main.js setAngle.blocked).
     @ObservationIgnored private var flapRefusedSaid = false
     @ObservationIgnored private var autoCreaseTask: Task<Void, Never>?
-    private(set) var lastAnnouncement: String?
+    private(set) var lastAnnouncement: String? { didSet { if let a = lastAnnouncement { heard = (heard + [a]).suffix(6) } } }
+    /// The last few of them, for the UI-test probe: one that another has replaced counts too.
+    @ObservationIgnored private(set) var heard: [String] = []
     private(set) var shake: [Cell: Int] = [:]
     private(set) var done: Set<Int>
     /// What is saved: level IDs, so inserting levels never moves progress (FoldCore.SavedProgress).
@@ -475,6 +479,8 @@ final class GameModel {
     @ObservationIgnored private var motionTask: Task<Void, Never>?
     @ObservationIgnored private var walkTask: Task<Void, Never>?
     @ObservationIgnored private var toastTask: Task<Void, Never>?
+    /// The last death's reason: off the screen with the undo that takes it back.
+    @ObservationIgnored private var fellToast: String?
     @ObservationIgnored private var settleTask: Task<Void, Never>?
     @ObservationIgnored var ahaTask: Task<Void, Never>?
     @ObservationIgnored private var stuckTask: Task<Void, Never>?
@@ -605,6 +611,7 @@ final class GameModel {
         if start > 0, start <= pack.levels.count, let rows = d.string(forKey: "levelMap")?.split(separator: "|").map({ $0.replacingOccurrences(of: "_", with: "-") }), !rows.isEmpty {
             pack.levels[start - 1].map = rows; pack.levels[start - 1].solution = nil
             if d.bool(forKey: "levelReply") { pack.levels[start - 1].reply = true }   // -levelReply YES: she answers on it (vol. 5)
+            if let lamp = d.string(forKey: "levelLamp") { pack.levels[start - 1].lamp = lamp }   // -levelLamp L
         }
         let m = GameModel(pack: pack)
         if start > 0 { m.go(start - 1) }
@@ -640,7 +647,7 @@ final class GameModel {
         }
         if d.object(forKey: "startAngle") != nil {
             m.setAngle(d.double(forKey: "startAngle")); m.pending = Pending(); m.saidAngle = Int(m.angle)
-            m.cameraPitch = m.looksAtWall(m.angle) ? wallPitch : handPitch
+            m.cameraPitch = m.restPitch(m.angle)
         }
         if d.object(forKey: "cameraPitch") != nil { m.cameraPitch = d.double(forKey: "cameraPitch") }   // screenshots: a mid-drag frame
         if d.bool(forKey: "autoplay") { m.autoplay() }
@@ -995,7 +1002,7 @@ final class GameModel {
         }
         let going = isCard ? nil : motionTarget
         stopAll()
-        game.restart(goingTo: going, keepingFolds: keepingFolds)
+        rememberSides(); game.restart(goingTo: going, keepingFolds: keepingFolds)
         clearTransient()
         haptics.undo()
         sound.rub(volume: 0.3)
@@ -1423,6 +1430,7 @@ final class GameModel {
         // a hold is noted before this update's roll is handled; the flight is settled after handle() installs any new flight, so an
         // update that skips the whole window never leaves a stale flight to come back on re-entry (Codex review 21 #2)
         if paper.ballsUpright && rules.passes(before, angle) && rollFlight == nil { noteHeldIfAny() }
+        if !quiet && !lost { noteHerBrake(before: before) }   // ch. 18 (Chapter18Marks.swift): on the board as it was before the roll
         if lost { posture = rules.posture(a); shade = rules.shadows(board, a); canUndo = game.canUndo } else { sync() }
         if posture == .closed { tuckSlip() }   // the book shut (a hand on the hinge): the slip goes back (§2.2 ④)
         if paper.backlit { setLamp(posture == .closed ? 0 : 1, now: false) }   // reduce motion keeps the timed fade too
@@ -1524,13 +1532,12 @@ final class GameModel {
 
     /// Called on every angle change: on a shadow, and the shadow moving → hum; 90 ms without motion → silence.
     private func rideFeel() {
-        let n = config.columnsPerPage
-        guard paper.backlit, crushAt == nil, !rules.isRight(char.c), !board[char].isFloor, let src = shade[char], src >= 0 else { stopRideFeel(); return }   // a bent / gate source never slides (Codex P3)
+        guard paper.backlit, crushAt == nil, let d = level.isReply ? replyRide() : rideDistance(rules.isRight(char.c) ? nil : char) else { stopRideFeel(); return }
         let now = CACurrentMediaTime()
         let recent = angleSamples.filter { now - $0.t < 0.06 }
         guard let first = recent.first, let last = recent.last, last.t - first.t > 0.004 else { return }
         // the shadow sits d·(−cos fold) squares from the crease: it moves d·sin(fold)·dθ/dt squares a second
-        let d = Double(src - n + 1), w = (last.a - first.a) / (last.t - first.t) * .pi / 180
+        let w = (last.a - first.a) / (last.t - first.t) * .pi / 180
         let speed = abs(d * sin(angle * .pi / 180) * w)
         guard speed > 0.05 else { return }
         haptics.ride(0.2 + 0.8 * min(1, speed / 4))
@@ -1622,7 +1629,7 @@ final class GameModel {
     /// The death has been seen: the page turns back from where it was, over the level as it began. The game itself lies flat already; only the
     /// picture turns, frame by frame (a `withAnimation` between a shut book and an open one takes the old one away before the new one is there).
     private func turnFlat() async {
-        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue(); clearCraneFX()
+        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue(); stopCraneFX()
         lossShown = 0; sync()
         aimCamera(at: 0)
         let from = angle, t0 = CACurrentMediaTime(), time = 0.32 * max(0.4, from / 180) * Self.hingeSlow
@@ -1637,7 +1644,7 @@ final class GameModel {
     /// The level lies as it began. Cut short (`cutLoss`) it does so at once; Reduce Motion fades.
     private func layFlat(settling: Bool = true) {
         lossTask?.cancel(); lossTask = nil
-        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue(); clearCraneFX()
+        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue(); stopCraneFX()
         withAnimation(settings.motionReduced ? .linear(duration: 0.2) : nil) {
             loss = nil; lossShown = 0; angle = game.angle; sync()
         }
@@ -1646,6 +1653,7 @@ final class GameModel {
         forgetMotion()
         aimCamera(at: angle)
         if settling { settle() } else { pending = Pending(); saidAngle = Int(angle.rounded()) }
+        clearCraneFX()   // after what the same shut did to a crane has been said with the death
     }
 
     /// Whatever is asked for while a death is on screen ends it early: the page is laid flat at once. A touch on the board (`byTouch`) in the
@@ -1764,7 +1772,7 @@ final class GameModel {
     /// (320 ms ease-in-out from the release; reduce motion 200 ms linear); anywhere else → back to 12°.
     /// Never while a finger or the hinge drives the page: those freeze the camera where it is.
     func aimCamera(at target: Double) {
-        let goal = looksAtWall(target) ? Self.wallPitch : Self.handPitch
+        let goal = restPitch(target)
         cameraTask?.cancel(); cameraTask = nil
         guard goal != cameraPitch else { return }
         let from = cameraPitch, t0 = CACurrentMediaTime(), rm = settings.motionReduced
@@ -1918,7 +1926,7 @@ final class GameModel {
         stopMotion(); stopWalk(); stopGhost(); hasFolded = true
         freezeCamera(); probeAngle = 0
         cancelIceRest()
-        game.pushUndo(goingTo: dragGoing); canUndo = game.canUndo
+        rememberSides(); game.pushUndo(goingTo: dragGoing); canUndo = game.canUndo
         dragging = true; dragFrom = angle; uprightSlack = UprightSlack(from: angle); uprightOffset = 0
         hintFadeTask?.cancel()
         angleHint = true
@@ -1989,7 +1997,7 @@ final class GameModel {
             }
         }
         uprightOffset = 0
-        clearHer(); dragGoing = nil
+        clearHer(); recallSides(); dragGoing = nil
         pending = Pending(); saidAngle = Int(angle.rounded())
         forgetMotion()
         clearCrush(); stopRideFeel()
@@ -2382,7 +2390,7 @@ final class GameModel {
     // MARK: undo
 
     /// A turn cut short by this move (`goingTo`) is finished by its undo: the page was only passing through.
-    func pushUndo() { game.pushUndo(goingTo: isCard ? nil : motionTarget); canUndo = game.canUndo }
+    func pushUndo() { rememberSides(); game.pushUndo(goingTo: isCard ? nil : motionTarget); canUndo = game.canUndo }
 
     /// The position just taken back was one the page was passing through: let it go on to where it was going. Not into a death (an undo has
     /// gone further back then; a called-off drag stays where the finger came down).
@@ -2404,6 +2412,7 @@ final class GameModel {
         stopAll()
         if isCard { rearmCard() }
         guard moves == 1 ? game.undo() : game.undo(moves) else { angle = game.angle; sync(); announce(L10n.t("nothingToUndo")); haptics.nope(); return }
+        if let fellToast { dropToast(fellToast) }   // 「整关重来」: it does not, any more
         clearGlue()
         rollFlight = nil; slides = [:]; sinks = [:]   // the board the roll fell on is gone (Codex review 21 #1)
         haptics.undo()
@@ -2417,7 +2426,7 @@ final class GameModel {
         aimCamera(at: angle)
         hintAvailable = true
         saidAngle = Int(angle.rounded()); pending = Pending()
-        clearHer()
+        clearHer(); recallSides()
         announce(L10n.t("undone", ["pos": spot(game.char), "a": game.goingTo.map { Int((180 - $0).rounded()) } ?? shownAngle])
                  + (herAt.map { L10n.t("semi") + $0 } ?? "") + (unsaid && game.stuck ? L10n.t("semi") + L10n.t("lost") : ""))   // still the broken board, and nobody has heard so
         resyncGuide(auto: true)
@@ -2449,12 +2458,13 @@ final class GameModel {
         var pulled: [(Cell, Cell)] = []
         defer { if !pulled.isEmpty { startGlue(pulled) } }
         // ch. 10: the crane moves last — after the ink, the doors and the glue of the same press (T_c 560, else 340)
-        var inkFirst = false, closedNow = false, cranePress = false, landed: Set<Cell> = []
+        var inkFirst = false, closedNow = false, openedNow = false, cranePress = false, landed: Set<Cell> = []
         var offBook = false
         for e in events {
             switch e {
             case .postureChanged(let was, let to):
                 pending.mode = true
+                if was == .closed { openedNow = true }
                 if to == .closed { closedNow = true } else if was == .closed { noteCraneOpened() }
                 if to == .closed && !game.won {
                     // three-page books: how the layers work, once (playtest-ch6 §2 #1); else the gap rule
@@ -2485,7 +2495,7 @@ final class GameModel {
                 if s.kind == .crane {
                     if !cranePress { beginCranePress(); cranePress = true }
                     if let to = s.to { landed.insert(to) }
-                    noteCrane(s, inkFirst: inkFirst, carrying: s.cells[0] == here)
+                    noteCrane(s, inkFirst: inkFirst, carrying: s.cells[0] == here || s.cells[0] == hers)
                 } else { inkFirst = true }
             case .connected:
                 pending.connected = true; pending.lost = false
@@ -2513,7 +2523,7 @@ final class GameModel {
                 // ch. 12 'off': the book closed with the third page open, and she went over the edge with it
                 let text = L10n.t((drownedNow ? "melted" : offBook ? "fellOff" : crushed ? (rules.isRight(here.c) && !isTrifold ? "crushedGlue" : "crushed") : "fell") + (level.isReply ? ".over" : ""))
                 drownedNow = false
-                show(text, speak: false)
+                show(text, speak: false); fellToast = text
                 pending.fell = text; pending.connected = false; pending.goal = false
                 if motionTarget == nil && !dragging { settleSoon() }
             case .stepped(let to):
@@ -2528,7 +2538,7 @@ final class GameModel {
                 stopWalk(); stopRideFeel()
                 beginCrush(at: here)
                 let text = L10n.t(cause == .glue ? (level.isReply ? "crushedGlue.over" : "crushedGlue") : "crushedFlip")
-                show(text, speak: false)
+                show(text, speak: false); fellToast = text
                 pending.fell = text; pending.connected = false; pending.goal = false
             case .deadEnd:
                 // a vol. 2 dead end: 「有的路断了」, the falling two-note, a warning tap; undo and restart still work
@@ -2553,6 +2563,7 @@ final class GameModel {
             case .offBook:
                 offBook = true
             case .melted(let cells):   // ch. 13 (Chapter13Marks.swift)
+                if level.isReply { for c in cells { board[c.c, c.r] = .water } }   // if someone stood on it, that is what the death is seen on
                 noteMelted(cells)
             case .drowned:
                 drownedNow = true
@@ -2574,7 +2585,7 @@ final class GameModel {
                 gone = Loss(yours: false, crushed: cause == .stone || cause == .glue)
                 herSentHome()
                 let text = L10n.t(Self.herFellKey(cause))
-                show(text, speak: false)
+                show(text, speak: false); fellToast = text
                 pending.fell = text; pending.connected = false; pending.goal = false
                 if motionTarget == nil && !dragging { settleSoon() }
             case .laidFlat:
@@ -2590,6 +2601,7 @@ final class GameModel {
                 settleSoon()
             }
         }
+        if gone == nil { noteSides(shut: closedNow, opened: openedNow, from: figure ?? char, you: here, her: hers) }   // ch. 18
         if closedNow && board.first(.crane) != nil {
             if !cranePress { beginCranePress() }
             noteCranesStuck(landed: landed, inkFirst: inkFirst)
@@ -3165,6 +3177,13 @@ final class GameModel {
             try? await Task.sleep(for: .seconds(4.2))
             if !Task.isCancelled { withAnimation(.easeOut(duration: 0.3)) { self?.toast = nil } }
         }
+    }
+
+    /// Take this one off the screen, if it is there, before its time: it is no longer true.
+    func dropToast(_ text: String) {
+        guard toast == text else { return }
+        toastTask?.cancel(); toastTask = nil
+        withAnimation(.easeOut(duration: 0.2)) { toast = nil }
     }
 
     /// A walk cut short before it said the melt it began with: whatever is said next says it first (on its own, right before those words,

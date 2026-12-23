@@ -17,7 +17,7 @@ final class RibbonUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-buttonControl", "YES",
                                "-startLevel", "\(n)", "-AppleLanguages", "(\(lang.0))", "-AppleLocale", lang.1] + extra
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app, vertical: extra.contains("-duoInnerSim"))
         XCTAssertTrue(app.buttons["walk.tab"].waitForExistence(timeout: 8), "\(n)")
         Thread.sleep(forTimeInterval: 1.2)
