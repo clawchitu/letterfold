@@ -157,7 +157,7 @@ extension GameModel {
         guard let her else { return [] }
         var out: [String] = []
         if let from = herNews.rideFrom, from.c != her.c { out.append(L10n.t("herRode", ["col": her.c + 1])) }
-        if herNews.flewTo != nil { out.append(L10n.t("herFlew")) }
+        if let to = herNews.flewTo { out.append(L10n.t(rules.isRight(to.c) == rules.isRight(char.c) ? "herFlew" : "herFlewAway")) }
         return out
     }
 

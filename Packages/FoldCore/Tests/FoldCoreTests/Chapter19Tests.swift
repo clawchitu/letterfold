@@ -249,4 +249,51 @@ final class Chapter19Tests: XCTestCase {
         XCTAssertEqual(facts(b, Cell(4, 0), .closed).seal, .stuck(col: 5, crosses: true))
         XCTAssertEqual(facts(b, Cell(2, 1), .closed).note, .stackBlocked, "the stone still shuts the stack")
     }
+
+    /// `crosses` is what a figure standing there could do: the same as the engine's own neighbours, on either half.
+    func testFactsCrossOnlyWhereOneCanStep() throws {
+        func crosses(_ b: Board, _ c: Cell, _ p: Posture, _ sh: [Cell: Int] = [:]) -> Bool? {
+            guard case .stuck(_, let x)? = rules.facts(b, c, posture: p, shade: sh, figure: Cell(0, 2)).seal else { return nil }
+            return x
+        }
+        // wax on paper, on a stone, on a gap: rows 0, 1, 2
+        var b = try board("..s....G", "..s..x..", "S.s..-..")
+        rules.stamp(&b)
+        for p in [Posture.open, .standing, .closed] {
+            for c in [Cell(2, 0), Cell(5, 0)] { XCTAssertEqual(crosses(b, c, p), true, "paper \(c) \(p)") }
+            for c in [Cell(2, 1), Cell(5, 1)] { XCTAssertEqual(crosses(b, c, p), false, "stone \(c) \(p)") }
+            for c in [Cell(2, 2), Cell(5, 2)] { XCTAssertEqual(crosses(b, c, p), false, "gap \(c) \(p)") }
+            XCTAssertNil(crosses(b, Cell(1, 0), p))
+        }
+        // leaning, a shadow in the gap: one can stand there and step out onto the wax, not back in over it
+        let shade = [Cell(5, 2): 7, Cell(5, 1): 7]
+        XCTAssertEqual(crosses(b, Cell(5, 2), .standing, shade), true); XCTAssertEqual(crosses(b, Cell(2, 2), .standing, shade), false)
+        XCTAssertEqual(crosses(b, Cell(5, 1), .standing, shade), false, "a shadow on a stone is no ground")
+        for c in [Cell(2, 2), Cell(5, 2)] {
+            XCTAssertEqual(crosses(b, c, .standing, shade), rules.neighbours(b, c, .standing, shade).contains(Cell(7 - c.c, 2)))
+        }
+    }
+
+    /// The third page: in its own view it faces the right page, folded down it faces the left one; lying flat it faces nothing.
+    func testFactsCrossOnTheThirdPage() throws {
+        func crosses(_ b: Board, _ c: Cell, _ p: Posture) -> Bool? {
+            guard case .stuck(_, let x)? = rules.facts(b, c, posture: p, shade: [:], figure: Cell(0, 0)).seal else { return nil }
+            return x
+        }
+        for face in [2, 3] {
+            // the lifted leaf's squares facing columns 0, 1, 2 of the flat page: paper, a stone, a gap (folded down the leaf is two sheets: in both)
+            var b = try Board(level: Level(id: "t", map: ["S...--------", "...........G"], trifold: true), columnsPerPage: 4)
+            b.face = face
+            b[0, 0] = .sealed; b[1, 0] = .sealed; b[2, 0] = .sealed
+            b[7, 0] = .paper; b[6, 0] = .stone; b[5, 0] = .empty
+            for p in [Posture.open, .standing, .closed] {
+                for (q, yes) in [(0, true), (1, false), (2, false)] { for c in [Cell(q, 0), Cell(7 - q, 0)] {
+                    XCTAssertEqual(crosses(b, c, p), yes, "face \(face) \(c) \(p)")
+                } }
+            }
+        }
+        var flat = try Board(level: Level(id: "t", map: ["S...........", "...........G"], trifold: true), columnsPerPage: 4)
+        flat[9, 0] = .sealed
+        XCTAssertNil(crosses(flat, Cell(9, 0), .open))
+    }
 }
