@@ -158,7 +158,10 @@ extension GameModel {
         if herNews.steps > 0 { out.append(L10n.t("her.stepped", ["pos": spot(her)])) }
         let here = rules.isRight(her.c) == rules.isRight(char.c)
         if herNews.crossed && here { out.append(L10n.t("herHere")) }
-        if let said = herNews.sidesAtShut?.hereSaid { herNews.sidesAtShut?.hereSaid = here && (said || herNews.crossed) }
+        if let said = herNews.sidesAtShut?.hereSaid {
+            let still = here && (said || herNews.crossed)   // read first: an access to `herNews` inside one to `herNews` is a trap
+            herNews.sidesAtShut?.hereSaid = still
+        }
         herNews.steps = 0; herNews.waits = 0; herNews.crossed = false
         return out
     }
