@@ -6,9 +6,10 @@ import FoldCore
 
 // MARK: - the opener's book
 
-/// 「你走一步，对岸的灯动了一下。」 The book lies open at dusk: her page above the crease, written on, her lamp the only light; yours below,
-/// blank. You turn your back and take one step away; a beat later the lamp swings, and the light moves with her to the next lines.
-/// Reduce motion: the last frame, still. High contrast: white pages, black lines, no writing and no glow.
+/// 「你走一步，对岸的灯动了一下。」 The book lies open at dusk: her page above the crease, her lamp the only light; yours below,
+/// blank. You turn your back and take one step away; a beat later the lamp swings, and the light moves with her.
+/// Reduce motion: the last frame, still. High contrast: white pages, black lines, no glow. Her
+/// writing is left out: this small it would only be specks on the squares.
 struct ReplyBook: View {
     @Environment(\.highContrast) private var hc
     @State private var start: Date?
@@ -58,11 +59,6 @@ struct ReplyBookFrame: View {
                     ForEach([-2.0, -1, 1, 2], id: \.self) { j in PathTile(size: s, paper: .reply).frame(width: s, height: s).position(x: x(i), y: y(j)) }
                 }
                 if !hc {
-                    // her writing, faint everywhere and dark where the lamp stands
-                    ReplyWriting(ink: 0.13, scale: 0.5).frame(width: page.width, height: page.height).offset(x: page.minX, y: page.minY)
-                    ReplyWriting(ink: 0.3, scale: 0.5).frame(width: page.width, height: page.height)
-                        .mask { RadialGradient(colors: [.black, .clear], center: UnitPoint(x: (lamp.x - page.minX) / page.width, y: (lamp.y - page.minY) / page.height), startRadius: 0, endRadius: s * 1.25) }
-                        .offset(x: page.minX, y: page.minY)
                     RadialGradient(colors: [Tok.lamp.opacity(0.62), Tok.lamp.opacity(0.24), .clear], center: UnitPoint(x: (lamp.x - page.minX) / page.width, y: (lamp.y - page.minY) / page.height),
                                    startRadius: 0, endRadius: s * 1.7)
                         .frame(width: page.width, height: page.height).offset(x: page.minX, y: page.minY)
