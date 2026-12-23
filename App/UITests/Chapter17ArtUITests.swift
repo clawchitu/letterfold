@@ -90,6 +90,14 @@ final class Chapter17ArtUITests: PlaythroughUITests {
             Thread.sleep(forTimeInterval: 1)
             shot("slip-17-\(what)")
             XCTAssertTrue(app.windows.firstMatch.frame.insetBy(dx: -0.5, dy: -0.5).contains(slip.frame), "\(what): \(slip.frame)")
+            if what == "ax" {   // longer than the screen: it scrolls to its end under the finger, and the finger does not tuck it
+                for _ in 0..<8 {
+                    slip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).press(forDuration: 0.05, thenDragTo: slip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
+                }
+                XCTAssertTrue(slip.exists, "scrolling is not a tap")
+                Thread.sleep(forTimeInterval: 1)
+                shot("slip-17-ax-end")
+            }
             app.terminate()
         }
     }
