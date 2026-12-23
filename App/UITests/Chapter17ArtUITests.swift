@@ -10,7 +10,7 @@ final class Chapter17ArtUITests: PlaythroughUITests {
     private func start(_ args: [String], lang: String = "zh-Hans") {
         app = XCUIApplication()
         app.launchArguments = ["-probe", "YES", "-AppleLanguages", "(\(lang))", "-AppleLocale", ["zh-Hans": "zh_CN", "en": "en_US", "ja": "ja_JP", "ko": "ko_KR"][lang]!] + args
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app)
     }
     private func any(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id] }

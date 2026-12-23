@@ -15,7 +15,7 @@ final class XmasUITests: XCTestCase {
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-set.music", "NO", "-probe", "YES"] + args
         // TEST_RUNNER_LF_INNER=1: the Duo's inner display (its crease on the hinge), played in the outer window (DuoUITests)
         if inner { app.launchArguments += ["-duoInnerSim", "YES"] }
-        app.launch()
+        app.launchQuietly()
     }
     private func keep(_ name: String) {
         let s = XCUIScreen.main.screenshot()
