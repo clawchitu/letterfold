@@ -108,9 +108,20 @@ final class HerFerryUITests: XCTestCase {
     /// The crane takes you to her page: its words are about you, so that she is there is said too, once.
     func testTheCraneTakesYouToHer() {
         launch(".Sh.....|.....G..")
-        f.walk(2, 0, wait: 0.6); shut(); wait("said", "带到了"); wait("said", here); XCTAssertEqual(times(here), 1, f.probe("said"))
+        f.walk(2, 0, wait: 0.6); shut(); wait("said", "鹤带你飞到了第6列"); wait("said", here); XCTAssertEqual(times(here), 1, f.probe("said"))
         openAndRest()
         XCTAssertEqual(times(here, in: "heard"), 1, f.probe("heard"))
+    }
+
+    /// The shut that kills one of you is told whole, once the level lies flat: the crane that had no landing, the one that took you along.
+    func testTheCraneIsToldWithTheDeath() {
+        let one = { (words: String) in XCTAssertEqual(self.times(words), 1, self.f.probe("said")) }
+        launch("S.....x.|..h..x.G")
+        f.walk(1, 0, wait: 0.6); shut(); wait("loss", "1", exact: true); wait("loss", "0", exact: true, 8)
+        wait("said", "整关重来"); one("鹤飞不动"); one("整关重来")
+        launch(".Sh.....|.x.....G")
+        f.walk(2, 0, wait: 0.6); wait("her", "6,1", exact: true); shut(); wait("loss", "1", exact: true); wait("loss", "0", exact: true, 8)
+        wait("said", "整关重来"); one("鹤带你飞到了第6列"); XCTAssertEqual(times("鹤飞到了"), 0, f.probe("said"))
     }
 
     /// A crane's words are enough: the book opens without saying it again. Taken off your page, she is on it once you have followed her there.
