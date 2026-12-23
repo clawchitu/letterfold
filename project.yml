@@ -68,6 +68,7 @@ schemes:
       targets:
         Letterfold: all
     test:
+      debugEnabled: false   # with a debugger attached, macOS may ask for a password, and every simulator on the machine waits for the answer
       targets:
         - LetterfoldUITests
         - package: FoldCore/FoldCoreTests
