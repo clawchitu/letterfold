@@ -285,12 +285,13 @@ final class RibbonUITests: XCTestCase {
                 let end = Date().addingTimeInterval(3)
                 while f.probe("loss") == "1", Date() < end { usleep(80_000) }
                 Thread.sleep(forTimeInterval: 0.3)
-                XCTAssertTrue(app.frame.insetBy(dx: -1, dy: -1).contains(bubble.frame), "\(what): \(bubble.frame)")
+                guard bubble.exists, case let line = bubble.frame, let told = bubble.value as? String else { XCTFail("\(what): gone too soon"); app.terminate(); continue }
+                XCTAssertTrue(app.frame.insetBy(dx: -1, dy: -1).contains(line), "\(what): \(line)")
                 shot("long-\(lang)-\(name)")
-                clear("toast.bubble", what)
+                for t in squares() { XCTAssertFalse(t.1.insetBy(dx: 1, dy: 1).intersects(line), "\(what): \(told) on \(t.0)") }
                 // over the buttons only where there is no room between them (it lets taps through)
-                for id in ["nav.book", "restart", "walk.tab", "hint"] where app.buttons[id].exists && !"\(bubble.value ?? "")".hasPrefix("across") {
-                    XCTAssertFalse(bubble.frame.insetBy(dx: 0.5, dy: 0.5).intersects(app.buttons[id].frame), "\(what): \(bubble.frame) on \(id)")
+                for id in ["nav.book", "restart", "walk.tab", "hint"] where app.buttons[id].exists && !told.hasPrefix("across") {
+                    XCTAssertFalse(line.insetBy(dx: 0.5, dy: 0.5).intersects(app.buttons[id].frame), "\(what): \(line) on \(id)")
                 }
                 app.terminate()
             }

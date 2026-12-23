@@ -70,13 +70,14 @@ struct SlipLayer: View {
     @AccessibilityFocusState private var focused: Bool
 
     var body: some View {
-        if let a = model.slipAnchor, !model.slipPages.isEmpty {
+        if let a = model.slipAnchor {
             let rm = AppSettings.shared.motionReduced
             let page = min(model.slipPage, model.slipPages.count - 1)
-            let id = model.slipPages[page]
+            // asked inside the ZStack, which is there before the first slip: put in together with it, it would fade in and not come out of the crease
+            let id = model.slipPages.isEmpty ? nil : model.slipPages[page]
             let box = roomy(slipBox(a))
             ZStack(alignment: .topLeading) {
-                if model.slipOut {
+                if model.slipOut, let id {
                     SlipView(model: model, id: id, page: page, pages: model.slipPages.count, horizontal: a.horizontal, size: box.size, needs: { if abs($0 - need) > 1 { need = $0 } })
                         .frame(width: box.width, height: box.height)
                         .transition(.modifier(active: SlipPull(p: 0, reduced: rm, horizontal: a.horizontal),
@@ -84,8 +85,8 @@ struct SlipLayer: View {
                         .offset(x: box.minX, y: box.minY)
                         .accessibilityFocused($focused)
                 }
-                if !model.slipOut && !model.won {
-                    SlipBookmark(model: model, id: model.slipPages[0])
+                if !model.slipOut && !model.won, let first = model.slipPages.first {
+                    SlipBookmark(model: model, id: first)
                         .position(bookmarkPoint(a))
                         .transition(rm ? .identity : .opacity.animation(.easeIn(duration: 0.08).delay(0.14)))
                 }

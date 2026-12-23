@@ -187,7 +187,7 @@ struct BookView: View {
         // more of the extra-large board below: under the pan, so a finger that comes down on it still turns the page or scrolls
         .overlay {
             let more = overflow > 0 && -scrollY < overflow - 4 && !model.won && !covered
-            MoreRows(model: model, rows: more ? Int(ceil((overflow + scrollY) / (geo.tile + geo.gap))) : nil, level: model.index, foot: overflow > 0 && -scrollY >= overflow - 4, edge: 12 - globalLeft)
+            MoreRows(model: model, rows: more ? Int(ceil((overflow + scrollY) / (geo.tile + geo.gap))) : nil, level: model.index, foot: scrollY < -4 && -scrollY >= overflow - 4, edge: 12 - globalLeft)
         }
         .contentShape(Rectangle())
         .gesture(BookPan(began: { loc, at in panBegan(loc, at, geo: geo, origin: CGPoint(x: x0, y: y0 + scrollY)) },
