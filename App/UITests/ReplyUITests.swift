@@ -45,12 +45,14 @@ class ReplyUITests: PlaythroughUITests {
     func play(_ id: String, _ acts: [Act], shots: Set<Int> = []) {
         run(id, acts, shots: shots)
         XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8), "\(id) is won")
-        let you = app.descendants(matching: .any)["figure"], her = app.descendants(matching: .any)["figure.her"]
-        // on one square they stand side by side; over the wax (ch. 19) each on a half of it, across the crease from one another
-        if you.exists && her.exists {
-            let dx = abs(you.frame.midX - her.frame.midX), dy = abs(you.frame.midY - her.frame.midY)
-            XCTAssertGreaterThan(max(dx, dy), 4, "\(id): not one on the other")
-        }
+        // whoever a leaning page covers is drawn once more on top of it, in the same place
+        let you = app.descendants(matching: .any).matching(identifier: "figure").firstMatch
+        let her = app.descendants(matching: .any).matching(identifier: "figure.her").firstMatch
+        guard you.exists && her.exists else { return }
+        let dx = abs(you.frame.midX - her.frame.midX), dy = abs(you.frame.midY - her.frame.midY)
+        // on one square they stand side by side. Only over the wax, with the book open, is each on a half of it, across the crease (ch. 19)
+        let overWax = f.phys() != 0 && f.probe("wax").split(separator: " ").contains { $0.hasPrefix(f.probe("me")) && $0.hasSuffix("b") }
+        XCTAssertGreaterThan(overWax ? max(dx, dy) : dx, 4, "\(id): not one on the other")
     }
     func run(_ id: String, _ acts: [Act], shots: Set<Int> = []) {
         for (k, act) in acts.enumerated() {

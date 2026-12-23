@@ -29,15 +29,30 @@ extension GameModel {
     // MARK: a stack that is paper on one side only puts whoever walks it on that page
 
     /// Shut, two people in one stack may be on different pages, and nothing on screen says which until the book opens. So the pages are
-    /// compared then: changed over, or both on one page where they were not before.
+    /// compared then: changed over, or both on one page where they were not before. Asked with where a move has left you both: a crane that
+    /// took one of you across has said so itself.
     func noteSides(shut: Bool, opened: Bool, you: Cell, her: Cell?) {
         guard let her else { return }
         let now = (you: rules.isRight(you.c), her: rules.isRight(her.c))
-        if shut { herNews.sidesAtShut = now; return }
+        if shut { herNews.sidesAtShut = .init(you: now.you, her: now.her); return }
         guard opened, let was = herNews.sidesAtShut else { return }
-        herNews.sidesAtShut = nil
         if now.you != was.you && now.her != was.her && now.you != now.her { herNews.sides = .swapped }
         else if now.you == now.her && was.you != was.her { herNews.sides = .together }
+    }
+
+    /// Just before the game remembers a position: what was known of your pages there goes with it. An undo or a drag that is called off can
+    /// come back into the shut book, and where you stand by then does not say where you stood as it shut.
+    func rememberSides() {
+        while sidesBehind.count > game.undoDepth { sidesBehind.removeLast() }
+        while sidesBehind.count < game.undoDepth { sidesBehind.append(nil) }
+        sidesBehind.append(herNews.sidesAtShut)
+        if sidesBehind.count > 200 { sidesBehind.removeFirst() }   // as the game's own
+    }
+    /// After it has gone back.
+    func recallSides() {
+        guard game.undoDepth < sidesBehind.count else { return }
+        herNews.sidesAtShut = sidesBehind[game.undoDepth]
+        sidesBehind.removeSubrange(game.undoDepth...)
     }
 
     // MARK: the shadow she rides
