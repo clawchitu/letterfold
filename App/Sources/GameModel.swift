@@ -208,6 +208,8 @@ final class GameModel {
     @ObservationIgnored private var lossBegan = 0.0
     /// What she did that has not been said yet, the page she was last seen on, her waits on this entry (Her.swift).
     @ObservationIgnored var herNews = HerNews()
+    /// Beside each position to go back to, what `herNews.sidesAtShut` was there.
+    @ObservationIgnored var sidesBehind: [HerNews.SidesAtShut?] = []
     @ObservationIgnored var herOnRight = false
     @ObservationIgnored var herWaitCount = 0
     /// She has waited on this walk already: one tap is one caption, however often she waits on the way.
@@ -1000,7 +1002,7 @@ final class GameModel {
         }
         let going = isCard ? nil : motionTarget
         stopAll()
-        game.restart(goingTo: going)
+        rememberSides(); game.restart(goingTo: going)
         clearTransient()
         haptics.undo()
         sound.rub(volume: 0.3)
@@ -1924,7 +1926,7 @@ final class GameModel {
         stopMotion(); stopWalk(); stopGhost(); hasFolded = true
         freezeCamera(); probeAngle = 0
         cancelIceRest()
-        game.pushUndo(goingTo: dragGoing); canUndo = game.canUndo
+        rememberSides(); game.pushUndo(goingTo: dragGoing); canUndo = game.canUndo
         dragging = true; dragFrom = angle; uprightSlack = UprightSlack(from: angle); uprightOffset = 0
         hintFadeTask?.cancel()
         angleHint = true
@@ -1995,7 +1997,7 @@ final class GameModel {
             }
         }
         uprightOffset = 0
-        clearHer(); dragGoing = nil
+        clearHer(); recallSides(); dragGoing = nil
         pending = Pending(); saidAngle = Int(angle.rounded())
         forgetMotion()
         clearCrush(); stopRideFeel()
@@ -2400,7 +2402,7 @@ final class GameModel {
     // MARK: undo
 
     /// A turn cut short by this move (`goingTo`) is finished by its undo: the page was only passing through.
-    func pushUndo() { game.pushUndo(goingTo: isCard ? nil : motionTarget); canUndo = game.canUndo }
+    func pushUndo() { rememberSides(); game.pushUndo(goingTo: isCard ? nil : motionTarget); canUndo = game.canUndo }
 
     /// The position just taken back was one the page was passing through: let it go on to where it was going. Not into a death (an undo has
     /// gone further back then; a called-off drag stays where the finger came down).
@@ -2435,7 +2437,7 @@ final class GameModel {
         aimCamera(at: angle)
         hintAvailable = true
         saidAngle = Int(angle.rounded()); pending = Pending()
-        clearHer()
+        clearHer(); recallSides()
         announce(L10n.t("undone", ["pos": spot(game.char), "a": game.goingTo.map { Int((180 - $0).rounded()) } ?? shownAngle])
                  + (herAt.map { L10n.t("semi") + $0 } ?? "") + (unsaid && game.stuck ? L10n.t("semi") + L10n.t("lost") : ""))   // still the broken board, and nobody has heard so
         resyncGuide(auto: true)
@@ -2467,13 +2469,13 @@ final class GameModel {
         var pulled: [(Cell, Cell)] = []
         defer { if !pulled.isEmpty { startGlue(pulled) } }
         // ch. 10: the crane moves last — after the ink, the doors and the glue of the same press (T_c 560, else 340)
-        var inkFirst = false, closedNow = false, cranePress = false, landed: Set<Cell> = []
+        var inkFirst = false, closedNow = false, openedNow = false, cranePress = false, landed: Set<Cell> = []
         var offBook = false
         for e in events {
             switch e {
             case .postureChanged(let was, let to):
                 pending.mode = true
-                noteSides(shut: to == .closed, opened: was == .closed, you: here, her: hers)   // ch. 18
+                if was == .closed { openedNow = true }
                 if to == .closed { closedNow = true } else if was == .closed { noteCraneOpened() }
                 if to == .closed && !game.won {
                     // three-page books: how the layers work, once (playtest-ch6 §2 #1); else the gap rule
@@ -2611,6 +2613,7 @@ final class GameModel {
                 settleSoon()
             }
         }
+        if gone == nil { noteSides(shut: closedNow, opened: openedNow, you: here, her: hers) }   // ch. 18
         if closedNow && board.first(.crane) != nil {
             if !cranePress { beginCranePress() }
             noteCranesStuck(landed: landed, inkFirst: inkFirst)
