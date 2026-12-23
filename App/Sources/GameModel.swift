@@ -1155,7 +1155,8 @@ final class GameModel {
     func takeWayBack() {
         guard let n = wayBack else { return }
         wayBack = nil
-        if n > 0 { undo(moves: n) } else { restart() }
+        // further back than undo remembers: the beginning, but not the count's, as with any other way back
+        if n > 0 { undo(moves: n) } else { var folds = game.tally; folds.rebase(0); restart(); game.tally = folds }
         liveHint(follow: true)   // and on from there, which also shows where that is
     }
 
