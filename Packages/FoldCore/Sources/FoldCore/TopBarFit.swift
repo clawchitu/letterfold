@@ -47,6 +47,25 @@ public enum TopBarFit {
     }
 }
 
+/// Where 「走」's panel stands in a wide window, and how far the book steps aside for it. All in the window's points.
+public struct WalkPanelPlace: Equatable, Sendable {
+    public static let width = 200.0, margin = 8.0
+    /// On the side where the open book leaves more room; the right, 「走」's own side, when both are the same.
+    public let onLeft: Bool
+    /// The book moves by this (< 0: to the left) while the panel is open.
+    public let aside: Double
+
+    /// `flat`: from the first to the last square of the open book. `sweep`: from the farthest left to the farthest right a square gets
+    /// while the page turns. The book moves just as far as keeps every square `margin` off the panel, and never so far that one
+    /// comes nearer than `margin` to the other edge: what still overlaps then, overlaps.
+    public init(window: Double, flat: ClosedRange<Double>, sweep: ClosedRange<Double>) {
+        let left = sweep.lowerBound, right = window - sweep.upperBound, needed = Self.width + 2 * Self.margin
+        onLeft = flat.lowerBound > window - flat.upperBound + 1
+        let move = max(0, onLeft ? min(needed - left, right - Self.margin) : min(needed - right, left - Self.margin))
+        aside = onLeft ? move : -move
+    }
+}
+
 #if canImport(UIKit) || canImport(AppKit)
 extension TopBarFit {
     /// Songti in Chinese, Hiragino Mincho in Japanese, else (and while Songti is not there yet) the system's serif.

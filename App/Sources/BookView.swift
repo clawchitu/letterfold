@@ -77,15 +77,17 @@ struct BookGeometry {
 }
 
 extension BookGeometry {
+    /// The side-on turn (`rotation3DEffect`, perspective 0.32 of the page's longer side): how far from the crease the turning squares
+    /// get, on either side; d·cos / (1 − q·sin) at its widest.
+    var sideReach: Double {
+        let W = Double(pageSize.width), H = Double(pageSize.height), d = W * Double(leaves - 1) - pad, q = min(0.95, 0.32 * d / max(W, H))
+        return d / (1 - q * q).squareRoot()
+    }
     /// How far right of the book's frame's leading edge its squares ever get, over every fold: the leaning page comes
     /// towards the eye, and so wider than it lies. Says where the 「走」 ribbon has room, so it holds for a whole level.
     func reach(reduceMotion: Bool, large: Bool) -> Double {
         let W = Double(pageSize.width), H = Double(pageSize.height)
-        guard horizontal else {
-            // the side-on turn (`rotation3DEffect`, perspective 0.32 of the page's longer side): d·cos / (1 − q·sin) at its widest
-            let d = W * Double(leaves - 1) - pad, q = min(0.95, 0.32 * d / max(W, H))
-            return W + d / (1 - q * q).squareRoot()
-        }
+        guard horizontal else { return W + sideReach }
         var out = 0.0
         let e = W / 2 - pad
         for face in leaves == 3 ? [0, 2, 3] : [nil] as [Int?] {
@@ -111,12 +113,13 @@ extension BookGeometry {
 struct BookView: View {
     @Bindable var model: GameModel
     let available: CGSize
+    /// design-duo.md §2: the leading edge of this view's place in screen coordinates, to pin the vertical crease on the hinge. Its place,
+    /// not where it is drawn: the book steps aside for 「走」's panel.
+    let globalLeft: Double
     let settings = AppSettings.shared
     @Namespace private var rotorSpace
     @State private var scrollY: Double = 0
     @State private var pan = PanState()
-    /// design-duo.md §2: this view's leading edge in screen coordinates, to pin the vertical crease on the hinge.
-    @State private var globalLeft: Double = 0
 
     struct PanState {
         var active = false, twoFinger = false, d = 1.0, proj0 = 0.0, scroll0 = 0.0
@@ -168,13 +171,15 @@ struct BookView: View {
                 .offset(x: x0, y: y0 + scrollY)
         }
         .frame(width: available.width, height: available.height, alignment: .topLeading)
-        .onGeometryChange(for: Double.self) { Double($0.frame(in: .global).minX) } action: { globalLeft = $0 }
         // the 「走」 ribbon hangs on the screen's edge (the margins are equal on both sides) while no square ever comes there. Never on
         // a phone: some boards would have room and others not, and 「走」 keeps one place from level to level
         .onChange(of: [geo.tile, geo.pad, Double(geo.leaves), Double(model.board.h), x0, globalLeft, available.width, settings.motionReduced ? 1 : 0], initial: true) {
             let window = available.width + 2 * globalLeft
             model.ribbonFits = TopBarFit.ribbonHangs(window: window, reach: globalLeft + x0 + geo.reach(reduceMotion: settings.motionReduced, large: settings.largeGrid),
                                                      ribbon: Double(WalkBookmark.width))
+            let left = globalLeft + x0, W = Double(geo.pageSize.width), reach = geo.reach(reduceMotion: settings.motionReduced, large: settings.largeGrid)
+            model.walkPlace = window >= 600 ? WalkPanelPlace(window: window, flat: left + geo.pad...left + Double(book.width) - geo.pad,
+                                                             sweep: left + (geo.horizontal ? Double(book.width) - reach : W - geo.sideReach)...left + reach) : nil
         }
         .clipped()
         .contentShape(Rectangle())
@@ -202,7 +207,7 @@ struct BookView: View {
                 // UI tests: the shadow lock, the camera's pose and the finale's seal (design-review-ch4 §4.3–4.5)
                 Color.clear.frame(width: 2, height: 2)
                     .accessibilityElement().accessibilityIdentifier("probe.state")
-                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.her.map { ";her=\($0.c),\($0.r)" } ?? "");stuck=\(model.stuck ? 1 : 0);thinking=\(model.thinking ? 1 : 0);loss=\(model.loss == nil ? 0 : 1);glued=\(model.gluePulls.count);face=\(model.trifoldFace ?? model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");heard=\(model.heard.joined(separator: "|"));toast=\(model.toast ?? "");wax=\(model.waxProbe);seals=\(model.wax.beats);flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count);slipBelow=\(model.probeSlipBelow.map { "\(Int($0.rounded()))" } ?? "none")")
+                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.her.map { ";her=\($0.c),\($0.r)" } ?? "");stuck=\(model.stuck ? 1 : 0);thinking=\(model.thinking ? 1 : 0);loss=\(model.loss == nil ? 0 : 1);glued=\(model.gluePulls.count);face=\(model.trifoldFace ?? model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");heard=\(model.heard.joined(separator: "|"));toast=\(model.toast ?? "");bookX=\(String(format: "%.1f", model.boardRect.minX));wax=\(model.waxProbe);seals=\(model.wax.beats);flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count);slipBelow=\(model.probeSlipBelow.map { "\(Int($0.rounded()))" } ?? "none")")
             }
         }
         .environment(\.goalIsFigure, model.goalIsFigure)

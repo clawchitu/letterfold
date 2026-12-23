@@ -34,8 +34,16 @@ final class TraceReplayTests: XCTestCase {
         let byID = Dictionary(grouping: try (1...5).flatMap { try file($0).trajectories }, by: levelID)
         for lv in try LevelPack.bundled().levels {
             let own = byID[lv.id, default: []].filter { $0.level.map == lv.map }
-            XCTAssertEqual(own.map { $0.name.drop { $0 != "#" }.dropFirst() }.filter { $0 == "best" || $0 == "s15" || $0.hasPrefix("rnd") }, ["best", "s15"] + (0..<(lv.isReply ? 8 : 3)).map { "rnd\($0)" }, lv.id)
-            for t in own { XCTAssertEqual([t.level.lamp ?? "R", "\(t.level.isTrifold)", "\(t.level.thaw == true)", "\(t.level.isReply)"], [lv.lamp ?? "R", "\(lv.isTrifold)", "\(lv.thaw == true)", "\(lv.isReply)"], lv.id) }
+            // step by step: Swift 6.3 gives up on it in one expression
+            let names: [String] = own.map { t in String(t.name.drop { $0 != "#" }.dropFirst()) }
+            let kinds = names.filter { $0 == "best" || $0 == "s15" || $0.hasPrefix("rnd") }
+            let random: [String] = (0..<(lv.isReply ? 8 : 3)).map { "rnd\($0)" }
+            XCTAssertEqual(kinds, ["best", "s15"] + random, lv.id)
+            let shipped: [String] = [lv.lamp ?? "R", "\(lv.isTrifold)", "\(lv.thaw == true)", "\(lv.isReply)"]
+            for t in own {
+                let kept: [String] = [t.level.lamp ?? "R", "\(t.level.isTrifold)", "\(t.level.thaw == true)", "\(t.level.isReply)"]
+                XCTAssertEqual(kept, shipped, lv.id)
+            }
         }
     }
 
