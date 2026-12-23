@@ -125,7 +125,7 @@ struct MiniState {
     var squashMark: Cell?
     /// Ch. 17: her step, trailing yours; how far her lamp hangs while she waits (0 … 1); the two of you in one stack, side by side.
     var herFrom: Cell?, herTo: Cell?, herU = 1.0
-    var droop = 0.0, beside = 0.0
+    var droop = 0.0
 }
 
 /// The film's clock: frame start times, the runs of fold sweeps eased as one move, the flashes and prints.
@@ -561,7 +561,7 @@ private struct MiniPage: View {
     /// Ch. 19: wax and paper stuck together, a way across with the book open.
     private func sealedPair(_ c: Cell) -> Bool {
         let b = state.board, m = Cell(7 - c.c, c.r)
-        return b.face == 0 && (b[c] == .sealed || b[m] == .sealed) && b[c].isFloor && b[m].isFloor
+        return b.face == 0 && (b[c].isSeal || b[m].isSeal) && b[c].isFloor && b[m].isFloor
     }
 
     @ViewBuilder private func glyph(_ t: Tile, _ c: Cell) -> some View {

@@ -11,7 +11,7 @@ final class HerWaxUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "97", "-levelMap", rows, "-levelReply", "YES",
                                "-buttonControl", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + extra
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app)
         XCTAssertTrue(f.fold.waitForExistence(timeout: 8))
         Thread.sleep(forTimeInterval: 1.2)

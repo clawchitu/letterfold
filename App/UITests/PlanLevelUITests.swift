@@ -12,7 +12,7 @@ final class PlanLevelUITests: PlaythroughUITests {
         app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "\(n)",
                                "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app)
         XCTAssertTrue(fold.waitForExistence(timeout: 8))
         Thread.sleep(forTimeInterval: 1)

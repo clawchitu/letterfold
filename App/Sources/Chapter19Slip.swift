@@ -15,7 +15,7 @@ struct SealSlipGlyph: View {
                 .stroke(hc ? Tok.hcInk : Tok.ink700.opacity(0.7), lineWidth: hc ? 1.6 : 1)
             Path { p in p.move(to: CGPoint(x: size * 0.5, y: size * 0.02)); p.addLine(to: CGPoint(x: size * 0.5, y: size * 0.5)) }
                 .stroke(red, lineWidth: max(1.6, size * 0.09))
-            WaxDrop(size: size * 1.36).offset(y: size * 0.2)   // the drop is 0.44 of its square
+            WaxTile(size: size * 1.36).offset(y: size * 0.2)   // the drop is 0.44 of its square
         }
         .frame(width: size, height: size)
     }
@@ -47,7 +47,7 @@ struct MiniWax: View {
         let t = MiniBook.tile, red = hc ? Tok.hcInk : Tok.sealMuted, end = t / 2 + (atCrease ? MiniBook.pad : 0)
         ZStack {
             if shut {
-                WaxDrop(size: t)   // whole, over the tracing paper
+                WaxTile(size: t)   // whole, over the tracing paper
                 Circle().stroke(red, lineWidth: hc ? 2 : 1.4).frame(width: t * 0.68, height: t * 0.68)
             }
             else {

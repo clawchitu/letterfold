@@ -13,7 +13,7 @@ final class MapUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-screen", screen, "-fold.doneIDs", "(\(done))", "-noOpener", "YES", "-noSlips", "YES",
                                "-fold.slipsIntroduced", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + extra
-        app.launch()
+        app.launchQuietly()
         return app
     }
 
@@ -114,7 +114,7 @@ final class MapUITests: XCTestCase {
         app.terminate()
         app = XCUIApplication()
         app.launchArguments = ["-lastChapter", "16", "-startLevel", "97", "-noOpener", "YES", "-noSlips", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
-        app.launch()
+        app.launchQuietly()
         let name = app.descendants(matching: .any)["level.name"]
         XCTAssertTrue(name.waitForExistence(timeout: 8))
         XCTAssertFalse(name.label.contains("17-"), name.label)
