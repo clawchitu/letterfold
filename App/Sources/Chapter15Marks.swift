@@ -210,22 +210,9 @@ struct ThawShimmer: View {
 /// 十五 · 镜: a stone's shadow slides along the row onto the mirror and the whole column below it goes dark at once.
 struct MirrorBook: View {
     @Environment(\.highContrast) private var hc
-    @State private var start: Date?
     static let duration = 2.2
 
-    var body: some View {
-        ZStack {
-            if let start, !AppSettings.shared.motionReduced {
-                TimelineView(.animation(paused: Date().timeIntervalSince(start) > Self.duration + 0.1)) { ctx in
-                    frame(min(Self.duration, ctx.date.timeIntervalSince(start)))
-                }
-            } else {
-                frame(Self.duration)
-            }
-        }
-        .onAppear { if start == nil { start = Date() } }
-        .accessibilityHidden(true)
-    }
+    var body: some View { OpenerFilm(duration: Self.duration) { frame($0) } }
 
     private func frame(_ t: Double) -> some View {
         GeometryReader { g in
@@ -265,22 +252,9 @@ struct MirrorBook: View {
 /// 十六 · 融: the whole river thaws — the ice squares go to water one after another and stay, the paper whitening.
 struct SpringBook: View {
     @Environment(\.highContrast) private var hc
-    @State private var start: Date?
     static let duration = 2.4
 
-    var body: some View {
-        ZStack {
-            if let start, !AppSettings.shared.motionReduced {
-                TimelineView(.animation(paused: Date().timeIntervalSince(start) > Self.duration + 0.1)) { ctx in
-                    frame(min(Self.duration, ctx.date.timeIntervalSince(start)))
-                }
-            } else {
-                frame(Self.duration)
-            }
-        }
-        .onAppear { if start == nil { start = Date() } }
-        .accessibilityHidden(true)
-    }
+    var body: some View { OpenerFilm(duration: Self.duration) { frame($0) } }
 
     private func frame(_ t: Double) -> some View {
         GeometryReader { g in

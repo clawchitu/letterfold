@@ -176,6 +176,8 @@ struct PaperState: Equatable {
     var card = false
     /// 卷四's 皮纸 + 冰纹 (design-vol4.md §3): faint ice-grain hairlines in the vellum (Chapter13Marks.swift `IceGrain`).
     var iceGrain = false
+    /// 卷五's 回信笺: the right page has been written on (Chapter17Paper.swift `ReplyWriting`).
+    var written = false
     /// Loose stones are balls drawn upright over the lifted page and roll on the angle (卷三 card; 卷四 vellum, where they slide).
     var balls = false
     var ballsUpright: Bool { card || balls }

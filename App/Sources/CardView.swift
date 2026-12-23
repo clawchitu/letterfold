@@ -14,7 +14,7 @@ struct CardView: View {
     init(router: Router, model: GameModel) {
         self.router = router; self.model = model
         let p = CardProgress.shared
-        _stage = State(initialValue: p.finished ? .end : p.played ? .play : .cover)
+        _stage = State(initialValue: p.finished ? .end : p.played || router.cardOnLevel ? .play : .cover)
     }
 
     var body: some View {
@@ -29,6 +29,7 @@ struct CardView: View {
         }
         .onAppear {
             model.takeOut()
+            router.cardOnLevel = false
             #if DEBUG
             if debugStart() { return }
             #endif
@@ -96,7 +97,7 @@ private struct CardButton: View {
 
 /// A few words over as few lines as they need, the lines about the same length: never one word left alone on the last. Chinese and
 /// Japanese break after a mark, not inside a phrase.
-private struct Balanced: View {
+struct Balanced: View {
     let text: String, size: Double
     var body: some View {
         Even { Text(L10n.tight(Self.joined(text), size: size)).fixedSize(horizontal: false, vertical: true) }

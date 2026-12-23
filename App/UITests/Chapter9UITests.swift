@@ -12,7 +12,7 @@ final class Chapter9UITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "\(level)",
                                "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + extra
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app)
         XCTAssertTrue(f.fold.waitForExistence(timeout: 8))
         Thread.sleep(forTimeInterval: 1)
@@ -129,7 +129,7 @@ final class Chapter9UITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-screen", "map", "-fold.doneIDs", "(\(Self.vol12))", "-noOpener", "YES",
                                "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
-        app.launch()
+        app.launchQuietly()
         let title = app.descendants(matching: .any)["map.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 8))
         Thread.sleep(forTimeInterval: 2.5)
@@ -172,7 +172,7 @@ final class Chapter9UITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-startLevel", "55", "-openerHold", "YES",
                                "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
-        app.launch()
+        app.launchQuietly()
         XCTAssertTrue(app.descendants(matching: .any)["chapter.opener"].waitForExistence(timeout: 8), "卷三 opener")
         Thread.sleep(forTimeInterval: 1.6)
         shot("ch9-opener")
@@ -181,7 +181,7 @@ final class Chapter9UITests: XCTestCase {
             app = XCUIApplication()
             app.launchArguments = ["-screen", "map", "-fold.doneIDs", "(\(Self.vol12))", "-noOpener", "YES",
                                    "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + (hc ? ["-highContrast", "YES"] : [])
-            app.launch()
+            app.launchQuietly()
             Thread.sleep(forTimeInterval: 2.5)
             shot(hc ? "ch9-map-hc" : "ch9-map")
         }

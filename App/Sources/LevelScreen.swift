@@ -79,7 +79,7 @@ struct LevelScreen: View {
             .frame(maxHeight: .infinity)
             // the rule line floats in the larger empty band above or below the book, never over a square (b20: on 7-6
             // and twolamps it hid the bottom row); if neither band fits it, one smaller line, else at the top edge
-            .overlay { if let toast = model.toast { ToastBand(text: toast, board: model.boardRect).transition(.opacity) } }
+            .overlay { if let toast = model.toast { ToastBand(text: toast, board: model.boardRect, ribbon: settings.showButtons && !model.won ? 140...290 : nil).transition(.opacity) } }
             // the toast floats over the board instead of taking layout space, so the board never moves when it
             // appears (Shuai 10/27: 「出现时 别移动游戏棋盘」)
             .overlay(alignment: .bottom) {
@@ -99,9 +99,12 @@ struct LevelScreen: View {
                     .padding(.bottom, 8)
                     .transition(.opacity)
                 }
+                if model.wayBack != nil && !model.won {
+                    InkLink(key: "guide.back", id: "guide.back") { model.takeWayBack() }.padding(.bottom, 8).transition(.opacity)
+                }
                 // 「跳过这一封」 (hint-skip): only after the whole solution was shown and still no win; quiet ink, no colour
-                if model.skipOffered && !model.won && !model.showNext {
-                    SkipLink {
+                if model.skipOffered && !model.won && !model.showNext && model.wayBack == nil {
+                    InkLink(key: "skip.offer", hint: "skip.hint", id: "skip") {
                         if let n = model.skip() { model.go(n); fadeName() } else { router.leaveLevel(chapter: model.chapter.id) }
                     }
                     .padding(.bottom, 8)
@@ -217,6 +220,8 @@ private struct TopBar: View {
             }
             Button { model.hint() } label: {
                 Image(systemName: "questionmark.circle").font(.system(size: 22, weight: .regular)).foregroundStyle(Tok.ink900)
+                    .symbolEffect(.pulse, isActive: model.thinking && !AppSettings.shared.motionReduced)
+                    .opacity(model.thinking && AppSettings.shared.motionReduced ? 0.5 : 1)
                     .frame(width: 44, height: 44).contentShape(Rectangle())
             }
             // hint-skip: faint (30 %) and disabled from the start, so it is known to be there; full ink once the
@@ -233,21 +238,24 @@ private struct TopBar: View {
     }
 }
 
-/// 「跳过这一封 ›」: Songti 15, ink.700, a dotted underline (as the map's 物件笺 link), 44 pt to touch.
-private struct SkipLink: View {
+/// 「跳过这一封 ›」 and the 「?」's way back: Songti 15, ink.700, a dotted underline (as the map's 物件笺 link), 44 pt to touch.
+private struct InkLink: View {
+    let key: String
+    var hint: String?
+    let id: String
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Text(L10n.t("skip.offer") + " ›").font(FontBook.shared.songti(.regular, 15, relativeTo: .subheadline)).foregroundStyle(Tok.ink700)
+            Text(L10n.t(key) + " ›").multilineTextAlignment(.center).font(FontBook.shared.songti(.regular, 15, relativeTo: .subheadline)).foregroundStyle(Tok.ink700)
                 .padding(.bottom, 3)
                 .overlay(alignment: .bottom) { HLine().stroke(Tok.ink700, style: StrokeStyle(lineWidth: 1, dash: [1.5, 2.5])).frame(height: 1) }
                 .padding(.horizontal, 12)
                 .frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(L10n.t("skip.offer"))
-        .accessibilityHint(L10n.t("skip.hint"))
-        .accessibilityIdentifier("skip")
+        .accessibilityLabel(L10n.t(key))
+        .accessibilityHint(hint.map { L10n.t($0) } ?? "")
+        .accessibilityIdentifier(id)
     }
 }
 
@@ -560,7 +568,13 @@ private struct ChapterOpener: View {
                 // 十三 · 冰: a page leaning over the ice; outside the shadow it fogs, one square melts (Chapter13Marks.swift)
                 // 十四 · 滑: the stone slides the length of the ice and sinks in the water, which is paper (Chapter14Marks.swift)
                 // 十五 · 镜: the shadow lands on the mirror and the column goes dark at once; 十六 · 融: the river thaws (Chapter15Marks.swift)
-                if chapter.id == 16 { SpringBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
+                // 十七 · 应: you take one step away, and the lamp on the far bank moves (Chapter17Book.swift)
+                // 十八 · 渡, 十九 · 封, 二十 · 寄: her on the shadow, the wax, the wax that holds (Volume5Books.swift)
+                if chapter.id == 20 { SendBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
+                else if chapter.id == 19 { SealBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
+                else if chapter.id == 18 { FerryBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
+                else if chapter.id == 17 { ReplyBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
+                else if chapter.id == 16 { SpringBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
                 else if chapter.id == 15 { MirrorBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
                 else if chapter.id == 14 { SlideBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
                 else if chapter.id == 13 { IceBook().frame(width: 150, height: 150).padding(.top, 22).accessibilityHidden(true) }
@@ -576,6 +590,7 @@ private struct ChapterOpener: View {
         .onTapGesture { done() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L10n.t("ch.label", ["n": chapter.id, "name": chapter.name]) + L10n.t("sep") + L10n.t("ch.\(chapter.id).line"))
+        .accessibilityValue(OpenerProbe.shared.said)   // empty but for the UI tests
         .accessibilityAddTraits([.isHeader, .isButton])
         .accessibilityAction { done() }
         .accessibilityIdentifier("chapter.opener")
@@ -687,6 +702,8 @@ nonisolated struct WipeShape: Shape {
 private struct ToastBand: View {
     let text: String
     let board: CGRect
+    /// The 「走」 ribbon on the trailing edge, top to bottom: a line beside it keeps clear of it.
+    var ribbon: ClosedRange<CGFloat>?
     @State private var full: CGFloat = 60
     @State private var small: CGFloat = 32
 
@@ -702,13 +719,15 @@ private struct ToastBand: View {
             let y: CGFloat = !known ? area.height - full / 2 - 8
                 : (compact && small + 8 > band) ? small / 2 + 4                       // neither band fits: the top edge
                 : bandTop ? above / 2 : area.height - below / 2
+            let mid = max(h / 2, y), beside = ribbon.map { mid + h / 2 > $0.lowerBound && mid - h / 2 < $0.upperBound } ?? false
             ZStack {
                 bubble(compact: false).hidden().onGeometryChange(for: CGFloat.self) { $0.size.height } action: { full = $0 }
                 bubble(compact: true).hidden().onGeometryChange(for: CGFloat.self) { $0.size.height } action: { small = $0 }
                 bubble(compact: compact).modifier(ToastProbe())
             }
+            .padding(.horizontal, beside ? 26 : 0)
             .frame(width: g.size.width)
-            .position(x: g.size.width / 2, y: max(h / 2, y))
+            .position(x: g.size.width / 2, y: mid)
         }
         .allowsHitTesting(false)     // a rule line never eats a tap
     }

@@ -23,7 +23,7 @@ class ReplyUITests: PlaythroughUITests {
         app = XCUIApplication()
         app.launchArguments = (reset ? ["-resetProgress", "YES"] : []) + ["-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-buttonControl", "YES",
                                "-startLevel", "\(n)", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + (inner ? ["-duoInnerSim", "YES"] : []) + extra
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app, vertical: inner)
         XCTAssertTrue(fold.waitForExistence(timeout: 8), "\(n)")
         Thread.sleep(forTimeInterval: 1.2)
@@ -113,6 +113,7 @@ class ReplyUITests: PlaythroughUITests {
     func until(_ key: String, _ want: String) {
         let end = Date().addingTimeInterval(5)
         while Date() < end { if f.probe(key).contains(want) { return }; usleep(60_000) }
-        XCTFail("\(key): \(f.probe(key)), not \(want)")
+        shot("fail-\(key)")
+        XCTFail("\(key): \(f.probe(key)), not \(want); said \(f.probe("said"))")
     }
 }

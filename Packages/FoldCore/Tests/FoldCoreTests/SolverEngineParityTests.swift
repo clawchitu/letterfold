@@ -23,6 +23,18 @@ final class SolverEngineParityTests: XCTestCase {
         for (id, bad) in differ.sorted(by: { $0.key < $1.key }) { XCTFail("\(id): \(bad.count) differ, first:\n" + bad.prefix(2).joined(separator: "\n")) }
     }
 
+    /// Boards whose third page's crease is the meeting itself (ch. 20): no level goes there.
+    func testMeetingAsTheOtherCreaseIsTaken() throws {
+        var edges = 0
+        for map in [["......G.WS..", "............"], [".......GW...", "S..........."]] {
+            let run = try Run(Level(id: "t", map: map, trifold: true, reply: true), .standard)
+            try run.go(Self.angles, limit: 5000)
+            edges += run.edges
+            XCTAssertTrue(run.bad.isEmpty, run.bad.prefix(2).joined(separator: "\n"))
+        }
+        XCTAssertGreaterThan(edges, 1000)
+    }
+
     private final class Run {
         let level: Level, solver: Solver, chain: GridChain, game: FoldGame
         var edges = 0, states = 0, bad: [String] = []
@@ -94,7 +106,7 @@ final class SolverEngineParityTests: XCTestCase {
             switch move {
             case let .turn(a, flap):
                 if flap && game.face != 2 { events += game.switchCrease() }
-                events += game.setAngle(a)
+                if !game.won { events += game.setAngle(a) }   // taking the crease can be the meeting
                 if !stopped(events) { events += game.rest() }
                 if !stopped(events) && !game.won && game.face == 2 && (a == 0 || a >= rules.config.foldMin) { events += game.switchCrease() }
             case .flip: events = game.flip()

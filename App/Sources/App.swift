@@ -3,7 +3,8 @@ import FoldCore
 
 @main
 struct LetterfoldApp: App {
-    @State private var model = GameModel.launch()
+    /// `Opening` looks at the save before the model writes to it.
+    @State private var model = { _ = Opening.isFirst; return GameModel.launch() }()
     @State private var router = Router.launch()
     var body: some Scene {
         WindowGroup {
@@ -100,8 +101,19 @@ final class Router {
     private(set) var cardBack: Screen = .cover
     /// The night-blue sheet between the book and the card: neither is ever drawn in the other's palette.
     private(set) var nightfall = false
-    func openCard() { if screen != .card { cardBack = screen; crossNight(to: .card) } }
-    func closeCard() { if screen == .card { crossNight(to: cardBack) } }
+    /// From the night over the cover into the level the sheet keeps that dark: the card's brighter blue would flash between the two.
+    private(set) var nightIsDeep = false
+    /// The card opens on the level to play, not on its own cover (it came out by itself: CardOffer). For one opening.
+    var cardOnLevel = false
+    /// Night has fallen over the cover while the card is out (CardOffer): the status bar is light on it.
+    private(set) var nightOnCover = false
+    func night(_ on: Bool) { nightOnCover = on }
+    func openCard(onLevel: Bool = false) {
+        guard screen != .card, !nightfall else { return }
+        CardProgress.shared.markOffered(SeasonalCard.season)
+        nightIsDeep = onLevel; cardOnLevel = onLevel; cardBack = screen; crossNight(to: .card)
+    }
+    func closeCard() { if screen == .card { nightIsDeep = false; crossNight(to: cardBack) } }
 
     private func crossNight(to s: Screen) {
         guard !nightfall else { return }
@@ -109,6 +121,7 @@ final class Router {
         withAnimation(rm ? .linear(duration: 0.2) : .easeIn(duration: 0.35)) { nightfall = true } completion: {
             Palette.night = s == .card
             self.screen = s
+            self.nightOnCover = false
             // the new screen is laid out under the sheet first
             Task { @MainActor in
                 try? await Task.sleep(for: .milliseconds(60))
@@ -143,7 +156,7 @@ struct RootView: View {
             case .objects: ObjectsView(model: model, router: router)
             case .card: CardView(router: router, model: model.card)
             }
-            if router.nightfall { Night.paper.ignoresSafeArea().transition(.opacity).zIndex(1).accessibilityHidden(true) }
+            if router.nightfall { (router.nightIsDeep ? Night.table : Night.paper).ignoresSafeArea().transition(.opacity).zIndex(1).accessibilityHidden(true) }
         }
         .transition(.opacity)
         .environment(\.highContrast, settings.contrastHigh)
@@ -154,6 +167,6 @@ struct RootView: View {
         .onChange(of: reduceTransparency, initial: true) { _, v in settings.systemReduceTransparency = v }
         .onAppear { FontBook.shared.load() }
         .tint(router.screen == .card ? Night.ink : Tok.ink900)
-        .preferredColorScheme(router.screen == .card ? .dark : .light)   // the status bar over the night-blue paper
+        .preferredColorScheme(router.screen == .card || router.nightOnCover ? .dark : .light)   // the status bar over the night-blue paper
     }
 }

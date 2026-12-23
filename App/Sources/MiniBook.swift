@@ -64,8 +64,11 @@ struct MiniBook: View {
         case .crane: [.crane]
         case .fro: [.loose, .glue]   // ch. 11: the stone that rolls and the glue it never meets
         case .trifold: [.goal]   // ch. 12: her on the folded third page
+        case .seal: [.sealed]   // ch. 19: the wax, with the bridge and you beside it
         default: []
         }
+        // ch. 17: her, waiting at the edge of her page; ch. 18: her on the shadow
+        if film.id == .reply || film.id == .ferry, let her = st.herTo { let q = cam.project(g.point(her)); return CGPoint(x: q.x, y: q.y - lift(th)) }
         var cells = all.filter { want.contains(b[$0]) || ((film.id == .shadow || film.id == .ride || film.id == .mirror) && st.shade[$0] != nil) }
         // an object on the top page of a closed book lies over its opposite square
         cells = cells.map { $0.c >= 4 && th > 90 ? Cell(7 - $0.c, $0.r) : $0 }
@@ -120,6 +123,9 @@ struct MiniState {
     /// Faint prints of what left a square (the key used, the stone the glue took), and where she was pressed flat.
     var marks: [(Cell, Tile)] = []
     var squashMark: Cell?
+    /// Ch. 17: her step, trailing yours; how far her lamp hangs while she waits (0 … 1); the two of you in one stack, side by side.
+    var herFrom: Cell?, herTo: Cell?, herU = 1.0
+    var droop = 0.0
 }
 
 /// The film's clock: frame start times, the runs of fold sweeps eased as one move, the flashes and prints.
@@ -177,6 +183,7 @@ struct MiniTimeline {
                 for j in r where (a1 >= a0 ? frames[j].angle <= s.angle + 1e-6 : frames[j].angle >= s.angle - 1e-6) { b = j }
                 s.board = frames[b].board; s.shade = frames[b].shade
                 s.from = frames[b].char; s.to = frames[b].char
+                s.herFrom = frames[b].her; s.herTo = frames[b].her   // ch. 18: the shadow has carried her
                 s.trail = frames[b].trail
             }
         case .step:
@@ -185,6 +192,11 @@ struct MiniTimeline {
             s.hop = sin(.pi * u)
             s.trail = prev.trail
             s.won = prev.won
+            if let h = cur.her {
+                // she sets out a beat after you (GameModel.herDelay, drawn out: the dots are small)
+                let late = 120.0
+                s.herFrom = prev.her ?? h; s.herU = Self.easeInOut(max(0, min(1, (t - starts[i] - late) / max(1, Double(cur.ms) - late))))
+            }
         case let .bump(dc, dr, _):
             s.nudge = (dc, dr, sin(.pi * u))
         case let .crush(at):
@@ -209,6 +221,11 @@ struct MiniTimeline {
     private func base(_ i: Int, t: Double) -> MiniState {
         let f = frames[i]
         var s = MiniState(board: f.board, angle: f.angle, from: f.char, to: f.char, trail: f.trail, won: f.won, shade: f.shade)
+        s.herFrom = f.her; s.herTo = f.her
+        if let w = frames.indices.last(where: { $0 <= i && frames[$0].herWaits }) {
+            let dt = t - starts[w] - 120
+            s.droop = max(0, min(1, dt / 160)) * (1 - max(0, min(1, (dt - 700) / 250)))
+        }
         // flashes: a refused step's blocker (the bump and 250 ms after), a press's squares (350 ms after it lands)
         for k in 1...max(1, min(i + 1, frames.count - 1)) where k < frames.count {
             let fr = frames[k]
@@ -365,8 +382,24 @@ private struct MiniScene: View {
         return p
     }
 
+    private func herPoint(_ cam: BookCamera, _ g: MiniGeom) -> CGPoint? {
+        guard let from = state.herFrom, let to = state.herTo else { return nil }
+        let a = g.point(from), b = g.point(to)
+        return cam.project(a + (b - a) * state.herU)
+    }
+    /// The page comes down with both of you in one stack: you make room for each other as it lands.
+    private var beside: Double {
+        guard let h = state.herTo, h.r == state.to.r, min(h.c, 7 - h.c) == min(state.to.c, 7 - state.to.c) else { return 0 }
+        return max(0, min(1, (state.angle - 140) / 35))
+    }
+
     @ViewBuilder private func figure(_ cam: BookCamera, _ g: MiniGeom, rise: Double) -> some View {
-        let p = figurePoint(cam, g, rise: rise, hop: true)
+        let q = herPoint(cam, g), side = beside
+        if let q {
+            // her lamp is on her left: together, she stands on that side of you
+            HerDot(droop: state.droop, met: state.won).rotationEffect(.degrees(sideways ? -90 : 0)).position(x: q.x - (sideways ? 0 : 5.5 * side), y: q.y + (sideways ? 5.5 * side : 0))
+        }
+        let p0 = figurePoint(cam, g, rise: rise, hop: true), p = CGPoint(x: p0.x + (sideways ? 0 : 5.5 * side), y: p0.y - (sideways ? 5.5 * side : 0))
         if let m = state.squashMark, state.squash >= 1 {
             let q = cam.project(g.point(m))
             Ellipse().fill((hc ? Color.black : Tok.figure).opacity(0.16)).frame(width: 10, height: 3.5).position(x: q.x, y: q.y + 2)
@@ -489,7 +522,7 @@ private struct MiniPage: View {
         let dashed = side == .back
         let frame = RoundedRectangle(cornerRadius: 2)
         let flash = state.flash.contains(c)
-        let edge: Color = hc ? .black : flash ? Tok.ink900.opacity(0.8) : Tok.tileEdge
+        let edge: Color = hc ? .black : flash && sealedPair(c) ? Tok.cinnabar : flash ? Tok.ink900.opacity(0.8) : Tok.tileEdge
         let lw: Double = hc ? 2 : 1
         ZStack {
             if t == .empty {
@@ -513,6 +546,7 @@ private struct MiniPage: View {
             } else {
                 if !hc { frame.fill(dashed ? paper.tileFace.opacity(0.35) : paper.tileFace.opacity(0.85)) } else if !dashed { frame.fill(.white) }
                 frame.stroke(edge, style: StrokeStyle(lineWidth: lw, dash: dashed ? [3, 2] : []))
+                if sealedPair(c) { MiniWax(down: side == .front, atCrease: c.c == 3 || c.c == 4, shut: closed) }   // ch. 19
                 // a mirror's face is page geometry (it turns with the page), the other glyphs stay upright
                 glyph(t, c).rotationEffect(.degrees(sideways && t != .mirror ? -90 : 0))
             }
@@ -524,9 +558,16 @@ private struct MiniPage: View {
         }
     }
 
+    /// Ch. 19: wax and paper stuck together, a way across with the book open.
+    private func sealedPair(_ c: Cell) -> Bool {
+        let b = state.board, m = Cell(7 - c.c, c.r)
+        return b.face == 0 && (b[c].isSeal || b[m].isSeal) && b[c].isFloor && b[m].isFloor
+    }
+
     @ViewBuilder private func glyph(_ t: Tile, _ c: Cell) -> some View {
         switch t {
         case .paper, .start: EmptyView()
+        case .goal where state.herTo != nil: EmptyView()   // ch. 17: only where she started; she walks about as a dot with a lamp
         case .goal:
             // the letter: a small vermilion ring (the knot's ring), as A12 draws it
             Circle().stroke(hc ? Tok.hcLine : paper.thread, lineWidth: hc ? 2 : 1.3).frame(width: 9, height: 9)
