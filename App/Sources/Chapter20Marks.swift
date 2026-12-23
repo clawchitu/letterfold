@@ -17,6 +17,9 @@ extension GameModel {
     var liftedColumns: Range<Int> { config.columnsPerPage..<config.columnsPerPage * (thirdHangs ? 3 : 2) }
     /// How many pages long it is, for what is masked to it.
     var liftedLeaves: Double { thirdHangs ? 2 : 1 }
+    /// The perspective of the side-on turn (landscape, the Duo). Two pages long, the leaf would come so near the eye that whoever is on its end left the
+    /// screen: half of it then, and the end stays in the window at every lean.
+    var sideDepth: Double { thirdHangs ? 0.16 : 0.32 }
     /// Someone stands on the third page: what stops her there decides how many stacks apart you end up, so all of its squares show.
     var thirdPageStood: Bool { rules.isThird(figureCell, board) || her.map { rules.isThird($0, board) } == true }
 
