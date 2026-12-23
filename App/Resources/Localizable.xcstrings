@@ -14822,7 +14822,7 @@
       }
     },
     "paper.ch18": {
-      "comment": "UI. Native app only.",
+      "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {

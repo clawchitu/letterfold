@@ -268,8 +268,6 @@ const NATIVE = {
   'her.stepped': ['她走到{pos}', 'she steps to {pos}', '彼女は{pos}へ歩いた', '그녀는 {pos:으로} 걸어갔어요'],
   'her.waits': ['她等着：{why}', 'she waits: {why}', '彼女は待っている：{why}', '그녀가 기다려요: {why}'],
   'her.waited': ['她等了{n}次', 'she waited {n} times', '彼女は{n}回待った', '그녀가 {n}번 기다렸어요'],
-  // the prototype's says that the lamp is on your bank, spoken as every letter of the chapter opens: it stands there in two of the five only
-  'paper.ch18': ['渡笺。', 'Ferry paper.', '渡しの便箋。', '나루 편지지.'],
   'reach.new': ['多了几格能走', 'more squares are within reach', '歩ける枡が増えた', '걸을 수 있는 칸이 늘었어요'],
   stop: ['。', '. ', '。', '. '],
 };
