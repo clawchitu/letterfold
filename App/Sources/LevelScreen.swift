@@ -45,7 +45,7 @@ struct LevelScreen: View {
             }
             ZStack(alignment: .top) {
                 GeometryReader { g in
-                    BookView(model: model, available: g.size, globalLeft: Double(g.frame(in: .global).minX))
+                    BookView(model: model, available: g.size, globalLeft: Double(g.frame(in: DuoScreen.space).minX))
                         // 物件笺: the first touch on the board tucks the slip away and still lands (design-onboarding §2.2)
                         .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in model.tuckSlip() })
                         .overlay(alignment: .topLeading) { SlipLayer(model: model, size: g.size, margin: settings.largeGrid ? 0 : 20) }
@@ -168,6 +168,8 @@ struct LevelScreen: View {
             guard model.walkPlace != nil, !model.won, UIAccessibility.isVoiceOverRunning else { return }
             Task { try? await Task.sleep(for: .milliseconds(350)); if walkOpen == open { walkFocus = open ? .panel : .tab } }
         }
+        // delivered: the panel shuts for good, or it would open by itself on the next level
+        .onChange(of: model.won) { _, won in if won { walkOpen = false } }
         // the finale: 1.5 s after 「信，到了。」 the fourth letter opens (design-review-ch4 §4.5)
         .onChange(of: model.finaleLetter) { _, go in if go { router.go(.letter) } }
         .onChange(of: model.index) { _, _ in fadeName(); checkOpener() }
@@ -566,7 +568,7 @@ struct WalkPanel: View {
         .overlay(alignment: .topLeading) {
             if UserDefaults.standard.bool(forKey: "probe") {   // the panel is modal: the UI tests see the book behind it only from here
                 Color.clear.frame(width: 2, height: 2).accessibilityElement().accessibilityIdentifier("probe.panel")
-                    .accessibilityValue(String(format: "%.1f %.1f %.1f %.1f", model.boardRect.minX, model.boardRect.minY, model.boardRect.maxX, model.boardRect.maxY))
+                    .accessibilityValue(String(format: "%.1f %.1f %.1f %.1f \(model.shownAngle) \(model.loss == nil ? 0 : 1)", model.boardRect.minX, model.boardRect.minY, model.boardRect.maxX, model.boardRect.maxY))
             }
         }
         .accessibilityElement(children: .contain)
