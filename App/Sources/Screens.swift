@@ -678,9 +678,8 @@ struct ChapterMapView: View {
                     case 1 where up && volumeTwoOpen: turn(to: 2)
                     case 2 where up && volumeThreeOpen: turn(to: 3)
                     case 2 where down: turn(to: 1)
-                    case 3 where up && volumeOpen(4): turn(to: 4)
-                    case 3 where down: turn(to: 2)
-                    case 4 where down: turn(to: 3)
+                    case 3... where up && shown < Volume.newest && volumeOpen(shown + 1): turn(to: shown + 1)
+                    case 3... where down: turn(to: shown - 1)
                     default: break
                     }
                 })
@@ -778,7 +777,7 @@ struct ChapterMapView: View {
     }
 
     /// 卷三《倾》 (frame V6, design-review-vol3-art §3.9): its chapters on card paper with the thread knotted at the
-    /// first, then the next page, 卷四《冰》 (1.1); 卷四's page the same, on vellum, with no page after it yet.
+    /// first, then the next page, 卷四《冰》 (1.1); 卷四's page the same, on vellum, and 卷五《回信》 after it.
     private func laterVolume(_ v: Int, _ width: Double) -> some View {
         ZStack(alignment: .top) {
             Rectangle().fill(Tok.ink900.opacity(0.12)).frame(width: 1).frame(maxHeight: .infinity)
@@ -926,7 +925,7 @@ private struct ChapterCard: View {
         let idx = model.chapterIndices(chapter)
         let n = idx.filter { model.done.contains($0) }.count
         let delivered = model.isUnlocked(chapter) && n == idx.count && !idx.isEmpty
-        let paper: Color = chapter.volume == 4 ? Tok.paperVellum : chapter.volume == 3 ? Tok.paperCard : [PaperState.chapter1.color, PaperState.chapter2.color, PaperState.chapter3.color, PaperState.chapter4.color,
+        let paper: Color = chapter.volume == 5 ? PaperState.reply.color : chapter.volume == 4 ? Tok.paperVellum : chapter.volume == 3 ? Tok.paperCard : [PaperState.chapter1.color, PaperState.chapter2.color, PaperState.chapter3.color, PaperState.chapter4.color,
                             Tok.paperLetter, Tok.paperLetter, Tok.paperLetter, Tok.paperLetter][min(7, chapter.id - 1)]
         let status = chapter.soon ? L10n.t(chapter.volume >= 2 ? "ch.unwritten" : "ch.soon") : !model.isUnlocked(chapter) ? L10n.t("ch.sealed") : delivered ? L10n.t("ch.delivered") : L10n.t("ch.inProgress")
         let sealed = !chapter.soon && !model.isUnlocked(chapter)

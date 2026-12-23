@@ -110,14 +110,14 @@ extension GameModel {
 
     /// The rest lands: FoldGame melts (or freezes), and the model says and shows what happened.
     func restIce() {
-        let wasPosture = posture, figure = char
+        let wasPosture = posture, figure = char, herBefore = her
         let events = game.rest()
         iceRestStart = nil
         // ch. 16 spring (main.js rest): laid flat with water on the board, nothing freezes — say so
         if events.isEmpty, board.thaw, game.angle == 0, !won, board.grid.contains(where: { $0.contains(.water) }) { noteThawed(); return }
         guard !events.isEmpty else { return }
-        sync()
-        handleRest(events, from: wasPosture, at: figure)
+        if !(level.isReply && events.contains(.laidFlat)) { sync() }   // vol. 5: a death is seen first
+        handleRest(events, from: wasPosture, at: figure, her: herBefore)
     }
 
     /// What would melt if the page rested here now (drawn as mist; said by VoiceOver on the square).

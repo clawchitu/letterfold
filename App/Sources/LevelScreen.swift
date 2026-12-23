@@ -15,6 +15,12 @@ struct LevelScreen: View {
     /// 1 while the book is shut (180°), 0 once the top page has lifted 8° (it rises through the caption's band).
     static func captionOpacity(_ angle: Double) -> Double { min(1, max(0, (angle - 172) / 6)) }
 
+    /// The caption over an open book (vol. 5): in the middle of the larger empty band above or below it, never over a square.
+    static func captionY(_ area: CGRect, board: CGRect) -> CGFloat {
+        let above = board.minY - area.minY, below = area.maxY - board.maxY
+        return board.height <= 0 || above >= below ? max(20, above / 2) : area.height - max(20, below / 2)
+    }
+
     var body: some View {
         let big = typeSize.isAccessibilitySize || settings.largeGrid
         VStack(spacing: 0) {
@@ -43,16 +49,17 @@ struct LevelScreen: View {
                 // opens again, so it never covers a square
                 if model.caption {
                     GeometryReader { g in
+                        let open = model.level.isReply && model.angle < 172   // vol. 5: met in an open book, which stays open
                         Text(L10n.tight(L10n.t(model.captionKey), size: 26))
                             .font(FontBook.shared.songti(.bold, 26, relativeTo: .title))
                             .tracking(L10n.lang.hasPrefix("en") ? 0.5 : 4)
                             .foregroundStyle(Tok.ink900)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 24)
-                            .position(x: g.size.width / 2, y: g.size.height * 0.27)
+                            .position(x: g.size.width / 2, y: open ? Self.captionY(g.frame(in: .global), board: model.boardRect) : g.size.height * 0.27)
                             // the reopened finale: the caption sits where the top page rises, so it fades out
                             // within the first few degrees of opening and back in as the book shuts (0.1 (10))
-                            .opacity(Self.captionOpacity(model.angle))
+                            .opacity(open ? 1 : Self.captionOpacity(model.angle))
                     }
                     .transition(.opacity)
                     .accessibilityHidden(true)
@@ -148,7 +155,7 @@ struct LevelScreen: View {
     private func checkOpener() {
         let d = UserDefaults.standard
         let key = ["stand": "opener.2", "shadow": "opener.3", "twoShades": "opener.4", "glue": "opener.5", "turn": "opener.6", "roll": "opener.9", "fro": "opener.11", "home": "opener.12",
-                   "ice": "opener.13", "slide": "opener.14", "mirror": "opener.15", "spring": "opener.16"][model.level.id]
+                   "ice": "opener.13", "slide": "opener.14", "mirror": "opener.15", "spring": "opener.16", "turn17": "opener.17"][model.level.id]
         guard let key, !d.bool(forKey: key), !d.bool(forKey: "noOpener") else { return }
         d.set(true, forKey: key)
         opener = true
@@ -519,12 +526,13 @@ private struct ChapterOpener: View {
     var body: some View {
         let rm = AppSettings.shared.motionReduced
         let cjk = L10n.lang.hasPrefix("zh") || L10n.lang.hasPrefix("ja")
-        let book2 = chapter.volume >= 2, book3 = chapter.volume == 3, book4 = chapter.volume == 4
+        let book2 = chapter.volume >= 2, book3 = chapter.volume == 3, book4 = chapter.volume == 4, book5 = chapter.volume == 5
         // a new book's paper: 卷二 old paper → letter paper; 卷三 letter paper → card (design-review-vol3-art §3.6);
         // 卷四 card → vellum (design-vol4.md §3)
-        let newPaper = book4 ? Tok.paperVellum : book3 ? Tok.paperCard : Tok.paperLetter
+        // 卷五 vellum → 回信笺
+        let newPaper = book5 ? PaperState.reply.color : book4 ? Tok.paperVellum : book3 ? Tok.paperCard : Tok.paperLetter
         ZStack {
-            PaperSurface(color: book4 ? Tok.paperCard : book3 ? Tok.paperLetter : book2 ? PaperState.aged.color : Tok.paperNew).ignoresSafeArea()
+            PaperSurface(color: book5 ? Tok.paperVellum : book4 ? Tok.paperCard : book3 ? Tok.paperLetter : book2 ? PaperState.aged.color : Tok.paperNew).ignoresSafeArea()
             if book2 && rm {
                 PaperSurface(color: newPaper).ignoresSafeArea().opacity(wipe)
             } else {
@@ -535,7 +543,7 @@ private struct ChapterOpener: View {
                 if book2 {
                     HStack(spacing: 10) {
                         Rectangle().fill(Tok.ink600.opacity(0.6)).frame(width: 22, height: 1)
-                        Text(book4 ? L10n.t("map.book4") + " · " + L10n.t("vol.4") : book3 ? L10n.t("map.book3") + " · " + L10n.t("vol.3") : L10n.t("vol.2")).font(FontBook.shared.songti(.regular, 15, relativeTo: .subheadline)).foregroundStyle(Tok.ink700).tracking(cjk ? 4 : 0.5)
+                        Text(book5 ? L10n.t("map.book5") + " · " + L10n.t("vol.5") : book4 ? L10n.t("map.book4") + " · " + L10n.t("vol.4") : book3 ? L10n.t("map.book3") + " · " + L10n.t("vol.3") : L10n.t("vol.2")).font(FontBook.shared.songti(.regular, 15, relativeTo: .subheadline)).foregroundStyle(Tok.ink700).tracking(cjk ? 4 : 0.5)
                         Rectangle().fill(Tok.ink600.opacity(0.6)).frame(width: 22, height: 1)
                     }
                 }

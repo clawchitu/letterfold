@@ -5,6 +5,8 @@ struct FoldDriver {
     let app: XCUIApplication
     /// The vertical-crease spread (the Duo's inner display, -duoInnerSim): columns 0–3 left of the crease, 4–7 right.
     var vertical = false
+    /// Where a closing and an opening drag take hold (normalised screen height); a smaller book, at the largest text, sits lower.
+    var grip = (close: 0.30, open: 0.88)
     var fold: XCUIElement { app.descendants(matching: .any)["fold.page"] }
     /// The physical angle on the fold control (180 flat … 0 shut).
     func phys() -> Int { Int((fold.value as? String ?? "").filter(\.isNumber)) ?? -1 }
@@ -22,7 +24,7 @@ struct FoldDriver {
             dragX(x0, min(0.98, max(0.02, x0 - dy)))
             return before - phys()
         }
-        let y0 = dy > 0 ? 0.30 : 0.88
+        let y0 = dy > 0 ? grip.close : grip.open
         drag(y0, min(0.97, max(0.04, y0 + dy)))
         return before - phys()
     }
