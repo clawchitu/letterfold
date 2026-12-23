@@ -69,12 +69,13 @@ final class HerSendUITests: ReplyUITests {
         board("...s........|S.........G.")
         foldThird("sealed"); pullDown(); XCTAssertEqual(f.phys(), 0); Thread.sleep(forTimeInterval: 0.8); pullUp(); XCTAssertEqual(f.phys(), 180)
         XCTAssertTrue(f.tile(3, 0).label.contains("和第12列粘成一格"), f.tile(3, 0).label); shot("send-seal-holds")
-        takeCrease("2", "parted"); pullUp(); XCTAssertEqual(f.phys(), 180); takeCrease("0", "parted")
+        takeCrease("2", "parted"); pullUp(); XCTAssertEqual(f.phys(), 180)
+        XCTAssertEqual(f.probe("wax"), "7,0p", "the third page's square keeps a ring, empty"); takeCrease("0", "parted"); XCTAssertEqual(f.probe("wax"), "11,0p")
         let wax = f.tile(3, 0).label, over = f.tile(4, 0).label
         XCTAssertTrue(wax.contains("它粘的那格不在对面") && !wax.contains("粘成一格"), wax); XCTAssertFalse(over.contains("封") || over.contains("粘"), over)
         shot("send-seal-apart")
         foldThird("sealed again")
-        XCTAssertTrue(f.tile(3, 0).label.contains("和第12列粘成一格"), f.tile(3, 0).label)
+        XCTAssertTrue(f.tile(3, 0).label.contains("和第12列粘成一格"), f.tile(3, 0).label); XCTAssertFalse(f.probe("wax").contains("p"), f.probe("wax"))
     }
 
     /// You on the third page's wax, she on the square it is stuck to: taking that crease is the meeting. No word about the page comes first.

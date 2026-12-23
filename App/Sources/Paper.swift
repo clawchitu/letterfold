@@ -210,7 +210,7 @@ struct TileFace: View {
         case .wax, .sealed, .sealedOver:
             ZStack {
                 if !bare { PathTile(size: size, paper: paper) }
-                WaxTile(size: size, seal: seal, upright: mirrorAxisVertical)
+                WaxTile(size: size, seal: seal)
             }
         // ch. 15 「镜」 (Chapter15Marks.swift): a small silvered stone, its face ╱ / ╲
         case .mirror: MirrorStone(size: size, rising: mirrorRising)
