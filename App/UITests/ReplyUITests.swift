@@ -62,17 +62,17 @@ class ReplyUITests: PlaythroughUITests {
                 XCTAssertLessThanOrEqual(abs(got - p), tol, "\(what): leans to \(p), at \(got)")
                 Thread.sleep(forTimeInterval: restWait)
                 expect("her", her.0, her.1, what)
-            case let .shut(her): shut(); XCTAssertEqual(f.phys(), 0, what); expect("her", her.0, her.1, what)
+            case let .shut(her): shutBook(); XCTAssertEqual(f.phys(), 0, what); expect("her", her.0, her.1, what)
             case let .open(her):
                 if f.vertical { f.dragX(0.26, 0.97) } else { f.drag(0.78, 0.22) }
                 XCTAssertEqual(f.phys(), 180, what); expect("her", her.0, her.1, what)
             case let .last(c, r): f.walk(c, r, wait: 0.2)
-            case .lastShut: shut()
+            case .lastShut: shutBook()
             }
             if everyAct || shots.contains(k) { shot("\(id)-act\(k)") }
         }
     }
-    func shut() { if f.vertical { f.dragX(0.74, 0.03) } else { f.drag(f.grip.close, f.grip.open) } }
+    func shutBook() { if f.vertical { f.dragX(0.74, 0.03) } else { f.drag(f.grip.close, f.grip.open) } }
 
     func until(_ key: String, _ want: String) {
         let end = Date().addingTimeInterval(5)
