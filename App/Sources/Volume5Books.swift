@@ -4,28 +4,6 @@ import FoldCore
 // 十八 · 渡, 十九 · 封, 二十 · 寄 (docs/plan-1.2.md §4.2 – 4.4): the small books of their chapter openers, beside `ReplyBook`
 // (Chapter17Book.swift). Reduce motion: the last frame, still. High contrast: white pages, black lines, no glow and no shadow.
 
-/// Plays a small book once and rests on its last frame.
-struct OpenerFilm<Frame: View>: View {
-    let duration: Double
-    @ViewBuilder let frame: (_ t: Double, _ hc: Bool) -> Frame
-    @Environment(\.highContrast) private var hc
-    @State private var start: Date?
-
-    var body: some View {
-        ZStack {
-            if let start, !AppSettings.shared.motionReduced {
-                TimelineView(.animation(paused: Date().timeIntervalSince(start) > duration + 0.1)) { ctx in
-                    frame(min(duration, max(0, ctx.date.timeIntervalSince(start))), hc)
-                }
-            } else {
-                frame(duration, hc)
-            }
-        }
-        .onAppear { if start == nil { start = Date() } }
-        .accessibilityHidden(true)
-    }
-}
-
 private func ease(_ u: Double) -> Double { let u = min(1, max(0, u)); return u * u * (3 - 2 * u) }
 
 /// The pages of a small book lying open: hers above the crease, yours below; the squares' places on them.
@@ -62,7 +40,8 @@ private struct SmallBook {
 /// onto it; the page leans a little further, and the shadow carries her one square. Where it
 /// took her up a faint empty place is left.
 struct FerryBook: View {
-    var body: some View { OpenerFilm(duration: 2.3) { FerryBookFrame(t: $0, hc: $1) } }
+    @Environment(\.highContrast) private var hc
+    var body: some View { OpenerFilm(duration: 2.3) { FerryBookFrame(t: $0, hc: hc) } }
 }
 
 struct FerryBookFrame: View {
@@ -147,7 +126,8 @@ struct WaxDrop: View {
 /// 「一滴蜡。」 A drop of wax on your page; hers comes down on it, a flash of vermilion; it opens again, and from the wax a short bridge runs to the
 /// crease on either side.
 struct SealBook: View {
-    var body: some View { OpenerFilm(duration: 2.4) { SealBookFrame(t: $0, hc: $1) } }
+    @Environment(\.highContrast) private var hc
+    var body: some View { OpenerFilm(duration: 2.4) { SealBookFrame(t: $0, hc: hc) } }
 }
 
 struct SealBookFrame: View {
@@ -215,7 +195,8 @@ struct SealBookFrame: View {
 /// 「两个人、一滴蜡，书合上，再打开那一叠还封着。」 The three leaves of 三折's opener, edge on, with a drop of wax: the third leaf folds in, the book
 /// shuts and lies level, a flash of vermilion; it opens, and a bridge of wax still joins its two sides.
 struct SendBook: View {
-    var body: some View { OpenerFilm(duration: 2.4) { SendBookFrame(t: $0, hc: $1) } }
+    @Environment(\.highContrast) private var hc
+    var body: some View { OpenerFilm(duration: 2.4) { SendBookFrame(t: $0, hc: hc) } }
 }
 
 struct SendBookFrame: View {
