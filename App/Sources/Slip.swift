@@ -77,7 +77,7 @@ struct SlipLayer: View {
             let box = roomy(slipBox(a))
             ZStack(alignment: .topLeading) {
                 if model.slipOut {
-                    SlipView(model: model, id: id, page: page, pages: model.slipPages.count, horizontal: a.horizontal, size: box.size, needs: { need = $0 })
+                    SlipView(model: model, id: id, page: page, pages: model.slipPages.count, horizontal: a.horizontal, size: box.size, needs: { if abs($0 - need) > 1 { need = $0 } })
                         .frame(width: box.width, height: box.height)
                         .transition(.modifier(active: SlipPull(p: 0, reduced: rm, horizontal: a.horizontal),
                                               identity: SlipPull(p: 1, reduced: rm, horizontal: a.horizontal)))
@@ -226,15 +226,14 @@ struct SlipView: View {
     @State private var textHeight: CGFloat = 0
     /// How far it has been scrolled.
     @State private var scrolled: CGFloat = 0
-    /// The title row's height and 「收起」's.
-    @State private var head: CGFloat = 34
-    @State private var foot: CGFloat = 44
+    /// All of the slip but the picture and the text's window: the margins, the title row, 「收起」.
+    @State private var frame: CGFloat = 122
     /// Told the least height the slip can do with.
     var needs: ((CGFloat) -> Void)? = nil
     @ScaledMetric(relativeTo: .headline) private var iconSize = 22.0
 
-    /// The margins, the title row, two lines of the text and 「收起」.
-    private var need: CGFloat { 24 + head + 10 + 2 * linePitch + 2 + 10 + foot - 10 }
+    /// That, and two lines of the text.
+    private var need: CGFloat { ceil(frame + 2 * linePitch) + 4 }
 
     /// the slips whose pictures are two still beats above the text (松石, 纸鹤, 来回), not a film
     static let twoBeats: Set<SlipID> = [.roll, .crane, .fro, .trifold, .send]
@@ -305,7 +304,7 @@ struct SlipView: View {
                 let k = min(1, max(big ? 0.25 : 0.4, (room - max(big ? need - 24 : 130, Self.textRoom(text, width: size.width - 26))) / tall))
                 VStack(alignment: .leading, spacing: 10) {
                     if !big || tall * k <= size.height - need - 10 + 0.5 { beats.scaleEffect(k, anchor: .top).frame(height: tall * k, alignment: .top).frame(maxWidth: .infinity) }
-                    column(text, last: last)
+                    column(text, last: last, picture: !big || tall * k <= size.height - need - 10 + 0.5 ? tall * k + 10 : 0)
                 }
             } else if horizontal && !stacked {
                 HStack(alignment: .top, spacing: 14) {
@@ -314,13 +313,14 @@ struct SlipView: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: 10) {
-                    if !stacked || (size.height - need - 10) / MiniBook.visible.width >= 0.25 { book(paper, rotated: true).frame(maxWidth: .infinity) }
-                    column(text, last: last)
+                    let k = bookScale(rotated: true), shown = !typeSize.isAccessibilitySize || k >= 0.25
+                    if shown { book(paper, rotated: true).frame(maxWidth: .infinity) }
+                    column(text, last: last, picture: shown ? MiniBook.visible.width * k + 10 : 0)
                 }
             }
         }
         .padding(.leading, 12).padding(.trailing, 6).padding(.vertical, 12)
-        .onChange(of: need, initial: true) { _, h in needs?(h) }
+        .task(id: need) { needs?(need) }   // after this update, not in it: a few steps in one frame, and SwiftUI drops the last
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .background { SlipPaper(paper: paper).allowsHitTesting(false) }
         .environment(\.skin, paper.skin)
@@ -339,11 +339,16 @@ struct SlipView: View {
     /// The largest text sizes: a long text beside the small book would run four characters to a line, so the book lies above it.
     private var stacked: Bool { typeSize.isAccessibilitySize && Self.longText.contains(id) }
 
+    /// Above the text, at the largest sizes, no taller than two lines of it allow.
+    private func bookScale(rotated: Bool) -> CGFloat {
+        let v = MiniBook.visible
+        return min(1.3, (rotated ? size.width - 18 : size.height - 24) / v.height, rotated && typeSize.isAccessibilitySize ? (size.height - need - 10) / v.width : .infinity)
+    }
+
     /// The small book laid out by the paper it covers (not the camera's margin round it), filling the slip's height.
     private func book(_ paper: PaperState, rotated: Bool) -> some View {
         let s = MiniBook.size, v = MiniBook.visible
-        let room = rotated ? size.width - 18 : size.height - 24
-        let k = min(1.3, room / v.height, stacked ? (size.height - need - 10) / v.width : .infinity)
+        let k = bookScale(rotated: rotated)
         return Group {
             if let film = SlipFilms.film(id, config: model.config) {
                 MiniBook(film: film, paper: paper, animate: !AppSettings.shared.motionReduced, sideways: rotated)
@@ -359,7 +364,8 @@ struct SlipView: View {
         .allowsHitTesting(false)
     }
 
-    private func column(_ text: String, last: Bool) -> some View {
+    /// `picture`: what stands above it in the slip.
+    private func column(_ text: String, last: Bool, picture: CGFloat = 0) -> some View {
         let big = typeSize.isAccessibilitySize
         let ink = hc ? Color.black : Tok.ink900
         return VStack(alignment: .leading, spacing: 10) {
@@ -375,7 +381,6 @@ struct SlipView: View {
             }
             .padding(.top, 2).padding(.trailing, 8)
             .fixedSize(horizontal: false, vertical: big)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { head = $0 }
             .allowsHitTesting(false)   // the slip never takes a touch from the page under it (only 「收起」 does)
             // AX sizes: the text scrolls inside the slip, fading out over its last 12 pt above a fixed 「收起」
             // the window ends on a whole line (F4): the 12 pt fade falls in the gap under the last line shown, so a
@@ -402,6 +407,8 @@ struct SlipView: View {
                 .scrollIndicatorsFlash(onAppear: stacked)
                 .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y } action: { _, y in scrolled = y }
                 .onChange(of: textHeight - scrolled - shown, initial: true) { _, below in model.probeSlipBelow = below }
+                // (a hair's change from where the slip stands on the pixels is none: it would move the slip, and that the frame again)
+                .onChange(of: size.height - picture - g.size.height, initial: true) { _, h in if abs(h - frame) > 1 { frame = h } }
                 .onChange(of: Int(lines), initial: true) { _, n in model.probeSlipLines = n }
                 .mask { VStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: more ? min(24, shown / 2) : 12) }.frame(height: shown).frame(maxHeight: .infinity, alignment: .top) }
                 .frame(height: stacked ? g.size.height : shown, alignment: .top)
@@ -418,7 +425,7 @@ struct SlipView: View {
                 .fixedSize().hidden().accessibilityHidden(true)
             }
             .onPreferenceChange(SlipLineKey.self) { v in
-                if let a = v[0], let b = v[1] { linePitch = b - a }
+                if let a = v[0], let b = v[1], abs(b - a - linePitch) > 0.1 { linePitch = b - a }
             }
             HStack {
                 Spacer()
@@ -430,7 +437,6 @@ struct SlipView: View {
                         .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { foot = $0 }
                 .accessibilityIdentifier("slip.tuck")
             }
             .padding(.bottom, -10)

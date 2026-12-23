@@ -186,8 +186,8 @@ struct BookView: View {
         .clipped()
         // more of the extra-large board below: under the pan, so a finger that comes down on it still turns the page or scrolls
         .overlay {
-            let more = overflow > 0 && -scrollY < overflow - 4 && !model.won && !model.slipOut && !covered
-            MoreRows(rows: more ? Int(ceil((overflow + scrollY) / (geo.tile + geo.gap))) : nil, level: model.index, foot: overflow > 0 && -scrollY >= overflow - 4, edge: 12 - globalLeft)
+            let more = overflow > 0 && -scrollY < overflow - 4 && !model.won && !covered
+            MoreRows(model: model, rows: more ? Int(ceil((overflow + scrollY) / (geo.tile + geo.gap))) : nil, level: model.index, foot: overflow > 0 && -scrollY >= overflow - 4, edge: 12 - globalLeft)
         }
         .contentShape(Rectangle())
         .gesture(BookPan(began: { loc, at in panBegan(loc, at, geo: geo, origin: CGPoint(x: x0, y: y0 + scrollY)) },
@@ -425,6 +425,7 @@ struct BookView: View {
 /// 「下页还有 N 行 · 两指滑动」, where the board runs on below the screen: whole for 4 s, then a small mark 「↓ N」 in the corner; a tap brings
 /// the sentence back, and under VoiceOver it stays. Gone at the last row, on delivery, and while a slip is out (`rows` nil).
 private struct MoreRows: View {
+    let model: GameModel
     let rows: Int?
     let level: Int
     /// Scrolled to the last row: whoever comes back up has read it, and finds the mark.
@@ -438,7 +439,7 @@ private struct MoreRows: View {
     private struct Turn: Equatable { let level: Int, shown: Bool, whole: Bool, voiceOver: Bool }
 
     var body: some View {
-        let still = AppSettings.shared.motionReduced
+        let still = AppSettings.shared.motionReduced, rows = model.slipOut ? nil : rows
         ZStack(alignment: .bottomTrailing) {
             Color.clear.allowsHitTesting(false)
             if let rows {
