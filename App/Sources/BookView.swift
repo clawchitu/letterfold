@@ -547,12 +547,14 @@ private struct BookBody: View {
             if let h = model.herSquareAlone(shown: va, sideOn: true) {
                 let lifted = model.rules.isRight(h.c)
                 Color.clear.frame(width: geo.tile, height: geo.tile)
+                    .contentShape(Rectangle()).onTapGesture { model.tap(h) }
                     .modifier(TileAccessibility(model: model, cell: h, hidden: false, rotorSpace: rotorSpace))
+                    .accessibilitySortPriority(1000 - Double(geo.center(h).y) - Double(geo.center(h).x) / 1000)
                     .position(geo.center(h))
                     .frame(width: page.width, height: page.height)
                     .rotation3DEffect(.degrees(lifted ? -ra : 0), axis: (x: 0, y: 1, z: 0), anchor: .leading, perspective: model.sideDepth)
                     .offset(x: lifted ? page.width : 0)
-                    .allowsHitTesting(false)
+                    .allowsHitTesting(!lifted)   // aside nothing lies under it
             }
             // hint-skip ②, the side-on turn (landscape / Duo): a fold step's ghost page — the folding page's outline turned
             // to the angle to reach (drawn as the sheet is, clamped through the standing window), and that angle at the
@@ -2063,10 +2065,11 @@ private struct ProjectedTargets: View {
             let r = rect(h)
             Color.clear
                 .frame(width: max(1, r.width), height: max(1, r.height))
+                .contentShape(Rectangle()).onTapGesture { model.tap(h) }
                 .modifier(TileAccessibility(model: model, cell: h, hidden: false, rotorSpace: rotorSpace))
                 .accessibilitySortPriority(5000 - Double(r.midY) - Double(r.midX) / 1000)
                 .position(x: r.midX, y: r.midY)
-                .allowsHitTesting(false)
+                .allowsHitTesting(h.c < 0)   // aside nothing lies under it
         }
     }
 

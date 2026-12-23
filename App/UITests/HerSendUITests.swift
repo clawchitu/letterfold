@@ -68,6 +68,14 @@ final class HerSendUITests: ReplyUITests {
             lands(-4, "half way"); XCTAssertFalse(f.tile(-3, 1).exists, "only hers")
             shot("send-aside\(inner ? "-inner" : "")")
             app.terminate()
+
+            // you on the right page: the way to her is not blocked by an edge, her page is out of reach
+            board("....S..._.._|G...........", inner: inner)
+            takeCrease("2", "you on the right page"); lands(-4, "aside, you on the right page")
+            expect("me", 0, 0, "the right page")
+            f.tile(-4, 1).tap(); until("toast", "左页在一边够不着")
+            XCTAssertFalse(f.probe("toast").contains("走不到那里"), f.probe("toast")); expect("me", 0, 0, "no step")
+            app.terminate()
         }
     }
 
