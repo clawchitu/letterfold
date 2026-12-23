@@ -369,13 +369,15 @@ struct SlipView: View {
                         .padding(.trailing, 8).padding(.bottom, 12)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { textHeight = $0 }
                 }
+                // the strip left under the last whole line scrolls too: a finger there must not reach the page and tuck the slip
+                .contentMargins(.bottom, stacked ? g.size.height - shown : 0, for: .scrollContent)
                 .scrollBounceBehavior(.basedOnSize)
                 .scrollIndicators(scrolls ? .visible : .hidden)
                 .scrollIndicatorsFlash(onAppear: stacked)
                 .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y } action: { _, y in scrolled = y }
                 .onChange(of: textHeight - scrolled - shown, initial: true) { _, below in model.probeSlipBelow = below }
-                .mask { VStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: more ? min(pitch, shown / 2) : 12) } }
-                .frame(height: shown, alignment: .top)
+                .mask { VStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: more ? min(pitch, shown / 2) : 12) }.frame(height: shown).frame(maxHeight: .infinity, alignment: .top) }
+                .frame(height: stacked ? g.size.height : shown, alignment: .top)
                 .allowsHitTesting(scrolls)
                 .simultaneousGesture(TapGesture().onEnded { (onTuck ?? { model.tuckSlip() })() })
             }
