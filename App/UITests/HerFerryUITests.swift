@@ -89,7 +89,7 @@ final class HerFerryUITests: XCTestCase {
 
     private let here = "她在你这页了"
     private func times(_ words: String) -> Int { f.probe("said").components(separatedBy: words).count - 1 }
-    private func openAndRest() { open(); wait("angle", "180", exact: true); wait("said", "书打开了") }
+    private func openAndRest() { open(); wait("angle", "180", exact: true); wait("said", "书已打开") }
 
     /// Shut, she walks onto your page: said as she comes, and not again as the book opens.
     func testSheComesToYourPageAndItIsSaidOnce() {
