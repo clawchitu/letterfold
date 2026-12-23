@@ -1068,7 +1068,7 @@ final class GameModel {
             if level.isReply { waiting = !liveHint(first: first) } else { show(first) }
             return
         }
-        if let k = guideAt {
+        if let k = guideAt, !(level.isReply && autoCreaseTask != nil) {   // that step is done as soon as the crease lets go
             // the step again (caption, fingertip); pressed again on it, the next step
             if guideReplayed && k + 1 < guideSteps.count { setGuide(k + 1, off: false) } else { guideReplayed = true; showGuideStep() }
             return
@@ -1106,7 +1106,8 @@ final class GameModel {
     }
 
     private func answerLive(first: String?) async {
-        while dragging || walking || motionTarget != nil || crushAt != nil || loss != nil || iceRestStart != nil {
+        // (the folded third page about to let go of its crease, `autoCrease`: the answer is for the book's)
+        while dragging || walking || motionTarget != nil || crushAt != nil || loss != nil || iceRestStart != nil || autoCreaseTask != nil {
             try? await Task.sleep(for: .milliseconds(30))
             if Task.isCancelled { return }
         }
