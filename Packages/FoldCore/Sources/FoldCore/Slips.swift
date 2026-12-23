@@ -29,6 +29,9 @@ public enum SlipID: String, CaseIterable, Sendable, Codable {
     /// Ch. 16 「融」 (fold-proto design-ch16 §2, i18n slip.thaw): spring — what a rest melts stays water, flat or pressed; a
     /// melted square is a gap, and a shut stack over water drops her to the facing page (first in 16-1). Slip twenty.
     case thaw
+    /// Ch. 17 「应」 (fold-proto design-ch17 §4, i18n slip.reply): she answers every step you take with its mirror on her page, and
+    /// waits where hers has no ground (first in 17-1). Slip twenty-one.
+    case reply
 }
 
 /// The slips' triggers and the save logic around them (design-onboarding §7.2–7.3), pure so they are tested here.
@@ -72,6 +75,7 @@ public enum Slips {
             case .slide: return needs.contains("needsSlide")
             case .mirror: return s.contains("m")
             case .thaw: return level.thaw == true
+            case .reply: return level.isReply
             }
         }
     }
@@ -171,6 +175,9 @@ public struct SlipFrame: Sendable {
     public var angle: Double
     public var shade: [Cell: Int]
     public var won: Bool
+    /// Ch. 17: where she stands on a reply level (nil: she is the goal's letter), and whether she waited out this step.
+    public var her: Cell?
+    public var herWaits = false
     public var kind: Kind
     /// Duration of the move into this frame, ms.
     public var ms: Int
@@ -192,6 +199,8 @@ public struct SlipDemo: Sendable {
         /// `rolled`: a loose stone must roll from → to on the way (tools/slips.js `rolled`, vol. 3 ch. 9).
         case angle(Double, ms: Int, stamp: Rules.Stamp.Kind? = nil, crushed: Bool? = nil, shadowAt: Cell? = nil, falls: Bool = false,
                    rolled: [Cell]? = nil)
+        /// Ch. 17: one step of yours, and her answer: the square it leaves her on, or `waits` where hers is not ground.
+        case step(Int, Int, her: Cell, waits: Bool = false)
         case walk(Cell), walkStack(Cell), flip, at(Cell), win, pause(Int), still
         /// Ch. 12: take hold of the other crease (FoldGame.switchCrease; tools/slips.js `flap` beats).
         case crease
@@ -213,10 +222,14 @@ public struct SlipDemo: Sendable {
     public var trifold = false
     /// Ch. 16: spring (levels.js `thaw`) — nothing freezes back.
     public var thaw = false
+    /// Ch. 17: she answers (levels.js `reply`).
+    public var reply = false
 
-    public init(id: SlipID, level: String, map: [String], lamp: String? = nil, beats: [Beat], trifold: Bool = false, thaw: Bool = false) {
-        self.id = id; self.level = level; self.map = map; self.lamp = lamp; self.beats = beats; self.trifold = trifold; self.thaw = thaw
+    public init(id: SlipID, level: String, map: [String], lamp: String? = nil, beats: [Beat], trifold: Bool = false, thaw: Bool = false, reply: Bool = false) {
+        self.id = id; self.level = level; self.map = map; self.lamp = lamp; self.beats = beats; self.trifold = trifold; self.thaw = thaw; self.reply = reply
     }
+    /// The demo's board as a level.
+    public var board: Level { Level(id: "slip.\(id.rawValue)", map: map, lamp: lamp, trifold: trifold ? true : nil, thaw: thaw ? true : nil, reply: reply ? true : nil) }
 
     /// tools/slips.js, beat for beat (plus pauses, a still marker and the closing opens the storyboards ask for).
     public static let all: [SlipDemo] = [
@@ -316,19 +329,25 @@ public struct SlipDemo: Sendable {
             .walk(Cell(3, 0)), .pause(300), .angle(100, ms: 500, shadowAt: Cell(3, 0)), .rest(melts: [Cell(1, 0), Cell(2, 0)]),
             .angle(0, ms: 400), .still, .pause(500), .angle(180, ms: 450), .pause(150), .walkStack(Cell(5, 0)), .walkStack(Cell(4, 0)),
             .angle(110, ms: 400), .walk(Cell(4, 1)), .win], thaw: true),
+        // 应 (17-1's row, one square earlier; design-ch17 §4): step away from the crease and she steps away on her page, still one
+        // stack out; step away once more and hers is off the page — she waits (the still), and that closes the distance: shut, you
+        // are in one stack (i18n slip.reply.pic)
+        SlipDemo(id: .reply, level: "17-1", map: ["..S...G.", "........"], beats: [
+            .pause(500), .step(-1, 0, her: Cell(7, 0)), .pause(450), .step(-1, 0, her: Cell(7, 0), waits: true), .still, .pause(700),
+            .angle(180, ms: 700), .win, .pause(300)], reply: true),
     ]
 
     public static func demo(_ id: SlipID) -> SlipDemo { all.first { $0.id == id }! }
 
     /// Plays the script on the real engine; throws on the first move the rules refuse.
     public func film(config: FoldConfig = .standard) throws -> SlipFilm {
-        let game = try FoldGame(level: Level(id: "slip.\(id.rawValue)", map: map, lamp: lamp, trifold: trifold ? true : nil, thaw: thaw ? true : nil), config: config)
+        let game = try FoldGame(level: board, config: config)
         var frames: [SlipFrame] = []
         var still: Int?
         func fail(_ m: String) -> Failure { .rule(id, m) }
-        func add(_ kind: SlipFrame.Kind, _ ms: Int, _ stamps: [Rules.Stamp] = []) {
+        func add(_ kind: SlipFrame.Kind, _ ms: Int, _ stamps: [Rules.Stamp] = [], herWaits: Bool = false) {
             frames.append(SlipFrame(board: game.board, char: game.char, trail: game.trail, angle: game.angle, shade: game.shade,
-                                    won: game.won, kind: kind, ms: ms, stamps: stamps))
+                                    won: game.won, her: game.her, herWaits: herWaits, kind: kind, ms: ms, stamps: stamps))
         }
         add(.start, 0)
         for beat in beats {
@@ -357,6 +376,11 @@ public struct SlipDemo: Sendable {
                 if let crushed, crushed != wasCrushed { throw fail("at fold \(target) crushed=\(wasCrushed), expected \(crushed)") }
                 if let stamp, !stamps.contains(where: { $0.kind == stamp }) { throw fail("expected a \(stamp) stamp at fold \(target)") }
                 if let shadowAt, game.shade[shadowAt] == nil { throw fail("no shadow at \(shadowAt) at fold \(target)") }
+            case let .step(dc, dr, her, waits):
+                let events = game.step(to: Cell(game.char.c + dc, game.char.r + dr))
+                let waited = events.contains { if case .herWaited = $0 { return true }; return false }
+                guard !events.isEmpty, game.her == her, waited == waits else { throw fail("step \(dc),\(dr): expected her at \(her), waiting \(waits); she is at \(String(describing: game.her)), waiting \(waited)") }
+                add(.step, 320, herWaits: waited)
             case let .walk(c):
                 guard let path = game.path(to: c) else { throw fail("no path to \(c) at fold \(game.angle)") }
                 for p in path { game.step(to: p); add(.step, 180) }
