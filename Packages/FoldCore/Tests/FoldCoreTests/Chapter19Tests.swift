@@ -284,8 +284,9 @@ final class Chapter19Tests: XCTestCase {
             // the lifted leaf's squares facing columns 0, 1, 2 of the flat page: paper, a stone, a gap (folded down the leaf is two sheets: in both)
             var b = try Board(level: Level(id: "t", map: ["S...--------", "...........G"], trifold: true), columnsPerPage: 4)
             b.face = face
-            b[0, 0] = .sealed; b[1, 0] = .sealed; b[2, 0] = .sealed
-            b[7, 0] = .paper; b[6, 0] = .stone; b[5, 0] = .empty
+            b[0, 0] = .wax; b[1, 0] = .wax; b[2, 0] = .wax
+            for (q, t) in [Tile.paper, .stone, .empty].enumerated() { b.grid[0][face == 2 ? 11 - q : 8 + q] = t }   // the third page's own
+            _ = rules.seal(&b)
             for p in [Posture.open, .standing, .closed] {
                 for (q, yes) in [(0, true), (1, false), (2, false)] { for c in [Cell(q, 0), Cell(7 - q, 0)] {
                     XCTAssertEqual(crosses(b, c, p), yes, "face \(face) \(c) \(p)")
@@ -293,7 +294,6 @@ final class Chapter19Tests: XCTestCase {
             }
         }
         var flat = try Board(level: Level(id: "t", map: ["S...........", "...........G"], trifold: true), columnsPerPage: 4)
-        flat[9, 0] = .sealed
-        XCTAssertNil(crosses(flat, Cell(9, 0), .open))
+        for t in [Tile.sealed, .sealedOver] { flat[9, 0] = t; XCTAssertNil(crosses(flat, Cell(9, 0), .open)) }
     }
 }
