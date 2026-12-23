@@ -273,7 +273,7 @@ private struct TwoLineTitle: View {
             // measured, not left to ViewThatFits: a text that may wrap and shrink fits any width in its eyes
             let balanced = title.gap > 0 && TopBarFit.twoLines(name: title.name, size: size, line: title.line, lineSize: small, lang: L10n.lang, width: title.width - title.gap)
             Text(run).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(TopBarFit.smallest)
-                .accessibilityLabel("\(title.name), \(title.line)")   // as the two texts of one line are read
+                .accessibilityRepresentation { HStack { Text(title.name); Text(title.line) } }   // read as the two texts of one line are, joined the language's way
                 .modifier(TitleElement(faded: title.faded))
                 .padding(.leading, balanced ? title.gap : 0)
         }
