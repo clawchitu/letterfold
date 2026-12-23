@@ -122,8 +122,13 @@ struct SlipLayer: View {
                 let x = min(max(a.page.midX - w / 2, -margin + 8), size.width + margin - 8 - w)
                 return CGRect(x: x, y: max(8, a.crease - 8 - h), width: w, height: h)
             }
-            let h = min(MiniBook.size.height + 24, max(a.page.height - 16, a.crease - 16))
             let x = min(max(a.page.midX - w / 2, -margin + 8), size.width + margin - 8 - w)
+            if let need = SlipView.longHeight(model.slipPages, width: w, horizontal: true) {
+                // 应笺: a long text is not cut; where it needs more than the top page its foot comes down over the bottom one, as 三折笺's does
+                let h = max(min(MiniBook.size.height + 24, a.crease - 16), min(need, size.height - 16))
+                return CGRect(x: x, y: max(8, a.crease - 8 - h), width: w, height: h)
+            }
+            let h = min(MiniBook.size.height + 24, max(a.page.height - 16, a.crease - 16))
             return CGRect(x: x, y: a.crease - 8 - h, width: w, height: h)
         }
         let w = min(max(a.page.width - 24, minWidth), 460)
@@ -135,8 +140,12 @@ struct SlipLayer: View {
             let x = min(max(a.page.minX + (a.page.width - w) / 2, -margin + 8), size.width + margin - 8 - w)
             return CGRect(x: x, y: max(8, min(a.page.minY + 12, size.height - 8 - h)), width: w, height: h)
         }
-        let h = min(a.page.height - 24, MiniBook.size.width + 24 + 170)
         let x = min(max(a.page.minX + (a.page.width - w) / 2, -margin + 8), size.width + margin - 8 - w)
+        if let need = SlipView.longHeight(model.slipPages, width: w, horizontal: false) {
+            let h = min(max(a.page.height - 24, need), size.height - 16)
+            return CGRect(x: x, y: max(8, min(a.page.minY + 12, size.height - 8 - h)), width: w, height: h)
+        }
+        let h = min(a.page.height - 24, MiniBook.size.width + 24 + 170)
         return CGRect(x: x, y: a.page.minY + 12, width: w, height: h)
     }
 
@@ -171,7 +180,8 @@ private struct SlipPull: ViewModifier, Animatable {
                             // wide enough whatever the reader is handed: only the cut at the crease moves
                             Rectangle().frame(width: w + 2000, height: max(0, h * q + (q >= 1 ? 30 : 0) + 30)).offset(x: -1000, y: -30)
                         } else {
-                            Rectangle().frame(width: max(0, w * q + (q >= 1 ? 30 : 0) + 30), height: h + 60).offset(x: w * (1 - q), y: -30)
+                            // as above: a slip taller than its page (应笺) keeps its foot
+                            Rectangle().frame(width: max(0, w * q + (q >= 1 ? 30 : 0) + 30), height: h + 2000).offset(x: w * (1 - q), y: -1000)
                         }
                     }
                 }
@@ -199,6 +209,11 @@ struct SlipView: View {
     @Environment(\.highContrast) private var hc
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var linePitch: CGFloat = 29
+    /// The body text's own height (a long text on a short screen is longer than its window, and scrolls).
+    @State private var textHeight: CGFloat = 0
+    /// How far it has been scrolled.
+    @State private var scrolled: CGFloat = 0
+    @ScaledMetric(relativeTo: .headline) private var iconSize = 22.0
 
     /// the slips whose pictures are two still beats above the text (松石, 纸鹤, 来回), not a film
     static let twoBeats: Set<SlipID> = [.roll, .crane, .fro, .trifold]
@@ -216,6 +231,22 @@ struct SlipView: View {
     /// The tallest two-beat picture among the slips on show, or nil when none of them has beats.
     static func beatsHeight(_ ids: [SlipID]) -> Double? {
         ids.filter { twoBeats.contains($0) }.map(pictureHeight).max()
+    }
+
+    /// Film slips whose text is longer than the small book is tall: the slip grows with it, and it scrolls where even the screen is too short.
+    static let longText: Set<SlipID> = [.reply]
+
+    /// The height such a slip needs at `width`, at the reader's own text size; nil when none is among `ids`.
+    static func longHeight(_ ids: [SlipID], width: CGFloat, horizontal: Bool) -> CGFloat? {
+        ids.filter { longText.contains($0) }.map { id in
+            let v = MiniBook.visible, text = SlipText.body(id, horizontalCrease: horizontal)
+            // beside the small book (at most 1.3 of its size), or under it lying on its side (`stacked`)
+            let side = horizontal && !UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory
+            let column = side ? width - 18 - 14 - v.width * 1.3 : width - 18
+            // the text as the slip sets it, its fade, the title row, 「收起」, the slip's own margins, and half a line to spare
+            let base = ceil(SlipFont.bodyHeight(text, width: column - 8)) + 12 + 32 + 10 + 34 + 10 + 24 + 12
+            return side ? base : base + v.width * min(1.3, (width - 18) / v.height) + 10
+        }.max()
     }
 
     /// The column's height for `text` at `width`: the body's lines (15 pt, 7 pt apart) plus the title row and 「收起」.
@@ -252,7 +283,7 @@ struct SlipView: View {
                     beats.scaleEffect(k, anchor: .top).frame(height: tall * k, alignment: .top).frame(maxWidth: .infinity)
                     column(text, last: last)
                 }
-            } else if horizontal {
+            } else if horizontal && !stacked {
                 HStack(alignment: .top, spacing: 14) {
                     book(paper, rotated: false)
                     column(text, last: last)
@@ -280,6 +311,9 @@ struct SlipView: View {
         .accessibilitySortPriority(30_000)
     }
 
+    /// The largest text sizes: a long text beside the small book would run four characters to a line, so the book lies above it.
+    private var stacked: Bool { typeSize.isAccessibilitySize && Self.longText.contains(id) }
+
     /// The small book laid out by the paper it covers (not the camera's margin round it), filling the slip's height.
     private func book(_ paper: PaperState, rotated: Bool) -> some View {
         let s = MiniBook.size, v = MiniBook.visible
@@ -305,7 +339,8 @@ struct SlipView: View {
         let ink = hc ? Color.black : Tok.ink900
         return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 8) {
-                SlipIcon(id: id, size: 22)
+                // over a large title the two small figures grow with it (they stand a little outside their square)
+                SlipIcon(id: id, size: stacked ? iconSize : 22).padding(.horizontal, stacked ? iconSize * 0.22 : 0)
                 Text(SlipText.title(id)).font(SlipFont.font(.semibold, 17, .headline)).foregroundStyle(ink)
                     .lineLimit(2).minimumScaleFactor(0.8)
                 Spacer(minLength: 4)
@@ -322,18 +357,25 @@ struct SlipView: View {
                 let pitch = max(1, linePitch)
                 let lines = max(1, floor(g.size.height / pitch))
                 let shown = min(g.size.height, lines * pitch)
+                // a long text at the largest sizes fades out over its last line while there is more of it, so it is seen to go on
+                let more = stacked && textHeight - 12 - scrolled > shown + 1
+                let scrolls = big || (Self.longText.contains(id) && textHeight - 12 > shown + 1)
                 ScrollView {
                     Text(L10n.tight(text, size: 15)).font(SlipFont.font(.regular, 15, .subheadline))
                         .lineSpacing(7)
                         .foregroundStyle(ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.trailing, 8).padding(.bottom, 12)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { textHeight = $0 }
                 }
                 .scrollBounceBehavior(.basedOnSize)
-                .scrollIndicators(big ? .visible : .hidden)
-                .mask { VStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 12) } }
+                .scrollIndicators(scrolls ? .visible : .hidden)
+                .scrollIndicatorsFlash(onAppear: stacked)
+                .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y } action: { _, y in scrolled = y }
+                .onChange(of: textHeight - scrolled - shown, initial: true) { _, below in model.probeSlipBelow = below }
+                .mask { VStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: more ? min(pitch, shown / 2) : 12) } }
                 .frame(height: shown, alignment: .top)
-                .allowsHitTesting(big)
+                .allowsHitTesting(scrolls)
                 .simultaneousGesture(TapGesture().onEnded { (onTuck ?? { model.tuckSlip() })() })
             }
             .background(alignment: .topLeading) {
@@ -375,6 +417,24 @@ enum SlipFont {
     static func font(_ w: FontBook.Weight, _ size: CGFloat, _ style: Font.TextStyle) -> Font {
         if L10n.lang.hasPrefix("ko") { return .system(style).weight(w == .regular ? .regular : .semibold) }
         return FontBook.shared.songti(w, size, relativeTo: style)
+    }
+
+    /// The height of a slip's body at `width`, in the face `font(.regular, 15, .subheadline)` gives, 7 pt between lines.
+    static func bodyHeight(_ text: String, width: CGFloat) -> CGFloat {
+        let own = UIFont.preferredFont(forTextStyle: .subheadline)
+        let named = L10n.lang.hasPrefix("ja") ? "HiraMinProN-W3" : L10n.lang.hasPrefix("zh") && FontBook.shared.songtiReady ? "STSongti-SC-Regular" : nil
+        let font: UIFont = if let f = named.flatMap({ UIFont(name: $0, size: 15) }) { UIFontMetrics(forTextStyle: .subheadline).scaledFont(for: f) }
+            else if L10n.lang.hasPrefix("ko") { own }
+            else { own.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: 0) } ?? own }
+        let style = NSMutableParagraphStyle(); style.lineSpacing = 7
+        let set = NSMutableAttributedString(string: text, attributes: [.font: font, .paragraphStyle: style])
+        let tight = L10n.tight(text, size: 15)
+        for run in tight.runs {
+            if let k = run.kern { set.addAttribute(.kern, value: k, range: NSRange(run.range, in: tight)) }
+        }
+        // Hiragino Mincho carries half an em of leading that SwiftUI does not set
+        let options: NSStringDrawingOptions = L10n.lang.hasPrefix("ja") ? .usesLineFragmentOrigin : [.usesLineFragmentOrigin, .usesFontLeading]
+        return set.boundingRect(with: CGSize(width: max(1, width), height: .greatestFiniteMagnitude), options: options, context: nil).height
     }
 }
 
@@ -519,6 +579,7 @@ struct SlipIcon: View {
                 ZStack { PathTile(size: size * 0.92); IceGlaze(size: size * 0.92, seed: 3); LooseBall(size: size * 0.92, hc: hc) }
             case .mirror: MirrorStone(size: size * 1.4)   // ch. 15: the silvered stone, its bright diagonal
             case .thaw: ZStack { WaterWash(size: size * 0.92, seed: 3); ThawShimmer(size: size * 0.92, seed: 3) }   // ch. 16: water that stays
+            case .reply: ReplyGlyph(size: size, hc: hc)   // ch. 17: you and her, either side of the crease
             }
         }
         .frame(width: size, height: size)
@@ -576,6 +637,7 @@ nonisolated struct SlipGlyph: Shape {
         case .crane: p.addPath(CraneOutline().path(in: r))
         case .fro: p.addPath(FroOutline().path(in: r))
         case .trifold: p.addPath(TrifoldOutline().path(in: r))
+        case .reply: p.addPath(ReplyOutline().path(in: r))   // ch. 17
         case .slide:   // ch. 14: a ball on a square, three speed lines behind it
             p.addRect(r.insetBy(dx: r.width * 0.1, dy: r.height * 0.1))
             p.addEllipse(in: CGRect(x: r.minX + r.width * 0.2, y: r.minY + r.height * 0.3, width: r.width * 0.4, height: r.height * 0.4))

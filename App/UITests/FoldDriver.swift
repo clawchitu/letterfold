@@ -124,3 +124,8 @@ extension XCUIElement {
     /// bottom page, lower on screen; 4–7 the top page, higher).
     func tapVisible(_ c: Int) { coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: c < 4 ? 0.75 : 0.3)).tap() }
 }
+
+extension XCUIApplication {
+    /// Every test but CardOfferUITests: the Christmas card does not come out of the cover by itself (in December it would, over the test).
+    func launchQuietly() { launchArguments += ["-cardOffer", "NO"]; launch() }
+}

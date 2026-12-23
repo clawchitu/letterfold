@@ -9,7 +9,7 @@ final class SlipUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "2",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        app.launch()
+        app.launchQuietly()
         let slip = app.descendants(matching: .any)["slip"]
         XCTAssertTrue(slip.waitForExistence(timeout: 8), "a new player's 1-2 pulls out the stone's slip")
         XCTAssertTrue(slip.label.contains("Stone"), slip.label)
@@ -46,7 +46,7 @@ final class SlipUITests: XCTestCase {
                 app.launchArguments = ["-resetProgress", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "\(level)",
                                        "-AppleLanguages", "(\(lang))", "-AppleLocale", lang == "en" ? "en_US" : "zh_CN"]
                     + (ax ? ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"] : [])
-                app.launch()
+                app.launchQuietly()
                 let slip = app.descendants(matching: .any)["slip"]
                 XCTAssertTrue(slip.waitForExistence(timeout: 8), "\(name): the slip is out")
                 sleep(1)

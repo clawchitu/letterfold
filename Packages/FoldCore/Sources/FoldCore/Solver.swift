@@ -121,7 +121,7 @@ public struct Solver: Sendable {
         public var cost: Int
         public var steps: [Step]
         /// Cells walked (state transitions that were not hinge moves), as check.js counts `walk`.
-        public var walk: Int { steps.count - 1 - cost }
+        public var walk: Int { steps.count - 1 - cost - (steps.count > 1 && Solver.creaseOnly(steps[steps.count - 2].face, steps[steps.count - 1].face, steps[steps.count - 1].angle) ? 1 : 0) }
     }
 
     /// The player models check.js `move` opts stand for (vol. 3 ch. 11 「来回」). `noFro`: passes roll only on the sweep of
@@ -183,13 +183,16 @@ public struct Solver: Sendable {
     func flapOf(_ B: GridChain, _ s: FoldState, _ b: Double, _ opts: Options = Options()) -> Outcome {
         guard B.base.trifold, !opts.noFlap else { return .refused }
         let b0: Double? = s.face == 2 ? s.a : s.a != 0 ? nil : s.face == 3 ? 180 : 0
-        guard let b0, b != b0 else { return .refused }
+        guard let b0 else { return .refused }
         let fm = rules.config.foldMin
         var from = s
         if s.face != 2 {
             let w = B.world(s), f = rules.flapIn(w, Cell(s.c, s.r))
             from = FoldState(c: f.c, r: f.r, a: b0, face: 2, g: s.g, her: s.her.map { rules.flapIn(w, $0) })   // ch. 20: she is read again too
+            // taking the third page's crease is enough to meet: you on the wax there, she on the right page's square it is stuck to. No turn: `creaseOnly`
+            if rules.isWin(B.world(from), Cell(from.c, from.r), rules.posture(b0)) { return .to(from) }
         }
+        if b == b0 { return .refused }
         let o = sweep(B, from, b, opts)
         guard case let .to(n) = o else { return o }
         if b > 0 && b < fm || rules.isWin(B.world(n), Cell(n.c, n.r), rules.posture(n.a)) { return .to(n) }   // won on the way: it goes no further
@@ -198,6 +201,10 @@ public struct Solver: Sendable {
         if n.her != nil && hers == nil { return .refused }
         return .to(FoldState(c: out.c, r: out.r, a: 0, face: b >= fm ? 3 : 0, g: n.g, her: hers))
     }
+
+    /// Was only the other crease taken, and nothing turned (check.js creaseOnly)? It costs no fold and no step.
+    static func creaseOnly(_ from: Int, _ to: Int, _ a: Double) -> Bool { from != 2 && to == 2 && a == (from == 3 ? 180 : 0) }
+    static func creaseOnly(_ s: FoldState, _ n: FoldState) -> Bool { creaseOnly(s.face, n.face, n.a) }
 
     /// Every third-page move from s that is not already a move() (check.js flaps): from a flat book only, [dead = nil].
     func flaps(_ B: GridChain, _ s: FoldState, _ angles: [Double] = Solver.angles, _ opts: Options = Options()) -> [FoldState?] {
@@ -323,7 +330,7 @@ public struct Solver: Sendable {
                 if let n = move(B, s, a, options) { next.append((n, FoldTally.cost(from: s.a, to: a))) }
             }
             if !noFlip, case let .to(f) = flipOf(B, s) { next.append((f, FoldTally.turnCost)) }
-            for case let f? in flaps(B, s, angles, options) { next.append((f, 1)) }   // trifold: the second crease
+            for case let f? in flaps(B, s, angles, options) { next.append((f, Self.creaseOnly(s, f) ? 0 : 1)) }   // trifold: the second crease
             let sh = rules.shadows(b, s.a)
             for nb in rules.neighbours(b, here, p, sh, bothAtOnce: options.bothAtOnce) { next.append((stepped(b, s, to: nb, sh, options), 0)) }
             for (nState, w) in next {
@@ -339,10 +346,15 @@ public struct Solver: Sendable {
     /// fewest steps (cost 1000 · hinge + 1 · step). `len` = par + steps is the v3 length the tiers gate.
     public func shortest(_ level: Level, angles: [Double] = Solver.angles, options: Options = Options()) -> (par: Int, steps: Int, path: [Step])? {
         guard let B = chain(level) else { return nil }
-        let start = startOf(B)
-        var dist: [FoldState: Int] = [start: 0], parent: [FoldState: FoldState] = [:], open = Heap()
+        return shortest(B, from: startOf(B), angles: angles, options: options)
+    }
+    /// The same from any state of `B`.
+    private func shortest(_ B: GridChain, from start: FoldState, angles: [Double], options: Options = Options(), stop: () -> Bool = { false }) -> (par: Int, steps: Int, path: [Step])? {
+        var dist: [FoldState: Int] = [start: 0], parent: [FoldState: FoldState] = [:], open = Heap(), popped = 0
         open.push(0, start)
         while let (cost, s) = open.pop() {
+            popped += 1
+            if popped % 64 == 0, stop() { return nil }
             if cost > dist[s]! { continue }
             let b = B.world(s), here = Cell(s.c, s.r), p = rules.posture(s.a)
             if rules.isWin(b, here, p) {
@@ -355,7 +367,7 @@ public struct Solver: Sendable {
                 if let n = move(B, s, a, options) { next.append((n, 1000 * FoldTally.cost(from: s.a, to: a))) }
             }
             if case let .to(f) = flipOf(B, s) { next.append((f, 1000 * FoldTally.turnCost)) }
-            for case let f? in flaps(B, s, angles, options) { next.append((f, 1000)) }   // trifold: the second crease (gen.js explore)
+            for case let f? in flaps(B, s, angles, options) { next.append((f, Self.creaseOnly(s, f) ? 0 : 1000)) }   // trifold: the second crease (gen.js explore)
             let sh = rules.shadows(b, s.a)
             for nb in rules.neighbours(b, here, p, sh, bothAtOnce: options.bothAtOnce) { next.append((stepped(b, s, to: nb, sh, options), 1)) }
             for (n, w) in next {
@@ -418,6 +430,19 @@ public struct Solver: Sendable {
     /// with the board as it is now; `closedOnce` keeps g > 0 semantics (a pressed board) for the metrics' sake. She
     /// stands where `board` has her.
     public func canStillWin(_ level: Level, board: Board, from cell: Cell, angle: Double, riding src: Int? = nil, herRiding: Int? = nil) -> Bool {
+        let (B, start) = live(board, from: cell, angle: angle, riding: src, herRiding: herRiding)
+        return solve(level, angles: Solver.angles, from: start, chain: B) != nil
+    }
+
+    /// The shortest way to win from a live board, or nil if there is none (the 「?」 of the levels where she answers). `stop`: nobody waits for
+    /// the answer any more; what comes back then means nothing.
+    public func route(board: Board, from cell: Cell, angle: Double, riding src: Int? = nil, herRiding: Int? = nil, angles: [Double] = Solver.angles, stop: () -> Bool = { false }) -> [Step]? {
+        let (B, start) = live(board, from: cell, angle: angle, riding: src, herRiding: herRiding)
+        return shortest(B, from: start, angles: angles, stop: stop)?.path
+    }
+
+    /// A live board as a chain of its own and the state on it.
+    private func live(_ board: Board, from cell: Cell, angle: Double, riding src: Int?, herRiding: Int?) -> (GridChain, FoldState) {
         var b = board; var face = b.face, cell = cell, angle = angle
         // trifold: the third page's view laid flat or folded is the book's flat state (the solver's canonical face 0 / 3)
         if b.trifold && face == 2 && (angle <= 0.5 || angle >= rules.config.foldMin) {
@@ -426,8 +451,7 @@ public struct Solver: Sendable {
             if let out = rules.flapOut(b, cell, folded: folded), b.her == nil || hers != nil { cell = out; b.her = hers; face = folded ? 3 : 0; angle = 0 }
         }
         b.face = 0
-        let B = GridChain(b, rules)
-        return solve(level, angles: Solver.angles, from: FoldState(c: cell.c, r: cell.r, a: angle, face: face, g: 0, src: src, her: b.her, herSrc: herRiding), chain: B) != nil
+        return (GridChain(b, rules), FoldState(c: cell.c, r: cell.r, a: angle, face: face, g: 0, src: src, her: b.her, herSrc: herRiding))
     }
 
     /// Does a route found under another player's model (its steps) survive on the real board (check.js `survives`)? Hinge
