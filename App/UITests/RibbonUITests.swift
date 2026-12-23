@@ -43,6 +43,10 @@ final class RibbonUITests: XCTestCase {
         for n in Self.boards {
             launch(n, extra)
             let what = "\(name) \(n)"
+            // a button, with its name, on the screen, and nothing in front of it to the accessibility tree
+            let tab = app.buttons["walk.tab"]
+            XCTAssertEqual(tab.label, "走", what); XCTAssertTrue(app.frame.contains(tab.frame), "\(what): \(tab.frame)")
+            XCTAssertTrue(tab.isHittable, what); XCTAssertTrue(app.buttons["fold.more"].isHittable, "\(what): footer")
             clear("walk.tab", what)
             shot("\(name)-\(n)")
             // the outermost column, by its outer edge: the tap reaches the board, which walks or says why not
