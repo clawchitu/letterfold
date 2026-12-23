@@ -96,6 +96,21 @@ final class HerUITests: XCTestCase {
         }
     }
 
+    /// The ice goes from under her in the pause before the melt (ch. 13's rest): the tap that hurried it takes no step, neither at once
+    /// nor when her death has been seen.
+    func testAStepThatMeltsTheIceUnderHerIsNotTaken() {
+        launch(".G~.___x|...S....", ["-restDelay", "30"])
+        f.tile(2, 1).tap(); wait("me", "2,1", exact: true); wait("her", "2,0", exact: true)
+        app.buttons["fold.lean"].tap(); Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(f.probe("her"), "2,0", "still in the pause")
+        f.tile(1, 1).tap()
+        wait("me", "3,1", exact: true); wait("her", "1,0", exact: true); wait("loss", "0", exact: true)
+        XCTAssertEqual(f.phys(), 180, "laid flat")
+        XCTAssertTrue(f.probe("said").contains("她脚下的冰化了"), f.probe("said"))
+        Thread.sleep(forTimeInterval: 1.5)
+        XCTAssertEqual(f.probe("me"), "3,1", "and no step from the start")
+    }
+
     func testEitherDeathIsToldOnce() {
         // her start faces a stone: closing at once would lose her at every step of the turn
         launch(".__.S.._|___.__._|.x.___._|G._._.xx")
@@ -217,11 +232,18 @@ final class HerUITests: XCTestCase {
     func testACaughtPageStaysAndUndoIsSafe() {
         launch(nil, ["-hingeSlow", "20"])
         let start = f.probe("me")
-        app.buttons["fold.close"].tap()
-        usleep(900_000)
-        f.point(0.5).press(forDuration: 0.6, thenDragTo: f.point(0.52), withVelocity: 200, thenHoldForDuration: 1)
-        Thread.sleep(forTimeInterval: 1)
-        let held = f.probe("angle")
+        // caught within the last few degrees the page falls shut, as from any drag: on a slow machine, begin again and be quicker
+        var held = ""
+        for pause: UInt32 in [900_000, 600_000, 300_000] {
+            app.buttons["fold.close"].tap()
+            usleep(pause)
+            f.point(0.5).press(forDuration: 0.6, thenDragTo: f.point(0.52), withVelocity: 200, thenHoldForDuration: 1)
+            Thread.sleep(forTimeInterval: 1)
+            held = f.probe("angle")
+            if (Int(held) ?? 0) > 20 { break }
+            app.buttons["restart"].tap()
+            wait("angle", "180", exact: true, 40)
+        }
         Thread.sleep(forTimeInterval: 3)
         XCTAssertEqual(f.probe("angle"), held, "it stays"); XCTAssertNotEqual(held, "0"); XCTAssertNotEqual(held, "180")
         XCTAssertEqual(f.probe("me"), start); XCTAssertFalse(f.probe("said").contains("压住了你"), f.probe("said"))
