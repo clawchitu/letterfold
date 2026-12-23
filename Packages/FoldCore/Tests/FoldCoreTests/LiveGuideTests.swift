@@ -99,28 +99,105 @@ final class LiveGuideTests: XCTestCase {
         XCTAssertGreaterThan(lost, 10); XCTAssertGreaterThan(far, 3)
     }
 
-    /// The broken road is told only for a board that is lost for good, as the book opens, and once.
-    func testOnlyABoardLostForGoodIsToldAndOnlyOnceTheBookOpens() throws {
-        var rng = Rng(9), told: [String: Int] = [:], quiet: [String: Int] = [:]
+    /// The same where the finger has caught the page on its way, again and again: an undo to there would let it turn on, sometimes to a death or
+    /// into a corner, though from where it was caught the level could still be won. No further back than needed all the same.
+    func testTheWayBackPastAPageCaughtOnItsWay() throws {
+        var rng = Rng(23), lost = 0, uneven = 0
+        for lv in try pack.levels where lv.isReply {
+            for run in 0..<40 {
+                let g = try FoldGame(level: lv)
+                for _ in 0..<14 where !g.won {
+                    if rng.next(10) < 4 {
+                        // off to `to`, caught at `at`, and on from there
+                        let to = [0.0, 180][rng.next(2)], at = [40.0, 95, 105, 115, 125, 135, 145][rng.next(7)]
+                        g.pushUndo()
+                        var dead = false
+                        while g.angle != at, !dead { dead = g.setAngle(abs(at - g.angle) <= 1 ? at : g.angle + (at > g.angle ? 1 : -1)).contains(.laidFlat) }
+                        if dead { continue }
+                        g.pushUndo(goingTo: to)
+                    } else { g.pushUndo() }
+                    randomMove(g, &rng)
+                }
+                guard !g.won, g.live.route() == nil else { continue }
+                lost += 1
+                let back = g.wayBack, can = back.positions.map { back.canWin($0) }
+                XCTAssertEqual(back.moves(), can.lastIndex(of: true).map { can.count - $0 }, "\(lv.id) run \(run)")
+                if zip(can, can.dropFirst()).contains(where: { !$0 && $1 }) { uneven += 1 }
+            }
+        }
+        print("way back, caught pages: \(lost) lost, \(uneven) of them with a lost position before one that can be won")
+        XCTAssertGreaterThan(lost, 30); XCTAssertGreaterThan(uneven, 3)
+    }
+
+    /// Asked to stop, neither search goes on: what it returns is thrown away.
+    func testASearchNobodyWaitsForStops() throws {
+        let g = try FoldGame(level: XCTUnwrap(try pack.levels.first { $0.id == "before20" }))
+        var asked = 0
+        XCTAssertNil(g.live.route { asked += 1; return true }); XCTAssertLessThanOrEqual(asked, 2)
+        g.pushUndo(); g.setAngle(30)
+        XCTAssertNil(g.wayBack.moves { true })
+    }
+
+    /// The broken road is told only for a board that is lost for good, as the book lies flat, and once for each break. Played as the app
+    /// does: asked each time the page has come to rest flat.
+    func testOnlyABoardLostForGoodIsToldAndOnlyOnceTheBookLiesFlat() throws {
+        var rng = Rng(9), told: [String: Int] = [:], unpressed: [String: Int] = [:], quiet: [String: Int] = [:], slowest = Duration.zero
         for lv in try pack.levels where lv.isReply {
             for _ in 0..<40 {
                 let g = try FoldGame(level: lv)
-                for _ in 0..<14 where !g.won {
-                    let was = g.stuck
+                var pressed = false
+                for _ in 0..<16 where !g.won {
                     var events: [GameEvent] = []
-                    randomMove(g, &rng, &events)
-                    guard events.contains(.deadEnd) else { continue }
-                    told[lv.id, default: 0] += 1
-                    XCTAssertFalse(was, "\(lv.id): once"); XCTAssertNotEqual(g.posture, .closed, "\(lv.id): not on the press")
-                    XCTAssertNil(g.live.route(), lv.id)
+                    g.pushUndo(); randomMove(g, &rng, &events)
+                    XCTAssertFalse(events.contains(.deadEnd), "\(lv.id): never in the middle of a move")
+                    if g.posture == .closed { pressed = true }
+                    guard g.angle == 0, let road = g.lostRoad else { continue }
+                    let t0 = ContinuousClock().now, lost = road.isLost()
+                    slowest = max(slowest, ContinuousClock().now - t0)
+                    guard lost else { continue }
+                    g.noteLost(); told[lv.id, default: 0] += 1
+                    if !pressed { unpressed[lv.id, default: 0] += 1 }
+                    XCTAssertNil(g.live.route(), lv.id); XCTAssertNil(g.lostRoad, "\(lv.id): once")
                 }
                 if !g.won, !g.stuck, g.live.route() == nil { quiet[lv.id, default: 0] += 1 }
             }
         }
-        print("told: \(told.sorted { $0.key < $1.key }), lost and quiet: \(quiet.sorted { $0.key < $1.key })")
+        print("told: \(told.sorted { $0.key < $1.key }), never pressed: \(unpressed.sorted { $0.key < $1.key }), lost and quiet: \(quiet.sorted { $0.key < $1.key }), slowest \(slowest)")
         for id in ["turn17", "ride17", "shut17", "swap18"] { XCTAssertNil(told[id], "\(id): nothing on the board changes") }
-        XCTAssertGreaterThan(told.values.reduce(0, +), 5)
+        XCTAssertGreaterThan(unpressed["brake18"] ?? 0, 0, "a stone rolled into the road, the book never shut")
         XCTAssertGreaterThan(quiet.values.reduce(0, +), 20)
+    }
+
+    /// Taken back to before the break it can break, and be said, again; taken back only as far as the same broken board it is not news.
+    func testEachBreakIsToldOnce() throws {
+        let g = try FoldGame(level: Level(id: "t", map: [".gS..gx.", "..gx.x..", "..x..xGg"], reply: true))
+        g.pushUndo(); g.setAngle(180); g.rest()
+        XCTAssertNil(g.lostRoad, "not on the press")
+        g.pushUndo(); g.setAngle(0); g.rest()
+        XCTAssertTrue(try XCTUnwrap(g.lostRoad).isLost())
+        let ns = g.neighbours; XCTAssertFalse(ns.isEmpty)
+        let asked = try XCTUnwrap(g.lostRoad)
+        g.pushUndo(); g.step(to: ns[0])
+        XCTAssertTrue(asked.sameBoard(g.lostRoad), "a step while it was worked out: the answer still holds")
+        g.noteLost(); XCTAssertNil(g.lostRoad)
+        g.takeBack(); XCTAssertTrue(g.stuck, "the same broken board"); g.takeBack(); XCTAssertTrue(g.stuck)
+        g.takeBack(); XCTAssertFalse(g.stuck, "whole again")
+        g.pushUndo(); g.setAngle(180); g.setAngle(0); g.rest()
+        XCTAssertTrue(try XCTUnwrap(g.lostRoad).isLost())
+    }
+
+    /// Whichever of its pages the book shows, a board that only looks different is not a broken one.
+    func testAnotherPageUpIsNotABrokenRoad() throws {
+        var asked = 0
+        for lv in try pack.levels where lv.isReply && lv.isTrifold {
+            let g = try FoldGame(level: lv)
+            g.switchCrease(); g.setAngle(180); g.switchCrease()
+            if g.board.face == 0 || g.angle != 0 { continue }
+            asked += 1
+            XCTAssertNil(g.lostRoad, lv.id)
+        }
+        print("another page up: \(asked) levels asked")
+        XCTAssertGreaterThan(asked, 0)
     }
 
     /// Two shadows can lie on her square at once, and the one that carries her decides what the next fold does with her. A position that

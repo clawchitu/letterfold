@@ -347,11 +347,10 @@ public final class FoldGame {
     /// Vol. 2 dead ends: glue (a stone glued away), a third page (a turn that blocks a stack) or wet ink (a blot that
     /// grew over the road or spoiled the glue) can end the level. Wet ink and turns change the board press by press, so
     /// those levels are checked against the live board, not "the start board stamped once" (Codex review 19 #1).
-    /// Where she answers your steps (vol. 5) `checkReplyDeadEnd` decides.
+    /// Where she answers your steps (vol. 5) the app asks `lostRoad`.
     private func checkDeadEnd(_ events: inout [GameEvent]) {
         let all = level.map.joined(), wet = all.contains("I") || all.contains("r") || all.contains("h") || all.contains("~")   // wet ink, loose stones, cranes, ice (ch. 13): the live board
-        if level.isReply { checkReplyDeadEnd(&events); return }
-        guard !stuck, !won, all.contains("g") || board.pages > 2 || wet else { return }
+        guard !stuck, !won, !level.isReply, all.contains("g") || board.pages > 2 || wet else { return }
         let solver = Solver(config)
         let ok = board.pages > 2 || wet
             ? solver.canStillWin(level, board: board, from: char, angle: posture == .closed ? 180 : angle, riding: rideSrc, herRiding: herRideSrc)
@@ -359,17 +358,22 @@ public final class FoldGame {
         if !ok { stuck = true; events.append(.deadEnd) }
     }
 
-    /// Where she answers, a level is most often lost by where the two of you stand, and that is not news to break to anyone: only a board
-    /// changed for good (wax, glue) is, and only once the book opens on it, not on the press, which has its own moment. For good: with
-    /// both of you back at the beginning it could not be won either.
-    private func checkReplyDeadEnd(_ events: inout [GameEvent]) {
-        guard !stuck, !won, posture != .closed else { return }
+    /// Where she answers, a level is most often lost by where the two of you stand, and that is not news to break to anyone: only a board that has
+    /// changed for good (wax, glue, a stone that rolled into the road) is, and only as the book comes to rest flat, not on the press,
+    /// which has its own moment. nil: nothing to ask (or it has been said). The answer is the app's to work out off the main thread
+    /// and to hand back to `noteLost`.
+    public var lostRoad: LostRoad? {
+        guard level.isReply, !stuck, !won, angle == 0, !onFlap else { return nil }
         let fresh = beginning
-        var here = fresh; here.her = board.her
-        guard board != here, live.route() == nil else { return }
-        var again = board; again.her = fresh.her
-        let both = LivePosition(config: config, board: again, cell: board.start, angle: 0, riding: nil, herRiding: nil, owesRest: hasIce, beginning: fresh)
-        if both.route() == nil { stuck = true; events.append(.deadEnd) }
+        var again = board; again.her = fresh.her; again.face = 0   // the beginning's squares are those of the book laid out
+        guard again != fresh else { return nil }
+        return LostRoad(now: live, fromStart: LivePosition(config: config, board: again, cell: fresh.start, angle: 0, riding: nil, herRiding: nil, owesRest: hasIce, beginning: fresh))
+    }
+    /// The board is lost for good and that is being said, once: an undo that stays on this same board does not have it said again.
+    public func noteLost() {
+        stuck = true
+        func still(_ b: Board) -> Bool { var b = b; b.her = board.her; b.face = board.face; return b == board }
+        for i in undoStack.indices.reversed() { guard still(undoStack[i].board) else { break }; undoStack[i].stuck = true }
     }
 
     // MARK: ice (vol. 4 ch. 13 「冰」, main.js rest)

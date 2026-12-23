@@ -342,10 +342,12 @@ public struct Solver: Sendable {
         return shortest(B, from: startOf(B), angles: angles, options: options)
     }
     /// The same from any state of `B`.
-    private func shortest(_ B: GridChain, from start: FoldState, angles: [Double], options: Options = Options()) -> (par: Int, steps: Int, path: [Step])? {
-        var dist: [FoldState: Int] = [start: 0], parent: [FoldState: FoldState] = [:], open = Heap()
+    private func shortest(_ B: GridChain, from start: FoldState, angles: [Double], options: Options = Options(), stop: () -> Bool = { false }) -> (par: Int, steps: Int, path: [Step])? {
+        var dist: [FoldState: Int] = [start: 0], parent: [FoldState: FoldState] = [:], open = Heap(), popped = 0
         open.push(0, start)
         while let (cost, s) = open.pop() {
+            popped += 1
+            if popped % 64 == 0, stop() { return nil }
             if cost > dist[s]! { continue }
             let b = B.world(s), here = Cell(s.c, s.r), p = rules.posture(s.a)
             if rules.isWin(b, here, p) {
@@ -425,10 +427,11 @@ public struct Solver: Sendable {
         return solve(level, angles: Solver.angles, from: start, chain: B) != nil
     }
 
-    /// The shortest way to win from a live board, or nil if there is none (the 「?」 of the levels where she answers).
-    public func route(board: Board, from cell: Cell, angle: Double, riding src: Int? = nil, herRiding: Int? = nil, angles: [Double] = Solver.angles) -> [Step]? {
+    /// The shortest way to win from a live board, or nil if there is none (the 「?」 of the levels where she answers). `stop`: nobody waits for
+    /// the answer any more; what comes back then means nothing.
+    public func route(board: Board, from cell: Cell, angle: Double, riding src: Int? = nil, herRiding: Int? = nil, angles: [Double] = Solver.angles, stop: () -> Bool = { false }) -> [Step]? {
         let (B, start) = live(board, from: cell, angle: angle, riding: src, herRiding: herRiding)
-        return shortest(B, from: start, angles: angles)?.path
+        return shortest(B, from: start, angles: angles, stop: stop)?.path
     }
 
     /// A live board as a chain of its own and the state on it.

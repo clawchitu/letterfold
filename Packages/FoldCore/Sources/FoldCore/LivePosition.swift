@@ -15,17 +15,27 @@ public struct LivePosition: Sendable, Equatable {
 
     /// The shortest way to win from here, as `Level.solution` has it (`Guide.steps` cuts it into steps), its first state being this
     /// position once the page has rested. nil: no way is left. The solver's usual angles first; before giving up, every 5°, since a
-    /// hand can rest the page, or be carried, where those few angles never come.
-    public func route() -> [[Int]]? {
+    /// hand can rest the page, or be carried, where those few angles never come. `stop` (the task was cancelled): give up, the answer means nothing.
+    public func route(stop: () -> Bool = { false }) -> [[Int]]? {
         let p = settled(), solver = Solver(config), a = p.angle >= config.foldMin ? 180 : p.angle
         func find(_ angles: [Double]) -> [Solver.Step]? {
-            solver.route(board: p.board, from: p.cell, angle: a, riding: p.riding, herRiding: p.herRiding, angles: angles)
+            solver.route(board: p.board, from: p.cell, angle: a, riding: p.riding, herRiding: p.herRiding, angles: angles, stop: stop)
         }
-        return (find(Solver.angles) ?? find(Self.everyFive))?.map { s in
+        return (find(Solver.angles) ?? (stop() ? nil : find(Self.everyFive)))?.map { s in
             [s.cell.c, s.cell.r, Int(s.angle.rounded()), s.st, s.face] + (s.her.map { [$0.c, $0.r] } ?? [])
         }
     }
     static let everyFive: [Double] = [0] + stride(from: 90.0, through: 150, by: 5) + [180]
+
+    /// Can the player still win from here, by moving on before the page has rested or by letting it rest first? Every position of a game that can be
+    /// won has only such positions before it, back to the last time the level began.
+    func isOpen(stop: () -> Bool = { false }) -> Bool {
+        var moving = self; moving.owesRest = false
+        if moving.route(stop: stop) != nil { return true }
+        guard owesRest, !stop() else { return false }
+        let rested = settled()
+        return rested.angle == angle && rested.route(stop: stop) != nil   // laid flat by it: somebody drowned
+    }
 
     /// What the rest that is still owed will make of it (`FoldGame.rest`).
     func settled() -> LivePosition {
@@ -40,4 +50,13 @@ public struct LivePosition: Sendable, Equatable {
         } else if angle == 0 { _ = rules.freeze(&p.board) }
         return p
     }
+}
+
+/// Is the level lost for good, whoever stands where? Asked as the page comes to lie flat, and worked out off the main thread.
+public struct LostRoad: Sendable {
+    /// The position now, and the board as it is now with both of you back at the beginning.
+    let now: LivePosition, fromStart: LivePosition
+    public func isLost(stop: () -> Bool = { false }) -> Bool { now.route(stop: stop) == nil && !stop() && fromStart.route(stop: stop) == nil && !stop() }
+    /// The same board, wherever the two of you have walked since: what was lost on it still is.
+    public func sameBoard(_ other: LostRoad?) -> Bool { fromStart == other?.fromStart }
 }

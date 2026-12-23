@@ -451,6 +451,7 @@ final class GameModel {
     // Where she answers (docs/plan-1.2.md C1), the 「?」 is solved from the position as it is, off the main thread, and shown a step at a time
     @ObservationIgnored private var liveRoute: [[Int]]?
     @ObservationIgnored private var liveTask: Task<Void, Never>?
+    @ObservationIgnored private var roadTask: Task<Void, Never>?
     /// The 「?」 found no way left from here: one tap takes this many moves back, to the last position that can still be won (0: the
     /// beginning, when what undo remembers does not reach that far). Gone as soon as anything moves.
     private(set) var wayBack: Int?
@@ -1059,12 +1060,12 @@ final class GameModel {
                 if Task.isCancelled { return }
             }
             guard let asked = self?.game.live, self?.won == false else { return }
-            let route = await Task.detached(priority: .userInitiated) { asked.route() }.value
+            let route = await Self.offMain { asked.route { Task.isCancelled } }
             guard let self, !Task.isCancelled, !self.won, self.game.live == asked else { return }
             guard let route else {
                 if follow { return }
                 let way = self.game.wayBack
-                let moves = await Task.detached(priority: .userInitiated) { way.moves() }.value
+                let moves = await Self.offMain { way.moves { Task.isCancelled } }
                 guard !Task.isCancelled, !self.won, self.game.live == asked else { return }
                 self.clearGuide()
                 withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .easeInOut(duration: 0.35)) { self.wayBack = moves ?? 0 }
@@ -1079,6 +1080,29 @@ final class GameModel {
             self.setGuide(0, off: false, auto: follow)
         }
     }
+    /// Work done off the main thread, and given up when whoever waits for it is cancelled.
+    private static func offMain<T: Sendable>(_ priority: TaskPriority = .userInitiated, _ work: @escaping @Sendable () -> T) async -> T {
+        let task = Task.detached(priority: priority) { work() }
+        return await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
+    }
+
+    /// Where she answers, the book has come to rest flat: is the road broken for good (wax, glue, a stone that rolled into it)? Said once for each
+    /// break, with the words of every volume. The two of you may walk on meanwhile; once the page is taken up again it waits for the
+    /// next time the book lies flat.
+    private func askLostRoad() {
+        roadTask?.cancel(); roadTask = nil
+        guard let asked = game.lostRoad else { return }
+        roadTask = Task { [weak self] in
+            let lost = await Self.offMain(.utility) { asked.isLost { Task.isCancelled } }
+            while lost, let self, self.walking { try? await Task.sleep(for: .milliseconds(50)); if Task.isCancelled { return } }   // or where the walk ends would be said over it
+            guard lost, let self, !Task.isCancelled, !self.dragging, self.motionTarget == nil, self.loss == nil, asked.sameBoard(self.game.lostRoad) else { return }
+            self.game.noteLost(); self.stuck = true
+            self.sound.lost(); self.haptics.warning()
+            // after 「书打开了」, which may have said so of the reach already
+            if self.lastAnnouncement?.contains(L10n.t("lost")) != true { self.announce(L10n.t("lost"), delay: 1.2) }
+        }
+    }
+
     /// 「退回还走得通的那一步」.
     func takeWayBack() {
         guard let n = wayBack else { return }
@@ -1707,6 +1731,7 @@ final class GameModel {
         else if detents.contains(target) { haptics.snap() }
         if !aha { settle() }
         scheduleIceRest()   // ch. 13: 300 ms at rest in the lamp window melts; flat freezes now
+        if target == 0 { askLostRoad() }
         autoCrease()
         if guideAt != nil { DispatchQueue.main.async { [weak self] in self?.refreshGuide() } }   // once the motion has let go
         noteCardProgress()
@@ -2049,7 +2074,7 @@ final class GameModel {
     private func stopAll() {
         autoCreaseTask?.cancel(); autoCreaseTask = nil
         cancelFlip()   // undo / restart / a new level: the turn being undone is not landed or announced
-        stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel(); cardHintTask?.cancel(); liveTask?.cancel()
+        stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel(); cardHintTask?.cancel(); liveTask?.cancel(); roadTask?.cancel()
         clearCrush(); stopRideFeel()
         lossTask?.cancel(); loss = nil; lossShown = 0   // every caller draws the game's own state next
         cancelIceRest()
