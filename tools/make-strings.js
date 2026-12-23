@@ -272,8 +272,6 @@ const NATIVE = {
   'seal.crosses': ['和{col}粘成一格，书开着也能跨过去', 'one square with {col}: you can step across with the book open', '{col}と一マス。本が開いていても渡れる', '{col}과 한 칸이에요. 책이 펼쳐져 있어도 건널 수 있어요'],
   'seal.stuck': ['和{col}封在一起，再合也压不到', 'sealed to {col}: shutting the book never presses it again', '{col}と封じられていて、もう閉じても押されない', '{col}과 봉해져 있어 다시 덮어도 눌리지 않아요'],
   'her.waited': ['她等了{n}次', 'she waited {n} times', '彼女は{n}回待った', '그녀가 {n}번 기다렸어요'],
-  // the prototype's says that the lamp is on your bank, spoken as every letter of the chapter opens: it stands there in two of the five only
-  'paper.ch18': ['渡笺。', 'Ferry paper.', '渡しの便箋。', '나루 편지지.'],
   'reach.new': ['多了几格能走', 'more squares are within reach', '歩ける枡が増えた', '걸을 수 있는 칸이 늘었어요'],
   stop: ['。', '. ', '。', '. '],
 };
