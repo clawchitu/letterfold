@@ -35,11 +35,15 @@ extension GameModel {
 
     /// Shut, two people in one stack may be on different pages, and nothing on screen says which until the book opens. So the pages are
     /// compared then: changed over, or both on one page where they were not before. Asked with where a move has left you both: a crane that
-    /// took one of you across has said so itself.
-    func noteSides(shut: Bool, opened: Bool, you: Cell, her: Cell?) {
+    /// took her across has said so itself, one that took you (`from` is where you stood) has not.
+    func noteSides(shut: Bool, opened: Bool, from: Cell, you: Cell, her: Cell?) {
         guard let her else { return }
         let now = (you: rules.isRight(you.c), her: rules.isRight(her.c))
-        if shut { herNews.sidesAtShut = .init(you: now.you, her: now.her); return }
+        if shut {
+            herNews.sidesAtShut = .init(you: now.you, her: now.her)
+            if now.you == now.her && rules.isRight(from.c) != now.you { herNews.sides = .together }   // said as the page rests, once
+            return
+        }
         guard opened, let was = herNews.sidesAtShut else { return }
         if now.you != was.you && now.her != was.her && now.you != now.her { herNews.sides = .swapped }
         else if now.you == now.her && was.you != was.her { herNews.sides = .together }

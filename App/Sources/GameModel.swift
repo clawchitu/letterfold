@@ -301,7 +301,9 @@ final class GameModel {
     /// Ch. 12: the third page's refused fold was said; again only once it has been opened (main.js setAngle.blocked).
     @ObservationIgnored private var flapRefusedSaid = false
     @ObservationIgnored private var autoCreaseTask: Task<Void, Never>?
-    private(set) var lastAnnouncement: String?
+    private(set) var lastAnnouncement: String? { didSet { if let a = lastAnnouncement { heard = (heard + [a]).suffix(6) } } }
+    /// The last few of them, for the UI-test probe: one that another has replaced counts too.
+    @ObservationIgnored private(set) var heard: [String] = []
     private(set) var shake: [Cell: Int] = [:]
     private(set) var done: Set<Int>
     /// What is saved: level IDs, so inserting levels never moves progress (FoldCore.SavedProgress).
@@ -483,6 +485,8 @@ final class GameModel {
     @ObservationIgnored private var toastTask: Task<Void, Never>?
     /// Until when the toast on screen stays whatever comes, and what has come meanwhile: one, the last.
     @ObservationIgnored private var toastHeld: Date?
+    /// When the one on screen came up.
+    @ObservationIgnored private var toastAt: Date?
     @ObservationIgnored private var toastNext: String?
     @ObservationIgnored private var settleTask: Task<Void, Never>?
     @ObservationIgnored var ahaTask: Task<Void, Never>?
@@ -996,7 +1000,7 @@ final class GameModel {
     /// flat — with everything in flight stopped (a turn, a walk, a spring, a crush, glue, toasts). Undoable rather than
     /// confirmed: FoldGame pushes the state before, so one undo steps back to before the restart. Not a hint, and the
     /// 「?」 ladder and the stuck timer's progress are left as they were.
-    func restart() {
+    func restart(keepingFolds: Bool = false) {
         tuckSlip()
         if aha { finishAhaNow(); return }
         guard canRestart else { return }
@@ -1009,7 +1013,7 @@ final class GameModel {
         }
         let going = isCard ? nil : motionTarget
         stopAll()
-        rememberSides(); game.restart(goingTo: going)
+        rememberSides(); game.restart(goingTo: going, keepingFolds: keepingFolds)
         clearTransient()
         haptics.undo()
         sound.rub(volume: 0.3)
@@ -1068,7 +1072,7 @@ final class GameModel {
             if level.isReply { waiting = !liveHint(first: first) } else { show(first) }
             return
         }
-        if let k = guideAt {
+        if let k = guideAt, !(level.isReply && autoCreaseTask != nil) {   // that step is done as soon as the crease lets go
             // the step again (caption, fingertip); pressed again on it, the next step
             if guideReplayed && k + 1 < guideSteps.count { setGuide(k + 1, off: false) } else { guideReplayed = true; showGuideStep() }
             return
@@ -1106,7 +1110,8 @@ final class GameModel {
     }
 
     private func answerLive(first: String?) async {
-        while dragging || walking || motionTarget != nil || crushAt != nil || loss != nil || iceRestStart != nil {
+        // (the folded third page about to let go of its crease, `autoCrease`: the answer is for the book's)
+        while dragging || walking || motionTarget != nil || crushAt != nil || loss != nil || iceRestStart != nil || autoCreaseTask != nil {
             try? await Task.sleep(for: .milliseconds(30))
             if Task.isCancelled { return }
         }
@@ -1179,7 +1184,7 @@ final class GameModel {
         guard let n = wayBack else { return }
         wayBack = nil
         // further back than undo remembers: the beginning, but not the count's, as with any other way back
-        if n > 0 { undo(moves: n) } else { var folds = game.tally; folds.rebase(0); restart(); game.tally = folds }
+        if n > 0 { undo(moves: n) } else { restart(keepingFolds: true) }
         liveHint(follow: true)   // and on from there, which also shows where that is
     }
 
@@ -1658,7 +1663,7 @@ final class GameModel {
     /// The death has been seen: the page turns back from where it was, over the level as it began. The game itself lies flat already; only the
     /// picture turns, frame by frame (a `withAnimation` between a shut book and an open one takes the old one away before the new one is there).
     private func turnFlat() async {
-        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue()
+        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue(); clearCraneFX()
         lossShown = 0; sync()
         aimCamera(at: 0)
         let from = angle, t0 = CACurrentMediaTime(), time = 0.32 * max(0.4, from / 180) * Self.hingeSlow
@@ -1673,7 +1678,7 @@ final class GameModel {
     /// The level lies as it began. Cut short (`cutLoss`) it does so at once; Reduce Motion fades.
     private func layFlat(settling: Bool = true) {
         lossTask?.cancel(); lossTask = nil
-        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue()
+        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue(); clearCraneFX()
         withAnimation(settings.motionReduced ? .linear(duration: 0.2) : nil) {
             loss = nil; lossShown = 0; angle = game.angle; sync()
         }
@@ -1826,6 +1831,7 @@ final class GameModel {
         if loss != nil { return }   // the page gets no further: it is laid flat once the death has been seen
         if target >= 180 && angle >= config.foldMin { contact() }   // ch. 12: a refused third page stopped short of the slap
         else if detents.contains(target) { haptics.snap() }
+        startSeal(rested: true)   // ch. 19
         if !aha { settle() }
         scheduleIceRest()   // ch. 13: 300 ms at rest in the lamp window melts; flat freezes now
         if target == 0 { askLostRoad() }
@@ -2027,7 +2033,7 @@ final class GameModel {
             }
         }
         uprightOffset = 0
-        toastNext = nil; clearHer(); recallSides(); dragGoing = nil
+        toastNext = nil; clearHer(back: true); recallSides(); dragGoing = nil
         pending = Pending(); saidAngle = Int(angle.rounded())
         forgetMotion()
         clearCrush(); stopRideFeel()
@@ -2465,7 +2471,7 @@ final class GameModel {
         aimCamera(at: angle)
         hintAvailable = true
         saidAngle = Int(angle.rounded()); pending = Pending()
-        toastNext = nil; clearHer(); recallSides()
+        toastNext = nil; clearHer(back: true); recallSides()
         announce(L10n.t("undone", ["pos": spot(game.char), "a": game.goingTo.map { Int((180 - $0).rounded()) } ?? shownAngle])
                  + (herAt.map { L10n.t("semi") + $0 } ?? "") + (unsaid && game.stuck ? L10n.t("semi") + L10n.t("lost") : ""))   // still the broken board, and nobody has heard so
         resyncGuide(auto: true)
@@ -2563,7 +2569,7 @@ final class GameModel {
                 // ch. 12 'off': the book closed with the third page open, and she went over the edge with it
                 let text = L10n.t((drownedNow ? "melted" : offBook ? "fellOff" : crushed ? (rules.isRight(here.c) && !isTrifold ? "crushedGlue" : "crushed") : "fell") + (level.isReply ? ".over" : ""))
                 drownedNow = false
-                show(text, speak: false)
+                dropSealWords(); show(text, speak: false, atOnce: true)
                 pending.fell = text; pending.connected = false; pending.goal = false
                 if motionTarget == nil && !dragging { settleSoon() }
             case .stepped(let to):
@@ -2578,7 +2584,7 @@ final class GameModel {
                 stopWalk(); stopRideFeel()
                 beginCrush(at: here)
                 let text = L10n.t(cause == .glue ? (level.isReply ? "crushedGlue.over" : "crushedGlue") : "crushedFlip")
-                show(text, speak: false)
+                dropSealWords(); show(text, speak: false, atOnce: true)
                 pending.fell = text; pending.connected = false; pending.goal = false
             case .deadEnd:
                 // a vol. 2 dead end: 「有的路断了」, the falling two-note, a warning tap; undo and restart still work
@@ -2627,7 +2633,7 @@ final class GameModel {
                 gone = Loss(yours: false, crushed: cause == .stone || cause == .glue, off: cause == .off)
                 herSentHome()
                 let text = L10n.t(Self.herFellKey(cause))
-                show(text, speak: false)
+                dropSealWords(); show(text, speak: false, atOnce: true)
                 pending.fell = text; pending.connected = false; pending.goal = false
                 if motionTarget == nil && !dragging { settleSoon() }
             case .laidFlat:
@@ -2643,7 +2649,7 @@ final class GameModel {
                 settleSoon()
             }
         }
-        if gone == nil { noteSides(shut: closedNow, opened: openedNow, you: here, her: hers) }   // ch. 18
+        if gone == nil { noteSides(shut: closedNow, opened: openedNow, from: figure ?? char, you: here, her: hers) }   // ch. 18
         if closedNow && board.first(.crane) != nil {
             if !cranePress { beginCranePress() }
             noteCranesStuck(landed: landed, inkFirst: inkFirst)
@@ -2823,7 +2829,10 @@ final class GameModel {
     }
 
     /// The level screen went away (the map, another level): no letter arrives behind its back.
-    func leaveLevel() { stopLive(); roadTask?.cancel(); dropLateWords(); letterTask?.cancel(); letterTask = nil; slipTask?.cancel(); slipTask = nil; slipOut = false; slipPages = [] }
+    func leaveLevel() {
+        if loss != nil { layFlat(settling: false) }   // nobody is there to see the rest of it, or to hear it
+        stopLive(); roadTask?.cancel(); dropLateWords(); letterTask?.cancel(); letterTask = nil; slipTask?.cancel(); slipTask = nil; slipOut = false; slipPages = []
+    }
 
     func finishAha() {
         aha = false; quiet = false
@@ -2858,6 +2867,7 @@ final class GameModel {
         if level.isReply {
             // the meeting's last frame: where they met, the page where it was going
             if let going { setAngle(going) }
+            startSeal(rested: true)   // ch. 19: the same fold sealed and met
             rubber = 0; herLampFlare = false; caption = true
             finishAha()
             return
@@ -3055,7 +3065,7 @@ final class GameModel {
         defer { craneCarriedTo = nil }
         var out: [String] = []
         if stamps.contains(where: { $0.kind == .bleed }) { out.append(L10n.t("inkBled")) }
-        var wetSaid = false
+        var wetSaid = false, sealed: Set<Set<Int>> = []
         for s in stamps {
             switch s.kind {
             case .door: out.append(L10n.t("doorOpened"))
@@ -3063,7 +3073,7 @@ final class GameModel {
             case .ink: out.append(L10n.t("inkPrinted"))
             case .crane: out.append(craneWords(s))   // ch. 10 (Chapter10Marks.swift)
             case .crack: out.append(L10n.t("iceCrushed"))   // ch. 13
-            case .seal: if s.cells.count == 2 { out.append(sealedWords(s.cells)) }   // ch. 19
+            case .seal: if s.cells.count == 2, sealed.insert(Set(s.cells.map(\.c))).inserted { out.append(sealedWords(s.cells)) }   // ch. 19: once for two rows alike
             case .glue, .bleed, .freeze: break
             }
         }
@@ -3208,11 +3218,14 @@ final class GameModel {
 
     // MARK: messages
 
-    /// `hold`: it is not replaced sooner; what is shown meanwhile comes after it.
-    func show(_ text: String, speak: Bool = true, hold: Double? = nil) {
+    /// `hold`: it is not replaced sooner; what is shown meanwhile comes after it, but for a death (`atOnce`), and so does what has come up
+    /// `since` then.
+    func show(_ text: String, speak: Bool = true, hold: Double? = nil, since: Date? = nil, atOnce: Bool = false) {
         if speak { announce(text) }
+        if atOnce { toastHeld = nil; toastNext = nil }
         if let toastHeld, Date.now < toastHeld, toast != nil { toastNext = text; return }
-        toastHeld = hold.map { Date.now.addingTimeInterval($0) }; toastNext = nil
+        let after = since.flatMap { since in toastAt.map { $0 > since.addingTimeInterval(-0.05) } == true && toast != text ? toast : nil }
+        toastHeld = hold.map { Date.now.addingTimeInterval($0) }; toastNext = after; toastAt = .now
         withAnimation(.easeOut(duration: 0.2)) { toast = text }
         toastTask?.cancel()
         toastTask = Task { [weak self] in

@@ -72,6 +72,21 @@ final class ThirdPageGuideUITests: ReplyUITests {
         }
     }
 
+    /// Asked in the moment before the folded third page lets go of its crease by itself: the answer is for the book's crease, and it comes.
+    func testAskedAsTheCreaseLetsGo() {
+        launch(first, ["-hintAfter", "1", "-solveSlow", "1"])
+        app.buttons["hint"].tap(); Thread.sleep(forTimeInterval: 2.5)   // the level's opening line first
+        takeCrease("2", "asked"); app.buttons["fold.close"].tap()
+        let there = Date().addingTimeInterval(4)
+        while Date() < there, f.phys() != 0 { usleep(20_000) }
+        app.buttons["hint"].tap()
+        until("face", "3"); XCTAssertEqual(f.probe("face"), "3")
+        let end = Date().addingTimeInterval(8)
+        while Date() < end, !f.probe("toast").contains("沿虚线"), !f.probe("toast").contains("合上"), !f.probe("toast").contains("斜") { usleep(80_000) }
+        let said = f.probe("toast")
+        XCTAssertTrue(["沿虚线", "合上", "斜"].contains { said.contains($0) }, said); XCTAssertFalse(said.contains(toBook), said)
+    }
+
     /// A stone on the third page, folded in, comes down on you: until that has been seen the third page stays folded.
     func testADeathIsSeenOnThePageAsItWas() {
         board("S.......x...|...........G", ["-hingeSlow", "4"])
