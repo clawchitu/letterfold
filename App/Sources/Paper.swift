@@ -100,6 +100,8 @@ struct TileFace: View {
     var inkPrint = false        // a mirrored print from the facing page
     var inkSpent = false        // wet ink that has printed across, faded
     var mirrorAxisVertical = true
+    /// Ch. 20: whether sealed wax holds, lies on the square it is stuck to, or is away from it.
+    var seal: Rules.SealView?
     var printedAt: Date? = nil
     /// Only what sits on the square (flag, key, door, ink, tab stripes), not the square itself: the closed stack
     /// draws its own squares (design-review-3 §closed).
@@ -208,7 +210,7 @@ struct TileFace: View {
         case .wax, .sealed, .sealedOver:
             ZStack {
                 if !bare { PathTile(size: size, paper: paper) }
-                WaxTile(size: size)
+                WaxTile(size: size, seal: seal)
             }
         // ch. 15 「镜」 (Chapter15Marks.swift): a small silvered stone, its face ╱ / ╲
         case .mirror: MirrorStone(size: size, rising: mirrorRising)

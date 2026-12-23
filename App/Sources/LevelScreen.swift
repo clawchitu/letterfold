@@ -163,7 +163,7 @@ struct LevelScreen: View {
         let d = UserDefaults.standard
         let key = ["stand": "opener.2", "shadow": "opener.3", "twoShades": "opener.4", "glue": "opener.5", "turn": "opener.6", "roll": "opener.9", "fro": "opener.11", "home": "opener.12",
                    "ice": "opener.13", "slide": "opener.14", "mirror": "opener.15", "spring": "opener.16", "turn17": "opener.17",
-                   "ferry18": "opener.18", "wax19": "opener.19"][model.level.id]
+                   "ferry18": "opener.18", "wax19": "opener.19", "near20": "opener.20"][model.level.id]
         guard let key, !d.bool(forKey: key), !d.bool(forKey: "noOpener") else { return }
         d.set(true, forKey: key)
         opener = true

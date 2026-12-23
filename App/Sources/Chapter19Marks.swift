@@ -69,7 +69,10 @@ extension GameModel {
         wax.waiting = nil
         waxTask?.cancel()
     }
-    func sealedWords(_ cells: [Cell]) -> String { L10n.t("sealed", ["a": L10n.t("col", ["c": cells[0].c + 1]), "b": L10n.t("col", ["c": cells[1].c + 1])]) }
+    func sealedWords(_ cells: [Cell]) -> String {
+        let cols = cells.map { L10n.t("col", ["c": mapCol($0.c, $0.r) + 1]) }   // ch. 20: the third page's own column
+        return L10n.t("sealed", ["a": cols[0], "b": cols[1]])
+    }
 
     // MARK: a sealed stone has no shadow
 
@@ -165,10 +168,12 @@ extension GameModel {
 
     /// What VoiceOver adds to a square with wax on it or facing it.
     func sealWords(_ s: CellFacts.Seal?, at c: Cell) -> String? {
-        switch s {
-        case .willStick(let col): L10n.t("seal.will", ["col": L10n.t("col", ["c": col])])
-        case .stuck(let col, crosses: true): L10n.t("seal.crosses", ["col": L10n.t("col", ["c": col])])
-        case .stuck(let col, _): L10n.t("seal.stuck", ["col": L10n.t("col", ["c": col])])
+        // `col` is a column in view; a trifold's squares are called by the letter's own (ch. 20)
+        func col(_ v: Int) -> String { L10n.t("col", ["c": mapCol(v - 1, c.r) + 1]) }
+        return switch s {
+        case .willStick(let v): L10n.t("seal.will", ["col": col(v)])
+        case .stuck(let v, crosses: true): L10n.t("seal.crosses", ["col": col(v)])
+        case .stuck(let v, _): L10n.t("seal.stuck", ["col": col(v)])
         case nil: nil
         }
     }
@@ -192,13 +197,17 @@ extension GameModel {
 
 /// Sealing wax (§4.3): a round drop in the seals' red, 0.44 of the square, a small square print in its middle. Glue is a teardrop in amber:
 /// neither shape nor colour is shared. High contrast: a black ring, the square inside it. (`WaxDrop` is the chapter opener's, a drop alone.)
+/// On a trifold (ch. 20) sealed wax can be off the square it is stuck to, or lie right on it, the third page folded in: ringed all the same, and no bridge, not even
+/// part of one. A bridge is where you can step across now.
 struct WaxTile: View {
     let size: Double
+    var seal: Rules.SealView?
     @Environment(\.highContrast) private var hc
 
     var body: some View {
         let d = size * 0.44
         ZStack {
+            if seal == .apart || seal == .below { WaxRingMark(size: size, open: seal == .apart) }
             if hc {
                 Circle().fill(Tok.hcPaper).frame(width: d, height: d)
                 Circle().strokeBorder(Tok.hcInk, lineWidth: 3).frame(width: d, height: d)
@@ -246,13 +255,17 @@ extension GameModel {
         else if !drop { if board[c].isBlock { out.append(.stone) } else if !board[c].isFloor { out.append(.gap) } }
         return out
     }
-    /// For the tests: every square's, e.g. "2,0rb 5,0b".
+    /// For the tests: every square's, e.g. "2,0rb 5,0b" (ch. 20: "11,0p", the square a seal is apart from).
     var waxProbe: String {
         guard hasWax else { return "" }
-        return (0..<board.h).flatMap { r in (0..<2 * config.columnsPerPage).map { Cell($0, r) } }.compactMap { c in
+        let n = config.columnsPerPage, all = (0..<board.h).flatMap { r in (0..<2 * n).map { Cell($0, r) } }
+        let pairs = all.compactMap { c in
             let m = waxMarks(c).map(\.rawValue).joined()
             return m.isEmpty ? nil : "\(c.c),\(c.r)\(m)"
-        }.joined(separator: " ")
+        }
+        // ch. 20: the other half of a seal that is apart
+        let parted = !board.trifold ? [] : (0..<board.h).flatMap { r in (board.face == 2 ? -n..<2 * n : 0..<(board.face == 0 ? 3 : 2) * n).map { Cell($0, r) } }.filter(partedFromSeal)
+        return (pairs + parted.map { "\($0.c),\($0.r)p" }).joined(separator: " ")
     }
 }
 
@@ -265,16 +278,19 @@ struct WaxLayer: View {
     var back = false
     /// The drops too: `LiftedSquares` draws no objects.
     var drops = false
+    /// Ch. 20: a third sheet lying beside the two that face each other, square by square. No wax holds on it; its drops are drawn here so that they
+    /// do not pale with the sheet.
+    var beside: [(cell: Cell, slot: CGPoint)] = []
     @Environment(\.highContrast) private var hc
     @Environment(\.skin) private var skin
 
     var body: some View {
         let rules = model.rules, board = model.board, n = model.config.columnsPerPage
-        let all = !model.hasWax ? [] : (0..<board.h).flatMap { r in (page == .fixed ? 0..<n : n..<2 * n).map { Cell($0, r) } }
+        let all = !model.hasWax || !beside.isEmpty ? [] : (0..<board.h).flatMap { r in (page == .fixed ? 0..<n : n..<2 * n).map { Cell($0, r) } }
         ZStack(alignment: .topLeading) {
             if drops {
                 ForEach(all.filter { board[$0] == .wax || board[$0].isSeal }, id: \.self) { c in
-                    WaxTile(size: geo.tile).position(geo.center(Cell(rules.mirror(c.c), c.r)))
+                    WaxTile(size: geo.tile, seal: model.sealView(c)).position(geo.center(Cell(rules.mirror(c.c), c.r)))
                 }
             }
             ForEach(all.filter { rules.sealedAt(board, $0) }, id: \.self) { c in
@@ -286,12 +302,25 @@ struct WaxLayer: View {
                     WaxRing(model: model, cell: c, size: geo.tile, stays: rules.sealed(board, c), open: true).position(at)
                 }
             }
+            // ch. 20: the square a seal is stuck to, the two of them apart
+            ForEach(all.filter(model.partedFromSeal), id: \.self) { c in parted(c).position(geo.center(back ? Cell(rules.mirror(c.c), c.r) : c)) }
+            if model.hasWax {
+                ForEach(beside, id: \.cell) { x in
+                    if model.shownTile(x.cell).isSeal { WaxTile(size: geo.tile, seal: .apart).position(x.slot) }
+                    if model.partedFromSeal(x.cell) { parted(x.cell).position(x.slot) }
+                }
+            }
         }
         .opacity(back && !hc ? 0.75 : 1)
         .frame(width: geo.pageSize.width, height: geo.pageSize.height, alignment: .topLeading)
         .allowsHitTesting(false).accessibilityHidden(true)
     }
 
+    /// The drop's own ring, empty; on what is no ground, the marks it has there when the two face each other.
+    @ViewBuilder private func parted(_ c: Cell) -> some View {
+        let t = model.shownTile(c)
+        if t.isBlock { spot(t.isOpaque) } else if t.isFloor { WaxRingMark(size: geo.tile, open: true) } else if !back { inGap }
+    }
     @ViewBuilder private func half(_ at: CGPoint, fromDrop: Bool) -> some View {
         let edge = creaseEdge(geo, at, fixed: page == .fixed || back), a = fromDrop ? 0.66 : 0.0   // the bar leaves the drop at its ring
         let from = CGPoint(x: at.x + (edge.square.x - at.x) * a, y: at.y + (edge.square.y - at.y) * a)
@@ -335,6 +364,11 @@ func creaseEdge(_ geo: BookGeometry, _ at: CGPoint, fixed: Bool) -> (square: CGP
 }
 
 extension GameModel {
+    /// How the sealed wax at `c` is drawn; nil: none there. The left page lying aside faces no page.
+    func sealView(_ c: Cell) -> Rules.SealView? {
+        guard level.isReply else { return nil }
+        return c.c < 0 ? (shownTile(c).isSeal ? .apart : nil) : rules.sealView(board, c)
+    }
     /// Any wax on the board at all; the layers above are empty otherwise.
     var hasWax: Bool { board.grid.contains { $0.contains { $0 == .wax || $0.isSeal } } }
 }
