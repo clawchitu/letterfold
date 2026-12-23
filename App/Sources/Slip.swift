@@ -250,11 +250,11 @@ struct SlipView: View {
     }
 
     /// The column's height for `text` at `width`: the body's lines (15 pt, 7 pt apart) plus the title row and 「收起」.
-    static func textRoom(_ text: String, width: CGFloat, size: CGFloat = 15) -> CGFloat {
+    static func textRoom(_ text: String, width: CGFloat) -> CGFloat {
         let style = NSMutableParagraphStyle(); style.lineSpacing = 7
         let r = (text as NSString).boundingRect(with: CGSize(width: max(1, width), height: .greatestFiniteMagnitude),
                                                 options: [.usesLineFragmentOrigin, .usesFontLeading],
-                                                attributes: [.font: UIFont.systemFont(ofSize: size), .paragraphStyle: style], context: nil)
+                                                attributes: [.font: UIFont.systemFont(ofSize: 15), .paragraphStyle: style], context: nil)
         return ceil(r.height * 1.25) + 12 + 32 + 10 + 34 + 10   // Songti and Hangul set taller than the system face
     }
 
@@ -372,6 +372,7 @@ struct SlipView: View {
                 .scrollIndicators(scrolls ? .visible : .hidden)
                 .scrollIndicatorsFlash(onAppear: stacked)
                 .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y } action: { _, y in scrolled = y }
+                .onChange(of: textHeight - scrolled - shown, initial: true) { _, below in model.probeSlipBelow = below }
                 .mask { VStack(spacing: 0) { Rectangle(); LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: more ? min(pitch, shown / 2) : 12) } }
                 .frame(height: shown, alignment: .top)
                 .allowsHitTesting(scrolls)

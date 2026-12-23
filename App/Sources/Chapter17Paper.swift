@@ -32,8 +32,18 @@ struct ReplyWriting: View {
         .allowsHitTesting(false).accessibilityHidden(true)
     }
 
-    /// The strokes by thickness: the brush just off the paper, half down, pressed.
+    /// The strokes for a page of this size, written once: a turning page is drawn again at every degree.
     private static func strokes(_ sz: CGSize) -> [(Path, Double)] {
+        if let s = written[sz] { return s }
+        if written.count > 11 { written = [:] }   // two pages, two sides, a few layouts
+        let s = write(sz)
+        written[sz] = s
+        return s
+    }
+    private static var written: [CGSize: [(Path, Double)]] = [:]
+
+    /// By thickness: the brush just off the paper, half down, pressed.
+    private static func write(_ sz: CGSize) -> [(Path, Double)] {
         var pen = ReplyBrush()
         let size = 12.0, pitch = 21.0, margin = 13.0
         let lines = max(1, Int((sz.width - 2 * margin - size) / pitch) + 1)

@@ -12,22 +12,9 @@ import FoldCore
 /// writing is left out: this small it would only be specks on the squares.
 struct ReplyBook: View {
     @Environment(\.highContrast) private var hc
-    @State private var start: Date?
     static let duration = 2.4
 
-    var body: some View {
-        ZStack {
-            if let start, !AppSettings.shared.motionReduced {
-                TimelineView(.animation(paused: Date().timeIntervalSince(start) > Self.duration + 0.1)) { ctx in
-                    ReplyBookFrame(t: min(Self.duration, ctx.date.timeIntervalSince(start)), hc: hc)
-                }
-            } else {
-                ReplyBookFrame(t: Self.duration, hc: hc)
-            }
-        }
-        .onAppear { if start == nil { start = Date() } }
-        .accessibilityHidden(true)
-    }
+    var body: some View { OpenerFilm(duration: Self.duration) { ReplyBookFrame(t: $0, hc: hc) } }
 }
 
 /// One moment of it.
