@@ -197,13 +197,12 @@ private struct TopBar: View {
             if model.restartInTopBar { Color.clear.frame(width: 44, height: 44).accessibilityHidden(true) }   // balances 「重新开始」
             Spacer(minLength: 4)
             if inline {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(model.titleText)
-                        .font(FontBook.shared.songti(.semibold, 17, relativeTo: .headline))
-                    Text(L10n.tight(model.levelText.line, size: 15)).font(FontBook.shared.songti(.regular, 15, relativeTo: .subheadline))
+                Group {
+                    // the short tab takes 48 pt from the title: a name and line that do not fit at full size run on over two lines
+                    if shortTab { ViewThatFits(in: .horizontal) { oneLine; TwoLineTitle(name: model.titleText, line: model.levelText.line) } }
+                    else { oneLine.minimumScaleFactor(0.7) }
                 }
                 .foregroundStyle(Tok.ink900.opacity(nameFaded ? 0.4 : 1))
-                .lineLimit(1).minimumScaleFactor(0.7)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("level.name")
@@ -225,7 +224,7 @@ private struct TopBar: View {
             }
             // 「走」 as a short tab: on a phone always, on a wide window when the ribbon has no room (won, it only keeps its place, or
             // the title would shift)
-            if AppSettings.shared.showButtons && !model.ribbonFits {
+            if shortTab {
                 if model.won { Color.clear.frame(width: WalkBookmark.width, height: 44).accessibilityHidden(true) }
                 else { WalkBookmark(open: $walkOpen, short: true) }
             }
@@ -246,6 +245,38 @@ private struct TopBar: View {
         }
         .padding(.horizontal, 8)
         .frame(height: Self.height)
+    }
+
+    /// 「走」 is up here (won: its place still is, so the title does not change).
+    private var shortTab: Bool { AppSettings.shared.showButtons && !model.ribbonFits }
+    private var oneLine: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(model.titleText)
+                .font(FontBook.shared.songti(.semibold, 17, relativeTo: .headline))
+            Text(L10n.tight(model.levelText.line, size: 15)).font(FontBook.shared.songti(.regular, 15, relativeTo: .subheadline))
+        }
+        .lineLimit(1)
+    }
+}
+
+/// The level's name and line as one run of text over two lines, centred, inside the top bar's 48 pt.
+private struct TwoLineTitle: View {
+    let name: String, line: String
+    var body: some View { Sized(name: name, line: line).dynamicTypeSize(...DynamicTypeSize.xLarge) }
+
+    /// Inside the cap, so that the sizes stop growing with it.
+    private struct Sized: View {
+        let name: String, line: String
+        @ScaledMetric(relativeTo: .subheadline) private var scale = 1.0
+        var body: some View {
+            Text(run).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+                .accessibilityLabel("\(name), \(line)")   // as the two texts of one line are read
+        }
+        private var run: AttributedString {
+            var n = AttributedString(name + " "), l = L10n.tight(line, size: 14 * scale)
+            n.font = FontBook.shared.songtiFixed(.semibold, 15 * scale); l.font = FontBook.shared.songtiFixed(.regular, 14 * scale)
+            return n + l
+        }
     }
 }
 

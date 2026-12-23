@@ -42,10 +42,10 @@ final class RibbonUITests: XCTestCase {
     }
 
     /// The short tab: 44 × 44 to touch, and no part of that is 「?」's.
-    func shortTab(_ what: String) {
+    func shortTab(_ what: String, scale: Double = 1) {
         let tab = app.buttons["walk.tab"].frame, hint = app.buttons["hint"].frame
-        XCTAssertLessThan(tab.height, 60, "\(what): the short one, \(tab)")
-        XCTAssertGreaterThanOrEqual(min(tab.width, tab.height), 43.99, "\(what): \(tab)")
+        XCTAssertLessThan(tab.height, 60 * scale, "\(what): the short one, \(tab)")
+        XCTAssertGreaterThanOrEqual(min(tab.width, tab.height), 43.99 * scale, "\(what): \(tab)")
         XCTAssertFalse(tab.insetBy(dx: 0.01, dy: 0.01).intersects(hint), "\(what): \(tab) and \(hint)")
     }
 
@@ -124,6 +124,10 @@ final class RibbonUITests: XCTestCase {
         app.buttons["step.right"].tap(); Thread.sleep(forTimeInterval: 0.7)
         finger.tap(); XCTAssertTrue(app.buttons["step.right"].waitForNonExistence(timeout: 2), "and shuts")
         XCTAssertNotEqual(f.probe("me"), me, "a step from the panel")
+        app.terminate()
+        // the trifold's third page swings out over the edge: no room, the short tab
+        launch(73, ["-stage", "951x669"])
+        shortTab("the trifold", scale: app.frame.width / 951); clear("walk.tab", "the trifold"); shot("wide-trifold")
     }
 
     /// The longest thing a level says (her death on glue), in every language: all of it on screen, over no square, shut and laid flat again.
@@ -169,5 +173,30 @@ final class RibbonUITests: XCTestCase {
         XCTAssertTrue(tab.waitForNonExistence(timeout: 2), "gone")
         XCTAssertEqual(name.frame, before, "the title has not moved")
         shot("hc-won")
+    }
+
+    /// Beside the short tab a long name and line (15-1 has the longest of the English and Japanese ones) run on over two lines: inside
+    /// the bar, clear of the tab and of 「书」, one element with the label it has without the tab; and won, it all stays.
+    func testALongTitleBesideTheShortTab() {
+        let board = ["-levelMap", "SG......|........|........|........"], xl = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXL"]
+        for (lang, extra, tag) in [(("en", "en_US"), [], "en"), (("ja", "ja_JP"), [], "ja"), (("ja", "ja_JP"), xl, "ja-xl")] as [((String, String), [String], String)] {
+            launch(87, board + extra, lang)
+            let names = app.descendants(matching: .any).matching(identifier: "level.name"), tab = app.buttons["walk.tab"].frame, hint = app.buttons["hint"].frame
+            XCTAssertEqual(names.count, 1, tag)
+            let name = names.firstMatch, before = name.frame, label = name.label
+            shot("title-\(tag)")
+            XCTAssertGreaterThan(before.height, 22, "\(tag): two lines")
+            XCTAssertGreaterThanOrEqual(before.minY, hint.midY - 24.5, "\(tag): in the bar"); XCTAssertLessThanOrEqual(before.maxY, hint.midY + 24.5, "\(tag): in the bar")
+            XCTAssertLessThanOrEqual(before.maxX, tab.minX, tag); XCTAssertGreaterThanOrEqual(before.minX, app.buttons["nav.book"].frame.maxX, tag)
+            app.descendants(matching: .any)["tile-1-0"].firstMatch.tap()
+            XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8), tag)
+            XCTAssertEqual(name.frame, before, "\(tag): won, the title has not moved")
+            app.terminate()
+            app.launchArguments = app.launchArguments.map { $0 == "-buttonControl" ? "-noButtons" : $0 }
+            app.launch()
+            XCTAssertTrue(name.waitForExistence(timeout: 8), tag)
+            XCTAssertEqual(name.label, label, "\(tag): read as it is without the tab")
+            app.terminate()
+        }
     }
 }
