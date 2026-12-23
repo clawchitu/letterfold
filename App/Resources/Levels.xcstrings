@@ -1544,7 +1544,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "What the close crushes is the ice under the stone AFTER it rolls."
+            "value": "The close crushes the ice under the stone AFTER it rolls."
           }
         },
         "ja": {
@@ -2834,7 +2834,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "She must be the one who enters the sealed pair first — and where she is, the sheet cannot print."
+            "value": "Let her into the sealed pair first; no sheet shows where she is."
           }
         },
         "ja": {
@@ -5804,7 +5804,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Set the distance right in the leaning book, then fold, then close."
+            "value": "Get the distance right in the lean, then fold, then close."
           }
         },
         "ja": {
@@ -6854,7 +6854,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A shadow is one square wide. Set a mirror in it and it runs down the river."
+            "value": "A shadow is one square wide. A mirror sends it down the river."
           }
         },
         "ja": {
@@ -6944,7 +6944,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fold first, then walk: folded, every wait of hers brings you a stack closer."
+            "value": "Fold first, then walk: each time she waits, you’re a stack closer."
           }
         },
         "ja": {
@@ -14144,7 +14144,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The third page folds down onto neither her nor the stone under her feet."
+            "value": "The third page folds onto neither her nor the stone under her."
           }
         },
         "ja": {
