@@ -167,7 +167,7 @@ struct BookView: View {
                 // UI tests: the shadow lock, the camera's pose and the finale's seal (design-review-ch4 §4.3–4.5)
                 Color.clear.frame(width: 2, height: 2)
                     .accessibilityElement().accessibilityIdentifier("probe.state")
-                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.her.map { ";her=\($0.c),\($0.r)" } ?? "");stuck=\(model.stuck ? 1 : 0);loss=\(model.loss == nil ? 0 : 1);glued=\(model.gluePulls.count);face=\(model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");toast=\(model.toast ?? "");flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count)")
+                    .accessibilityValue("lock=\(model.lockedCells.map { "\($0.c),\($0.r)" }.joined(separator: " "));cam=\(Int(model.cameraPitch.rounded()));seal=\(model.finaleSeal ? 1 : 0);split=\(model.finaleSealSplit ? 1 : 0);aha=\(model.aha ? 1 : 0);angle=\(model.shownAngle);me=\(model.figureCell.c),\(model.figureCell.r)\(model.her.map { ";her=\($0.c),\($0.r)" } ?? "");stuck=\(model.stuck ? 1 : 0);thinking=\(model.thinking ? 1 : 0);loss=\(model.loss == nil ? 0 : 1);glued=\(model.gluePulls.count);face=\(model.shownFace);crease=\(Int(model.probeCreaseY.rounded()));creaseX=\(String(format: "%.1f", model.probeCreaseX));said=\(model.lastAnnouncement ?? "");toast=\(model.toast ?? "");flight=\(model.rollFlight?.rolls.count ?? 0);balls=\(model.loosePoses().count);slipBelow=\(model.probeSlipBelow.map { "\(Int($0.rounded()))" } ?? "none")")
             }
         }
         .environment(\.goalIsFigure, model.goalIsFigure)
@@ -188,7 +188,7 @@ struct BookView: View {
             ForEach(rotorCells { $0 == .empty || $0 == .water }, id: \.self) { c in AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace) }
         }
         .accessibilityRotor(Text(L10n.t("rotor.object"))) {
-            ForEach(rotorCells { [.stone, .loose, .key, .door, .openDoor, .ink, .wetInk, .goal, .tab, .glue, .gate, .mirror, .wax, .sealed].contains($0) && !($0 == .goal && model.level.isReply) }, id: \.self) { c in
+            ForEach(rotorCells { [.stone, .loose, .key, .door, .openDoor, .ink, .wetInk, .goal, .tab, .glue, .gate, .mirror, .wax, .sealed, .sealedOver].contains($0) && !($0 == .goal && model.level.isReply) }, id: \.self) { c in
                 AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace)
             }
             // vol. 5: she is where she stands now, not where she began
@@ -747,7 +747,7 @@ private struct TileItem: View {
         let shaded = model.shade[c] != nil && !t.isFloor && t != .gate && t != .mirror
         let turn = t == .mirror ? MirrorTurn(c, spread: geo.spread) : nil
         let face = TileFace(tile: t, size: geo.tile, paper: model.paper, inkPrint: model.isInkPrint(c), inkSpent: model.isInkSpent(c),
-                            mirrorAxisVertical: geo.horizontal, printedAt: model.inkPrintedAt[c], figureShift: model.meetShift(c, geo.tile),
+                            mirrorAxisVertical: geo.horizontal, seal: model.sealView(c), printedAt: model.inkPrintedAt[c], figureShift: model.meetShift(c, geo.tile),
                             inkVariant: model.inkVariant(c), bledAt: model.bledAt(c), gateStanding: Rules.gateStands(model.shade, c),
                             craneFX: model.craneFX[c], iceSeed: model.iceSeed(c), mirrorRising: turn?.rising ?? true)
         let r = RoundedRectangle(cornerRadius: 3, style: .continuous)
@@ -1044,9 +1044,12 @@ private struct FixedPage: View {
             PageSheet(horizontal: geo.horizontal, isFixed: true, color: model.paper.color)
             if model.paper.ruled && !hc { RuledGrid(tile: geo.tile, gap: geo.gap, pad: geo.pad, across: s.slotsAcross, down: s.slotsDown) }
             if model.paper.iceGrain && !hc { IceGrain(seed: 1) }
+            let hers = model.paper.written && model.trifoldFace == 2 && !hc   // the other crease in hand: this is the right page
+            if hers { ReplyWriting() }
             MarginLayer(model: model, geo: geo, page: .fixed)
             if model.board.lamp.contains("L") { LampCorner(geo: geo, fixed: true, lamp: model.board.lamp) }
             TileLayer(model: model, geo: geo, rotorSpace: rotorSpace, cells: cells, interactive: !covered && targets)
+            if hers { ReplyWritingOverSquares(cells: cells, plain: model.plainSquares(cells), tile: geo.tile) }
             if !covered { WaxLayer(model: model, geo: geo, page: .fixed) }   // ch. 19
             // kept in the tree while the book is closed (hidden, not removed): re-inserting it mid-aha lost the
             // thread's redraw and left this page without its thread after the book reopened
@@ -1093,6 +1096,7 @@ private struct FrontFace: View {
             PageSheet(horizontal: geo.horizontal, isFixed: false, color: model.paper.color)
             if model.paper.ruled && !hc { RuledGrid(tile: geo.tile, gap: geo.gap, pad: geo.pad, across: s.slotsAcross, down: s.slotsDown) }
             if model.paper.iceGrain && !hc { IceGrain(seed: 2) }
+            if model.paper.written && !hc { ReplyWriting(back: model.replyBackShown) }
             MarginLayer(model: model, geo: geo, page: .folding)
             if model.board.lamp.contains("L") { LampCorner(geo: geo, fixed: false, lamp: model.board.lamp) }
             if model.shownFace == 1 { TurnedFace(model: model, geo: geo, bleed: true) }
@@ -1100,6 +1104,7 @@ private struct FrontFace: View {
             if let f = model.trifoldFace, f != 0 { ThirdPageTint() }
             // the top page stays tappable (and in VoiceOver) while it lies flat or stands: 2-1's goal is up there
             TileLayer(model: model, geo: geo, rotorSpace: rotorSpace, cells: cells, interactive: targets && (angle < 20 || model.posture == .standing || (model.liftedPageWalked && model.rules.lit(model.angle))))
+            if model.paper.written && !hc { ReplyWritingOverSquares(cells: cells, plain: model.plainSquares(cells), tile: geo.tile, back: model.replyBackShown) }
             WaxLayer(model: model, geo: geo, page: .folding)   // ch. 19
             if targets && !model.guideRoute.isEmpty && model.posture != .closed {
                 GuideRoute(model: model, pieces: threadPieces(model, geo, page: .folding, cells: model.guideRoute),
@@ -1321,7 +1326,7 @@ private struct StackTile: View {
     @ViewBuilder private func glyph(_ t: Tile, cell c: Cell) -> some View {
         if (t != .empty && t != .stone && t != .paper) || (t == .paper && model.craneFX[c] != nil) {
             TileFace(tile: t, size: size, paper: model.paper, inkPrint: model.isInkPrint(c), inkSpent: model.isInkSpent(c),
-                     mirrorAxisVertical: flipVertical, printedAt: model.inkPrintedAt[c], bare: true, figureShift: model.meetShift(c, size),
+                     mirrorAxisVertical: flipVertical, seal: model.sealView(c), printedAt: model.inkPrintedAt[c], bare: true, figureShift: model.meetShift(c, size),
                      inkVariant: model.inkVariant(c), bledAt: model.bledAt(c), craneFX: model.craneFX[c])
                 .frame(width: size, height: size)
         }
@@ -2126,7 +2131,9 @@ private struct TrifoldPage: View {
                 if part == .third { ThirdPageTint() }
                 if hc && part == .third { Rectangle().strokeBorder(.black, style: StrokeStyle(lineWidth: 3, dash: [7, 5])).padding(6) }
                 if model.paper.ruled && !hc { RuledGrid(tile: geo.tile, gap: geo.gap, pad: geo.pad, across: s.slotsAcross, down: s.slotsDown) }
+                if model.paper.written && part == .third && !hc { ReplyWriting(back: true) }   // the back of her letter
                 TileLayer(model: model, geo: geo, rotorSpace: rotorSpace, cells: cells, interactive: interactive && part == .third && (angle < 20 || model.level.isReply && model.posture == .standing), dim: part == .aside ? 0.55 : 1)
+                if model.paper.written && part == .third && !hc { ReplyWritingOverSquares(cells: cells, plain: model.plainSquares(cells), tile: geo.tile, back: true) }
                 if part == .third && !hc {
                     // turning away from the light, like the right page it is joined to
                     Color.black.opacity(0.13 * sin(a)).allowsHitTesting(false)

@@ -17,7 +17,10 @@ final class SlipsTests: XCTestCase {
         "ice", "thaw", "shade", "crack", "take",
         "slide", "aim", "brake", "pave",
         "mirror", "bend", "glued", "slide15", "take15",
-        "spring", "hole16", "look", "take16", "river"]
+        "spring", "hole16", "look", "take16", "river",
+        "turn17", "ride17", "shut17", "over17", "kept17",
+        "ferry18", "swap18", "odd18", "brake18", "look18",
+        "wax19", "pass19", "dark19", "once19", "roof19", "far19", "carry19"]
 
     func defaults() -> UserDefaults {
         let name = "slips.test.\(UUID().uuidString)"
@@ -36,7 +39,7 @@ final class SlipsTests: XCTestCase {
             XCTAssertTrue(film.frames.indices.contains(film.still), "\(demo.id)")
             XCTAssertLessThanOrEqual(film.totalMs, 4400, "\(demo.id): a loop is 3.6–4.4 s with its end pause")
             // the demo board shows the slip's own rule
-            XCTAssertTrue(Slips.triggers(Level(id: "x", map: demo.map, lamp: demo.lamp, trifold: demo.trifold ? true : nil, thaw: demo.thaw ? true : nil)).contains(demo.id) || [.shadow, .ride, .fro, .slide].contains(demo.id), "\(demo.id)")
+            XCTAssertTrue(Slips.triggers(demo.board).contains(demo.id) || [.shadow, .ride, .fro, .slide].contains(demo.id), "\(demo.id)")
         }
         // the beats that matter, frame by frame
         let glue = try SlipDemo.demo(.glue).film(config: pack.config)
@@ -92,7 +95,7 @@ final class SlipsTests: XCTestCase {
         XCTAssertEqual(tri.frames[tri.still].board.face, 3, "the still: the third page folded onto the right page")
         XCTAssertEqual(tri.frames[tri.still].board.w, 8)
         XCTAssertTrue(tri.frames.last!.won)
-        XCTAssertEqual(SlipID.allCases.count, 20, "已集 n / 20")
+        XCTAssertEqual(SlipID.allCases.count, 23, "已集 n / 23")
         let turn = try SlipDemo.demo(.turn).film(config: pack.config)
         XCTAssertEqual(turn.frames.last!.board.face, 1)
         XCTAssertTrue(turn.frames.last!.won)
@@ -112,7 +115,7 @@ final class SlipsTests: XCTestCase {
         let first = Slips.firstLevels(pack.levels, order: Self.mainLine)
         XCTAssertEqual(first, [.stone: "facing", .door: "key", .ink: "ink", .tab: "stand", .shadow: "shadow", .press: "press",
                                .ride: "ride", .glue: "glue", .turn: "turn", .wet: "wet", .lamp: "leftLamp", .gate: "gate", .roll: "roll", .crane: "crane",
-                               .fro: "fro", .trifold: "home", .ice: "ice", .slide: "slide", .mirror: "mirror", .thaw: "spring"])
+                               .fro: "fro", .trifold: "home", .ice: "ice", .slide: "slide", .mirror: "mirror", .thaw: "spring", .reply: "turn17", .ferry: "ferry18", .seal: "wax19"])
         let bridge = pack.levels.first { $0.id == "bridge" }!
         XCTAssertEqual(Slips.due(bridge, seen: []), [])
         let glue = pack.levels.first { $0.id == "glue" }!
@@ -156,6 +159,65 @@ final class SlipsTests: XCTestCase {
         XCTAssertEqual(thaw.frames[thaw.still].board.grid[0][1], .water, "spring: flat, the water stays")
         XCTAssertTrue(thaw.frames.last!.won)
         XCTAssertEqual(pack.shipped.filter { Slips.triggers($0).contains(.thaw) }.map(\.id), ["spring", "hole16", "look", "take16", "river"])
+        // ch. 17: the reply slip is told in turn17 and due on every level where she answers, to whoever has not seen it
+        XCTAssertEqual(pack.levels.filter { Slips.triggers($0).contains(.reply) }.map(\.id), pack.levels.filter(\.isReply).map(\.id))
+        XCTAssertEqual(Slips.due(pack.levels.first { $0.id == "turn17" }!, seen: []), [.reply])
+    }
+
+    /// 应 (17-1): she mirrors the first step and the distance stays; the second step she waits out, and only then does the shut book bring
+    /// you together — closed one step earlier you are still a stack apart.
+    func testReplyDemoClosesTheDistanceByHerWait() throws {
+        let config = try LevelPack.bundled().config
+        let film = try SlipDemo.demo(.reply).film(config: config)
+        let steps = film.frames.filter { $0.kind == .step }
+        XCTAssertEqual(steps.map(\.char), [Cell(1, 0), Cell(0, 0)])
+        XCTAssertEqual(steps.map(\.her), [Cell(7, 0), Cell(7, 0)])
+        XCTAssertEqual(steps.map(\.herWaits), [false, true])
+        XCTAssertTrue(film.frames[film.still].herWaits, "the still: she is waiting")
+        XCTAssertEqual(film.frames[film.still].angle, 0)
+        XCTAssertFalse(film.frames[film.still].won)
+        XCTAssertTrue(film.frames.last!.won)
+        XCTAssertEqual(film.frames.last!.angle, 180, "a meeting leaves the book as it is (§4.0)")
+        // the same board shut one step early: she is a stack away and nothing is won
+        let game = try FoldGame(level: SlipDemo.demo(.reply).board, config: config)
+        game.step(to: Cell(1, 0)); game.setAngle(180)
+        XCTAssertFalse(game.won)
+        // a wrong answer in the script is caught
+        let bad = SlipDemo(id: .reply, level: "17-1", map: SlipDemo.demo(.reply).map, beats: [.step(-1, 0, her: Cell(6, 0))], reply: true)
+        XCTAssertThrowsError(try bad.film(config: config))
+        for demo in SlipDemo.all where !demo.reply { XCTAssertTrue(try demo.film(config: config).frames.allSatisfy { $0.her == nil && !$0.herWaits }, "\(demo.id)") }
+    }
+
+    /// 渡 (18-1): your step puts her on the shadow, the lean carries her and not you, and she waits the rest out.
+    func testFerryDemoCarriesHerNotYou() throws {
+        let pack = try LevelPack.bundled(), config = pack.config, demo = SlipDemo.demo(.ferry)
+        let film = try demo.film(config: config), still = film.frames[film.still]
+        XCTAssertEqual(still.her, Cell(5, 1)); XCTAssertEqual(still.char, Cell(1, 0)); XCTAssertEqual(still.angle, 130)
+        XCTAssertNotNil(still.shade[Cell(5, 1)], "she is on the shadow")
+        let ridden = film.frames.filter { $0.kind == .sweep && $0.her == Cell(5, 1) }
+        XCTAssertTrue(ridden.allSatisfy { $0.char == Cell(1, 0) || $0.angle > 130 }, "you have not moved")
+        XCTAssertTrue(film.frames.last!.won)
+        // where she stands is checked
+        XCTAssertThrowsError(try SlipDemo(id: .ferry, level: "18-1", map: demo.map, lamp: "L", beats: [.her(Cell(5, 1))], reply: true).film(config: config))
+        // told where the lamp is on your bank and she answers: neither alone
+        let two = pack.levels.filter { Slips.triggers($0).contains(.ferry) }
+        XCTAssertEqual(two.map(\.id), pack.levels.filter { $0.isReply && ($0.lamp ?? "R").contains("L") }.map(\.id))
+        XCTAssertFalse(two.contains { $0.chapter! < 18 })
+        XCTAssertEqual(Slips.due(pack.levels.first { $0.id == "ferry18" }!, seen: Set(SlipID.allCases.filter { $0 != .ferry }.map(\.rawValue))), [.ferry])
+        XCTAssertFalse(Slips.triggers(pack.levels.first { $0.id == "swap18" }!).contains(.ferry))
+    }
+
+    /// 封 (19-1): one press seals, and the step over the crease is taken with the book flat.
+    func testSealDemoCrossesTheOpenBook() throws {
+        let pack = try LevelPack.bundled(), film = try SlipDemo.demo(.seal).film(config: pack.config), still = film.frames[film.still]
+        XCTAssertEqual(film.frames.flatMap(\.stamps).map(\.kind), [.seal])
+        XCTAssertEqual(still.angle, 0); XCTAssertEqual(still.char, Cell(4, 1)); XCTAssertEqual(still.trail.suffix(2), [Cell(3, 1), Cell(4, 1)])
+        XCTAssertEqual(still.board[Cell(3, 1)], .sealed); XCTAssertEqual(still.her, Cell(6, 1))
+        XCTAssertTrue(film.frames.last!.won); XCTAssertLessThanOrEqual(film.totalMs, 4400)
+        // every letter with wax, and no other, tells of it
+        XCTAssertEqual(pack.levels.filter { Slips.triggers($0).contains(.seal) }.map(\.id), pack.levels.filter { $0.map.joined().contains("s") }.map(\.id))
+        XCTAssertFalse(pack.levels.contains { Slips.triggers($0).contains(.seal) && $0.chapter! < 19 })
+        XCTAssertEqual(Slips.due(pack.levels.first { $0.id == "wax19" }!, seen: Set(SlipID.allCases.filter { $0 != .seal }.map(\.rawValue))), [.seal])
     }
 
     func testSeedOldSaveAndNewPlayer() throws {

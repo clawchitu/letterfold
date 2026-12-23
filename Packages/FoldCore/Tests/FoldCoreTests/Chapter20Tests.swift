@@ -156,4 +156,17 @@ final class Chapter20Tests: XCTestCase {
         g.setAngle(180); XCTAssertEqual(g.angle, 180)
         XCTAssertFalse(solver.canStillWin(lv, board: g.board, from: g.char, angle: 180))
     }
+
+    // MARK: the shipped letters
+
+    /// Wax only ever on the left page of a trifold (map columns 0–3). The solver does not know of a walk taken while the third page's own crease is
+    /// in hand, which only wax on the other two pages makes worth taking (fold-proto #14), so its word on such a level could not be trusted.
+    func testWaxOnATrifoldIsOnTheLeftPage() throws {
+        let pack = try LevelPack.bundled(), n = pack.config.columnsPerPage
+        var drops = 0
+        for lv in pack.levels where lv.isTrifold {
+            for row in lv.map { for (c, t) in row.enumerated() where "swW".contains(t) { drops += 1; XCTAssertLessThan(c, n, "\(lv.id): \(row)") } }
+        }
+        XCTAssertGreaterThan(drops, 0, "first20 and send20 have some")
+    }
 }

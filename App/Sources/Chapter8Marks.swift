@@ -200,7 +200,7 @@ struct LiftedPageThrough: View {
                 let src = model.shade[c]
                 let shaded = src != nil && !t.isFloor && t != .gate
                 ZStack {
-                    TileFace(tile: t, size: geo.tile, paper: model.paper, mirrorAxisVertical: geo.horizontal,
+                    TileFace(tile: t, size: geo.tile, paper: model.paper, mirrorAxisVertical: geo.horizontal, seal: model.sealView(c),
                              inkVariant: model.inkVariant(c), gateStanding: Rules.gateStands(model.shade, c), gateCreaseAtTop: geo.horizontal,
                              iceSeed: model.iceSeed(c))
                     if shaded { ShadeMark(size: geo.tile) }
