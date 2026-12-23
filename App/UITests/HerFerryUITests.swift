@@ -11,7 +11,7 @@ final class HerFerryUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "97", "-levelMap", rows, "-levelReply", "YES",
                                "-buttonControl", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + extra
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app)
         XCTAssertTrue(f.fold.waitForExistence(timeout: 8))
         Thread.sleep(forTimeInterval: 1.2)
@@ -55,7 +55,7 @@ final class HerFerryUITests: XCTestCase {
         shut(); wait("her", "0,1", exact: true); wait("said", "鹤把她带到了你这页")
         launch(".....S..|......Gh")
         f.walk(4, 0, wait: 0.6); wait("her", "7,1", exact: true)
-        shut(); wait("her", "0,1", exact: true); wait("said", "鹤把她带到了对面那页")
+        shut(); wait("her", "0,1", exact: true); wait("said", "鹤把她带到了对页")
         XCTAssertFalse(f.probe("said").contains("你这页"), f.probe("said"))
         open(); wait("her", "0,1", exact: true)
     }
