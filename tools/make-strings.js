@@ -256,6 +256,7 @@ const NATIVE = {
   // 1.2: 卷五, where she answers every step (App/Sources/Her.swift): what VoiceOver says of her that fold-proto has no words for.
   // ja / ko: TODO-native-check.
   'intro.reply': ['第{n}关，{name}。{line}你在{you}，她在{goal}。书是打开的。', 'Level {n}, {name}. {line} You are at {you}; she is at {goal}. The book is open.', 'ステージ{n}、{name}。{line}あなたは{you}、彼女は{goal}。本は開いている。', '{n}단계, {name}. {line} 지금 {you}에 있고, 그녀는 {goal}에 있어요. 책은 펼쳐져 있어요.'],
+  'guide.back': ['从这里走不通了，退回还走得通的那一步', 'No way on from here. Back to the last step that had one', 'ここからは道がない。まだ道があったところへ戻る', '여기서는 더 갈 길이 없어요. 길이 있던 곳으로 돌아가기'],
   'her.at': ['她在{pos}，{page}', 'she is at {pos}, {page}', '彼女は{pos}、{page}', '그녀는 {pos}, {page}'],
   'her.here': ['她在这里', 'she is here', '彼女はここ', '그녀가 여기 있어요'],
   'her.hereOnPage': ['她在这里，{page}', 'she is here, on the {page}', '彼女はここ、{page}', '그녀가 여기 있어요, {page}'],

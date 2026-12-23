@@ -41,6 +41,23 @@ final class Chapter17ArtUITests: PlaythroughUITests {
             app.terminate()
         }
     }
+    /// A small book plays once and its timeline is gone afterwards; Reduce Motion never starts one, but for ch. 11 and 12, which fade
+    /// through three still frames (when each shows: OpenerClockTests).
+    func testOpenerBooksStop() {
+        for (what, level, args, want) in [("17", 97, [], "playing,stopped"), ("17-rm", 97, ["-reduceMotion", "YES"], "still"), ("11", 68, [], "playing,stopped"),
+                                          ("11-rm", 68, ["-reduceMotion", "YES"], "playing,stopped"), ("12-rm", 73, ["-reduceMotion", "YES"], "playing,stopped")] as [(String, Int, [String], String)] {
+            start(["-resetProgress", "YES", "-startLevel", "\(level)", "-openerHold", "YES", "-noSlips", "YES"] + args)
+            let opener = any("chapter.opener")
+            XCTAssertTrue(opener.waitForExistence(timeout: 8), what)
+            let end = Date().addingTimeInterval(6)
+            while Date() < end, opener.value as? String != want { usleep(100_000) }
+            Thread.sleep(forTimeInterval: 1)
+            XCTAssertEqual(opener.value as? String, want, "\(what): and it stays so")
+            shot("opener-stopped-\(what)")
+            app.terminate()
+        }
+    }
+
     /// The middle of the screen, where the small book is (the clock above it may turn over).
     private func still(_ png: Data) -> Data? {
         guard let c = UIImage(data: png)?.cgImage else { return nil }
@@ -80,7 +97,7 @@ final class Chapter17ArtUITests: PlaythroughUITests {
     }
 
     /// The slip in the other languages, in high contrast, at the largest text and on the Duo's inner display: all of it on screen.
-    func testSlipEverywhere() {
+    func testSlipEverywhere() throws {
         let ax = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         for (what, lang, args) in [("en", "en", []), ("ja", "ja", []), ("ko", "ko", []), ("hc", "zh-Hans", ["-highContrast", "YES"]), ("rm", "zh-Hans", ["-reduceMotion", "YES"]),
                                    ("ax", "zh-Hans", ax), ("inner", "zh-Hans", ["-duoInnerSim", "YES"]), ("ax-inner", "zh-Hans", ax + ["-duoInnerSim", "YES"])] as [(String, String, [String])] {
@@ -91,14 +108,14 @@ final class Chapter17ArtUITests: PlaythroughUITests {
             shot("slip-17-\(what)")
             XCTAssertTrue(app.windows.firstMatch.frame.insetBy(dx: -0.5, dy: -0.5).contains(slip.frame), "\(what): \(slip.frame)")
             if what.hasPrefix("ax") {   // longer than the screen: it scrolls to its end under the finger, and the finger does not tuck it
-                let below = Int(f.probe("slipBelow")) ?? -1
+                let below = try XCTUnwrap(Int(f.probe("slipBelow")), "\(what): the probe reads")
                 XCTAssertGreaterThan(below, 40, "\(what): there is more text under the window")
-                for _ in 0..<12 where (Int(f.probe("slipBelow")) ?? -1) > 0 {
+                for _ in 0..<12 where (Int(f.probe("slipBelow")) ?? 1) > 0 {
                     slip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).press(forDuration: 0.05, thenDragTo: slip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)))
                 }
                 XCTAssertTrue(slip.exists, "scrolling is not a tap")
                 Thread.sleep(forTimeInterval: 1)
-                let left = Int(f.probe("slipBelow")) ?? -1
+                let left = try XCTUnwrap(Int(f.probe("slipBelow")), "\(what): the probe reads")
                 XCTAssertTrue((-1...1).contains(left) && left < below, "\(what): the last line is in the window: \(left) of \(below)")
                 shot("slip-17-\(what)-end")
             }

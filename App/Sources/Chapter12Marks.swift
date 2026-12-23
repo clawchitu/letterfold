@@ -140,10 +140,10 @@ struct TrifoldBook: View {
 
     /// Reduce Motion: flat → the third leaf folded in → shut, 0.2 s fades.
     private func reduced(_ t: Double) -> some View {
-        let a = 1 - min(1, max(0, (t - 0.6) / 0.2)), c = min(1, max(0, (t - 1.4) / 0.2)), b = 1 - a - c
+        let (a, b, c) = OpenerClock.threeFrames(t, second: 0.6, third: 1.4)
         return ZStack {
             TrifoldBookFrame(phi: 0, flap: 0, hc: hc).opacity(a)
-            TrifoldBookFrame(phi: 0, flap: 180, hc: hc).opacity(max(0, b))
+            TrifoldBookFrame(phi: 0, flap: 180, hc: hc).opacity(b)
             TrifoldBookFrame(phi: 176, flap: 180, hc: hc).opacity(c)
         }
     }

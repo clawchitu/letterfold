@@ -28,4 +28,17 @@ final class OpenerClockTests: XCTestCase {
         for e in [nil, 0, 1, 9] as [Double?] { XCTAssertEqual(still.time(e), 2.4) }
         XCTAssertEqual(still.left(0), 0)
     }
+
+    /// Ch. 11 (0.5, 1.2 of 2.0 s) and 12 (0.6, 1.4 of 2.4 s): each of the three frames is once alone on the page, the last one at the end.
+    func testThreeFramesFadeIntoEachOther() {
+        for (second, third, duration) in [(0.5, 1.2, 2.0), (0.6, 1.4, 2.4)] {
+            func at(_ t: Double) -> [Double] { let f = OpenerClock.threeFrames(t, second: second, third: third); return [f.0, f.1, f.2] }
+            XCTAssertEqual(at(0), [1, 0, 0]); XCTAssertEqual(at(second), [1, 0, 0])
+            XCTAssertEqual(at(second + 0.1)[0], 0.5, accuracy: 1e-9); XCTAssertEqual(at(second + 0.1)[1], 0.5, accuracy: 1e-9)
+            XCTAssertEqual(at((second + 0.2 + third) / 2), [0, 1, 0])
+            XCTAssertEqual(at(third + 0.1)[1], 0.5, accuracy: 1e-9); XCTAssertEqual(at(third + 0.1)[2], 0.5, accuracy: 1e-9)
+            XCTAssertEqual(at(duration), [0, 0, 1])
+            for t in stride(from: 0.0, through: duration, by: 0.01) { XCTAssertEqual(at(t).reduce(0, +), 1, accuracy: 1e-9) }
+        }
+    }
 }

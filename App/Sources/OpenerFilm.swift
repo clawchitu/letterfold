@@ -16,11 +16,12 @@ struct OpenerFilm<Frame: View>: View {
         ZStack {
             if let start, !over, !clock.still {
                 TimelineView(.animation) { ctx in frame(clock.time(ctx.date.timeIntervalSince(start))) }
+                    .onAppear { OpenerProbe.shared.say("playing") }.onDisappear { OpenerProbe.shared.say("stopped") }
             } else {
                 frame(over ? duration : clock.time(nil))
             }
         }
-        .onAppear { if start == nil { start = Date() } }
+        .onAppear { if start == nil { start = Date() }; if clock.still { OpenerProbe.shared.say("still") } }
         .task(id: start) {
             guard let start else { return }
             while case let left = clock.left(Date().timeIntervalSince(start)), left > 0 {
@@ -29,5 +30,16 @@ struct OpenerFilm<Frame: View>: View {
             over = true
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// UI tests (-probe YES): what the opener's book has done, in order — "playing" while its timeline is on screen, "stopped" once that is
+/// gone, "still" when it never plays. Read as the value of `chapter.opener`; empty otherwise.
+@Observable final class OpenerProbe {
+    static let shared = OpenerProbe()
+    private(set) var said = ""
+    func say(_ s: String) {
+        guard UserDefaults.standard.bool(forKey: "probe") else { return }
+        said += (said.isEmpty ? "" : ",") + s
     }
 }
