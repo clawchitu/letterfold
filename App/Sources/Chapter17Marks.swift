@@ -32,6 +32,7 @@ struct HerFigure: View {
             .animation(still ? nil : .spring(response: 0.32, dampingFraction: 0.5), value: pose.waiting)
             .scaleEffect(x: pose.right ? -1 : 1)
             .frame(width: tile * 0.62, height: tile * 0.84)
+            .opacity(model.refusedDim)
             .modifier(LostFigure(loss: model.loss?.yours == false ? model.loss : nil, shown: model.lossShown))
             .modifier(FigureProbe(id: "figure.her"))
     }
@@ -66,10 +67,11 @@ struct HerLayer: View {
 
 extension GameModel {
     /// The lifted page is stepped on while it leans: chapter 8's always, on a reply level whenever you stand on it (shut17, ride17).
-    var liftedPageWalked: Bool { liftedPageLive || youOnLiftedPage }
+    /// Or while sealed wax leads up to it (ch. 19).
+    var liftedPageWalked: Bool { liftedPageLive || youOnLiftedPage || waxLeadsUp }
     /// Its squares are then drawn through the sheet, or nobody could tell where to step; with only her up there, her own square is enough.
     /// Chapter 8 draws its own.
-    func liftedSquareShown(_ c: Cell) -> Bool { rules.lit(angle) && shownTile(c).isFloor && (youOnLiftedPage || c == her) }
+    func liftedSquareShown(_ c: Cell) -> Bool { rules.lit(angle) && shownTile(c).isFloor && (youOnLiftedPage || waxLeadsUp || c == her) }
     private var youOnLiftedPage: Bool { level.isReply && rules.isRight(figureCell.c) }
 }
 
@@ -93,6 +95,7 @@ struct LiftedSquares: View {
                     .modifier(Shake(trigger: model.shake[c] ?? 0))
                     .position(geo.center(Cell(model.rules.mirror(c.c), c.r)))
             }
+            WaxLayer(model: model, geo: geo, page: .folding, back: true, drops: true)   // ch. 19
         }
         .frame(width: geo.pageSize.width, height: geo.pageSize.height, alignment: .topLeading)
         .allowsHitTesting(false).accessibilityHidden(true)
@@ -106,8 +109,8 @@ struct LiftedFigures: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            if let h = model.her, model.rules.isRight(h.c) { HerLayer(model: model, geo: geo, at: seen(h), rim: true) }
-            if model.rules.isRight(model.figureCell.c) { PuppetLayer(model: model, geo: geo, at: seen(model.figureCell), rim: true) }
+            if let h = model.her, model.rules.isRight(h.c) { HerLayer(model: model, geo: geo, at: model.leant(h, you: false, seen), rim: true) }
+            if model.rules.isRight(model.figureCell.c) { PuppetLayer(model: model, geo: geo, at: model.leant(model.figureCell, you: true, seen), rim: true) }
         }
         .frame(width: geo.pageSize.width, height: geo.pageSize.height, alignment: .topLeading)
     }

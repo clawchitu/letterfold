@@ -188,7 +188,7 @@ struct BookView: View {
             ForEach(rotorCells { $0 == .empty || $0 == .water }, id: \.self) { c in AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace) }
         }
         .accessibilityRotor(Text(L10n.t("rotor.object"))) {
-            ForEach(rotorCells { [.stone, .loose, .key, .door, .openDoor, .ink, .wetInk, .goal, .tab, .glue, .gate, .mirror].contains($0) && !($0 == .goal && model.level.isReply) }, id: \.self) { c in
+            ForEach(rotorCells { [.stone, .loose, .key, .door, .openDoor, .ink, .wetInk, .goal, .tab, .glue, .gate, .mirror, .wax, .sealed].contains($0) && !($0 == .goal && model.level.isReply) }, id: \.self) { c in
                 AccessibilityRotorEntry(Text(model.label(c.c, c.r)), id: c, in: rotorSpace)
             }
             // vol. 5: she is where she stands now, not where she began
@@ -751,6 +751,7 @@ private struct TileItem: View {
             if let turn, model.shade[c] != nil, model.mirrorBends(c) { MirrorTurnShade(size: geo.tile, turn: turn) }
             face
             if shaded { ShadeMark(size: geo.tile) }
+            if model.sealedShade(c), let from = model.wax.shadeFrom { GoingShade(size: geo.tile, from: from) }   // ch. 19
             // ch. 15: the bent column, every square at once
             if model.shade[c] == Rules.mirrorSource { BentShadeBand(size: geo.tile, across: geo.horizontal, floor: t.isFloor) }
             // ch. 16: spring — the water stays; a faint thaw shimmer on it
@@ -916,6 +917,7 @@ struct PuppetLayer: View {
             }
         }
         .frame(width: geo.tile * 0.62, height: geo.tile * 0.84)
+        .opacity(model.refusedDim)
         // crushed: flattened under the stone in 260 ms, feet on the paper (design-review-ch3 §2)
         .scaleEffect(x: 1 + 0.5 * model.squash, y: 1 - 0.86 * model.squash, anchor: .bottom)
         .modifier(LostFigure(loss: model.loss?.yours == true ? model.loss : nil, shown: model.lossShown))
@@ -945,6 +947,10 @@ private func threadPieces(_ model: GameModel, _ geo: BookGeometry, page: Spread.
         let pa = s.page(of: a.c), pb = s.page(of: b.c)
         if pa == page && pb == page {
             out.append(ThreadPiece(from: geo.center(a), to: geo.center(b), step: i, half: 0))
+        } else if pa != pb && model.crossesWax(a, b) {
+            // ch. 19: the halves may lie far apart — into the wax here, out of it there, and nothing drawn across the pages between
+            let here = geo.center(pa == page ? a : b), edge = creaseEdge(geo, here, fixed: page == .fixed).square
+            out.append(pa == page ? ThreadPiece(from: here, to: edge, step: i, half: 1) : ThreadPiece(from: edge, to: here, step: i, half: 2))
         } else if pa == page {
             let partner = geo.center(Cell(rules.mirror(b.c), b.r))
             out.append(ThreadPiece(from: geo.center(a), to: mid(geo.center(a), partner), step: i, half: 1))
@@ -1017,11 +1023,12 @@ private struct FixedPage: View {
                 ZStack(alignment: .topLeading) {
                     if part == .squares {
                         TileLayer(model: model, geo: geo, rotorSpace: rotorSpace, cells: cells, interactive: false, veiled: true)
+                        WaxLayer(model: model, geo: geo, page: .fixed)
                     } else {
                         ThreadLayer(model: model, pieces: threadPieces(model, geo, page: .fixed),
                                     end: model.trail.last.flatMap { s.page(of: $0.c) == .fixed ? geo.center($0) : nil })
-                        if let h = model.her, s.page(of: h.c) == .fixed { HerLayer(model: model, geo: geo, at: geo.center(h)) }
-                        if !model.puppetOnRamp && s.page(of: me.c) == .fixed { PuppetLayer(model: model, geo: geo, at: geo.center(me)) }
+                        if let h = model.her, s.page(of: h.c) == .fixed { HerLayer(model: model, geo: geo, at: model.leant(h, you: false, geo.center)) }
+                        if !model.puppetOnRamp && s.page(of: me.c) == .fixed { PuppetLayer(model: model, geo: geo, at: model.leant(me, you: true, geo.center)) }
                     }
                     if !hc { Veil(color: model.paper.color) }
                 }
@@ -1034,6 +1041,7 @@ private struct FixedPage: View {
             MarginLayer(model: model, geo: geo, page: .fixed)
             if model.board.lamp.contains("L") { LampCorner(geo: geo, fixed: true, lamp: model.board.lamp) }
             TileLayer(model: model, geo: geo, rotorSpace: rotorSpace, cells: cells, interactive: !covered && targets)
+            if !covered { WaxLayer(model: model, geo: geo, page: .fixed) }   // ch. 19
             // kept in the tree while the book is closed (hidden, not removed): re-inserting it mid-aha lost the
             // thread's redraw and left this page without its thread after the book reopened
             if targets && !covered && !model.guideRoute.isEmpty {
@@ -1043,8 +1051,8 @@ private struct FixedPage: View {
             ThreadLayer(model: model, pieces: threadPieces(model, geo, page: .fixed),
                         end: model.trail.last.flatMap { s.page(of: $0.c) == .fixed ? geo.center($0) : nil })
                 .opacity(covered ? 0 : 1)
-            if !covered, let h = model.her, s.page(of: h.c) == .fixed { HerLayer(model: model, geo: geo, at: geo.center(h)) }
-            if !covered && !model.puppetOnRamp && s.page(of: me.c) == .fixed { PuppetLayer(model: model, geo: geo, at: geo.center(me)) }
+            if !covered, let h = model.her, s.page(of: h.c) == .fixed { HerLayer(model: model, geo: geo, at: model.leant(h, you: false, geo.center)) }
+            if !covered && !model.puppetOnRamp && s.page(of: me.c) == .fixed { PuppetLayer(model: model, geo: geo, at: model.leant(me, you: true, geo.center)) }
             }
             // the folding page's shadow: a soft band from the crease that grows as it closes over this page
             if !hc && angle > 0 && overlay == nil {
@@ -1086,6 +1094,7 @@ private struct FrontFace: View {
             if let f = model.trifoldFace, f != 0 { ThirdPageTint() }
             // the top page stays tappable (and in VoiceOver) while it lies flat or stands: 2-1's goal is up there
             TileLayer(model: model, geo: geo, rotorSpace: rotorSpace, cells: cells, interactive: targets && (angle < 20 || model.posture == .standing || (model.liftedPageWalked && model.rules.lit(model.angle))))
+            WaxLayer(model: model, geo: geo, page: .folding)   // ch. 19
             if targets && !model.guideRoute.isEmpty && model.posture != .closed {
                 GuideRoute(model: model, pieces: threadPieces(model, geo, page: .folding, cells: model.guideRoute),
                            end: model.guideRoute.last.flatMap { s.page(of: $0.c) == .folding ? geo.center($0) : nil })
@@ -1093,8 +1102,8 @@ private struct FrontFace: View {
             ThreadLayer(model: model, pieces: threadPieces(model, geo, page: .folding),
                         end: model.trail.last.flatMap { s.page(of: $0.c) == .folding ? geo.center($0) : nil })
             // ch. 9: she is drawn over the upright balls instead (CameraBook, design-review-vol3-art §3.4: balls, then her)
-            if !looseUpright, let h = model.her, s.page(of: h.c) == .folding { HerLayer(model: model, geo: geo, at: geo.center(h)) }
-            if !model.puppetOnRamp && !looseUpright && s.page(of: model.figureCell.c) == .folding { PuppetLayer(model: model, geo: geo, at: geo.center(model.figureCell)) }
+            if !looseUpright, let h = model.her, s.page(of: h.c) == .folding { HerLayer(model: model, geo: geo, at: model.leant(h, you: false, geo.center)) }
+            if !model.puppetOnRamp && !looseUpright && s.page(of: model.figureCell.c) == .folding { PuppetLayer(model: model, geo: geo, at: model.leant(model.figureCell, you: true, geo.center)) }
             if model.finaleSeal && model.finaleGlyph != "成", let g = model.goal, s.page(of: g.c) == .folding {
                 GoalSeal(model: model).position(geo.center(g)).offset(model.goalSealOffset(tile: geo.tile))
             }
@@ -1296,6 +1305,7 @@ private struct StackTile: View {
             // what sits on the squares, upright and at full strength; the lower page's first, the upper on top
             glyph(L, cell: lower)
             glyph(U, cell: upper)
+            if model.hasWax && model.rules.sealedAt(model.board, lower) { WaxRing(model: model, cell: lower, size: size) }   // ch. 19
         }
         .frame(width: size, height: size)
         // a refused step shakes the square, whichever of its two cells was tapped
@@ -1654,8 +1664,8 @@ private struct CameraBook: View {
                 let you = !model.puppetOnRamp && geo.spread.page(of: model.figureCell.c) == .folding, her = model.her.flatMap { geo.spread.page(of: $0.c) == .folding ? $0 : nil }
                 if you || her != nil {
                     ZStack(alignment: .topLeading) {
-                        if let her { HerLayer(model: model, geo: geo, at: geo.center(her)) }
-                        if you { PuppetLayer(model: model, geo: geo, at: geo.center(model.figureCell)) }
+                        if let her { HerLayer(model: model, geo: geo, at: model.leant(her, you: false, geo.center)) }
+                        if you { PuppetLayer(model: model, geo: geo, at: model.leant(model.figureCell, you: true, geo.center)) }
                     }
                         .frame(width: page.width, height: page.height, alignment: .topLeading)
                         .projectionEffect(cam.transform(o: edge0 + H * fold, eu: ex, ev: -fold))
@@ -1691,7 +1701,7 @@ private struct CameraBook: View {
                     .projectionEffect(cam.transform(o: edge0, eu: ex, ev: fold)).offset(y: model.press * 2)
             }
             if showBack && th < 160, let h = model.her, geo.spread.page(of: h.c) == .folding {
-                let p = cam.project(center3D(h, fold: fold, W: W, H: H))
+                let p = model.leant(h, you: false) { cam.project(center3D($0, fold: fold, W: W, H: H)) }
                 HerFigure(model: model, tile: geo.tile * cam.k, rim: true)
                     .position(x: p.x + model.meetShift(h, geo.tile) * cam.k, y: p.y - geo.tile * 0.40 * cam.k)
                     .allowsHitTesting(false)
@@ -1699,9 +1709,10 @@ private struct CameraBook: View {
             // past 90° the folding page shows its back: a figure standing on it (a third page, a lean) is drawn upright
             // where her square is, every chapter (ch. 8's LiftedPageThrough draws its own; b20: on 7-6 she vanished)
             if showBack && th < 160 && (!model.liftedPageLive || model.level.isReply) && !model.puppetOnRamp && geo.spread.page(of: model.figureCell.c) == .folding {
-                let p = cam.project(center3D(model.figureCell, fold: fold, W: W, H: H))
+                let p = model.leant(model.figureCell, you: true) { cam.project(center3D($0, fold: fold, W: W, H: H)) }
                 Puppet(frame: 0, facingLeft: false, rim: true)
                     .frame(width: geo.tile * 0.62 * cam.k, height: geo.tile * 0.84 * cam.k)
+                    .opacity(model.refusedDim)
                     .modifier(LostFigure(loss: model.loss?.yours == true ? model.loss : nil, shown: model.lossShown))
                     .position(x: p.x - (model.level.isReply ? model.meetShift(model.figureCell, geo.tile) * cam.k : 0), y: p.y - geo.tile * 0.40 * cam.k)
                     .allowsHitTesting(false)
@@ -1760,11 +1771,15 @@ private struct CameraBook: View {
             // hint-skip ②: the walk step's dotted route, projected (a page past upright shows its back, where the pages'
             // own routes cannot be seen); the shut book draws its route on the stack (BackFace)
             if model.posture != .closed && !model.guideRoute.isEmpty {
-                let pts = model.guideRoute.map { cam.project(center3D($0, fold: fold, W: W, H: H)) }
+                let at = { (c: Cell) in center3D(c, fold: fold, W: W, H: H) }
+                // ch. 19: over the wax the route breaks off at the one half's edge and goes on from the other's
+                let runs = model.waxRuns(model.guideRoute).map { run in
+                    run.map { p in cam.project(p.edge ? at(p.cell) - geo.tile / 2 * (geo.spread.page(of: p.cell.c) == .folding ? fold : SIMD3(0, 1, 0)) : at(p.cell)) }
+                }
                 let ink = hc ? Tok.hcInk : Tok.ink900.opacity(0.6)
                 ZStack {
-                    Path { p in p.addLines(pts) }.stroke(ink, style: StrokeStyle(lineWidth: hc ? 3.5 : 2.6, lineCap: .round, lineJoin: .round, dash: [0.1, 7]))
-                    Circle().stroke(ink, lineWidth: hc ? 2.5 : 1.6).frame(width: 20, height: 20).position(pts.last!)
+                    Path { p in for r in runs { p.addLines(r) } }.stroke(ink, style: StrokeStyle(lineWidth: hc ? 3.5 : 2.6, lineCap: .round, lineJoin: .round, dash: [0.1, 7]))
+                    Circle().stroke(ink, lineWidth: hc ? 2.5 : 1.6).frame(width: 20, height: 20).position(runs.last!.last!)
                 }
                 .opacity(model.guideOff ? 0.3 : 1)
                 .allowsHitTesting(false).accessibilityHidden(true)

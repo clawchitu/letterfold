@@ -1,0 +1,91 @@
+import XCTest
+
+/// Ch. 19's wax, on small boards of its own (HerFerryUITests' way, on 17-1's slot): what it says before and after it seals, the step over
+/// it with the book open, the step it refuses you both, and the stone it is stuck to. Shots: TEST_RUNNER_LF_SHOTS=/dir.
+final class HerWaxUITests: XCTestCase {
+    var app: XCUIApplication!
+    var f: FoldDriver!
+    override func setUp() { continueAfterFailure = false }
+
+    func launch(_ rows: String, _ extra: [String] = []) {
+        app = XCUIApplication()
+        app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "97", "-levelMap", rows, "-levelReply", "YES",
+                               "-buttonControl", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + extra
+        app.launch()
+        f = FoldDriver(app: app)
+        XCTAssertTrue(f.fold.waitForExistence(timeout: 8))
+        Thread.sleep(forTimeInterval: 1.2)
+    }
+    func wait(_ key: String, _ want: String, exact: Bool = false, _ time: TimeInterval = 5, line: UInt = #line) {
+        let until = Date().addingTimeInterval(time)
+        while Date() < until { let v = f.probe(key); if exact ? v == want : v.contains(want) { return }; usleep(80_000) }
+        XCTFail("\(key): \(f.probe(key)), not \(want)", line: line)
+    }
+    func label(_ c: Int, _ r: Int, _ want: String, line: UInt = #line) { XCTAssertTrue(f.tile(c, r).label.contains(want), f.tile(c, r).label, line: line) }
+    func shot(_ name: String) {
+        guard let dir = ProcessInfo.processInfo.environment["LF_SHOTS"], !dir.isEmpty else { return }
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(dir)/\(name).png"))
+    }
+    func shut() { f.drag(0.30, 0.86) }
+    func open() { f.drag(0.78, 0.22) }
+    let refused = "别两个人一起进来"
+
+    /// Paper, then one square with the one facing it, for good: said once when it seals, and on both halves ever after.
+    func testTheWaxSealsAndIsCrossed() {
+        for hc in [false, true] {
+            launch(".Ss....G|.xs.....", hc ? ["-highContrast", "YES"] : [])
+            label(2, 0, "封蜡"); label(2, 0, "合上会和第6列粘成一格"); label(5, 0, "合上会和第3列粘成一格")
+            shot("wax-soft\(hc ? "-hc" : "")")
+            shut(); wait("toast", "蜡封住了：第3列和第6列粘成一格"); wait("said", "蜡封住了")
+            shot("wax-shut\(hc ? "-hc" : "")")
+            open()
+            label(2, 0, "封住的蜡"); label(2, 0, "书开着也能跨过去"); label(5, 0, "书开着也能跨过去")
+            shot("wax-open\(hc ? "-hc" : "")")
+            f.walk(2, 0, wait: 0.8); wait("her", "6,0", exact: true)
+            f.walk(5, 0, wait: 0.2); wait("me", "5,0", exact: true); wait("her", "5,0", exact: true)
+            XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8), "you met over the wax, the book open")
+            shot("wax-met\(hc ? "-hc" : "")")
+            app.terminate()
+        }
+    }
+
+    /// While the page leans the far half is there to be tapped, though nobody stands on that page yet.
+    func testItIsCrossedWhileThePageLeans() {
+        launch("...S.x..|.x.s..G.")
+        shut()
+        XCTAssertLessThanOrEqual(abs(f.creep(to: 60, tol: 5) - 60), 5)
+        f.walk(3, 1, wait: 0.8); wait("me", "3,1", exact: true)
+        shot("wax-lean")
+        let far = f.tile(4, 1)
+        XCTAssertTrue(far.exists); far.tap()
+        wait("me", "4,1", exact: true)
+        shot("wax-lean-crossed")
+    }
+
+    /// 「蜡一次只收一个」: a walk stops where she would come in with you, and says so with where it got to; so does the step on its own.
+    func testNotBothAtOnce() {
+        for rm in [false, true] {
+            launch(".Ss....G|.xs.....", rm ? ["-reduceMotion", "YES"] : [])
+            shut(); open()
+            f.walk(0, 0, wait: 0.8); wait("her", "7,0", exact: true)
+            f.walk(2, 0, wait: 0.8)
+            wait("me", "1,0", exact: true); wait("her", "6,0", exact: true); wait("toast", refused); wait("said", refused)
+            XCTAssertTrue(f.probe("said").contains("第2列"), f.probe("said"))
+            Thread.sleep(forTimeInterval: 4.6)   // the caption has gone
+            f.walk(2, 0, wait: 0.1); shot("wax-refused\(rm ? "-rm" : "")")
+            wait("toast", refused); wait("me", "1,0", exact: true); wait("her", "6,0", exact: true)
+            app.terminate()
+        }
+    }
+
+    /// Stuck to a stone it leads nowhere, and says that the stone is held; taken back, it is paper again.
+    func testAStoneIsHeldAndUndoFreesIt() {
+        launch("S.s..x..|......G.")
+        label(2, 0, "合上会和第6列粘成一格")
+        shut(); open()
+        label(5, 0, "再合也压不到"); label(2, 0, "再合也压不到"); XCTAssertFalse(f.tile(5, 0).label.contains("跨过去"))
+        shot("wax-stone")
+        for _ in 0..<3 where !f.tile(2, 0).label.contains("合上会") { app.buttons["undo"].tap(); Thread.sleep(forTimeInterval: 0.8) }
+        label(2, 0, "合上会和第6列粘成一格")
+    }
+}
