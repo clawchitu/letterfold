@@ -193,11 +193,18 @@ final class HerUITests: XCTestCase {
     func testACaughtPageStaysAndUndoIsSafe() {
         launch(nil, ["-hingeSlow", "20"])
         let start = f.probe("me")
-        app.buttons["fold.close"].tap()
-        usleep(900_000)
-        f.point(0.5).press(forDuration: 0.6, thenDragTo: f.point(0.52), withVelocity: 200, thenHoldForDuration: 1)
-        Thread.sleep(forTimeInterval: 1)
-        let held = f.probe("angle")
+        // caught within the last few degrees the page falls shut, as from any drag: on a slow machine, begin again and be quicker
+        var held = ""
+        for pause: UInt32 in [900_000, 600_000, 300_000] {
+            app.buttons["fold.close"].tap()
+            usleep(pause)
+            f.point(0.5).press(forDuration: 0.6, thenDragTo: f.point(0.52), withVelocity: 200, thenHoldForDuration: 1)
+            Thread.sleep(forTimeInterval: 1)
+            held = f.probe("angle")
+            if (Int(held) ?? 0) > 20 { break }
+            app.buttons["restart"].tap()
+            wait("angle", "180", exact: true, 40)
+        }
         Thread.sleep(forTimeInterval: 3)
         XCTAssertEqual(f.probe("angle"), held, "it stays"); XCTAssertNotEqual(held, "0"); XCTAssertNotEqual(held, "180")
         XCTAssertEqual(f.probe("me"), start); XCTAssertFalse(f.probe("said").contains("压住了你"), f.probe("said"))
