@@ -23,8 +23,8 @@ struct ReplyWriting: View {
             Canvas { ctx, sz in
                 var c = ctx
                 if back { c.translateBy(x: sz.width, y: 0); c.scaleBy(x: -1, y: 1); c.addFilter(.blur(radius: 0.55)) }
-                for (path, w) in Self.strokes(sz) {
-                    c.stroke(path, with: .color(Tok.replyInk.opacity(back ? ink * 0.8 : ink)), style: StrokeStyle(lineWidth: w, lineCap: .round, lineJoin: .round))
+                for (path, w) in Self.strokes(sz) {   // the back is darker for the blur, which thins it
+                    c.stroke(path, with: .color(Tok.replyInk.opacity(back ? ink * 1.7 : ink)), style: StrokeStyle(lineWidth: w, lineCap: .round, lineJoin: .round))
                 }
             }
             if back { LetterFolds() }

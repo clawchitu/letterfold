@@ -356,8 +356,8 @@ struct SlipView: View {
             GeometryReader { g in
                 let pitch = max(1, linePitch)
                 let lines = max(1, floor(g.size.height / pitch))
-                // a long text at the largest sizes fades over its last line while there is more of it, so it is seen to go on
-                let shown = stacked ? g.size.height : min(g.size.height, lines * pitch)
+                let shown = min(g.size.height, lines * pitch)
+                // a long text at the largest sizes fades out over its last line while there is more of it, so it is seen to go on
                 let more = stacked && textHeight - 12 - scrolled > shown + 1
                 let scrolls = big || (Self.longText.contains(id) && textHeight - 12 > shown + 1)
                 ScrollView {
