@@ -7,8 +7,8 @@ final class NoticesUITests: XCTestCase {
     var f: FoldDriver!
     static let largest = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
     static let langs = [("zh-Hans", "zh_CN"), ("en", "en_US"), ("ja", "ja_JP"), ("ko", "ko_KR")]
-    /// Six rows of extra-large squares: they run on below the screen. The goal is one step away.
-    static let tall = ["-largeGrid", "YES", "-levelMap", "SG......|........|........|........|........|........"]
+    /// Extra-large squares, eight of them down the screen under a title of three lines (19-6): they run on below it. At the top one is a step from the other.
+    static let tall = ["-largeGrid", "YES", "-levelMap", "......GS|........|........|........"]
 
     override func setUp() { continueAfterFailure = true }
     func launch(_ n: Int, _ extra: [String], _ lang: (String, String) = langs[0], slips: Bool = false) {
@@ -26,7 +26,7 @@ final class NoticesUITests: XCTestCase {
 
     /// The sentence for its time (4 s; 9 here, so that a slow machine sees it too), then the mark in the corner; a tap brings the sentence back for as long; at the last row there is neither.
     func testTheRowsBelowAreToldAndThenMarked() {
-        for (tag, n, extra, still) in [("largest", 114, Self.largest + ["-buttonControl", "YES"], false), ("squares", 99, Self.tall, false), ("still", 99, Self.tall + ["-reduceMotion", "YES"], true)] as [(String, Int, [String], Bool)] {
+        for (tag, n, extra, still) in [("largest", 114, Self.largest + ["-buttonControl", "YES"], false), ("squares", 112, Self.tall, false), ("still", 112, Self.tall + ["-reduceMotion", "YES"], true)] as [(String, Int, [String], Bool)] {
             launch(n, extra + ["-moreFor", "9"])
             XCTAssertTrue(whole.waitForExistence(timeout: 3), "\(tag): told at once"); shot("rows-\(tag)")
             let words = whole.label; XCTAssertTrue(words.contains("两指滑动"), words); XCTAssertFalse(mark.exists, tag)
@@ -40,16 +40,16 @@ final class NoticesUITests: XCTestCase {
             XCTAssertTrue(mark.waitForExistence(timeout: 14), tag); XCTAssertGreaterThan(Date().timeIntervalSince(back), 4, "\(tag): for as long")
             app.terminate()
         }
-        launch(99, Self.tall + ["-bookFoot", "2.5"])
-        XCTAssertTrue(whole.waitForExistence(timeout: 2)); Thread.sleep(forTimeInterval: 3)
+        launch(112, Self.tall + ["-bookFoot", "9", "-moreFor", "20"])
+        XCTAssertTrue(whole.waitForExistence(timeout: 2)); Thread.sleep(forTimeInterval: 8)
         XCTAssertFalse(whole.exists || mark.exists, "the last row is in view"); shot("rows-foot")
     }
 
     /// Delivered, or under a slip, neither is there; the slip put away, the sentence begins its 4 s.
     func testTheRowsBelowGiveWay() {
         for wait in [0.5, 6] {
-            launch(99, Self.tall); XCTAssertTrue((wait < 1 ? whole : mark).waitForExistence(timeout: 8)); Thread.sleep(forTimeInterval: 0.5)
-            app.descendants(matching: .any)["tile-1-0"].firstMatch.tap()
+            launch(43, Self.tall + ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL", "-moreFor", wait < 1 ? "20" : "2"]); XCTAssertTrue((wait < 1 ? whole : mark).waitForExistence(timeout: 8)); Thread.sleep(forTimeInterval: 0.5)
+            app.descendants(matching: .any)["tile-6-0"].firstMatch.tap()
             XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8)); XCTAssertFalse(whole.exists || mark.exists, "delivered"); shot("rows-won-\(Int(wait))")
             app.terminate()
         }
