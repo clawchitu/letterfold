@@ -55,7 +55,7 @@ final class HerFerryUITests: XCTestCase {
         shut(); wait("her", "0,1", exact: true); wait("said", "鹤把她带到了你这页")
         launch(".....S..|......Gh")
         f.walk(4, 0, wait: 0.6); wait("her", "7,1", exact: true)
-        shut(); wait("her", "0,1", exact: true); wait("said", "鹤把她带到了对面那页")
+        shut(); wait("her", "0,1", exact: true); wait("said", "鹤把她带到了对页")
         XCTAssertFalse(f.probe("said").contains("你这页"), f.probe("said"))
         open(); wait("her", "0,1", exact: true)
     }
