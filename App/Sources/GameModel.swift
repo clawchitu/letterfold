@@ -296,7 +296,9 @@ final class GameModel {
     /// Ch. 12: the third page's refused fold was said; again only once it has been opened (main.js setAngle.blocked).
     @ObservationIgnored private var flapRefusedSaid = false
     @ObservationIgnored private var autoCreaseTask: Task<Void, Never>?
-    private(set) var lastAnnouncement: String?
+    private(set) var lastAnnouncement: String? { didSet { if let a = lastAnnouncement { heard = (heard + [a]).suffix(6) } } }
+    /// The last few of them, for the UI-test probe: one that another has replaced counts too.
+    @ObservationIgnored private(set) var heard: [String] = []
     private(set) var shake: [Cell: Int] = [:]
     private(set) var done: Set<Int>
     /// What is saved: level IDs, so inserting levels never moves progress (FoldCore.SavedProgress).
@@ -2594,7 +2596,7 @@ final class GameModel {
                 settleSoon()
             }
         }
-        if gone == nil { noteSides(shut: closedNow, opened: openedNow, you: here, her: hers) }   // ch. 18
+        if gone == nil { noteSides(shut: closedNow, opened: openedNow, from: figure ?? char, you: here, her: hers) }   // ch. 18
         if closedNow && board.first(.crane) != nil {
             if !cranePress { beginCranePress() }
             noteCranesStuck(landed: landed, inkFirst: inkFirst)
