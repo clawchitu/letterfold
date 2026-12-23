@@ -5161,6 +5161,36 @@
         }
       }
     },
+    "guide.back": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从这里走不通了，退回还走得通的那一步"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No way on from here. Back to the last step that had one"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここからは道がない。まだ道があったところへ戻る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기서는 더 갈 길이 없어요. 길이 있던 곳으로 돌아가기"
+          }
+        }
+      }
+    },
     "guide.close": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
