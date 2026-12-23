@@ -136,6 +136,11 @@ final class LiveGuideTests: XCTestCase {
         XCTAssertNil(g.live.route { asked += 1; return true }); XCTAssertLessThanOrEqual(asked, 2)
         g.pushUndo(); g.setAngle(30)
         XCTAssertNil(g.wayBack.moves { true })
+        // a way so short that the search is over before it would ask: called off before it begins, or while it runs, there is no answer either
+        let near = try FoldGame(level: Level(id: "t", map: [".S.....G", "........"], reply: true)).live
+        XCTAssertNotNil(near.route())
+        var begun = 0
+        XCTAssertNil(near.route { true }); XCTAssertNil(near.route { begun += 1; return begun > 1 })
     }
 
     /// The broken road is told only for a board that is lost for good, as the book lies flat, and once for each break. Played as the app

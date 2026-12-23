@@ -17,11 +17,14 @@ public struct LivePosition: Sendable, Equatable {
     /// position once the page has rested. nil: no way is left. The solver's usual angles first; before giving up, every 5°, since a
     /// hand can rest the page, or be carried, where those few angles never come. `stop` (the task was cancelled): give up, the answer means nothing.
     public func route(stop: () -> Bool = { false }) -> [[Int]]? {
+        guard !stop() else { return nil }
         let p = settled(), solver = Solver(config), a = p.angle >= config.foldMin ? 180 : p.angle
         func find(_ angles: [Double]) -> [Solver.Step]? {
             solver.route(board: p.board, from: p.cell, angle: a, riding: p.riding, herRiding: p.herRiding, angles: angles, stop: stop)
         }
-        return (find(Solver.angles) ?? (stop() ? nil : find(Self.everyFive)))?.map { s in
+        let found = find(Solver.angles) ?? (stop() ? nil : find(Self.everyFive))
+        guard !stop() else { return nil }   // a short search is over before it asks
+        return found?.map { s in
             [s.cell.c, s.cell.r, Int(s.angle.rounded()), s.st, s.face] + (s.her.map { [$0.c, $0.r] } ?? [])
         }
     }
