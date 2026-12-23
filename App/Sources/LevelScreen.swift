@@ -577,6 +577,7 @@ private struct ChapterOpener: View {
         .onTapGesture { done() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(L10n.t("ch.label", ["n": chapter.id, "name": chapter.name]) + L10n.t("sep") + L10n.t("ch.\(chapter.id).line"))
+        .accessibilityValue(OpenerProbe.shared.said)   // empty but for the UI tests
         .accessibilityAddTraits([.isHeader, .isButton])
         .accessibilityAction { done() }
         .accessibilityIdentifier("chapter.opener")

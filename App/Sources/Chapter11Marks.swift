@@ -115,10 +115,10 @@ struct FroBook: View {
 
     /// Reduce Motion: flat (stone two squares out) → leaning (one square on) → flat (pressed, no stone), 0.2 s fades.
     private func reduced(_ t: Double) -> some View {
-        let a = 1 - min(1, max(0, (t - 0.5) / 0.2)), c = min(1, max(0, (t - 1.2) / 0.2)), b = 1 - a - c
+        let (a, b, c) = OpenerClock.threeFrames(t, second: 0.5, third: 1.2)
         return ZStack {
             FroBookFrame(phi: 0, ballAt: 2.5, hc: hc).opacity(a)
-            FroBookFrame(phi: 120, ballAt: 1.5, hc: hc).opacity(max(0, b))
+            FroBookFrame(phi: 120, ballAt: 1.5, hc: hc).opacity(b)
             FroBookFrame(phi: 0, ballAt: nil, pressed: true, hc: hc).opacity(c)
         }
     }
