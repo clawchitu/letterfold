@@ -16,7 +16,7 @@ final class DuoUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-noOpener", "YES", "-noSlips", "YES", "-probe", "YES", "-startLevel", "\(level)",
                                "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + (inner ? ["-duoInnerSim", "YES"] : [])
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app, vertical: inner)
         XCTAssertTrue(app.descendants(matching: .any)["fold.page"].waitForExistence(timeout: 8))
         Thread.sleep(forTimeInterval: 1)

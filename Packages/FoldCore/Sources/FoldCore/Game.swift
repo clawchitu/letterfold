@@ -347,7 +347,7 @@ public final class FoldGame {
     /// Vol. 2 dead ends: glue (a stone glued away), a third page (a turn that blocks a stack) or wet ink (a blot that
     /// grew over the road or spoiled the glue) can end the level. Wet ink and turns change the board press by press, so
     /// those levels are checked against the live board, not "the start board stamped once" (Codex review 19 #1).
-    /// Not where she answers your steps (vol. 5), until step C1 of docs/plan-1.2.md turns it on for those levels.
+    /// Where she answers your steps (vol. 5) the app asks `lostRoad`.
     private func checkDeadEnd(_ events: inout [GameEvent]) {
         let all = level.map.joined(), wet = all.contains("I") || all.contains("r") || all.contains("h") || all.contains("~")   // wet ink, loose stones, cranes, ice (ch. 13): the live board
         guard !stuck, !won, !level.isReply, all.contains("g") || board.pages > 2 || wet else { return }
@@ -356,6 +356,24 @@ public final class FoldGame {
             ? solver.canStillWin(level, board: board, from: char, angle: posture == .closed ? 180 : angle, riding: rideSrc, herRiding: herRideSrc)
             : solver.canStillWin(level, from: char, angle: posture == .closed ? 180 : angle, closedOnce: closedOnce, riding: rideSrc, her: board.her, herRiding: herRideSrc)
         if !ok { stuck = true; events.append(.deadEnd) }
+    }
+
+    /// Where she answers, a level is most often lost by where the two of you stand, and that is not news to break to anyone: only a board that has
+    /// changed for good (wax, glue, a stone that rolled into the road) is, and only as the book comes to rest flat, not on the press,
+    /// which has its own moment. nil: nothing to ask (or it has been said). The answer is the app's to work out off the main thread
+    /// and to hand back to `noteLost`.
+    public var lostRoad: LostRoad? {
+        guard level.isReply, !stuck, !won, angle == 0, !onFlap else { return nil }
+        let fresh = beginning
+        var again = board; again.her = fresh.her; again.face = 0   // the beginning's squares are those of the book laid out
+        guard again != fresh else { return nil }
+        return LostRoad(now: live, fromStart: LivePosition(config: config, board: again, cell: fresh.start, angle: 0, riding: nil, herRiding: nil, owesRest: hasIce, beginning: fresh))
+    }
+    /// The board is lost for good and that is being said, once: an undo that stays on this same board does not have it said again.
+    public func noteLost() {
+        stuck = true
+        func still(_ b: Board) -> Bool { var b = b; b.her = board.her; b.face = board.face; return b == board }
+        for i in undoStack.indices.reversed() { guard still(undoStack[i].board) else { break }; undoStack[i].stuck = true }
     }
 
     // MARK: ice (vol. 4 ch. 13 「冰」, main.js rest)
@@ -382,6 +400,12 @@ public final class FoldGame {
         if rules.lit(angle) && (!meltWouldTake.isEmpty || onWater(char) || onWater(board.her)) { return .afterPause }
         rested = true
         return .none
+    }
+
+    private var beginning: Board { try! Board(level: level, columnsPerPage: config.columnsPerPage) }
+    /// Everything that decides whether, and how, the level can still be won from here.
+    public var live: LivePosition {
+        LivePosition(config: config, board: board, cell: char, angle: angle, riding: rideSrc, herRiding: herRideSrc, owesRest: hasIce && !rested && !won && !onFlap, beginning: beginning)
     }
 
     private func onWater(_ fig: Cell?) -> Bool { fig.map { rules.meltedUnder(board, $0) } ?? false }
@@ -638,6 +662,22 @@ public final class FoldGame {
         else if board.trifold { tally.rebase(s.owedFrom ?? angle) }
         if let from = s.owedFrom { paidAngle = nil; tally.stopped(at: angle, from: from, earlier: s.stop) } else { paidAngle = angle; tally.stop = nil }
         posture = rules.posture(angle); shade = rules.shadows(board, angle); rideSrc = s.rideSrc; herRideSrc = s.herRideSrc; won = false
+        return true
+    }
+
+    /// The positions behind this one, for finding the last that can still be won (docs/plan-1.2.md C1).
+    public var wayBack: WayBack {
+        let first = beginning
+        return WayBack(level: level, config: config, positions: undoStack.map { s in
+            .init(live: LivePosition(config: config, board: s.board, cell: s.char, angle: s.angle, riding: s.rideSrc, herRiding: s.herRideSrc,
+                                     owesRest: hasIce && !s.rested, beginning: first), goingTo: s.goingTo)
+        })
+    }
+    /// As many undos in one, exactly (`WayBack.moves` never points at a position an undo would not stop at).
+    @discardableResult
+    public func undo(_ moves: Int) -> Bool {
+        guard moves > 0, moves <= undoStack.count else { return false }
+        for _ in 0..<moves { takeBack() }
         return true
     }
 

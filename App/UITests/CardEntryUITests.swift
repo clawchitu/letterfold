@@ -8,7 +8,7 @@ final class CardEntryUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-resetCard", "YES", "-today", today, "-noOpener", "YES", "-noSlips", "YES",
                                "-fold.slipsIntroduced", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + extra
-        app.launch()
+        app.launchQuietly()
         return app
     }
     private func keep(_ name: String) {

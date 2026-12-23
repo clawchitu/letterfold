@@ -15,7 +15,7 @@ final class ContentsUITests: XCTestCase {
         app.launchArguments = ["-screen", "map", "-fold.doneIDs", "(bridge,facing)", "-fold.bestFolds", "{bridge=1;facing=3;}",
                                "-fold.slipsSeen", "(stone)", "-fold.slipsIntroduced", "YES", "-noOpener", "YES", "-noSlips", "YES",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        app.launch()
+        app.launchQuietly()
         let card = app.buttons["chapter-1"]
         XCTAssertTrue(card.waitForExistence(timeout: 8))
         card.tap()
@@ -51,7 +51,7 @@ final class ContentsUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-screen", "objects", "-fold.doneIDs", "(bridge,facing,back,key)", "-fold.slipsSeen", "(stone,door)",
                                "-fold.slipsIntroduced", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
-        app.launch()
+        app.launchQuietly()
         let stone = app.buttons["objects.row.stone"]
         XCTAssertTrue(stone.waitForExistence(timeout: 6))
         XCTAssertEqual(stone.label, "Stone")
@@ -88,7 +88,7 @@ final class HintSkipUITests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-noOpener", "YES", "-noSlips", "YES", "-fold.slipsIntroduced", "YES",
                                "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + extra
-        app.launch()
+        app.launchQuietly()
         return app
     }
 

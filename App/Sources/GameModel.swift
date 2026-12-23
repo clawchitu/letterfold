@@ -445,7 +445,23 @@ final class GameModel {
     @ObservationIgnored private var cardRoute: [[Int]]?
     @ObservationIgnored private var bestLeft = Int.max
     @ObservationIgnored private var musicBefore: (chapter: Int, motif: Bool)?
-    private var solution: [[Int]]? { isCard ? cardRoute : level.solution }
+    private var solution: [[Int]]? { isCard ? cardRoute : level.isReply ? liveRoute : level.solution }
+    // Where she answers (docs/plan-1.2.md C1), the 「?」 is solved from the position as it is, off the main thread, and shown a step at a time
+    @ObservationIgnored private var liveRoute: [[Int]]?
+    @ObservationIgnored private var liveTask: Task<Void, Never>?
+    @ObservationIgnored private var liveAsk: LiveAsk?
+    @ObservationIgnored private var thinkTask: Task<Void, Never>?
+    /// The 「?」 is taking its time over the answer: its sign breathes meanwhile.
+    private(set) var thinking = false
+    @ObservationIgnored private var roadTask: Task<Void, Never>?
+    /// 「有的路断了」 is waiting for its turn to be spoken.
+    @ObservationIgnored private var lostUnsaid = false
+    /// Words that wait longer than a moment belong to what is on screen now: an undo, a restart, another level or leaving takes them back.
+    @ObservationIgnored private var lateWords = 0
+    private func dropLateWords() { lateWords += 1; lostUnsaid = false }
+    /// The 「?」 found no way left from here: one tap takes this many moves back, to the last position that can still be won (0: the
+    /// beginning, when what undo remembers does not reach that far). Gone as soon as anything moves.
+    private(set) var wayBack: Int?
 
     @ObservationIgnored private var motionTask: Task<Void, Never>?
     @ObservationIgnored private var walkTask: Task<Void, Never>?
@@ -1020,18 +1036,125 @@ final class GameModel {
             return
         }
         tuckSlip()
-        defer { hintRung += 1 }
+        var waiting = false   // for the answer to an earlier press: this one asks for nothing more
+        defer { if !waiting { hintRung += 1 } }
         if isCard { cardHint(); return }
-        if hintRung == 0, let first = L10n.levelHint1(level.id) { show(first); return }
+        if hintRung == 0, let first = L10n.levelHint1(level.id) {
+            if level.isReply { waiting = !liveHint(first: first) } else { show(first) }
+            return
+        }
         if let k = guideAt {
             // the step again (caption, fingertip); pressed again on it, the next step
             if guideReplayed && k + 1 < guideSteps.count { setGuide(k + 1, off: false) } else { guideReplayed = true; showGuideStep() }
             return
         }
+        if level.isReply { waiting = !liveHint(); return }
         if startGuide() { return }
         let key = "hint.portrait.\(level.id)", portrait = L10n.t(key)
         show(orientation == .horizontalCrease && portrait != key ? portrait : levelText.hint)
         noteSolutionSeen()
+    }
+
+    /// She answers: the next single thing to do from where the two of you are now, or, with no way left, the way back. Nothing in the
+    /// position is still moving when it is solved, and an answer that comes after it has changed is dropped. Asked again before the answer is
+    /// there, it waits on for the same one. `follow`: shown without being asked (a step begun but not finished as it was drawn, a shadow having
+    /// carried someone part of the way; or the first step after the way back). `first`: the level's opening hint, said instead of a
+    /// step; but not where no hint helps any more. Returns false if it was being worked out already.
+    @discardableResult
+    private func liveHint(follow: Bool = false, first: String? = nil) -> Bool {
+        guard !won else { return true }
+        if let ask = liveAsk, ask.position == nil || ask.position == game.live { liveAsk?.quiet = ask.quiet && follow; return false }
+        stopLive()
+        let ask = LiveAsk(quiet: follow)
+        liveAsk = ask
+        liveTask = Task { [weak self] in
+            await self?.answerLive(first: first)
+            if let self, self.liveAsk?.id == ask.id { self.stopLive() }
+        }
+        return true
+    }
+    private struct LiveAsk { let id = UUID(); var position: LivePosition?; var quiet: Bool }
+    private func stopLive() {
+        liveTask?.cancel(); liveTask = nil; liveAsk = nil
+        thinkTask?.cancel(); thinkTask = nil
+        if thinking { thinking = false }
+    }
+
+    private func answerLive(first: String?) async {
+        while dragging || walking || motionTarget != nil || crushAt != nil || loss != nil || iceRestStart != nil {
+            try? await Task.sleep(for: .milliseconds(30))
+            if Task.isCancelled { return }
+        }
+        guard !won, !Task.isCancelled else { return }
+        let asked = game.live
+        liveAsk?.position = asked
+        thinkTask = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            if !Task.isCancelled { self?.thinking = true }
+        }
+        #if DEBUG
+        // -solveSlow <s> (UI tests): as if the phone took so long
+        let slow = UserDefaults.standard.double(forKey: "solveSlow")
+        if slow > 0 { try? await Task.sleep(for: .seconds(slow)) }
+        #endif
+        let route = await Self.offMain { asked.route { Task.isCancelled } }
+        guard !Task.isCancelled, !won, game.live == asked else { return }
+        guard let route else {
+            if liveAsk?.quiet == true { return }
+            let way = game.wayBack
+            let moves = await Self.offMain { way.moves { Task.isCancelled } }
+            guard !Task.isCancelled, !won, game.live == asked else { return }
+            clearGuide()
+            withAnimation(settings.motionReduced ? .linear(duration: 0.2) : .easeInOut(duration: 0.35)) { wayBack = moves ?? 0 }
+            haptics.soft()
+            announce(L10n.t("guide.back"), delay: 0.05)
+            return
+        }
+        if let first { show(first); return }
+        let quiet = liveAsk?.quiet == true
+        clearGuide()
+        liveRoute = route
+        guideSteps = Guide.steps(route, trifold: level.isTrifold, oneByOne: true)
+        guard !guideSteps.isEmpty else { return }
+        setGuide(0, off: false, auto: quiet)
+    }
+
+    /// Work done off the main thread, and given up when whoever waits for it is cancelled.
+    private static func offMain<T: Sendable>(_ priority: TaskPriority = .userInitiated, _ work: @escaping @Sendable () -> T) async -> T {
+        let task = Task.detached(priority: priority) { work() }
+        return await withTaskCancellationHandler { await task.value } onCancel: { task.cancel() }
+    }
+
+    /// Where she answers, the book has come to rest flat: is the road broken for good (wax, glue, a stone that rolled into it)? Said once for each
+    /// break, with the words of every volume. The two of you may walk on meanwhile; once the page is taken up again it waits for the
+    /// next time the book lies flat.
+    private func askLostRoad() {
+        roadTask?.cancel(); roadTask = nil
+        guard let asked = game.lostRoad else { return }
+        roadTask = Task { [weak self] in
+            let lost = await Self.offMain(.utility) { asked.isLost { Task.isCancelled } }
+            while lost, let self, self.walking { try? await Task.sleep(for: .milliseconds(50)); if Task.isCancelled { return } }   // or where the walk ends would be said over it
+            guard lost, let self, !Task.isCancelled, !self.dragging, self.motionTarget == nil, self.loss == nil, asked.sameBoard(self.game.lostRoad) else { return }
+            self.game.noteLost(); self.stuck = true
+            self.sound.lost(); self.haptics.warning()
+            // after 「书打开了」, which may have said so of the reach already
+            if self.lastAnnouncement?.contains(L10n.t("lost")) != true {
+                self.lostUnsaid = true
+                self.announce(L10n.t("lost"), delay: 1.2) { [weak self] in
+                    guard let self else { return false }
+                    self.lostUnsaid = false
+                    return self.game.stuck && !self.won && self.loss == nil
+                }
+            }
+        }
+    }
+
+    /// 「退回还走得通的那一步」.
+    func takeWayBack() {
+        guard let n = wayBack else { return }
+        wayBack = nil
+        if n > 0 { undo(moves: n) } else { restart() }
+        liveHint(follow: true)   // and on from there, which also shows where that is
     }
 
     /// The card: the next single thing to do, from where the figure is now.
@@ -1071,6 +1194,7 @@ final class GameModel {
     }
 
     private func clearGuide() {
+        stopLive(); liveRoute = nil; if wayBack != nil { wayBack = nil }
         guideTask?.cancel(); guideTask = nil
         guideSteps = []; guideAt = nil; guideOff = false; guideFold = nil; guideResumeFrom = 0; guidePausedAt = nil
     }
@@ -1118,7 +1242,7 @@ final class GameModel {
     /// The step's caption (spoken under VoiceOver, with the square), and the fingertip for a fold.
     private func showGuideStep(delay: Double = 0.05) {
         guard let k = guideAt, k < guideSteps.count else { return }
-        func say(_ text: String, spoken: String? = nil) { guideCaption = text; show(text, speak: false); announce(spoken ?? text, delay: delay) }
+        func say(_ text: String, spoken: String? = nil) { guideCaption = text; show(text, speak: false); announce(spoken ?? text, delay: delay) { [weak self] in self?.guideAt == k && self?.guideCaption == text } }
         if guideOff { say(L10n.t("guide.off")); return }
         let st = guideSteps[k]
         switch st.kind {
@@ -1184,13 +1308,18 @@ final class GameModel {
         }
         if done { pauseGuide(after: k); return }
         if on { if guideOff { setGuide(k, off: false, auto: true) }; return }
-        if isCard { pauseGuide(after: k); return }   // her own way: the next hint starts from there
+        if isCard || level.isReply {   // her own way: the next hint starts from there
+            let midFold = if case let .fold(t) = st.kind { (min(guideStartAngle, t) + 1..<max(guideStartAngle, t)).contains(angle) } else { false }
+            pauseGuide(after: k)
+            if level.isReply, midFold { liveHint(follow: true) }
+            return
+        }
         resyncGuide(auto: true)
     }
 
     /// Find her place on the route again from the whole state (undo, restart, a detour), or fade it off.
     func resyncGuide(auto: Bool) {
-        if isCard { if let k = guideAt { pauseGuide(after: k) }; return }
+        if isCard || level.isReply { if let k = guideAt { pauseGuide(after: k) }; return }
         guard let k = guideAt, let sol = level.solution, !won else { return }
         if let j = Guide.match(sol, from: 0, now: guideNow, config: config) {
             let i = Guide.stepIndex(guideSteps, at: j)
@@ -1632,6 +1761,7 @@ final class GameModel {
         else if detents.contains(target) { haptics.snap() }
         if !aha { settle() }
         scheduleIceRest()   // ch. 13: 300 ms at rest in the lamp window melts; flat freezes now
+        if target == 0 { askLostRoad() }
         autoCrease()
         if guideAt != nil { DispatchQueue.main.async { [weak self] in self?.refreshGuide() } }   // once the motion has let go
         noteCardProgress()
@@ -1837,6 +1967,7 @@ final class GameModel {
         if finishTurnTakenBack() { return }
         aimCamera(at: angle)
         scheduleIceRest(afterUndo: true)   // the finger may have come down during the pause
+        if angle == 0 { askLostRoad() }   // nor was an answer taken while the finger was down
     }
 
     // MARK: walking
@@ -1973,7 +2104,7 @@ final class GameModel {
     private func stopAll() {
         autoCreaseTask?.cancel(); autoCreaseTask = nil
         cancelFlip()   // undo / restart / a new level: the turn being undone is not landed or announced
-        stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel(); cardHintTask?.cancel()
+        stopWalk(); stopMotion(); stopGhost(); freezeCamera(); settleTask?.cancel(); ahaTask?.cancel(); stuckTask?.cancel(); cardHintTask?.cancel(); stopLive(); roadTask?.cancel(); dropLateWords()
         clearCrush(); stopRideFeel()
         lossTask?.cancel(); loss = nil; lossShown = 0   // every caller draws the game's own state next
         cancelIceRest()
@@ -2229,14 +2360,17 @@ final class GameModel {
         return true
     }
 
-    func undo() {
+    func undo() { undo(moves: 1) }
+    /// `moves`: more than one only for the 「?」's way back.
+    private func undo(moves: Int) {
         tuckSlip()
         clearCraneFX()
         if aha { finishAhaNow(); return }
         if won { return }
+        let unsaid = lostUnsaid
         stopAll()
         if isCard { rearmCard() }
-        guard game.undo() else { angle = game.angle; sync(); announce(L10n.t("nothingToUndo")); haptics.nope(); return }
+        guard moves == 1 ? game.undo() : game.undo(moves) else { angle = game.angle; sync(); announce(L10n.t("nothingToUndo")); haptics.nope(); return }
         clearGlue()
         rollFlight = nil; slides = [:]; sinks = [:]   // the board the roll fell on is gone (Codex review 21 #1)
         haptics.undo()
@@ -2252,7 +2386,7 @@ final class GameModel {
         saidAngle = Int(angle.rounded()); pending = Pending()
         clearHer()
         announce(L10n.t("undone", ["pos": spot(game.char), "a": game.goingTo.map { Int((180 - $0).rounded()) } ?? shownAngle])
-                 + (herAt.map { L10n.t("semi") + $0 } ?? ""))
+                 + (herAt.map { L10n.t("semi") + $0 } ?? "") + (unsaid && game.stuck ? L10n.t("semi") + L10n.t("lost") : ""))   // still the broken board, and nobody has heard so
         resyncGuide(auto: true)
         if finishTurnTakenBack() { return }
         scheduleIceRest(afterUndo: true)   // the move taken back may have been quicker than the pause
@@ -2267,6 +2401,8 @@ final class GameModel {
         if stuck != game.stuck { stuck = game.stuck }
         refreshIceMist()
         refreshLock()
+        if wayBack != nil { withAnimation(.easeOut(duration: 0.2)) { wayBack = nil } }   // offered for a position that is gone
+        if let asked = liveAsk?.position, asked != game.live { stopLive() }   // nobody wants that answer any more
         if guideAt != nil { refreshGuide() }
     }
 
@@ -2598,7 +2734,7 @@ final class GameModel {
     }
 
     /// The level screen went away (the map, another level): no letter arrives behind its back.
-    func leaveLevel() { letterTask?.cancel(); letterTask = nil; slipTask?.cancel(); slipTask = nil; slipOut = false; slipPages = [] }
+    func leaveLevel() { stopLive(); roadTask?.cancel(); dropLateWords(); letterTask?.cancel(); letterTask = nil; slipTask?.cancel(); slipTask = nil; slipOut = false; slipPages = [] }
 
     func finishAha() {
         aha = false; quiet = false
@@ -2992,11 +3128,17 @@ final class GameModel {
         }
     }
 
-    func announce(_ text: String, delay: Double = 0.05) {
+    /// `still`: asked when words that wait (more than a second) come to be spoken, whether they still hold. Those are dropped, too, by
+    /// `dropLateWords`.
+    func announce(_ text: String, delay: Double = 0.05, still: (() -> Bool)? = nil) {
         guard !text.isEmpty else { return }
-        let s = L10n.cap(text)
-        lastAnnouncement = s
+        let s = L10n.cap(text), late = delay > 1 ? lateWords : nil
+        if late == nil { lastAnnouncement = s }
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            if let late {
+                guard let self, late == self.lateWords, still?() != false else { return }
+                self.lastAnnouncement = s
+            }
             if UIAccessibility.isVoiceOverRunning || AppSettings.shared.speak {
                 MusicDirector.shared.duck(for: min(6, 1 + Double(s.count) * 0.09))   // the music dips under speech
             }
