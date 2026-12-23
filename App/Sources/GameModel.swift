@@ -491,6 +491,8 @@ final class GameModel {
     var probeRise: Double = 0
     /// UI tests: the largest fold angle reached while dragging (proves the drag was seen).
     var probeAngle: Double = 0
+    /// UI tests: how much of the slip's text is still below its window (pt); 0 at its end, nil before a slip has said.
+    var probeSlipBelow: Double?
     /// UI tests: the crease in hand's screen y (global points), ch. 12 only.
     var probeCreaseY: Double = 0
     /// UI tests: the book's crease screen x (global points) in the vertical-crease spread on the Duo's inner display.
