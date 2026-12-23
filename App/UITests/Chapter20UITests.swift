@@ -48,6 +48,32 @@ final class Chapter20UITests: ReplyUITests {
         XCTAssertTrue(row.waitForExistence(timeout: 5))
         XCTAssertTrue((row.value as? String ?? "").contains("折 \(last.folds)，标准 \(last.folds)"), "\(row.value ?? "")")
         shot("contents-20")
+
+        // the book put down and taken up again: all of it is still delivered, and the count kept
+        app.terminate()
+        launch(last.n, reset: false)
+        app.buttons["nav.book"].tap()
+        let map = app.buttons["chapter-20"]
+        XCTAssertTrue(map.waitForExistence(timeout: 6))
+        for n in 17...20 { XCTAssertTrue((app.buttons["chapter-\(n)"].value as? String ?? "").contains("已送达"), "\(n) after a relaunch") }
+        map.tap(); XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue((row.value as? String ?? "").contains("折 \(last.folds)，标准 \(last.folds)"), "\(row.value ?? "")")
+    }
+
+    /// Out to the map while the last letter is still arriving, and back in: it is delivered, and the level begins as any other.
+    func testLeavingWhileTheLastLetterArrives() {
+        let last = Self.letters[6]
+        start(last); run(last.id, last.acts)
+        until("aha", "1"); app.buttons["nav.book"].tap()
+        let map = app.buttons["chapter-20"]
+        XCTAssertTrue(map.waitForExistence(timeout: 6)); map.tap()
+        let row = app.descendants(matching: .any)["contents.row.20-7"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue((row.value as? String ?? "").contains("折 \(last.folds)"), "\(row.value ?? "")")
+        row.tap()
+        XCTAssertTrue(fold.waitForExistence(timeout: 8)); Thread.sleep(forTimeInterval: 1.5)
+        until("aha", "0"); XCTAssertEqual(f.phys(), 180); XCTAssertFalse(app.buttons["win.next"].exists)
+        play("\(last.id)-again", last.acts)
     }
 
     func testHighContrast() {
