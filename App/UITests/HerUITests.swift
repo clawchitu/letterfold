@@ -14,7 +14,7 @@ final class HerUITests: XCTestCase {
         app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-startLevel", "15"]
                             + (rows.map { ["-levelMap", $0, "-levelReply", "YES"] } ?? []) + [
                                "-buttonControl", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + extra
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app)
         XCTAssertTrue(f.fold.waitForExistence(timeout: 8))
         Thread.sleep(forTimeInterval: 1.2)

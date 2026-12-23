@@ -3039,11 +3039,11 @@ final class GameModel {
         func kind(_ t: Tile) -> String {
             if t == .goal && plainG { return kind(.start) }
             if t == .goal && figure { return L10n.t("kind.figure") }
-            let base = "kind.\(t == .start ? "." : String(t.rawValue))", skinned = "\(base).ch\(ch)"
+            let base = "kind.\(t == .start ? "." : t.isSeal ? f.sealView == .apart ? "v" : "w" : String(t.rawValue))", skinned = "\(base).ch\(ch)"
             let v = L10n.t(skinned)
             return v == skinned ? L10n.t(base) : v
         }
-        func noun(_ t: Tile) -> String { L10n.t("noun.\(t == .start || t == .goal && plainG ? "." : String(t.rawValue))") }
+        func noun(_ t: Tile) -> String { L10n.t("noun.\(t == .start || t == .goal && plainG ? "." : t.isSeal ? "w" : String(t.rawValue))") }
         func col(_ n: Int) -> String { L10n.t("col", ["c": n]) }
         // shut: the stack is named by its bottom-page square (the one the stack sits on)
         let at = posture == .closed ? Cell(rules.proj(c), r) : Cell(c, r)
