@@ -488,9 +488,10 @@ private struct BookBody: View {
             // the folding page: front up to 90°, back beyond
             ZStack {
                 if showBack {
-                    // ch. 12, face 0: the third page still hangs off its edge, its bare back up
-                    if model.trifoldFace == 0 {
-                        TrifoldPage(model: model, geo: geo, rotorSpace: rotorSpace, part: .thirdBack, angle: va).scaleEffect(x: -1, y: 1)
+                    // ch. 20, face 0: the third page still hangs off its edge. This near the eye it is a big sheet: barely there, what it
+                    // hangs over shows. (In ch. 12 nobody is ever on it, and it is not drawn.)
+                    if model.trifoldFace == 0 && model.level.isReply {
+                        TrifoldPage(model: model, geo: geo, rotorSpace: rotorSpace, part: .thirdBack, angle: va, faint: true).scaleEffect(x: -1, y: 1)
                             .frame(width: page.width, height: page.height).offset(x: page.width)
                     }
                     BackFace(model: model, geo: geo, rotorSpace: rotorSpace, angle: va, stones: !(model.paper.backlit && va < 160)).scaleEffect(x: -1, y: 1)
@@ -2141,6 +2142,8 @@ private struct TrifoldPage: View {
     var angle = 0.0
     /// The side-on turn (landscape) has no projected targets: the third page's squares take taps themselves.
     var interactive = false
+    /// The bare back, only just there.
+    var faint = false
     @Environment(\.highContrast) private var hc
 
     var body: some View {
@@ -2153,12 +2156,12 @@ private struct TrifoldPage: View {
         ZStack(alignment: .topLeading) {
             switch part {
             case .thirdBack:
-                if hc { Tok.hcGround.overlay(Rectangle().strokeBorder(Tok.hcInk, style: StrokeStyle(lineWidth: 1.5, dash: [6, 3]))) }
+                if hc { Tok.hcGround.opacity(faint ? 0.25 : 1).overlay(Rectangle().strokeBorder(Tok.hcInk, style: StrokeStyle(lineWidth: 1.5, dash: [6, 3]))) }
                 else {
                     // vol. 5: the same lit sheet as the page it hangs from
                     let lit = model.level.isReply && angle < 160 && !AppSettings.shared.transparencyReduced
-                    PaperSurface(color: lit ? model.paper.color : Tok.paperBack, back: true).opacity(lit ? 0.86 : 1)
-                    Color.black.opacity((lit ? 0.05 : 0.10) * sin(a)).allowsHitTesting(false)
+                    PaperSurface(color: lit ? model.paper.color : Tok.paperBack, back: true).opacity(faint ? 0.25 : lit ? 0.86 : 1)
+                    if model.level.isReply && !faint { Color.black.opacity((lit ? 0.05 : 0.10) * sin(a)).allowsHitTesting(false) }
                 }
             case .third, .aside:
                 PageSheet(horizontal: geo.horizontal, isFixed: part == .aside, color: model.paper.color)
@@ -2173,6 +2176,7 @@ private struct TrifoldPage: View {
                     Color.black.opacity(0.13 * sin(a)).allowsHitTesting(false)
                 }
                 if part == .aside && !hc { Color.white.opacity(0.18).allowsHitTesting(false) }
+                WaxLayer(model: model, geo: geo, page: .folding, beside: cells)   // ch. 20: over the veil, at full strength
             }
         }
         .frame(width: page.width, height: page.height, alignment: .topLeading)

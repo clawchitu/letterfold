@@ -20,6 +20,16 @@ extension GameModel {
     /// Someone stands on the third page: what stops her there decides how many stacks apart you end up, so all of its squares show.
     var thirdPageStood: Bool { rules.isThird(figureCell, board) || her.map { rules.isThird($0, board) } == true }
 
+    /// The square in view that a seal is stuck to while the third page parts the two: sealed wax in this row, itself in view, whose other half this is.
+    func partedFromSeal(_ c: Cell) -> Bool {
+        guard level.isReply, board.trifold, c.r >= 0, c.r < board.h else { return false }
+        let n = config.columnsPerPage, mine = mapCol(c.c, c.r)
+        return (board.face == 2 ? -n..<2 * n : board.face == 0 ? 0..<3 * n : 0..<2 * n).contains { x in
+            let w = Cell(x, c.r), t = shownTile(w)
+            return t.isSeal && sealView(w) == .apart && rules.waxMate(board, mapCol(x, c.r), t) == mine
+        }
+    }
+
     /// Where a figure is drawn on the shut book. Off the book, on the third page swung out past the left one, she is not in any stack.
     func shutCenter(_ c: Cell, _ geo: BookGeometry) -> CGPoint {
         rules.isThird(c, board) ? geo.center(Cell(rules.mirror(c.c), c.r)) : geo.stackCenter(c)
