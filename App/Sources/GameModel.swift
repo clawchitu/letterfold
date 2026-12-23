@@ -981,7 +981,7 @@ final class GameModel {
     /// flat — with everything in flight stopped (a turn, a walk, a spring, a crush, glue, toasts). Undoable rather than
     /// confirmed: FoldGame pushes the state before, so one undo steps back to before the restart. Not a hint, and the
     /// 「?」 ladder and the stuck timer's progress are left as they were.
-    func restart() {
+    func restart(keepingFolds: Bool = false) {
         tuckSlip()
         if aha { finishAhaNow(); return }
         guard canRestart else { return }
@@ -994,7 +994,7 @@ final class GameModel {
         }
         let going = isCard ? nil : motionTarget
         stopAll()
-        game.restart(goingTo: going)
+        game.restart(goingTo: going, keepingFolds: keepingFolds)
         clearTransient()
         haptics.undo()
         sound.rub(volume: 0.3)
@@ -1164,7 +1164,7 @@ final class GameModel {
         guard let n = wayBack else { return }
         wayBack = nil
         // further back than undo remembers: the beginning, but not the count's, as with any other way back
-        if n > 0 { undo(moves: n) } else { var folds = game.tally; folds.rebase(0); restart(); game.tally = folds }
+        if n > 0 { undo(moves: n) } else { restart(keepingFolds: true) }
         liveHint(follow: true)   // and on from there, which also shows where that is
     }
 
@@ -1621,7 +1621,7 @@ final class GameModel {
     /// The death has been seen: the page turns back from where it was, over the level as it began. The game itself lies flat already; only the
     /// picture turns, frame by frame (a `withAnimation` between a shut book and an open one takes the old one away before the new one is there).
     private func turnFlat() async {
-        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue()
+        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue(); clearCraneFX()
         lossShown = 0; sync()
         aimCamera(at: 0)
         let from = angle, t0 = CACurrentMediaTime(), time = 0.32 * max(0.4, from / 180) * Self.hingeSlow
@@ -1636,7 +1636,7 @@ final class GameModel {
     /// The level lies as it began. Cut short (`cutLoss`) it does so at once; Reduce Motion fades.
     private func layFlat(settling: Bool = true) {
         lossTask?.cancel(); lossTask = nil
-        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue()
+        rollFlight = nil; fillRings = [:]; slides = [:]; sinks = [:]; clearGlue(); clearCraneFX()
         withAnimation(settings.motionReduced ? .linear(duration: 0.2) : nil) {
             loss = nil; lossShown = 0; angle = game.angle; sync()
         }
@@ -2768,7 +2768,10 @@ final class GameModel {
     }
 
     /// The level screen went away (the map, another level): no letter arrives behind its back.
-    func leaveLevel() { stopLive(); roadTask?.cancel(); dropLateWords(); letterTask?.cancel(); letterTask = nil; slipTask?.cancel(); slipTask = nil; slipOut = false; slipPages = [] }
+    func leaveLevel() {
+        if loss != nil { layFlat(settling: false) }   // nobody is there to see the rest of it, or to hear it
+        stopLive(); roadTask?.cancel(); dropLateWords(); letterTask?.cancel(); letterTask = nil; slipTask?.cancel(); slipTask = nil; slipOut = false; slipPages = []
+    }
 
     func finishAha() {
         aha = false; quiet = false

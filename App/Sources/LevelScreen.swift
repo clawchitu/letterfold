@@ -224,7 +224,11 @@ private struct TopBar: View {
                 .keyboardShortcut("r", modifiers: [])
             }
             // no room for the ribbon beside the squares (extra-large squares, a wide board): 「走」 is a short tab up here
-            if AppSettings.shared.showButtons && !model.won && !model.ribbonFits { WalkBookmark(open: $walkOpen, short: true) }
+            // (won, it only keeps its place, or the title would shift)
+            if AppSettings.shared.showButtons && !model.ribbonFits {
+                WalkBookmark(open: $walkOpen, short: true)
+                    .opacity(model.won ? 0 : 1).disabled(model.won).allowsHitTesting(!model.won).accessibilityHidden(model.won)
+            }
             Button { model.hint() } label: {
                 Image(systemName: "questionmark.circle").font(.system(size: 22, weight: .regular)).foregroundStyle(Tok.ink900)
                     .symbolEffect(.pulse, isActive: model.thinking && !AppSettings.shared.motionReduced)
