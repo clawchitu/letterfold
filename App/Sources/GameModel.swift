@@ -2066,6 +2066,8 @@ final class GameModel {
         guard restBeforeStep() else { return }
         playTile(cell)
         if let key = flapWalkBlock { haptics.nope(); show(L10n.t(key)); return }
+        // ch. 20: her square on the left page aside is read by itself (Her.swift); from the right page there is no way to it, and why is the view
+        if cell.c < 0 { haptics.nope(); show(L10n.cap(L10n.t("tri.flapView", ["a": shownAngle]))); return }
         // the guide's walk ends on one page of this shut stack: go there, on that page (the shortest route may end on
         // the other page's square, off the route — 14-4 pave's shut walk to (5,0) would stop on (2,0))
         var exact: Cell?
