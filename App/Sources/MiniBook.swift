@@ -64,10 +64,11 @@ struct MiniBook: View {
         case .crane: [.crane]
         case .fro: [.loose, .glue]   // ch. 11: the stone that rolls and the glue it never meets
         case .trifold: [.goal]   // ch. 12: her on the folded third page
+        case .seal: [.sealed]   // ch. 19: the wax, with the bridge and you beside it
         default: []
         }
-        // ch. 17: her, waiting at the edge of her page
-        if film.id == .reply, let her = st.herTo { let q = cam.project(g.point(her)); return CGPoint(x: q.x, y: q.y - lift(th)) }
+        // ch. 17: her, waiting at the edge of her page; ch. 18: her on the shadow
+        if film.id == .reply || film.id == .ferry || film.id == .send, let her = st.herTo { let q = cam.project(g.point(her)); return CGPoint(x: q.x, y: q.y - lift(th)) }
         var cells = all.filter { want.contains(b[$0]) || ((film.id == .shadow || film.id == .ride || film.id == .mirror) && st.shade[$0] != nil) }
         // an object on the top page of a closed book lies over its opposite square
         cells = cells.map { $0.c >= 4 && th > 90 ? Cell(7 - $0.c, $0.r) : $0 }
@@ -182,6 +183,7 @@ struct MiniTimeline {
                 for j in r where (a1 >= a0 ? frames[j].angle <= s.angle + 1e-6 : frames[j].angle >= s.angle - 1e-6) { b = j }
                 s.board = frames[b].board; s.shade = frames[b].shade
                 s.from = frames[b].char; s.to = frames[b].char
+                s.herFrom = frames[b].her; s.herTo = frames[b].her   // ch. 18: the shadow has carried her
                 s.trail = frames[b].trail
             }
         case .step:
@@ -520,7 +522,7 @@ private struct MiniPage: View {
         let dashed = side == .back
         let frame = RoundedRectangle(cornerRadius: 2)
         let flash = state.flash.contains(c)
-        let edge: Color = hc ? .black : flash ? Tok.ink900.opacity(0.8) : Tok.tileEdge
+        let edge: Color = hc ? .black : flash && sealedPair(c) ? Tok.cinnabar : flash ? Tok.ink900.opacity(0.8) : Tok.tileEdge
         let lw: Double = hc ? 2 : 1
         ZStack {
             if t == .empty {
@@ -544,6 +546,7 @@ private struct MiniPage: View {
             } else {
                 if !hc { frame.fill(dashed ? paper.tileFace.opacity(0.35) : paper.tileFace.opacity(0.85)) } else if !dashed { frame.fill(.white) }
                 frame.stroke(edge, style: StrokeStyle(lineWidth: lw, dash: dashed ? [3, 2] : []))
+                if sealedPair(c) { MiniWax(down: side == .front, atCrease: c.c == 3 || c.c == 4, shut: closed, drop: state.board[c].isSeal) }   // ch. 19
                 // a mirror's face is page geometry (it turns with the page), the other glyphs stay upright
                 glyph(t, c).rotationEffect(.degrees(sideways && t != .mirror ? -90 : 0))
             }
@@ -553,6 +556,12 @@ private struct MiniPage: View {
                 }
             }
         }
+    }
+
+    /// Ch. 19: wax and paper stuck together, a way across with the book open.
+    private func sealedPair(_ c: Cell) -> Bool {
+        let b = state.board, m = Cell(7 - c.c, c.r)
+        return b.face == 0 && (b[c].isSeal || b[m].isSeal) && b[c].isFloor && b[m].isFloor
     }
 
     @ViewBuilder private func glyph(_ t: Tile, _ c: Cell) -> some View {

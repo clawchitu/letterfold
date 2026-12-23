@@ -1094,7 +1094,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A shadow is one square wide. Set a mirror in it and it runs down the river."
+            "value": "A shadow is one square wide. A mirror sends it down the river."
           }
         },
         "ja": {
@@ -5461,6 +5461,96 @@
         }
       }
     },
+    "guide.thirdDown": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把第三页折到底（⫽）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fold the third page all the way down (⫽)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三枚目を最後まで折る（⫽）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "셋째 페이지를 끝까지 접어요 (⫽)"
+          }
+        }
+      }
+    },
+    "guide.thirdFlat": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "把第三页放平（⫽）"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lay the third page flat (⫽)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三枚目を平らにする（⫽）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "셋째 페이지를 평평하게 펴요 (⫽)"
+          }
+        }
+      }
+    },
+    "guide.toBook": {
+      "comment": "UI. Native app only.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按「第三页」，换回书的折痕"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press “Third page” to go back to the book’s crease"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「三枚目」を押して、本の折り目に戻す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘셋째 페이지’를 눌러 책의 접는 선으로 돌아가요"
+          }
+        }
+      }
+    },
     "guide.turn": {
       "comment": "UI. From fold-proto i18n.js.",
       "extractionState": "manual",
@@ -5870,7 +5960,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "転石は彼女の前で止まった"
+            "value": "転がる石は彼女の前で止まった"
           }
         },
         "ko": {
@@ -14798,25 +14888,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "回信笺。她那页写过字——极淡的竖行，读不出来。"
+            "value": "回信笺。纸上写过字——极淡的竖行，读不出来。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reply paper. Her page has been written on — faint vertical lines, not to be read."
+            "value": "Reply paper. It has been written on — faint vertical lines, not to be read."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "返信の便箋。彼女のページには字が書いてある——薄い縦の行、読めはしない。"
+            "value": "返信の便箋。紙には字が書いてある——薄い縦の行、読めはしない。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "답장 편지지. 그녀의 페이지에는 글씨가 쓰여 있다—옅은 세로줄, 읽히지는 않는다."
+            "value": "답장 편지지. 종이에는 글씨가 쓰여 있다—옅은 세로줄, 읽히지는 않는다."
           }
         }
       }
@@ -14828,25 +14918,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "渡笺。灯挪到了你这岸；她那页的字被影子盖了一行。"
+            "value": "渡笺。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ferry paper. The lamp has moved to your bank; a shadow covers one line of the writing on her page."
+            "value": "Ferry paper."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "渡しの便箋。灯はきみの岸へ移った。彼女のページの字の一行に影がかかっている。"
+            "value": "渡しの便箋。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "나루 편지지. 등불이 네 강가로 옮겨 왔다. 그녀의 페이지 글씨 한 줄에 그림자가 덮였다."
+            "value": "나루 편지지."
           }
         }
       }
@@ -14858,25 +14948,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "封笺。信口一滴朱红的蜡，还没按下去。"
+            "value": "封笺。信口的蜡是朱红的，还没按下去。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seal paper. A drop of vermilion wax at the mouth of the letter, not yet pressed."
+            "value": "Seal paper. Vermilion wax at the mouth of the letter, not yet pressed."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "封の便箋。手紙の口に朱の蝋がひとしずく、まだ押されていない。"
+            "value": "封の便箋。手紙の口に朱の蝋、まだ押されていない。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "봉인 편지지. 편지 입구에 주홍 밀랍 한 방울, 아직 누르지 않았다."
+            "value": "봉인 편지지. 편지 입구에 주홍 밀랍, 아직 누르지 않았다."
           }
         }
       }
@@ -14918,25 +15008,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "寄笺。折了两次的信：第三页搭在右页上，蜡还在左页等着。"
+            "value": "寄笺。要折两次的信。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sending paper. A letter folded twice: the third page lies on the right page, the wax still waiting on the left."
+            "value": "Sending paper. A letter to be folded twice."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "寄の便箋。二度折った手紙：三枚目は右ページに重なり、蝋はまだ左ページで待っている。"
+            "value": "寄の便箋。二度折る手紙。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "부침 편지지. 두 번 접은 편지: 셋째 페이지는 오른쪽 페이지 위에 겹치고, 밀랍은 아직 왼쪽 페이지에서 기다린다."
+            "value": "부침 편지지. 두 번 접는 편지."
           }
         }
       }
@@ -16531,6 +16621,66 @@
         }
       }
     },
+    "seal.crosses": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和{col}粘成一格，书开着也能跨过去"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "one square with {col}: you can step across with the book open"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{col}と一マス。本が開いていても渡れる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{col}과 한 칸이에요. 책이 펼쳐져 있어도 건널 수 있어요"
+          }
+        }
+      }
+    },
+    "seal.stuck": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和{col}封在一起，再合也压不到"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "sealed to {col}: shutting the book never presses it again"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{col}と封じられていて、もう閉じても押されない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{col}과 봉해져 있어 다시 덮어도 눌리지 않아요"
+          }
+        }
+      }
+    },
     "seal.tong": {
       "comment": "UI. Native app only.",
       "extractionState": "manual",
@@ -16557,6 +16707,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "길이 열렸다"
+          }
+        }
+      }
+    },
+    "seal.will": {
+      "comment": "UI. Native app only. ja/ko: TODO-native-check.",
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "合上会和{col}粘成一格"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "shutting the book sticks it to {col}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じると{col}とくっついて一マスになる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "덮으면 {col}과 붙어 한 칸이 돼요"
           }
         }
       }

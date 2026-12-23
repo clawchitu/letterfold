@@ -312,8 +312,9 @@ final class CardOfferUITests: XCTestCase {
     func testVolumeFivesPageHasItToo() {
         let done = ["-screen", "map", "-fold.doneIDs", "(\(Chapter16UITests.allButRiver),river)"]
         func atTheEnd(_ name: String) {
-            let onMap = app.buttons["map.card"], go = app.buttons["map.continue"], chapter = app.buttons["chapter-17"]
-            XCTAssertTrue(chapter.waitForExistence(timeout: 10), "volume 5's page")
+            let onMap = app.buttons["map.card"], go = app.buttons["map.continue"]
+            XCTAssertTrue(app.buttons["chapter-17"].waitForExistence(timeout: 10), "volume 5's page")
+            let chapter = (17...20).map { app.buttons["chapter-\($0)"] }.last { $0.exists }!   // the last one there is
             XCTAssertTrue(app.buttons["map.vol4"].exists, "volume 5's page")
             XCTAssertTrue(onMap.waitForExistence(timeout: 4), name)
             XCTAssertGreaterThan(onMap.frame.minY, chapter.frame.maxY, "after its chapters")

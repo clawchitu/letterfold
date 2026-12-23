@@ -57,6 +57,21 @@ final class HerUITests: XCTestCase {
         wait("said", "送到了")
     }
 
+    /// The ice goes from under her in the pause before the melt (ch. 13's rest): the tap that hurried it takes no step, neither at once
+    /// nor when her death has been seen.
+    func testAStepThatMeltsTheIceUnderHerIsNotTaken() {
+        launch(".G~.___x|...S....", ["-restDelay", "30"])
+        f.tile(2, 1).tap(); wait("me", "2,1", exact: true); wait("her", "2,0", exact: true)
+        app.buttons["fold.lean"].tap(); Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(f.probe("her"), "2,0", "still in the pause")
+        f.tile(1, 1).tap()
+        wait("me", "3,1", exact: true); wait("her", "1,0", exact: true); wait("loss", "0", exact: true)
+        XCTAssertEqual(f.phys(), 180, "laid flat")
+        XCTAssertTrue(f.probe("said").contains("她脚下的冰化了"), f.probe("said"))
+        Thread.sleep(forTimeInterval: 1.5)
+        XCTAssertEqual(f.probe("me"), "3,1", "and no step from the start")
+    }
+
     /// At its real speed a death stays about a second, hers as long as yours; and then the page turns back, it does not vanish.
     func testADeathIsShortAndThePageTurnsBack() {
         for (rows, whose) in [(".__.S.._|___.__._|.x.___._|G._._.xx", "她"), (".S.....x|........|G.......", "你")] {
@@ -94,21 +109,6 @@ final class HerUITests: XCTestCase {
             XCTAssertEqual(f.phys(), 180, id); XCTAssertEqual(f.probe("me"), "3,1", id)
             app.terminate()
         }
-    }
-
-    /// The ice goes from under her in the pause before the melt (ch. 13's rest): the tap that hurried it takes no step, neither at once
-    /// nor when her death has been seen.
-    func testAStepThatMeltsTheIceUnderHerIsNotTaken() {
-        launch(".G~.___x|...S....", ["-restDelay", "30"])
-        f.tile(2, 1).tap(); wait("me", "2,1", exact: true); wait("her", "2,0", exact: true)
-        app.buttons["fold.lean"].tap(); Thread.sleep(forTimeInterval: 1)
-        XCTAssertEqual(f.probe("her"), "2,0", "still in the pause")
-        f.tile(1, 1).tap()
-        wait("me", "3,1", exact: true); wait("her", "1,0", exact: true); wait("loss", "0", exact: true)
-        XCTAssertEqual(f.phys(), 180, "laid flat")
-        XCTAssertTrue(f.probe("said").contains("她脚下的冰化了"), f.probe("said"))
-        Thread.sleep(forTimeInterval: 1.5)
-        XCTAssertEqual(f.probe("me"), "3,1", "and no step from the start")
     }
 
     func testEitherDeathIsToldOnce() {

@@ -111,14 +111,16 @@ struct SlipLayer: View {
             // 松石笺: the two beats stand above the text (§3.7), so it is the beats' height plus the text's
             // and where the table above the page is too short for that its foot comes down over the bottom page (9-1's
             // is all gaps), never cutting the text
-            if model.slipPages.contains(.roll) || model.slipPages.contains(.crane) || model.slipPages.contains(.fro) || model.slipPages.contains(.trifold) {
+            if model.slipPages.contains(.roll) || model.slipPages.contains(.crane) || model.slipPages.contains(.fro) || model.slipPages.contains(.trifold) || model.slipPages.contains(.send) {
                 // 纸鹤笺's beats are a whole book tall each (frame C4): the slip may run past the book's frame into the
                 // table below it rather than cut the text
                 // 来回笺 (design-ch11 §8.4) is drawn the same way: two whole books, 28 pt squares
                 // 三折笺 too: the flat book with the third page folded in, and the shut book
-                let crane = model.slipPages.contains(.crane) || model.slipPages.contains(.fro) || model.slipPages.contains(.trifold)
-                let tall = model.slipPages.contains(.trifold) ? TrifoldSlipPicture.height : model.slipPages.contains(.fro) ? FroSlipPicture.height : CraneSlipPicture.height
-                let h = crane ? min(tall + 24 + 10 + 290, size.height + 140) : min(RollSlipPicture.height + 24 + 10 + 200, size.height - 16)
+                let crane = model.slipPages.contains(.crane) || model.slipPages.contains(.fro) || model.slipPages.contains(.trifold) || model.slipPages.contains(.send)
+                let tall = model.slipPages.contains(.trifold) || model.slipPages.contains(.send) ? TrifoldSlipPicture.height : model.slipPages.contains(.fro) ? FroSlipPicture.height : CraneSlipPicture.height
+                // the largest text sizes: the header has pushed the book down to the foot of the screen, there is no table below it; the text scrolls
+                let table = UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory ? -16.0 : 140
+                let h = crane ? min(tall + 24 + 10 + 290, size.height + table) : min(RollSlipPicture.height + 24 + 10 + 200, size.height - 16)
                 let x = min(max(a.page.midX - w / 2, -margin + 8), size.width + margin - 8 - w)
                 return CGRect(x: x, y: max(8, a.crease - 8 - h), width: w, height: h)
             }
@@ -216,14 +218,14 @@ struct SlipView: View {
     @ScaledMetric(relativeTo: .headline) private var iconSize = 22.0
 
     /// the slips whose pictures are two still beats above the text (松石, 纸鹤, 来回), not a film
-    static let twoBeats: Set<SlipID> = [.roll, .crane, .fro, .trifold]
+    static let twoBeats: Set<SlipID> = [.roll, .crane, .fro, .trifold, .send]
 
     /// The two beats' natural height for a two-beat slip.
     static func pictureHeight(_ id: SlipID) -> Double {
         switch id {
         case .crane: CraneSlipPicture.height
         case .fro: FroSlipPicture.height
-        case .trifold: TrifoldSlipPicture.height
+        case .trifold, .send: TrifoldSlipPicture.height
         default: RollSlipPicture.height
         }
     }
@@ -234,7 +236,7 @@ struct SlipView: View {
     }
 
     /// Film slips whose text is longer than the small book is tall: the slip grows with it, and it scrolls where even the screen is too short.
-    static let longText: Set<SlipID> = [.reply]
+    static let longText: Set<SlipID> = [.reply, .ferry, .seal]
 
     /// The height such a slip needs at `width`, at the reader's own text size; nil when none is among `ids`.
     static func longHeight(_ ids: [SlipID], width: CGFloat, horizontal: Bool) -> CGFloat? {
@@ -263,6 +265,7 @@ struct SlipView: View {
         case .crane: CraneSlipPicture()
         case .fro: FroSlipPicture()   // 来回笺 (design-ch11 §8.4)
         case .trifold: TrifoldSlipPicture()   // 三折笺 (tools/slips.js `trifold`)
+        case .send: SendSlipPicture()   // 寄笺 (Chapter20Slip.swift)
         default: RollSlipPicture()
         }
     }
@@ -582,6 +585,9 @@ struct SlipIcon: View {
             case .mirror: MirrorStone(size: size * 1.4)   // ch. 15: the silvered stone, its bright diagonal
             case .thaw: ZStack { WaterWash(size: size * 0.92, seed: 3); ThawShimmer(size: size * 0.92, seed: 3) }   // ch. 16: water that stays
             case .reply: ReplyGlyph(size: size, hc: hc)   // ch. 17: you and her, either side of the crease
+            case .ferry: FerryGlyph(size: size, hc: hc)   // ch. 18: her on a shadow
+            case .seal: SealSlipGlyph(size: size, hc: hc)   // ch. 19: the wax and its bridge
+            case .send: SendGlyph(size: size, hc: hc)   // ch. 20: the folded letter, two people in it
             }
         }
         .frame(width: size, height: size)
@@ -640,6 +646,9 @@ nonisolated struct SlipGlyph: Shape {
         case .fro: p.addPath(FroOutline().path(in: r))
         case .trifold: p.addPath(TrifoldOutline().path(in: r))
         case .reply: p.addPath(ReplyOutline().path(in: r))   // ch. 17
+        case .ferry: p.addPath(FerryOutline().path(in: r))   // ch. 18
+        case .seal: p.addPath(SealSlipOutline().path(in: r))   // ch. 19
+        case .send: p.addPath(SendOutline().path(in: r))   // ch. 20
         case .slide:   // ch. 14: a ball on a square, three speed lines behind it
             p.addRect(r.insetBy(dx: r.width * 0.1, dy: r.height * 0.1))
             p.addEllipse(in: CGRect(x: r.minX + r.width * 0.2, y: r.minY + r.height * 0.3, width: r.width * 0.4, height: r.height * 0.4))

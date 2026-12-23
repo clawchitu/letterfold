@@ -5,7 +5,7 @@ import FoldCore
 extension PaperState {
     /// 回信笺; her page has been written on (Chapter17Paper.swift).
     static let reply = PaperState(color: Color(hex: 0xF4EFE4), translucency: 0.2, inkSaturation: 0.86, backlit: true, thread: Day.threadAged,
-                                  backlight: 0.5, skin: .letter, written: true)
+                                  backlight: 0.5, skin: .letter, written: true, balls: true)
 }
 
 // MARK: - her figure (docs/plan-1.2.md §4.0, step D2a)
@@ -19,13 +19,19 @@ struct HerFigure: View {
     private var pose: HerPose { model.herPose }
 
     var body: some View {
+        // a stone stopped at her feet (ch. 18): her lamp swings on its pole until it has died away
+        if let since = pose.joltAt { TimelineView(.animation) { ctx in figure(swing: HerPose.swing(ctx.date.timeIntervalSince(since))) } } else { figure(swing: 0) }
+    }
+
+    private func figure(swing: Double) -> some View {
         let still = AppSettings.shared.motionReduced
         // a wait: she checks herself, a little back on her heels, and the lamp swings and hangs low
-        Recipient(frame: pose.frame, droop: pose.waiting ? 18 : 0, lampLit: model.herLampLit, flare: model.herLampFlare, rim: rim, poleEdge: true)
+        return Recipient(frame: pose.frame, droop: (pose.waiting ? 18 : 0) + swing, lampLit: model.herLampLit, flare: model.herLampFlare, rim: rim, poleEdge: true)
             .rotationEffect(.degrees(pose.waiting ? 4 : 0), anchor: .bottom)
             .animation(still ? nil : .spring(response: 0.32, dampingFraction: 0.5), value: pose.waiting)
             .scaleEffect(x: pose.right ? -1 : 1)
             .frame(width: tile * 0.62, height: tile * 0.84)
+            .opacity(model.refusedDim)
             .modifier(LostFigure(loss: model.loss?.yours == false ? model.loss : nil, shown: model.lossShown))
             .modifier(FigureProbe(id: "figure.her"))
     }
@@ -60,10 +66,13 @@ struct HerLayer: View {
 
 extension GameModel {
     /// The lifted page is stepped on while it leans: chapter 8's always, on a reply level whenever you stand on it (shut17, ride17).
-    var liftedPageWalked: Bool { liftedPageLive || youOnLiftedPage }
+    /// Or while sealed wax leads up to it (ch. 19).
+    var liftedPageWalked: Bool { liftedPageLive || youOnLiftedPage || waxLeadsUp }
     /// Its squares are then drawn through the sheet, or nobody could tell where to step; with only her up there, her own square is enough.
     /// Chapter 8 draws its own.
-    func liftedSquareShown(_ c: Cell) -> Bool { rules.lit(angle) && shownTile(c).isFloor && (youOnLiftedPage || c == her) }
+    func liftedSquareShown(_ c: Cell) -> Bool {
+        rules.lit(angle) && shownTile(c).isFloor && (youOnLiftedPage || waxLeadsUp || c == her || rules.isThird(c, board) && thirdPageStood)   // ch. 20: the third page beyond it
+    }
     private var youOnLiftedPage: Bool { level.isReply && rules.isRight(figureCell.c) }
 }
 
@@ -76,8 +85,7 @@ struct LiftedSquares: View {
     @Environment(\.highContrast) private var hc
 
     var body: some View {
-        let n = model.config.columnsPerPage
-        let cells = (0..<model.board.h).flatMap { r in (n..<2 * n).map { Cell($0, r) } }.filter(model.liftedSquareShown)
+        let cells = (0..<model.board.h).flatMap { r in model.liftedColumns.map { Cell($0, r) } }.filter(model.liftedSquareShown)
         ZStack(alignment: .topLeading) {
             ForEach(cells, id: \.self) { c in
                 let stood = c == model.figureCell || c == model.her, square = RoundedRectangle(cornerRadius: 3, style: .continuous).inset(by: hc ? 3 : 2)
@@ -87,6 +95,7 @@ struct LiftedSquares: View {
                     .modifier(Shake(trigger: model.shake[c] ?? 0))
                     .position(geo.center(Cell(model.rules.mirror(c.c), c.r)))
             }
+            WaxLayer(model: model, geo: geo, page: .folding, back: true, drops: true)   // ch. 19
         }
         .frame(width: geo.pageSize.width, height: geo.pageSize.height, alignment: .topLeading)
         .allowsHitTesting(false).accessibilityHidden(true)
@@ -100,8 +109,8 @@ struct LiftedFigures: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            if let h = model.her, model.rules.isRight(h.c) { HerLayer(model: model, geo: geo, at: seen(h), rim: true) }
-            if model.rules.isRight(model.figureCell.c) { PuppetLayer(model: model, geo: geo, at: seen(model.figureCell), rim: true) }
+            if let h = model.her, model.rules.isRight(h.c) { HerLayer(model: model, geo: geo, at: model.leant(h, you: false, seen), rim: true) }
+            if model.rules.isRight(model.figureCell.c) { PuppetLayer(model: model, geo: geo, at: model.leant(model.figureCell, you: true, seen), rim: true) }
         }
         .frame(width: geo.pageSize.width, height: geo.pageSize.height, alignment: .topLeading)
     }

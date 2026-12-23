@@ -17,7 +17,7 @@ final class RibbonUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-resetProgress", "YES", "-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-buttonControl", "YES",
                                "-startLevel", "\(n)", "-AppleLanguages", "(\(lang.0))", "-AppleLocale", lang.1] + extra
-        app.launch()
+        app.launchQuietly()
         f = FoldDriver(app: app, vertical: extra.contains("-duoInnerSim"))
         XCTAssertTrue(app.buttons["walk.tab"].waitForExistence(timeout: 8), "\(n)")
         Thread.sleep(forTimeInterval: 1.2)
@@ -229,7 +229,7 @@ final class RibbonUITests: XCTestCase {
         for (what, extra) in [("inner", ["-stage", "951x669"]), ("phone", [])] {
             launch(43, extra + ["-levelMap", "SG......|........"])
             openPanel(app.buttons["walk.tab"].frame, what)
-            app.buttons["step.right"].tap()
+            app.buttons[what == "inner" ? "step.right" : "step.up"].tap()   // upright, the columns go up the screen
             XCTAssertTrue(app.buttons["win.next"].waitForExistence(timeout: 8), "\(what): delivered"); XCTAssertFalse(app.buttons["walk.close"].exists, what)
             app.buttons["win.next"].tap()
             XCTAssertTrue(app.buttons["walk.tab"].waitForExistence(timeout: 8), "\(what): the next level"); Thread.sleep(forTimeInterval: 1.5)
