@@ -49,7 +49,7 @@ struct FoldDriver {
             if low { want = min(max(delta * 0.4, 2), 6) }
             else if abs(delta) < 9 { want = delta > 0 ? -12 : delta - 12 }   // the safe way first, then back
             else { want = delta * 0.85 }
-            let moved = pull(want * k)
+            let used = k, moved = pull(want * k)
             let landed = phys()
             // a detent says nothing about the gain, except that a drag that left the page where it was (shut) was too short
             if [0, 90, 180].contains(landed) { if moved == 0 { k = min(0.012, k * 1.5) }; continue }
@@ -57,6 +57,8 @@ struct FoldDriver {
                 let learnt = k * want / Double(moved)
                 k = min(0.012, max(0.0008, low ? min(k, learnt) : learnt))
             } else if moved == 0 { k = min(0.012, k * 1.4) }
+            // as in `creep`: a drag the app half took for a tap (14 pt: 46 → 47) says nothing about the gain, or the next ones go from end to end
+            if !vertical && !low && moved.magnitude < 2 && abs(want * used) * app.frame.height < 20 { k = min(k, 0.0045) }
             if !low && abs(delta) < 9 && delta > 0 { pull((12 + delta) * k * 0.9) }
             print("LEAN to \(target): now \(phys()) k=\(k)")
         }
