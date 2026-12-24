@@ -151,7 +151,7 @@ class PlaythroughUITests: XCTestCase {
 
     func testPlaythroughAllLevels() {
         app = XCUIApplication()
-        app.launchArguments = ["-resetProgress", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]
+        app.launchArguments = ["-resetProgress", "YES", "-probe", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]   // the probe: `play` logs it after every act
         app.launchQuietly()
         f = FoldDriver(app: app)
 
