@@ -148,6 +148,7 @@ class PlaythroughUITests: XCTestCase {
         ["twoShades", "bridgeShade", "inkShore", "stoneRain", "shadeDoor", "twoFigures"],
         ["glue", "lend", "bridgeGlue", "oldHome", "ferry", "twiceClosed", "twoLamps"],
     ]
+    static let darks = ["darkBack", "darkDoor", "darkInk"]
     static let chapter6 = ["turn", "overleaf", "twoFaces", "inlay", "bleed", "pressedFlower", "lastPage"]
     static let chapter7 = ["wet", "print", "ring", "spoiled", "pocket", "through"]
     static let chapter8 = ["leftLamp", "lift", "banks", "gate", "taken", "twolamps"]
@@ -155,23 +156,35 @@ class PlaythroughUITests: XCTestCase {
 
     func testPlaythroughAllLevels() {
         app = XCUIApplication()
+        // TEST_RUNNER_LF_FROM=<level, 1-based in the book>: from there on, the letters before it delivered (after a red one, not all over again)
+        let book = (Self.chapters + [Self.darks, Self.chapter6, Self.chapter7, Self.chapter8, Self.chapter9]).flatMap { $0 }
+        let from = ProcessInfo.processInfo.environment["LF_FROM"].flatMap(Int.init) ?? 1
+        var at = 0
+        /// The next level of the book: is it played this time?
+        func plays(_ id: String) -> Bool { at += 1; if at >= from { print("LEVEL \(at) \(id)") }; return at >= from }
         app.launchArguments = ["-resetProgress", "YES", "-probe", "YES", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"]   // the probe: `play` logs it after every act
+        if from > 1 { app.launchArguments += ["-startLevel", "\(from)", "-fold.doneIDs", "(\(book.prefix(from - 1).joined(separator: ",")))"] }
         app.launchQuietly()
         f = FoldDriver(app: app)
 
+        if from == 1 {
         let begin = app.buttons["cover.begin"]
         XCTAssertTrue(begin.waitForExistence(timeout: 8))
         Thread.sleep(forTimeInterval: 1)
         shot("cover")
         begin.tap()                                  // first launch: straight into 1-1
+        } else if case let opener = app.descendants(matching: .any)["chapter.opener"], opener.waitForExistence(timeout: 3) {
+            Thread.sleep(forTimeInterval: 2.4)
+            if opener.exists { opener.tap() }
+        }
         XCTAssertTrue(fold.waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 0.5)
 
         var played = 0
         for (ci, ids) in Self.chapters.enumerated() {
             let ch = ci + 1
-            if ch > 1 { enterChapter(ch) }
-            for (li, id) in ids.enumerated() {
+            if ch > 1 && at + 1 > from { enterChapter(ch) }
+            for (li, id) in ids.enumerated() where plays(id) {
                 let code = "\(ch)-\(li + 1)"
                 let name = app.descendants(matching: .any)["level.name"]
                 XCTAssertTrue(name.waitForExistence(timeout: 4) && name.label.contains(code), "\(code) \(id): \(name.label)")
@@ -204,12 +217,14 @@ class PlaythroughUITests: XCTestCase {
 
         // 「暗信」: the sealed letter under 「一 胶」 opens once the chapter is delivered; three side letters, then the map
         let dark = app.descendants(matching: .any)["map.dark"]
+        if at + 1 > from {
         XCTAssertTrue(dark.waitForExistence(timeout: 4), "the 暗信 card is on vol. 2's page")
         XCTAssertEqual(dark.value as? String, "0/3", "open, none read")
         shot("map-dark-open")
         dark.tap()
         Thread.sleep(forTimeInterval: 1.0)
-        for (k, id) in ["darkBack", "darkDoor", "darkInk"].enumerated() {
+        }
+        for (k, id) in Self.darks.enumerated() where plays(id) {
             let name = app.descendants(matching: .any)["level.name"]
             XCTAssertTrue(name.waitForExistence(timeout: 4) && name.label.contains("暗信"), "\(id): \(name.label)")
             shot("dark\(k + 1)-start")
@@ -217,15 +232,17 @@ class PlaythroughUITests: XCTestCase {
             played += 1
             won("dark\(k + 1)")
         }
+        if at + 1 > from {
         XCTAssertTrue(dark.waitForExistence(timeout: 4), "back on the map after the last 暗信")
         XCTAssertEqual(dark.value as? String, "3/3")
         shot("map-dark-done")
+        }
 
         // vol. 2 chapter 6 「翻」: opens once all of chapter 5 is delivered (strict unlock; the 暗信 are not required);
         // chapter 7 「墨晕」 once chapter 6 is, chapter 8 「灯位」 once chapter 7 is; vol. 3 chapter 9 「滚」 once chapter 8 is
         for (ch, ids) in [(6, Self.chapter6), (7, Self.chapter7), (8, Self.chapter8), (9, Self.chapter9)] {
-        enterChapter(ch)
-        for (li, id) in ids.enumerated() {
+        if at + 1 > from { enterChapter(ch) }
+        for (li, id) in ids.enumerated() where plays(id) {
             let code = "\(ch)-\(li + 1)"
             let name = app.descendants(matching: .any)["level.name"]
             XCTAssertTrue(name.waitForExistence(timeout: 4) && name.label.contains(code), "\(code) \(id): \(name.label)")
@@ -243,6 +260,6 @@ class PlaythroughUITests: XCTestCase {
             }
         }
         }
-        XCTAssertEqual(played, 61)
+        XCTAssertEqual(played, 61 + 1 - from)
     }
 }
