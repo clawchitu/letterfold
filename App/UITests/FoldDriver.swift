@@ -49,7 +49,7 @@ struct FoldDriver {
             if low { want = min(max(delta * 0.4, 2), 6) }
             else if abs(delta) < 9 { want = delta > 0 ? -12 : delta - 12 }   // the safe way first, then back
             else { want = delta * 0.85 }
-            let moved = pull(want * k)
+            let used = k, moved = pull(want * k)
             let landed = phys()
             // a detent says nothing about the gain, except that a drag that left the page where it was (shut) was too short
             if [0, 90, 180].contains(landed) { if moved == 0 { k = min(0.012, k * 1.5) }; continue }
@@ -57,6 +57,8 @@ struct FoldDriver {
                 let learnt = k * want / Double(moved)
                 k = min(0.012, max(0.0008, low ? min(k, learnt) : learnt))
             } else if moved == 0 { k = min(0.012, k * 1.4) }
+            // as in `creep`: a drag the app half took for a tap (14 pt: 46 → 47) says little about the gain, or the next ones go from end to end
+            if !vertical && !low && abs(want * used) * app.frame.height < 20 { k = min(k, used * 1.5) }
             if !low && abs(delta) < 9 && delta > 0 { pull((12 + delta) * k * 0.9) }
             print("LEAN to \(target): now \(phys()) k=\(k)")
         }
@@ -82,11 +84,18 @@ struct FoldDriver {
             let delta = Double(phys() - target)
             if abs(delta) <= Double(tol) { return phys() }
             let want = delta * (abs(delta) > 12 ? 0.5 : 0.7)
-            let from = phys(), moved = pull(want * k)
+            // never less than 12 pt (side-on `pull` sees to that): under 10 the page does not move at all, 12 are a degree or two, less than any
+            // gap left here (over `tol`), so it does not go back and forth
+            let by = vertical ? want * k : (want > 0 ? 1 : -1) * max(abs(want * k), 12 / app.frame.height)
+            let used = k, from = phys(), moved = pull(by)
             // side-on, as in `lean`: a page that left a detent, or fell into one, says nothing about the gain (90 → 87 taught it 5 times too much)
             if vertical && moved != 0 && ([0, 90, 180].contains(from) || [0, 90, 180].contains(phys())) { k = min(k, 0.0022) }
             else if moved != 0 && (moved > 0) == (want > 0) { k = min(0.012, max(0.0008, k * want / Double(moved) * 0.9)) }
             else if moved == 0 { k = min(0.012, k * 1.5) }
+            // the app takes the first 10 pt of a finger for a tap that may still come: what a drag hardly longer moves says little about the gain
+            // (36, 36, 36, 35 taught it three times too much, and the next one shut the book). Half as long again at most; a page held by a
+            // lock (20-4, 74°) does come loose that way
+            if !vertical && abs(by) * app.frame.height < 20 { k = min(k, used * 1.5) }
             print("CREEP to \(target): now \(phys()) k=\(k)")
         }
         return phys()

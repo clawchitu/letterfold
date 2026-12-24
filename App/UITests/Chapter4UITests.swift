@@ -21,6 +21,8 @@ final class Chapter4UITests: XCTestCase {
             try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: dir).appendingPathComponent("c4-\(name).png"))
         }
     }
+    /// The finale comes only to a chapter won whole: the five letters before 4-6 delivered.
+    static let before = ["-fold.doneIDs", "(twoShades,bridgeShade,inkShore,stoneRain,shadeDoor)"]
     func close() { f.drag(0.30, 0.88); XCTAssertEqual(f.phys(), 0, "shut") }
 
     /// 3-3 远近: let go at 30° (fold 150) and both shadows join the path — locked, the page rests on 31°. At 40° (fold
@@ -89,7 +91,7 @@ final class Chapter4UITests: XCTestCase {
 
     /// 4-6 两人, high contrast (frame ch4-a11y): the meeting in the shut book; the seal is a 3 pt frame, not red.
     func testFinaleHighContrast() {
-        launch(25, ["-highContrast", "YES"])
+        launch(25, ["-highContrast", "YES"] + Self.before)
         XCTAssertTrue(f.tile(4, 1).label.contains("对岸的人"), f.tile(4, 1).label)
         f.walk(1, 3, wait: 1.8)
         f.lean(to: 30, tol: 3)
@@ -123,7 +125,7 @@ final class Chapter4UITests: XCTestCase {
 
     /// Codex review 7 #3: a touch during the finale cuts it to its last frame, and the letter still comes by itself.
     func testInterruptedFinaleStillOpensTheLetter() {
-        launch(25)
+        launch(25, Self.before)
         meet()
         f.tile(3, 1).tap()
         XCTAssertTrue(f.probe().seal, "「成」 is down at once")
@@ -134,7 +136,7 @@ final class Chapter4UITests: XCTestCase {
     /// Opened again she is still in (4,1) and he is back on his own bank, the river between; 「成」 is split, half on
     /// each page. The letter still arrives afterwards.
     func testOpeningAfterTheFinaleShowsTheRiver() {
-        launch(25, ["-finaleLetterDelay", "12"])
+        launch(25, ["-finaleLetterDelay", "12"] + Self.before)
         meet()
         Thread.sleep(forTimeInterval: 2)
         XCTAssertEqual(f.probe("aha"), "0", "the finale has played out")

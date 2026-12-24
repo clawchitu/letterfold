@@ -73,6 +73,8 @@ final class HerSendUITests: ReplyUITests {
             board("....S..._.._|G...........", inner: inner)
             takeCrease("2", "you on the right page"); lands(-4, "aside, you on the right page")
             expect("me", 0, 0, "the right page")
+            // 「下页还有 1 行」 lies over her row until it folds into the mark, and takes the tap
+            XCTAssertTrue(app.buttons["grid.more"].waitForNonExistence(timeout: 8))
             f.tile(-4, 1).tap(); until("toast", "左页在一边够不着")
             XCTAssertFalse(f.probe("toast").contains("走不到那里"), f.probe("toast")); expect("me", 0, 0, "no step")
             app.terminate()
