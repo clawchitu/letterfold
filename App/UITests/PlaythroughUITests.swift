@@ -52,6 +52,10 @@ class PlaythroughUITests: XCTestCase {
         XCTAssertTrue(v.contains(" 90°"), v)
     }
 
+    /// The plan holds at whole degrees up to its tolerance, and the page's own angle is shown rounded: at the very edge half a degree may be
+    /// missing (4-3 at 「51°」, tolerance 55 ± 4: the shadow has not moved on yet, and nothing locks). So the hand aims a degree inside it.
+    private func aim(_ tol: Int) -> Int { tol > 3 ? tol - 1 : tol }
+
     /// One level of the plan. `last`: the final act wins (no posture check after a winning close).
     func play(_ id: String, _ acts: [PlanAct], keepShut: Bool = false) {
         if !keepShut { shut = false }
@@ -83,12 +87,12 @@ class PlaythroughUITests: XCTestCase {
                 b.tap()
                 Thread.sleep(forTimeInterval: 0.9)
             case let .lean(p, tol):
-                let got = f.lean(to: p, tol: tol)
+                let got = f.lean(to: p, tol: aim(tol))
                 XCTAssertLessThanOrEqual(abs(got - p), tol, "\(id): act \(k) leans to \(p)±\(tol), got \(got)")
                 if restWait > 0 { Thread.sleep(forTimeInterval: restWait) }
                 shut = false
             case let .creep(p, tol):
-                let got = f.creep(to: p, tol: tol)
+                let got = f.creep(to: p, tol: aim(tol))
                 XCTAssertLessThanOrEqual(abs(got - p), tol, "\(id): act \(k) rides to \(p)±\(tol), got \(got)")
                 if restWait > 0 { Thread.sleep(forTimeInterval: restWait) }
                 shut = false
