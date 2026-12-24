@@ -54,7 +54,8 @@ class PlaythroughUITests: XCTestCase {
 
     /// The plan holds at whole degrees up to its tolerance, and the page's own angle is shown rounded: at the very edge half a degree may be
     /// missing (4-3 at 「51°」, tolerance 55 ± 4: the shadow has not moved on yet, and nothing locks). So the hand aims a degree inside it.
-    private func aim(_ tol: Int) -> Int { tol > 3 ? tol - 1 : tol }
+    /// Not where the range ends on 90° itself: the page falls into that by itself, and `creep` goes up to it in one sweep (13-5, 96 ± 6).
+    private func aim(_ p: Int, _ tol: Int) -> Int { tol > 3 && p - tol != 90 && p + tol != 90 ? tol - 1 : tol }
 
     /// One level of the plan. `last`: the final act wins (no posture check after a winning close).
     func play(_ id: String, _ acts: [PlanAct], keepShut: Bool = false) {
@@ -87,12 +88,12 @@ class PlaythroughUITests: XCTestCase {
                 b.tap()
                 Thread.sleep(forTimeInterval: 0.9)
             case let .lean(p, tol):
-                let got = f.lean(to: p, tol: aim(tol))
+                let got = f.lean(to: p, tol: aim(p, tol))
                 XCTAssertLessThanOrEqual(abs(got - p), tol, "\(id): act \(k) leans to \(p)±\(tol), got \(got)")
                 if restWait > 0 { Thread.sleep(forTimeInterval: restWait) }
                 shut = false
             case let .creep(p, tol):
-                let got = f.creep(to: p, tol: aim(tol))
+                let got = f.creep(to: p, tol: aim(p, tol))
                 XCTAssertLessThanOrEqual(abs(got - p), tol, "\(id): act \(k) rides to \(p)±\(tol), got \(got)")
                 if restWait > 0 { Thread.sleep(forTimeInterval: restWait) }
                 shut = false
@@ -158,7 +159,8 @@ class PlaythroughUITests: XCTestCase {
         app = XCUIApplication()
         // TEST_RUNNER_LF_FROM=<level, 1-based in the book>: from there on, the letters before it delivered (after a red one, not all over again)
         let book = (Self.chapters + [Self.darks, Self.chapter6, Self.chapter7, Self.chapter8, Self.chapter9]).flatMap { $0 }
-        let from = ProcessInfo.processInfo.environment["LF_FROM"].flatMap(Int.init) ?? 1
+        let asked = ProcessInfo.processInfo.environment["LF_FROM"] ?? "1", from = Int(asked) ?? 0
+        guard (1...book.count).contains(from) else { XCTFail("LF_FROM=\(asked): 1 to \(book.count)"); return }
         var at = 0
         /// The next level of the book: is it played this time?
         func plays(_ id: String) -> Bool { at += 1; if at >= from { print("LEVEL \(at) \(id)") }; return at >= from }
