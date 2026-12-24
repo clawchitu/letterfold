@@ -26,7 +26,7 @@ for i in "${!pids[@]}"; do
   log="$LOGS/${names[$i]}"
   echo "== ${names[$i]}"
   if [ $code != 0 ]; then status=1; cat "$log"; continue; fi
-  grep -E "' skipped \(" "$log"
+  grep -E "' skipped \(|Test skipped" "$log"   # and why
   last=$(grep "Executed" "$log" | tail -1); echo "$last"
   n=$(sed -E 's/.*Executed ([0-9]+) tests?.*/\1/' <<< "$last"); total=$((total + ${n:-0}))
   if [ "${n:-0}" = 0 ]; then echo "no test ran"; status=1; fi

@@ -9,6 +9,8 @@ struct TitleWidths: Codable, Equatable {
         struct Group: Codable, Equatable { var chars: String, width: [Double] }
         /// The font measured, as TopBarFit.face names it.
         var font: String
+        /// The fonts it came to on the Mac that measured it (Han and Hangul have their own), each with its version.
+        var versions: [String]
         var groups: [Group]
         /// What two letters side by side add, in thousandths of the size.
         var pairs: [String: Double]

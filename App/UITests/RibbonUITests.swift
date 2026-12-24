@@ -49,6 +49,16 @@ final class RibbonUITests: XCTestCase {
         XCTAssertFalse(tab.insetBy(dx: 0.01, dy: 0.01).intersects(hint), "\(what): \(tab) and \(hint)")
     }
 
+    /// Where to tap square `s`: by its outer edge, halfway down; if 「↓ N」 lies over that, on the same square above the mark or left of it.
+    func offTheMark(_ s: CGRect, _ what: String) -> CGVector {
+        XCTAssertTrue(app.buttons["grid.more"].waitForNonExistence(timeout: 8), "\(what): the sentence folds into the mark")
+        let mark = app.buttons["grid.moreMark"], at = CGPoint(x: s.maxX - 5, y: s.midY)
+        guard mark.exists, case let m = mark.frame.insetBy(dx: -6, dy: -6), m.contains(at) else { return CGVector(dx: at.x, dy: at.y) }
+        if m.minY > s.minY + 6 { return CGVector(dx: at.x, dy: m.minY) }
+        XCTAssertGreaterThan(m.minX, s.minX + 6, "\(what): a part of \(s) that \(mark.frame) leaves free")
+        return CGVector(dx: m.minX, dy: at.y)
+    }
+
     func check(_ name: String, _ extra: [String]) {
         var first: CGRect?
         for n in Self.boards {
@@ -68,7 +78,7 @@ final class RibbonUITests: XCTestCase {
             // the outermost column, by its outer edge: the tap reaches the board, which walks or says why not
             let before = f.probe("said") + f.probe("me")
             let right = inView().max { ($0.1.maxX, -$0.1.minY) < ($1.1.maxX, -$1.1.minY) }!
-            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: right.1.maxX - 5, dy: right.1.midY)).tap()
+            app.coordinate(withNormalizedOffset: .zero).withOffset(offTheMark(right.1, what)).tap()
             Thread.sleep(forTimeInterval: 0.7)
             XCTAssertNotEqual(f.probe("said") + f.probe("me"), before, "\(what): \(right.0) takes the tap")
             if app.descendants(matching: .any)["toast.bubble"].exists { shot("\(name)-\(n)-line"); clear("toast.bubble", what) }

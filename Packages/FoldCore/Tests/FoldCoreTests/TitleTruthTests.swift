@@ -29,11 +29,22 @@ import XCTest
             var pairs: [String: Double] = [:]
             let f = font(14), alone = Dictionary(uniqueKeysWithValues: latin.map { ($0, wide(String($0), f)) })
             for a in latin { for b in latin { let s = String(Character(a)) + String(Character(b)); let d = ((wide(s, f) - alone[a]! - alone[b]!) / 14 * 1000).rounded(); if abs(d) >= 2 { pairs[s] = d } } }
-            faces["\(lang) \(bold ? "bold" : "regular")"] = .init(font: lang == "ui" ? "system \(FooterFit.weight(boldText: bold))" : TitleWidths.font(lang, bold: bold), groups: groups.map { .init(chars: $0.value, width: $0.key) }.sorted { $0.chars < $1.chars }, pairs: pairs, line: fonts.map { (Double(CTFontGetAscent($0) + CTFontGetDescent($0)) * 100).rounded() / 100 })
+            faces["\(lang) \(bold ? "bold" : "regular")"] = .init(font: lang == "ui" ? "system \(FooterFit.weight(boldText: bold))" : TitleWidths.font(lang, bold: bold), versions: versions(font(14)), groups: groups.map { .init(chars: $0.value, width: $0.key) }.sorted { $0.chars < $1.chars }, pairs: pairs, line: fonts.map { (Double(CTFontGetAscent($0) + CTFontGetDescent($0)) * 100).rounded() / 100 })
         } }
         return TitleWidths(sizes: sizes, faces: faces)
     }
 
+    /// The fonts CoreText sets Latin, kana, Han and Hangul in, with their versions.
+    private static func versions(_ f: CTFont) -> [String] {
+        let runs = CTLineGetGlyphRuns(CTLineCreateWithAttributedString(NSAttributedString(string: "Aあ中가", attributes: [.font: f]))) as! [CTRun]
+        return Set(runs.map { r in
+            let g = (CTRunGetAttributes(r) as NSDictionary)[kCTFontAttributeName] as! CTFont
+            return "\(CTFontCopyPostScriptName(g)) \(CTFontCopyName(g, kCTFontVersionNameKey).map { $0 as String } ?? "?")"
+        }).sorted()
+    }
+
+    /// Held to the letter where this Mac has the versions of the fonts the table was measured from. Where it has others, what differs is
+    /// told (the test counts as skipped) and proves nothing.
     func testTheTableIsWhatTheFontsMeasure() throws {
         let now = Self.measured()
         if ProcessInfo.processInfo.environment["LF_MEASURE_TITLES"] == "1" {
@@ -43,16 +54,23 @@ import XCTest
         let kept = try TitleWidths.load()
         XCTAssertEqual(kept.sizes, now.sizes)
         // a Mac's fonts may differ by a hair from one system to the next: half a hundredth of the size
-        for (name, f) in now.faces {
+        var others: [String] = []
+        for (name, f) in now.faces.sorted(by: { $0.key < $1.key }) {
             guard let k = kept.faces[name] else { XCTFail(name); continue }
             XCTAssertEqual(k.font, f.font)
             let a = TitleRuler.unpack(k.groups), b = TitleRuler.unpack(f.groups)
             let off = b.filter { c, w in a[c].map { zip($0, w).contains { abs($0 - $1) > 5 } } ?? true }.keys.sorted()
-            XCTAssertTrue(off.isEmpty, "\(name): \(off.count) characters are not as this Mac's fonts have them: \(String(off.prefix(20))); if the system's fonts have changed, tools/measure-titles.sh")
             let pairs = Set(k.pairs.keys).union(f.pairs.keys).filter { abs((k.pairs[$0] ?? 0) - (f.pairs[$0] ?? 0)) > 5 }.sorted()
+            let line = zip(k.line, f.line).allSatisfy { abs($0 - $1) < 0.3 }
+            if k.versions != f.versions {
+                others.append("\(name): \(f.versions.joined(separator: ", ")), the table's \(k.versions.joined(separator: ", ")); \(off.count) characters differ \(String(off.prefix(20))), \(pairs.count) pairs \(pairs.prefix(30).joined(separator: " ")), the lines' height \(line ? "does not" : "does")")
+                continue
+            }
+            XCTAssertTrue(off.isEmpty, "\(name): \(off.count) characters are not as this Mac's fonts have them: \(String(off.prefix(20))); if the system's fonts have changed, tools/measure-titles.sh")
             XCTAssertTrue(pairs.isEmpty, "\(name): \(pairs.count) pairs: \(pairs.prefix(20))")
-            XCTAssertTrue(zip(k.line, f.line).allSatisfy { abs($0 - $1) < 0.3 }, "\(name): the lines' height")
+            XCTAssertTrue(line, "\(name): the lines' height")
         }
+        if !others.isEmpty { throw XCTSkip("other versions of the fonts than the table's | " + others.joined(separator: " | ")) }
     }
 
     /// The footer's words: the row the app sets (its own measure) is the row worked out from the table.
