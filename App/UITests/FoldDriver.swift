@@ -82,11 +82,14 @@ struct FoldDriver {
             let delta = Double(phys() - target)
             if abs(delta) <= Double(tol) { return phys() }
             let want = delta * (abs(delta) > 12 ? 0.5 : 0.7)
-            let from = phys(), moved = pull(want * k)
+            let used = k, from = phys(), moved = pull(want * k)
             // side-on, as in `lean`: a page that left a detent, or fell into one, says nothing about the gain (90 → 87 taught it 5 times too much)
             if vertical && moved != 0 && ([0, 90, 180].contains(from) || [0, 90, 180].contains(phys())) { k = min(k, 0.0022) }
             else if moved != 0 && (moved > 0) == (want > 0) { k = min(0.012, max(0.0008, k * want / Double(moved) * 0.9)) }
             else if moved == 0 { k = min(0.012, k * 1.5) }
+            // the app takes the first 10 pt of a finger for a tap that may still come: a drag hardly longer moves the page a degree or none, which
+            // says nothing about the gain (36, 36, 36, 35 taught it three times too much, and the next one shut the book)
+            if !vertical && moved.magnitude < 2 && abs(want * used) * app.frame.height < 20 { k = min(k, 0.0045) }
             print("CREEP to \(target): now \(phys()) k=\(k)")
         }
         return phys()
