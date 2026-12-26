@@ -28,11 +28,15 @@ final class Chapter20UITests: ReplyUITests {
         let last = Self.letters[6]
         for lang in ["zh-Hans", "en"] {
             launch(last.n, Self.allButTheLast + ["-set.lang", lang], buttons: false)
-            play(last.id, last.acts); nextIsWhole("\(last.id)-\(lang)", wider: lang == "en" ? 200 : 130)
+            let room = boardRoom(); play(last.id, last.acts); XCTAssertEqual(boardRoom(), room, "the win moves no board")
+            nextIsWhole("\(last.id)-\(lang)", wider: lang == "en" ? 200 : 130); XCTAssertTrue(app.buttons["letter.next"].waitForExistence(timeout: 5), "to the letter")
             app.terminate()
             guard lang == "zh-Hans" else { continue }   // `play` reads the fold's value in Chinese
             launch(36, ["-set.lang", lang], buttons: false)
-            play("turn", level("turn")); nextIsWhole("turn-\(lang)")
+            let table = boardRoom(); play("turn", level("turn")); XCTAssertEqual(boardRoom(), table, "the win moves no board")
+            nextIsWhole("turn-\(lang)")
+            let name = app.descendants(matching: .any).matching(identifier: "level.name").firstMatch
+            XCTAssertTrue(name.waitForExistence(timeout: 5) && name.label.contains("6-2"), "to the next letter: \(name.label)")
             app.terminate()
         }
     }
@@ -40,7 +44,12 @@ final class Chapter20UITests: ReplyUITests {
     func testTheNextButtonUnderTheCaption() {
         let last = Self.letters[6]
         launch(last.n, Self.allButTheLast + ["-set.sound", "YES"], buttons: false)
-        play(last.id, last.acts); nextIsWhole("\(last.id)-sound")
+        play(last.id, last.acts); nextIsWhole("\(last.id)-sound"); XCTAssertTrue(app.buttons["letter.next"].waitForExistence(timeout: 5), "to the letter")
+    }
+    /// The room the book is laid out in: a footer that grew or shrank with the win would change it.
+    private func boardRoom() -> CGRect {
+        let book = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "书页：", "Book: columns")).firstMatch
+        XCTAssertTrue(book.waitForExistence(timeout: 5)); return book.frame
     }
     private func nextIsWhole(_ what: String, wider: CGFloat = 130) {
         let next = app.buttons["win.next"]

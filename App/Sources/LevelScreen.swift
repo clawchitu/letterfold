@@ -91,7 +91,7 @@ struct LevelScreen: View {
             // appears (Shuai 10/27: 「出现时 别移动游戏棋盘」)
             .overlay(alignment: .bottom) {
                 VStack(spacing: 8) {
-                if settings.soundMode, let a = model.lastAnnouncement { SoundCaption(text: a).allowsHitTesting(false).padding(.bottom, model.showNext && footed ? 60 : 0) }   // as high as over the button
+                if settings.soundMode, let a = model.lastAnnouncement { SoundCaption(text: a).allowsHitTesting(false).padding(.bottom, model.showNext && footed ? 84 : 0) }   // above the bottom row, where the two of them meet
                 // the win's 下一封 knot floats too, so it never lifts the board (b19: a footer kept at its height cost
                 // every board 26 pt instead); where there is a footer it takes that empty space instead, below
                 if model.showNext && !footed { nextKnot.padding(.bottom, 8).transition(.opacity) }
@@ -135,7 +135,7 @@ struct LevelScreen: View {
             .overlay(alignment: .bottom) {
                 // the largest text stops where the button still fits the footer: any taller and it would reach over the squares again
                 if model.showNext && footed {
-                    nextKnot.lineLimit(1).minimumScaleFactor(0.8).dynamicTypeSize(...DynamicTypeSize.accessibility1).fixedSize(horizontal: false, vertical: true)
+                    nextKnot.lineLimit(1).minimumScaleFactor(0.7).dynamicTypeSize(...DynamicTypeSize.accessibility1).fixedSize(horizontal: false, vertical: true)
                         .accessibilityShowsLargeContentViewer().transition(.opacity)
                 }
             }
