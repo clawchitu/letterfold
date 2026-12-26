@@ -91,7 +91,7 @@ struct LevelScreen: View {
             // appears (Shuai 10/27: 「出现时 别移动游戏棋盘」)
             .overlay(alignment: .bottom) {
                 VStack(spacing: 8) {
-                if settings.soundMode, let a = model.lastAnnouncement { SoundCaption(text: a).allowsHitTesting(false) }
+                if settings.soundMode, let a = model.lastAnnouncement { SoundCaption(text: a).allowsHitTesting(false).padding(.bottom, model.showNext && footed ? 60 : 0) }   // as high as over the button
                 // the win's 下一封 knot floats too, so it never lifts the board (b19: a footer kept at its height cost
                 // every board 26 pt instead); where there is a footer it takes that empty space instead, below
                 if model.showNext && !footed { nextKnot.padding(.bottom, 8).transition(.opacity) }
@@ -129,8 +129,15 @@ struct LevelScreen: View {
                     .animation(.easeInOut(duration: 0.2), value: model.canShowFlip)
                 }
             }
+            .frame(maxWidth: .infinity)   // 「第三页」 and 「翻」 are narrower than the button in their place
             // over the squares it would hide the two of them, met in the bottom row (20-3, 20-7)
-            .overlay(alignment: .bottom) { if model.showNext && footed { nextKnot.transition(.opacity) } }
+            .overlay(alignment: .bottom) {
+                // the largest text stops where the button still fits the footer: any taller and it would reach over the squares again
+                if model.showNext && footed {
+                    nextKnot.dynamicTypeSize(...DynamicTypeSize.accessibility1).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityShowsLargeContentViewer().transition(.opacity)
+                }
+            }
             .padding(.bottom, 6)
         }
         .background(TableBackground().contentShape(Rectangle()).onTapGesture { model.tuckSlip() })

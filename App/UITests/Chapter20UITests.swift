@@ -23,6 +23,27 @@ final class Chapter20UITests: ReplyUITests {
         }
     }
 
+    /// Without the buttons 「读信」 and 「下一关」 stand where 「第三页」 and 「翻」 (6-1) were: whole, in one line, and off the two of them.
+    func testTheNextButtonInANarrowFooter() {
+        let last = Self.letters[6]
+        for lang in ["zh-Hans", "en"] {
+            launch(last.n, Self.allButTheLast + ["-set.lang", lang], buttons: false)
+            play(last.id, last.acts); nextIsWhole("\(last.id)-\(lang)")
+            app.terminate()
+            guard lang == "zh-Hans" else { continue }   // `play` reads the fold's value in Chinese
+            launch(36, ["-set.lang", lang], buttons: false)
+            play("turn", level("turn")); nextIsWhole("turn-\(lang)")
+            app.terminate()
+        }
+    }
+    private func nextIsWhole(_ what: String) {
+        let next = app.buttons["win.next"]
+        XCTAssertTrue(next.waitForExistence(timeout: 8), what)
+        Thread.sleep(forTimeInterval: 0.8); shot("next-\(what)")
+        XCTAssertGreaterThan(next.frame.width, 130, what); XCTAssertLessThan(next.frame.height, 60, what); XCTAssertTrue(next.isHittable, what)
+        XCTAssertLessThan(next.frame.maxY, app.frame.maxY - 20, what)
+    }
+
     /// The end of volume five: the last letter won, the reply from both banks, 「卷五《回信》完。」, and its page of the map, all four chapters sealed.
     func testTheEndOfTheVolume() {
         let last = Self.letters[6]
