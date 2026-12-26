@@ -61,6 +61,9 @@ class ReplyUITests: PlaythroughUITests {
         let you = app.descendants(matching: .any).matching(identifier: "figure").firstMatch
         let her = app.descendants(matching: .any).matching(identifier: "figure.her").firstMatch
         guard you.exists && her.exists else { return }
+        // 「下一关」 is in the footer's place, not over the two of them (20-7 ends in the bottom row)
+        let next = app.buttons["win.next"].frame.insetBy(dx: 1, dy: 1)
+        for (who, el) in [("you", you), ("she", her)] { XCTAssertFalse(next.intersects(el.frame), "\(id): \(who) \(el.frame) under \(next)") }
         let dx = abs(you.frame.midX - her.frame.midX), dy = abs(you.frame.midY - her.frame.midY)
         // on one square they stand side by side. Only over the wax, with the book open, is each on a half of it, across the crease (ch. 19)
         let apart = f.phys() != 0 && f.probe("me") != f.probe("her")

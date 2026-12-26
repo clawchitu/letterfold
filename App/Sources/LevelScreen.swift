@@ -93,19 +93,8 @@ struct LevelScreen: View {
                 VStack(spacing: 8) {
                 if settings.soundMode, let a = model.lastAnnouncement { SoundCaption(text: a).allowsHitTesting(false) }
                 // the win's 下一封 knot floats too, so it never lifts the board (b19: a footer kept at its height cost
-                // every board 26 pt instead)
-                if model.showNext {
-                    NextKnot(title: model.letterDue ? L10n.t("letter.read") : model.letterWaits ? L10n.t("nav.bookLabel") : model.isDark && model.nextDark == nil ? L10n.t("dark.back") : L10n.t("next")) {
-                        // the letter only for a whole chapter (hint-skip): with letters skipped, back to the chapter
-                        if model.letterDue { router.go(.letter) }
-                        else if model.letterWaits { router.leaveLevel(chapter: model.chapter.id) }
-                        else if model.isDark { if let n = model.nextDark { model.go(n); fadeName() } else { router.leaveLevel(chapter: model.chapter.id) } }
-                        // the next level, or (an older save with a gap) the first one not yet delivered: never past it
-                        else { model.go(model.isLevelOpen(model.index + 1) ? model.index + 1 : model.nextToPlay(model.chapterLevelIndices) ?? model.index + 1); fadeName() }
-                    }
-                    .padding(.bottom, 8)
-                    .transition(.opacity)
-                }
+                // every board 26 pt instead); where there is a footer it takes that empty space instead, below
+                if model.showNext && !footed { nextKnot.padding(.bottom, 8).transition(.opacity) }
                 if model.wayBack != nil && !model.won {
                     InkLink(key: "guide.back", id: "guide.back") { model.takeWayBack() }.padding(.bottom, 8).transition(.opacity)
                 }
@@ -140,6 +129,8 @@ struct LevelScreen: View {
                     .animation(.easeInOut(duration: 0.2), value: model.canShowFlip)
                 }
             }
+            // over the squares it would hide the two of them, met in the bottom row (20-3, 20-7)
+            .overlay(alignment: .bottom) { if model.showNext && footed { nextKnot.transition(.opacity) } }
             .padding(.bottom, 6)
         }
         .background(TableBackground().contentShape(Rectangle()).onTapGesture { model.tuckSlip() })
@@ -166,6 +157,19 @@ struct LevelScreen: View {
         .onChange(of: model.index) { _, _ in fadeName(); checkOpener() }
         .onDisappear { model.stopGhost(); if !model.finaleLetter { model.leaveLevel() } }        // no teaching moves behind the map's back
         .accessibilityAction(.escape) { router.leaveLevel(chapter: model.chapter.id) }
+    }
+
+    /// Something stands under the book while it is played (the buttons, 「第三页」, 「翻」) and leaves its space empty after the win.
+    private var footed: Bool { settings.showButtons || model.isTrifold || model.hasThirdPage }
+    private var nextKnot: some View {
+        NextKnot(title: model.letterDue ? L10n.t("letter.read") : model.letterWaits ? L10n.t("nav.bookLabel") : model.isDark && model.nextDark == nil ? L10n.t("dark.back") : L10n.t("next")) {
+            // the letter only for a whole chapter (hint-skip): with letters skipped, back to the chapter
+            if model.letterDue { router.go(.letter) }
+            else if model.letterWaits { router.leaveLevel(chapter: model.chapter.id) }
+            else if model.isDark { if let n = model.nextDark { model.go(n); fadeName() } else { router.leaveLevel(chapter: model.chapter.id) } }
+            // the next level, or (an older save with a gap) the first one not yet delivered: never past it
+            else { model.go(model.isLevelOpen(model.index + 1) ? model.index + 1 : model.nextToPlay(model.chapterLevelIndices) ?? model.index + 1); fadeName() }
+        }
     }
 
     /// 二 · 立: the first time chapter 2 opens, its opener plays once (frame 6-A). -noOpener YES skips it.
