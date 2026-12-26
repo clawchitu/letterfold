@@ -21,9 +21,9 @@ class ReplyUITests: PlaythroughUITests {
     /// A picture after every act (TEST_RUNNER_LF_EVERY=1), to look a whole letter over.
     let everyAct = ProcessInfo.processInfo.environment["LF_EVERY"] == "1"
 
-    func launch(_ n: Int, inner: Bool = false, _ extra: [String] = [], reset: Bool = true) {
+    func launch(_ n: Int, inner: Bool = false, _ extra: [String] = [], reset: Bool = true, buttons: Bool = true) {
         app = XCUIApplication()
-        app.launchArguments = (reset ? ["-resetProgress", "YES"] : []) + ["-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-buttonControl", "YES",
+        app.launchArguments = (reset ? ["-resetProgress", "YES"] : []) + ["-noSlips", "YES", "-noOpener", "YES", "-probe", "YES", "-buttonControl", buttons ? "YES" : "NO",
                                "-startLevel", "\(n)", "-AppleLanguages", "(zh-Hans)", "-AppleLocale", "zh_CN"] + (inner ? ["-duoInnerSim", "YES"] : []) + extra
         app.launchQuietly()
         f = FoldDriver(app: app, vertical: inner)
@@ -60,7 +60,11 @@ class ReplyUITests: PlaythroughUITests {
         // whoever a leaning page covers is drawn once more on top of it, in the same place
         let you = app.descendants(matching: .any).matching(identifier: "figure").firstMatch
         let her = app.descendants(matching: .any).matching(identifier: "figure.her").firstMatch
-        guard you.exists && her.exists else { return }
+        guard you.exists && her.exists else { shot("fail-\(id)-figures"); XCTFail("\(id): you \(you.exists), she \(her.exists)"); return }
+        // 「下一关」 is in the footer's place, not over the two of them (20-7 ends in the bottom row)
+        let next = app.buttons["win.next"].frame.insetBy(dx: 1, dy: 1)
+        for r in [next, you.frame, her.frame] { XCTAssertGreaterThan(min(r.width, r.height), 5, "\(id): \(r)") }
+        for (who, el) in [("you", you), ("she", her)] { XCTAssertFalse(next.intersects(el.frame), "\(id): \(who) \(el.frame) under \(next)") }
         let dx = abs(you.frame.midX - her.frame.midX), dy = abs(you.frame.midY - her.frame.midY)
         // on one square they stand side by side. Only over the wax, with the book open, is each on a half of it, across the crease (ch. 19)
         let apart = f.phys() != 0 && f.probe("me") != f.probe("her")
@@ -117,7 +121,12 @@ class ReplyUITests: PlaythroughUITests {
     /// The third page onto the right one, and the book's crease back in hand: it changes over by itself once the page lies folded.
     func foldThird(_ what: String) {
         takeCrease("2", what)
-        for _ in 0..<3 where f.probe("face") == "2" && f.phys() != 0 { pullDown() }
+        // the crease changes over as soon as the page lies down: a second pull goes out only if the first has come to rest short of that, or it shuts the book
+        for _ in 0..<3 where f.probe("face") == "2" && f.phys() != 0 {
+            pullDown()
+            let rest = Date().addingTimeInterval(2)
+            while Date() < rest, f.probe("face") == "2", f.phys() != 0 { usleep(60_000) }
+        }
         let end = Date().addingTimeInterval(4)
         while Date() < end, f.probe("face") != "3" { usleep(60_000) }
         XCTAssertEqual(f.probe("face"), "3", "\(what): folded over, said \(f.probe("said"))"); XCTAssertEqual(f.phys(), 180, what)

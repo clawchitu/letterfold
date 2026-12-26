@@ -23,6 +23,43 @@ final class Chapter20UITests: ReplyUITests {
         }
     }
 
+    /// Without the buttons 「读信」 and 「下一关」 stand where 「第三页」 and 「翻」 (6-1) were: whole, in one line, off the two of them, and it takes a tap in its middle.
+    func testTheNextButtonInANarrowFooter() {
+        let last = Self.letters[6]
+        for lang in ["zh-Hans", "en"] {
+            launch(last.n, Self.allButTheLast + ["-set.lang", lang], buttons: false)
+            let room = boardRoom(); play(last.id, last.acts); XCTAssertEqual(boardRoom(), room, "the win moves no board")
+            nextIsWhole("\(last.id)-\(lang)", wider: lang == "en" ? 200 : 130); XCTAssertTrue(app.buttons["letter.next"].waitForExistence(timeout: 5), "to the letter")
+            app.terminate()
+            guard lang == "zh-Hans" else { continue }   // `play` reads the fold's value in Chinese
+            launch(36, ["-set.lang", lang], buttons: false)
+            let table = boardRoom(); play("turn", level("turn")); XCTAssertEqual(boardRoom(), table, "the win moves no board")
+            nextIsWhole("turn-\(lang)")
+            let name = app.descendants(matching: .any).matching(identifier: "level.name").firstMatch
+            XCTAssertTrue(name.waitForExistence(timeout: 5) && name.label.contains("6-2"), "to the next letter: \(name.label)")
+            app.terminate()
+        }
+    }
+    /// The same end with the sound's caption: `play` sees that the button is over neither of them.
+    func testTheNextButtonUnderTheCaption() {
+        let last = Self.letters[6]
+        launch(last.n, Self.allButTheLast + ["-set.sound", "YES"], buttons: false)
+        play(last.id, last.acts); nextIsWhole("\(last.id)-sound"); XCTAssertTrue(app.buttons["letter.next"].waitForExistence(timeout: 5), "to the letter")
+    }
+    /// The room the book is laid out in: a footer that grew or shrank with the win would change it.
+    private func boardRoom() -> CGRect {
+        let book = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "书页：", "Book: columns")).firstMatch
+        XCTAssertTrue(book.waitForExistence(timeout: 5)); return book.frame
+    }
+    private func nextIsWhole(_ what: String, wider: CGFloat = 130) {
+        let next = app.buttons["win.next"]
+        XCTAssertTrue(next.waitForExistence(timeout: 8), what)
+        Thread.sleep(forTimeInterval: 0.8); shot("next-\(what)")
+        XCTAssertGreaterThan(next.frame.width, wider, what); XCTAssertLessThan(next.frame.height, 60, what); XCTAssertTrue(next.isHittable, what)
+        XCTAssertLessThan(next.frame.maxY, app.frame.maxY - 20, what)
+        next.tap(); XCTAssertTrue(next.waitForNonExistence(timeout: 5), "\(what): the tap leads on")
+    }
+
     /// The end of volume five: the last letter won, the reply from both banks, 「卷五《回信》完。」, and its page of the map, all four chapters sealed.
     func testTheEndOfTheVolume() {
         let last = Self.letters[6]
