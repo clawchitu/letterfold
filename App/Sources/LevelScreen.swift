@@ -116,8 +116,9 @@ struct LevelScreen: View {
                     else { FooterButtons(model: model) }
                 } else if model.isTrifold {
                     // ch. 12: 「第三页」 is always here on a trifold (the crease can be taken, or says why not)
-                    CreaseButton(model: model).opacity(model.showNext ? 0 : 1).allowsHitTesting(!model.showNext)
-                        .accessibilityHidden(model.showNext)
+                    // after the win only its space: merely transparent, it took the taps on 「读信」 over it (20-7, won shut)
+                    if model.showNext { CreaseButton(model: model).hidden().accessibilityHidden(true).allowsHitTesting(false) }
+                    else { CreaseButton(model: model) }
                 } else if model.hasThirdPage {
                     // always laid out on three-page levels, only shown when a flip is possible, so the board never
                     // jumps when the book closes or opens (Haoqiang 10/27: 其他提示也这样); out of the tree while
@@ -134,7 +135,7 @@ struct LevelScreen: View {
             .overlay(alignment: .bottom) {
                 // the largest text stops where the button still fits the footer: any taller and it would reach over the squares again
                 if model.showNext && footed {
-                    nextKnot.dynamicTypeSize(...DynamicTypeSize.accessibility1).fixedSize(horizontal: false, vertical: true)
+                    nextKnot.lineLimit(1).minimumScaleFactor(0.8).dynamicTypeSize(...DynamicTypeSize.accessibility1).fixedSize(horizontal: false, vertical: true)
                         .accessibilityShowsLargeContentViewer().transition(.opacity)
                 }
             }
