@@ -5,16 +5,16 @@ import os, sys
 from PIL import Image, ImageDraw, ImageFont
 CAP = {
  "zh-Hans": {"01": "一本合上才能读懂的书", "02": "立起来，纸就是桥", "03": "每一章，纸会做一件新的事",
-             "04": "灯在纸后面，影子也是路", "05": "遇到的东西，都夹在书里", "06": "三卷十二章，从左岸到右岸",
+             "04": "灯在纸后面，影子也是路", "05": "遇到的东西，都夹在书里", "06": "五卷二十章，从左岸到右岸", "08": "对岸的人，也开始走了", "09": "一封信，折两次",
              "07": "每章末尾，一封对岸来信"},
  "ja":      {"01": "閉じてはじめて読める本", "02": "立てれば、紙は橋になる", "03": "章ごとに、紙がひとつ新しいことをする",
-             "04": "紙の後ろに灯り、影も道になる", "05": "出会ったものは、みな本に挟んである", "06": "三巻十二章、左岸から右岸へ",
+             "04": "紙の後ろに灯り、影も道になる", "05": "出会ったものは、みな本に挟んである", "06": "五巻二十章、左岸から右岸へ", "08": "向こう岸の人も、歩きはじめる", "09": "一通の手紙を、二度折る",
              "07": "章の終わりに、向こう岸からの手紙"},
  "ko":      {"01": "덮어야 읽히는 책", "02": "세우면, 종이는 다리가 된다", "03": "장마다, 종이가 새로운 일을 하나 한다",
-             "04": "종이 뒤의 등불, 그림자도 길이 된다", "05": "만난 것은 모두 책에 끼워 둔다", "06": "세 권 열두 장, 강가에서 강가로",
+             "04": "종이 뒤의 등불, 그림자도 길이 된다", "05": "만난 것은 모두 책에 끼워 둔다", "06": "다섯 권 스무 장, 강가에서 강가로", "08": "건너편 사람도 걷기 시작한다", "09": "편지 한 통을, 두 번 접는다",
              "07": "장이 끝날 때마다, 건너편 강가에서 온 편지"},
  "en":      {"01": "A book you read by closing it", "02": "Stand the page up: a bridge", "03": "Each chapter, one new thing paper does",
-             "04": "Lamp behind the page: shadows are paths", "05": "Everything you meet is tucked in the book", "06": "Three books, twelve chapters, bank to bank",
+             "04": "Lamp behind the page: shadows are paths", "05": "Everything you meet is tucked in the book", "06": "Five books, twenty chapters, bank to bank", "08": "Across the river, she starts walking too", "09": "One letter, folded twice",
              "07": "A letter from the other bank"},
 }
 PAPER, INK, VERMILION = (241, 236, 228), (33, 30, 26), (192, 57, 43)
