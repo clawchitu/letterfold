@@ -13,9 +13,9 @@ Rendered PNGs: `~/.tomo/workspace/tmp/lf-store/shots/<zh-Hans|en|ja|ko>/iphone69
 | 6 | 06-map | 卷五 map, ch. 17–19 delivered, ch. 20 「寄」 in progress (2/7); a date outside the Christmas card's season | `-screen map -today 2027-03-01 -cardOffer NO -fold.doneIDs (… + ch. 17–19, near20, under20) -fold.slipsSeen (…) -noOpener YES -noSlips YES` |
 | 7 | 07-letter | 「左岸来信」 (optional 7th) | `-screen letter -fold.doneIDs (…)` |
 | 8 | 08-reply | 17-5 at 100°: she walks on the standing page | `-startLevel 101 -replayTo 13 -startAngle 100 -noSlips YES -noOpener YES -cardOffer NO -fold.doneIDs (… + turn17, ride17, shut17, over17)` |
-| 9 | 09-twice | 20-5 at 110°: the third page folded in | `-startLevel 118 -replayTo 13 -startAngle 110 -noSlips YES -noOpener YES -cardOffer NO -fold.doneIDs (… + ch. 17–19, near20, under20, before20, block20)` |
+| 9 | 09-twice | 20-5 at 110°: all three pages, before the letter is folded twice | `-startLevel 118 -replayTo 13 -startAngle 110 -noSlips YES -noOpener YES -cardOffer NO -fold.doneIDs (… + ch. 17–19, near20, under20, before20, block20)` |
 
-In the store since 1.2, in this order: 01, 02, 03, 04, 08, 09, 05, 06, 07 (all captioned). 1.2 re-shot 06 and added 08 and 09, in all four languages.
+In the store since 1.2, in this order: 01, 02, 03, 04, 08, 09, 05, 06, 07 (all captioned). 1.2 re-shot 06 and added 08 and 09, in all four languages. `-today` works in Debug builds only.
 
 Size: iPhone 6.9" 1320×2868 (iPhone 17 Pro Max sim, iOS 27.0). 1.0 is iPhone only: no iPad screenshots.
 Status bar overridden to 9:41 / full. Re-shoot: `store/tools/final.sh <UDID> iphone69 ["zh-Hans en ja ko"] ["06-map …"]` then

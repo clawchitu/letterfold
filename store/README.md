@@ -8,7 +8,7 @@ Nothing here has been submitted, uploaded or deployed. ASC was only read (store/
 | 2. Category, age rating answers, content rights, copyright, export compliance, pricing/territories advice | `app-info.md` |
 | 3. App Privacy label (Data Not Collected) + evidence | `privacy.md` |
 | 4. Support + privacy pages (bilingual static HTML) | `site/letterfold/index.html`, `site/letterfold/privacy/index.html` → host at `https://haoqianglyu.com/letterfold/` and `…/letterfold/privacy/` (or GitHub Pages `/letterfold/`). Support email: haoqianglyu@gmail.com. |
-| 5. Screenshots (iPhone 6.9" only, zh-Hans / en / ja / ko, raw + captioned) | `screenshots/README.md` (PNGs in `~/.tomo/workspace/tmp/lf-store/shots/`); tools `tools/final.sh`, `tools/shoot.sh`, `tools/caption.py` |
+| 5. Screenshots (what is in the store since 1.2, and in which order: `screenshots/README.md`; iPhone 6.9" only, zh-Hans / en / ja / ko, raw + captioned) | `screenshots/README.md` (PNGs in `~/.tomo/workspace/tmp/lf-store/shots/`); tools `tools/final.sh`, `tools/shoot.sh`, `tools/caption.py` |
 | 6. App Review notes | `review-notes.md` |
 | Owner checklist | below |
 
